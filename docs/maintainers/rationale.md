@@ -734,3 +734,21 @@ The reasons behind four invariants of `.claude/rules/docs-workflows-backlog.md`,
 ### docs-backlog-verify
 
 **`/docs-verify` moves a unit in the one commit that holds its resolved page.** Its marker program removes the page-level marker at Phase 6, before any gate, so every gate reads the page as it will be committed. Neither writing agent removes it, so a writing agent's failed return never strips it. `--from` ends the unit on an entry another writer moved meanwhile, since a reading or a walk takes time and the script's own read is all `edit` re-checks.
+
+## threat-model
+
+The evidence behind `.claude/rules/threat-model.md`, moved here on 2026-11-28 (THREE-FORMS and KEPT-PUT-AGAIN, step 4) to keep that file under its 20,000-character warning while it took the accepted rest and `## Answered when sent back`. Each rule stays in the rules file; only its evidence moved, each under a heading of its own that the rule's `why` link names, save three that stand in this introduction, which the link ending the rules file's opening paragraph reaches: the designs its invariants name, the plan behind its authority paragraph's sentence on `design-reviewer`, and why the format's paragraph is kept there rather than in `.claude/rules/workflows-core.md` — that file's 20,000-character budget leaves the paragraph no room to grow as the model gains readers.
+
+The designs its invariants name: `docs/superpowers/specs/2026-11-14-sec-g2-b-threat-model-design.md` (the model), `docs/superpowers/specs/2026-11-14-sec-g2-c-design-threat-review-design.md` (the design threat review), `docs/superpowers/specs/2026-11-15-sec-g2-d-security-conformance-design.md` (security conformance), `docs/superpowers/specs/2026-11-16-returned-intake-design.md` (the intake of threats sent back to the architect) and `docs/superpowers/specs/2026-11-27-threat-forms-and-suppression-design.md` (an accepted rest beside a threat's decisions, the keep question, and the record of the architect's answers that stops a refine putting an answered threat again). `dev-workflows:design-reviewer` loads no reference, its brief carrying the applicable and stale threats and the models' paths it judges against: the design threat review's plan settled that as its R21 (`docs/superpowers/plans/2026-11-14-sec-g2-c-design-threat-review.md`).
+
+### threat-model-rules
+
+**The format lives in `workflows-core`.** Two `dev-workflows` commands read the model — `/dev-workflows:design` and `/dev-workflows:conformance` — and a reference crosses a plugin boundary only from `workflows-core`, so the format could live in no other plugin.
+
+### threat-model-agents
+
+**The two proposing agents declare two tools, and each is dispatched in the foreground.** No subagent can be declared with no tool: an empty or missing `tools:` grants every tool, and a list naming no recognised tool is refused at dispatch (SEC-G2 B's design, T6, as its revision 3.2 amended it after the plan's probe showed a toolless agent cannot be declared). Neither `CronList` nor `ListAgents` is granted to a background subagent, so a background dispatch is refused with `would be spawned with zero tools … not available to subagents [CronList, ListAgents]` (measured on Claude Code 2.1.323). That every refusal fails closed is B's R19 and C's R17 (`docs/superpowers/plans/2026-11-14-sec-g2-b-threat-model.md`, `docs/superpowers/plans/2026-11-14-sec-g2-c-design-threat-review.md`).
+
+### threat-model-intake
+
+**The intake is a reference of its own.** RETURNED-INTAKE's design, D2, put its rules in the format, as its §11; the plan's Task 2 review, I3, moved them into `workflows-core:threat-intake`, a departure from D2 the controller made (`docs/superpowers/plans/2026-11-16-returned-intake.md`, T2-I3), so that `/dev-workflows:design`, `/dev-workflows:conformance` and `ard-reviewer`, which load the format whole, do not carry rules only `/create-ard` applies. The format's §11 heading now names the section THREE-FORMS and KEPT-PUT-AGAIN added, `## 11. Threats answered when sent back`.

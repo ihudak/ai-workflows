@@ -1915,6 +1915,52 @@ def test_threat_model_redisposition_is_a_change():
     _check("test_threat_model_redisposition_is_a_change", r == {"added": [], "changed": ["[TH#2]"], "withdrawn": []}, str(r))
 
 
+ANSWERED = ("\n## Answered when sent back\n\n"
+            "- [TH#2] — answered 2026-11-27 — [[PRD-1-02]] design.md [DT#3] blob 9f2c1e7a4b0d3c5e8f61a2b7c4d9e0f1a3b5c7d9\n")
+
+
+def test_threat_model_answered_section_not_a_change():
+    """format §11: a bullet of ## Answered when sent back is the run's record of an answer, never a
+    revision -- the section is the row's notes, so adding it, or changing a bullet, compares unchanged."""
+    added = TM + ANSWERED
+    _check("answered: section added", _empty(compare("threat-model", TM, added)), str(compare("threat-model", TM, added)))
+    redated = added.replace("answered 2026-11-27", "answered 2026-11-28") + \
+        "- [TH#3] — answered 2026-11-28 — [[PRD-1]] _conformance.md [DD#4] accept proposed\n"
+    _check("answered: bullet changed", _empty(compare("threat-model", added, redated)), str(compare("threat-model", added, redated)))
+    threat = added.replace("asset: other customers' receipts", "asset: other customers' invoices")
+    _check("answered: a threat beside it still counts", threat != added and
+           compare("threat-model", added, threat)["changed"] == ["[TH#3]"], str(compare("threat-model", added, threat)))
+
+    def body(r):
+        tm = f"{r.dir}/threat-model.md"
+        r.write(tm, TM)
+        r.commit()
+        r.write(r.design, "---\nkind: design\nkey: PRD-1\n---\n# Design\n\n- **Version**: 1\n\n## Approach\n\nCards via the gateway.\n")
+        stamp(r.root, "main", os.path.join(r.root, r.design), capture(r.root, "main", [tm], []))
+        r.commit()
+        r.write(tm, TM + ANSWERED)
+        r.commit()
+        res = check(r.root, "main", [r.design])
+        _check("answered: the design that recorded the model reads current", res["stale"] == [], json.dumps(res["stale"]))
+        r.write(tm, (TM + ANSWERED).replace("- **Disposition:** Mitigated by ard.md [AD#2]",
+                                             "- **Disposition:** Deferred to design: how the page refuses to be framed"))
+        r.commit()
+        res = check(r.root, "main", [r.design])
+        _check("answered: a re-disposition still reads it stale",
+               [(s["upstream"], s["changed"]) for s in res["stale"]] == [(tm, ["[TH#1]"])], json.dumps(res["stale"]))
+    _with_repo(body)
+
+
+def test_threat_model_accepted_rest_is_a_change():
+    """format §4: a Disposition gaining the accepted rest is a rewritten Disposition -- a changed item."""
+    new = TM.replace("- **Disposition:** Mitigated by ard.md [AD#2]",
+                     "- **Disposition:** Mitigated by ard.md [AD#2]; the rest accepted — the checkout lead; "
+                     "a framed page still shows the gateway's own confirmation; review by 2027-03-01")
+    _check("accepted rest fixture", new != TM)
+    r = compare("threat-model", TM, new)
+    _check("test_threat_model_accepted_rest_is_a_change", r == {"added": [], "changed": ["[TH#1]"], "withdrawn": []}, str(r))
+
+
 def test_threat_model_records_ard():
     def body(r):
         ard, tm = f"{r.dir}/ard.md", f"{r.dir}/threat-model.md"
