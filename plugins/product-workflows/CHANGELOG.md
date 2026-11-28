@@ -31,7 +31,7 @@ THREE-FORMS and KEPT-PUT-AGAIN, `/create-ard`'s half (`docs/superpowers/specs/20
 ### Known limits
 
 - **`body_facts` unchanged.** The handoff's "each risk it accepts, with its owner and review date" already covers an accepted rest, and its wording stays as it was.
-- **Beside an older `dev-workflows`**, `/dev-workflows:conformance` still sends you to a refine for a threat you have answered, which names it without putting it, and may join an accepted rest's decisions to no requirement. Update `dev-workflows` with this release once it ships its half.
+- **Beside an older `dev-workflows`**, `/dev-workflows:conformance` still sends you to a refine for a threat you have answered, which names it without putting it, and may join an accepted rest's decisions to no requirement. Update `dev-workflows` to 4.72.0 with this release (`.claude/rules/plugin-updates-coupling.md`, its 1.106.0 bullet).
 
 ## [3.92.0] — 2026-11-27
 

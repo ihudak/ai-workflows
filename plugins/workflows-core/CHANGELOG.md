@@ -7,7 +7,7 @@ A section headed `— Unreleased` has not been published yet; where more than on
 
 ## [1.106.0] — 2026-11-28
 
-THREE-FORMS and KEPT-PUT-AGAIN, the shared half (`docs/superpowers/specs/2026-11-27-threat-forms-and-suppression-design.md`). **What changes for you.** Nothing changes in a command of this plugin. The threat model gains two things the next `product-workflows` and `dev-workflows` releases build on: a Disposition that mitigates part of a threat and accepts the rest, and a section in which `/product-workflows:create-ard` records your answer to a threat a design or a conformance record sent back, so a later refine does not ask you again while nothing that sent it back has changed. A model holding neither reads, checks, routes and lineage-compares exactly as before. Update `product-workflows` and `dev-workflows` with this release once they ship their halves (`.claude/rules/plugin-updates-coupling.md`, its 1.106.0 bullet).
+THREE-FORMS and KEPT-PUT-AGAIN, the shared half (`docs/superpowers/specs/2026-11-27-threat-forms-and-suppression-design.md`). **What changes for you.** Nothing changes in a command of this plugin. The threat model gains two things that `product-workflows` 3.93.0 and `dev-workflows` 4.72.0 build on: a Disposition that mitigates part of a threat and accepts the rest, and a section in which `/product-workflows:create-ard` records your answer to a threat a design or a conformance record sent back, so a later refine does not ask you again while nothing that sent it back has changed. A model holding neither reads, checks, routes and lineage-compares exactly as before. Update `product-workflows` to 3.93.0 and `dev-workflows` to 4.72.0 with this release (`.claude/rules/plugin-updates-coupling.md`, its 1.106.0 bullet).
 
 ### Added
 
@@ -31,7 +31,7 @@ THREE-FORMS and KEPT-PUT-AGAIN, the shared half (`docs/superpowers/specs/2026-11
 
 ### Known limits
 
-- **The commands that act on this ship separately.** Until `product-workflows` ships its half, `/product-workflows:create-ard` offers no accepted rest, asks nothing before dropping a pair, and writes and reads no `## Answered when sent back`. Until `dev-workflows` ships its half, `/dev-workflows:conformance` routes an answered threat to the architect as before, and beside a model holding an accepted rest its pairs may join no requirement, a pair's Rule may be offered *Accept as shipped*, and an accepted rest past its date reads `not checked`, never `review due`.
+- **The commands that act on this are the other two plugins'.** Beside a `product-workflows` older than 3.93.0, `/product-workflows:create-ard` offers no accepted rest, asks nothing before dropping a pair, and writes and reads no `## Answered when sent back`. Beside a `dev-workflows` older than 4.72.0, `/dev-workflows:conformance` routes an answered threat to the architect as before, and beside a model holding an accepted rest its pairs may join no requirement, a pair's Rule may be offered *Accept as shipped*, and an accepted rest past its date reads `not checked`, never `review due`.
 
 ## [1.105.0] — 2026-11-27
 
