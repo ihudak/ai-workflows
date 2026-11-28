@@ -32,7 +32,7 @@ and the tag decides **who may answer it**. There are exactly three.
 |---|---|---|
 | `[G]` | Answerable from code or design grounding | **Nobody.** The command answers it from the findings (D8) |
 | `[V]` | A delivery-side design decision | The **delivery team**, with recorded argumentation. Never routed to the customer (D9) |
-| `[C]` | A genuine business decision | The **customer**, and only via the review package |
+| `[C]` | A genuine business decision | The **customer**, via the review package — or in a contract document they issued or signed, recorded by `commands/brd-reconcile.md`'s contract mode, `--contract` (`references/decision-register-format.md` §10) |
 
 The two "never"s in that table are rules, not tendencies.
 
@@ -48,7 +48,11 @@ recorded argumentation is for — but it is never handed over as a question for 
 the customer's answer becomes a recorded decision only when an operator confirms it (D14). The
 customer answering and the decision register recording an answer are two separate acts
 (`references/decision-register-format.md` §1), and this file fixes only the first: who may be
-asked.
+asked. **An answer the customer already gave in a contract document reaches the register without the
+question reaching them**: nobody is asked, the passage is the customer's own
+words in a document they issued or signed, and an operator confirms the reading before anything is
+recorded (`references/decision-register-format.md` §10) — so a question that is put is still put to
+the customer alone, through the package alone.
 
 **A question raised by a requirement defect is always `[C]`.** The slice that owns an open `[DEF#n]`
 of a class grounding cannot settle (`references/brd-format.md` §3) raises one for it, once across

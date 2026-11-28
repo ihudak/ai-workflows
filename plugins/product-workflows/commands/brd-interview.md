@@ -736,7 +736,8 @@ Read every `interview/round-<N>.md` already on file.
 `interview-tagging.md` §5 is explicit that a disposition is **what happened to the question**, not
 merely that somebody looked at it, and it names them: answered from findings (`[G]`), decided by the
 delivery team with argumentation (`[V]`), answered by the customer through the review package
-(`[C]`), re-tagged under §3, split under §4, applied from an earlier answer or a decision on file,
+(`[C]`) — or, where the customer already answered it in a contract document, quoted and confirmed
+with no package (`decision-register-format.md` §10) — re-tagged under §3, split under §4, applied from an earlier answer or a decision on file,
 merged into another question that asks the same, dropped as worth no one's answer, or confirmed in
 a table. **Those nine are terminal**, and this command calls them **terminal dispositions**:
 
@@ -744,7 +745,7 @@ a table. **Those nine are terminal**, and this command calls them **terminal dis
 |---|---|
 | *answered from findings* | a verified finding settled a `[G]` |
 | *decided* | a `[V]` produced a `[VD#n]` with its argumentation |
-| *answered by the customer* | a `[C]`'s answer came back and an operator confirmed it (D14) — or, written by `/brd-reconcile` with nothing frozen, the question stopped applying: the record it put again was withdrawn, or every requirement defect it carries was withdrawn with its requirement while it had no record of its own — no answer frozen against it and no `Re-puts:` line |
+| *answered by the customer* | a `[C]`'s answer came back and an operator confirmed it (D14) — or an answer the customer already gave in a contract document, recorded by `/brd-reconcile --contract` on an operator's confirmation (`decision-register-format.md` §10) — or, written by `/brd-reconcile` with nothing frozen, the question stopped applying: the record it put again was withdrawn, or every requirement defect it carries was withdrawn with its requirement while it had no record of its own — no answer frozen against it and no `Re-puts:` line |
 | *re-tagged* | a `[G]` grounding could not settle changed tag, naming its cause; the re-tagged question then carries its own disposition |
 | *split* | the question became parts, named; the parts carry their own dispositions |
 | *applied* | a `[V]` an earlier answer or a decision on file determines was recorded as a `[VD#n]` taken `applied`, naming the decision it follows, without being asked (`workflows-core:question-budget` §8) |
@@ -769,7 +770,9 @@ closing of a round its answers settle or whose questions stopped applying — is
 vocabulary, so they cannot drift apart. Were a holding state counted as a disposition, a round whose remainder sat in any holding
 state — *deferred* or *needs grounding*, say — would close, and the resume rule would then skip past
 the very question this run promised to return to. §5 sides with the holding states: *"A round with
-an outstanding `[C]` stays open until that answer comes back through the package, or until its
+an outstanding `[C]` stays open until that answer comes back through the package, or until
+`commands/brd-reconcile.md`'s contract mode records an answer the customer already gave in a
+contract document (`references/decision-register-format.md` §10), or until its
 question stops applying — the record it put again withdrawn, or every requirement defect it carries
 withdrawn with its requirement while it has no record of its own —
 no answer frozen against it and no `Re-puts:` line — or until, before any package has carried it, a
@@ -996,7 +999,7 @@ the round record*), and where the two disagree the dispositions win.
   dispositions and holding states*), and a deferral takes one of two steps:
   - *needs grounding* → `Ground the questions no finding bears on with '/product-workflows:prd-ground <BRD-KEY>'.`;
   - *deferred* — save the last case below — or *untagged* — or *needs grounding*, once grounded → `Resume round <open> with '/product-workflows:brd-interview <BRD-KEY>'.` — the operator answers a deferred question there, an untagged one is rewritten there, and a grounded one is answered there;
-  - *held for the customer* → `Package the held questions with '/product-workflows:brd-package <BRD-KEY>', and record the customer's answers with '/product-workflows:brd-reconcile <BRD-KEY> @<review-file>'.` — no run of this command answers such a question, and one re-tags it `[V]` only where an answer shows it was never the customer's, before any package carries it (*Hold every `[C]`*), which no remedy can order;
+  - *held for the customer* → `Package the held questions with '/product-workflows:brd-package <BRD-KEY>', and record the customer's answers with '/product-workflows:brd-reconcile <BRD-KEY> @<review-file>' — or, for a question a contract document the customer issued or signed already answers, record that answer first with '/product-workflows:brd-reconcile <BRD-KEY> --contract'.` — no run of this command answers such a question, and one re-tags it `[V]` only where an answer shows it was never the customer's, before any package carries it (*Hold every `[C]`*), which no remedy can order;
   - *deferred*, on a `[V]` whose `- **Blocked-on:**` line names only questions held for the
     customer (*A deferred `[V]` whose wait is over*, below) → the *held for the customer* step, then
     `Resume round <open> with '/product-workflows:brd-interview <BRD-KEY>' once those answers are recorded.` — the package admits such a question, and it waits on what the package carries.
@@ -3271,8 +3274,10 @@ the registry records merged or dropped, which carries that terminal disposition 
 register and the round record*) and is put to no one, and one re-tagged `[V]` that reached a
 `[V]`'s state, which carries that state instead (*A held `[C]` an answer reaches*). **Holding a
 question is not an answer to it**: the terminal disposition *answered by the customer* is reached
-only when the answer comes back and an operator confirms it, or when `/brd-reconcile` finds the
-question has stopped applying, so a round holding a `[C]` stays open until `/brd-reconcile` closes
+only when the answer comes back and an operator confirms it, or when `/brd-reconcile --contract`
+records an answer the customer already gave in a contract document on an operator's confirmation
+(`decision-register-format.md` §10), or when `/brd-reconcile` finds the question has stopped
+applying, so a round holding a `[C]` stays open until `/brd-reconcile` closes
 it, as the paragraph after next says — or until, before any package carries it, an answer shows it
 was the delivery team's to decide and it is re-tagged `[V]`, to close as a `[V]`.
 
@@ -3286,13 +3291,17 @@ review package the `[C]` questions travel in, and it is a separate, consented ru
 is not sending it. A `[C]` this run holds stays held until a package goes out and an answer
 comes back, and the round that contains it stays open throughout (`interview-tagging.md` §5) until
 `/brd-reconcile` ingests that answer and an operator confirms it, or finds the question has stopped
-applying — that command writes the terminal disposition *answered by the customer*, and it is the
+applying — or until, where a contract document the customer issued or signed already answers it,
+`/brd-reconcile --contract` records that answer with no package (`decision-register-format.md`
+§10) — that command writes the terminal disposition *answered by the customer*, and it is the
 only command that closes a held `[C]` while it is a `[C]`. The one other way out is this command's
 re-tag, and only before any package has carried the question: where an answer shows it was the
 delivery team's to decide all along, it becomes a `[V]` and closes as one (*A held `[C]` an answer
 reaches*, below), which corrects a mis-tag and never closes a genuine customer question. Report
 how a held `[C]` reaches its answer as the plain sequence it is: this run holds, `/brd-package`
-carries, the customer answers, and `/brd-reconcile` records.
+carries, the customer answers, and `/brd-reconcile` records — or, where a contract document the
+customer issued or signed already answers it, `/brd-reconcile --contract` records that answer with
+no package.
 
 ### A held `[C]` an answer reaches
 
@@ -3542,7 +3551,7 @@ positions the interrupted run gave its own.
 **`<BRD-dir>/decisions.md`** — one block per `[VD#n]` and per `[AS#n]`. A block this run records for
 the first time carries every field `decision-register-format.md` §1 defines on a `[VD#n]`, and on
 an `[AS#n]` every one of them §7 admits and none it marks *not applicable*, which §1.1 omits rather
-than writes empty — §7 accounts for all fifteen, saying of each whether it is as-is, means
+than writes empty — §7 accounts for all sixteen, saying of each whether it is as-is, means
 something different, or does not apply; a block that **re-decides** a record
 already on file takes each field under the rule §4 gives it instead, which is the paragraph below
 and not this list.
@@ -4158,8 +4167,12 @@ alone, where none was on file), and both are deliverables handed off with the re
 The BRD-to-PRD route's next command is `/brd-package`, which builds the review package the `[C]`
 questions travel in, and it is offered **only where this run's own state says `/brd-package` would
 accept the BRD** — the clause and the list must agree, or an operator is handed a run that stops on
-its Phase 0 gate. `/brd-reconcile` is the command after that one and is not offered here: it ingests
-a review that has not been asked for yet, and offering it now would name a step out of order. So the
+its Phase 0 gate. `/brd-reconcile` is the command after that one and is not offered here to
+reconcile a review: it ingests a review that has not been asked for yet, and offering that now would
+name a step out of order. **Its contract mode is the exception**, `/product-workflows:brd-reconcile
+<BRD-KEY> --contract`, which reads no review: it records an answer the customer already gave in a
+contract document to a question this BRD holds for them (`decision-register-format.md` §10), so it
+is offered beside the package wherever the package is and a `[C]` is held (below). So the
 honest offer is the state this run actually leaves behind.
 
 **Load the lane before anything below is computed or printed**: every list in this phase follows
@@ -4213,10 +4226,24 @@ reopened elsewhere* left waiting on the round this run worked**, with the bare
 `/product-workflows:brd-interview <BRD-KEY>` that puts its question once every round is closed: it
 may not be consumed downstream while it reads `reopened` (`decision-register-format.md` §3).
 
-**`package_offerable: yes`:**
+**`package_offerable: yes`, where the question set holds no `[C]` held for the customer:**
 
 ```
 choices: ["Stop here — this round's decisions are recorded", "Package this BRD for customer review — /product-workflows:brd-package <BRD-KEY> <merge-clause>", "Work another round now — /product-workflows:brd-interview <BRD-KEY> (only if findings have changed, a requirement defect became this BRD's to ask, a re-grounding moved a decision's evidence, a reconciliation flagged a code defect, or another run reopened a decision — those last two once every round is closed)", "Interview another BRD or slice"]
+```
+
+**Where `interview/customer-questions.md` holds a `[C]` held for the customer, the contract route joins this list**, and its routes, with `Stop here`, do not fit in the prompt's four slots, so apply the *overflow rule* of the lane loaded above: print every route in prose, in the order below, and put in the question's own text one line saying the list is longer than the prompt, naming the route the array leaves out — interviewing another BRD or slice, the lateral move — and that anything on the list is reachable by typing it into the free-text option. A held question a contract document the customer issued or signed already answers needs no package to put it, and recorded first it is left out of the package (`decision-register-format.md` §10); which held questions such a document answers is the operator's to know, so the route is offered, never recommended, wherever one is held. It carries `<merge-clause>`: contract mode gates the question set, the round records and the register on the default branch, which this run's handoff lands.
+
+```
+Where this run can go next:
+  • Package this BRD for customer review     — /product-workflows:brd-package <BRD-KEY> <merge-clause>
+  • Record answers a contract document gives — /product-workflows:brd-reconcile <BRD-KEY> --contract <merge-clause>
+  • Work another round now                   — /product-workflows:brd-interview <BRD-KEY>   (only if something changed, as the option says)
+  • Interview another BRD or slice
+```
+
+```
+choices: ["Stop here — this round's decisions are recorded", "Package this BRD for customer review — /product-workflows:brd-package <BRD-KEY> <merge-clause>", "Record answers a contract document already gives — /product-workflows:brd-reconcile <BRD-KEY> --contract <merge-clause>, so the package leaves those questions out", "Work another round now — /product-workflows:brd-interview <BRD-KEY> (only if findings have changed, a requirement defect became this BRD's to ask, a re-grounding moved a decision's evidence, a reconciliation flagged a code defect, or another run reopened a decision — those last two once every round is closed)"]
 ```
 
 **`package_offerable: rounds-unsettled` — `/brd-package` is left out rather than offered and
@@ -4376,9 +4403,9 @@ what reopened it, and offer the round that puts it:**
 choices: ["Stop here — the reopened decision named above waits for the next round", "Work another round now — /product-workflows:brd-interview <BRD-KEY> (puts the reopened decision's question again)", "Interview another BRD or slice"]
 ```
 
-**Six of the seven lists carry no `(Recommended)` marker, and that omission is deliberate**, per
+**Seven of the eight lists carry no `(Recommended)` marker, each saying so in its question's own text, and that omission is deliberate**, per
 the `When no option is safe to recommend` guidance in
-`Skill(skill: "workflows-core:reference", args: "escalation-rules core")`: on `yes`, `rounds-unsettled`,
+`Skill(skill: "workflows-core:reference", args: "escalation-rules core")`: on both of `yes`'s, `rounds-unsettled`,
 `nothing-to-review` and its reopened-record list, which one is right depends entirely on what this round left behind.
 **`defects-unasked` is the exception and is well-formed rather than an inconsistency**: its list is
 shown only in its own state, and in it the marked step is the single one every path out goes through
@@ -4413,7 +4440,9 @@ wait to state there either.
 Say plainly what remains, per `Skill(skill: "workflows-core:reference", args: "next-phase-offer brd")`, the *PM — the BRD-to-PRD route* lane — names only,
 never behaviour a command of its own owns: a round still holding a `[C]` stays open, because the
 answer arrives through a package and is recorded by `/product-workflows:brd-reconcile` once it comes
-back — or that command finds the question has stopped applying; a run of this command re-tags one
+back — or that command finds the question has stopped applying, or, where a contract document the
+customer issued or signed already answers it, `/product-workflows:brd-reconcile <BRD-KEY> --contract`
+records that answer with no package, a real next step named as one wherever a `[C]` is held; a run of this command re-tags one
 `[V]` only where an answer shows it was never the customer's, before any package carries it, which
 is no step for the operator to take and is named as none. A
 question in the *needs grounding* holding state — the one the *Resolve the round* phase defines as

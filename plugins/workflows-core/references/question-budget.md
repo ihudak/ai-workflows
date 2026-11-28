@@ -221,8 +221,9 @@ proposal at most.
 
 **A determined `[V]`** is recorded as a `[VD#n]` marked as applied, naming the decision it follows
 (`applied_from`), its argumentation derived from that decision and the one-line reason. Every
-recorded decision says how it was taken — asked, applied from a named decision, or confirmed in a
-table — in the fields its caller's register format names.
+recorded decision says how it was taken — asked, applied from a named decision, confirmed in a
+table, or, for a `[CD#n]` that `/product-workflows:brd-reconcile --contract` records, quoted from a
+contract document — in the fields its caller's register format names.
 
 **A held `[C]` is never answered by the delivery team.** Where a delivery-team answer determines
 what the team would propose, the `[C]` becomes a **proposal** — "we propose X, because `[VD#m]`;

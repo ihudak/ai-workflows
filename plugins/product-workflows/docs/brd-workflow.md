@@ -309,9 +309,9 @@ never reaches this phase at all: `/brd-reconcile` refuses a resolved root at its
 slice first — so the level question is already settled by the time this next-step phase runs.
 
 That phase then decides whether the slice can advance: a reopened decision, a `[C]` still held for the
-customer, a finding the review left to re-derive, or a dependent it could only record each drops the three advance options:
-a `reopened` record may not be consumed downstream and all three consume the register, and a
-dependent recorded-not-written still reads a position the customer has since settled. On an advancing slice run, each of the three carries two further conditions.
+customer, a finding the review left to re-derive, a dependent it could only record, or — on a `--contract` run that froze an answer — something left for [`/brd-package`](commands/brd-package.md) to send each drops the three advance options:
+a `reopened` record may not be consumed downstream and all three consume the register, a
+dependent recorded-not-written still reads a position the customer has since settled, and an answer recorded from a contract document reaches the customer only in the register a package carries. On an advancing slice run, each of the three carries two further conditions.
 **The first of them is the slice's ledger tests**: the reconciled ledger leaves no row the slice claims
 `unallocated` and at least one `covered-here` — the two tests each of the three applies in its own
 Phase 0, whatever the slice holds, stopping on a slice that fails them (`CREATE_PRD_BRD_UNALLOCATED`
