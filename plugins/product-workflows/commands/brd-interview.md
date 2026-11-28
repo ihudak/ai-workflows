@@ -3288,10 +3288,10 @@ two separate acts, and normalising prose into a decision is inference, not autho
 
 **This command sends the file nowhere; `/brd-package` is what carries it.** That command builds the
 review package the `[C]` questions travel in, and it is a separate, consented run — writing the file
-is not sending it. A `[C]` this run holds stays held until a package goes out and an answer
-comes back, and the round that contains it stays open throughout (`interview-tagging.md` §5) until
-`/brd-reconcile` ingests that answer and an operator confirms it, or finds the question has stopped
-applying — or until, where a contract document the customer issued or signed already answers it,
+is not sending it. A `[C]` this run holds stays held, and the round that contains it stays open
+throughout (`interview-tagging.md` §5), until a package goes out, an answer comes back and
+`/brd-reconcile` ingests that answer and an operator confirms it, or until that command finds the
+question has stopped applying — or until, where a contract document the customer issued or signed already answers it,
 `/brd-reconcile --contract` records that answer with no package (`decision-register-format.md`
 §10) — that command writes the terminal disposition *answered by the customer*, and it is the
 only command that closes a held `[C]` while it is a `[C]`. The one other way out is this command's
