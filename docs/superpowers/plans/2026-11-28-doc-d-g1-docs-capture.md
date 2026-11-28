@@ -2,13 +2,40 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Revision 1 (2026-11-28), the draft.** No plan review has run, so *Answers and rulings at plan review* holds nothing yet.
+**Revision 2 (2026-11-28)** answers plan review 1 (`review-1.md`, the coordinator's scratchpad: 0 Critical, 3 Important, 16 Minor, 4 style), under the coordinator's rulings. Every finding is fixed. Its Minors and style notes are cited here in lowercase, *m1*…*m16* and *s1*…*s4*, to keep them apart from the design's *M1*…*M6*:
+
+| Finding | Where it is settled |
+|---|---|
+| **I1** the capture commit built on FH text a later task writes | FH §6's five edits move from Task 2.7 into Task 2.5; Task 2.4's *Interfaces*; the coverage table's S3-D11 row |
+| **I2** R31's second copy of the scratch test | R31 reversed: DV:38-53 moves into BR §3 in Task 1.2, a fourth moved block beside S3-D16's three, named in batch 1's pull request (Task 1.9). SCRATCH-TEST-COPY and Task 2.11's byte comparison are gone; *Shared names*, Task 2.4 and the coverage table follow |
+| **I3** the role, the preconditions and a source's repository with no path into `walk-new`'s `--from` | *Shared names*: `role.json`, `roles.json` and `environment.json`, each with its shape and writer; `skeleton.json`'s shape with `repo`, `preconditions` and `unreached`. Task 2.4 Steps 3 and 5, Task 2.5 Steps 1 and 2, and Task 3.2 Step 2's step-file program follow |
+| **m1** batch 1 naming a later command | BR §1's bullet in §1's own form (*Exact copy*); EC:97's edit moves to Task 2.7; each batch-1 note names the task that retires it (Tasks 1.5, 2.5, 2.7, 3.2); "in this release" joins the exclusivity probe |
+| **m2** batch-3 alternatives in printed lines | each marked *(batch 3 adds)* in *Exact copy* |
+| **m3** four parts of the normalisation unpinned | two more vectors, seven in all; step 3's gloss replaced by `str.isspace` |
+| **m4** an unindented image line under an item | R18's lazy continuation; T-C7; the page's folder convention |
+| **m5** the slot-naming rule | *Shared names*, *Slots* |
+| **m6** batch 2's Phase 6 | Task 2.5 Step 2's first item |
+| **m7** no CRLF fixture for `notes.md` | Task 4.2, T-C78 |
+| **m8** batch 1's live check | Task 1.8 Step 3 |
+| **m9** the `workflows-core` freeze | *What is not ours*; Task 2.8's wording rule and its review |
+| **m10** R32 | R32 pending the maintainer's nod before batch 4; T-C79; the page states the rule |
+| **m11** PS:136 | its own line and text in Task 2.7 (*Exact copy*) |
+| **m12** an interactive capture that yields no step | Task 3.2 Step 3; T-C76 |
+| **m13** `IMAGE_PATH`'s two implementers | Task 2.5's pin `capture_image_path_pinned` |
+| **m14** a step not `blocked` whose target is digest-shaped | R8 (`class`); R9 (the `--from` refusal); Task 1.3's cases |
+| **m15** the caller line before its map line | `skeleton-planner`'s caller line moves to Task 2.7 |
+| **m16** three test gaps | T-C77; `record_new_exists`; `record_append_absent` |
+| **s1** T-C7 skipped | T-C7 is m4's trace |
+| **s2** "the next docs-workflows release" | "a later docs-workflows release", in every batch-2 line and R17 |
+| **s3** "a how-to's steps" in the plugin description | "a process's steps" (891, then 896) |
+| **s4** Phase 0's model | Task 2.4 Step 2 says DV's steps are the model and why |
+| R5's effect on the reconciliation | R5's last sentence |
 
 **Goal:** `/docs-workflows:docs-capture <unit-id> [<capture-dir>] | --next` takes one `missing` `how-to` or `tutorial` unit to `captured`. A person corrects a skeleton derived from the product's code by performing the process, either in the session or from a folder they prepared. The run reconciles the two, reporting every difference and resolving none, and commits the walkthrough, its `in-repo` images and the unit's move in one commit. `/docs-write` then drafts the page from that walkthrough, and `/docs-verify` walks it.
 
 **Architecture:**
 - A new command with its own phases (S3-D1). It dispatches `code-scanner` and two Opus agents: a new `skeleton-planner`, which holds `Read`, `Grep` and `Glob` over an export (S3-D3), and `walkthrough-composer` in a third mode, `capture` (S3-D5).
-- Three parameter-free blocks move out of `commands/docs-verify.md` into `references/docs-iteration/backlog-run.md`, as §11 *Images*, §12 *The held file* and §13 *The export and its canary*. They move in batch 1, and `/docs-verify`'s behaviour and stop codes stay the same (S3-D16).
+- Four parameter-free blocks move out of `commands/docs-verify.md` into `references/docs-iteration/backlog-run.md`: S3-D16's three, as §11 *Images*, §12 *The held file* and §13 *The export and its canary*, and the scratch test, into §3 (R31). They move in batch 1, and `/docs-verify`'s behaviour and stop codes stay the same.
 - `scripts/backlog-lines.py` stays the one reader and writer of every walkthrough-shaped file. It gains:
   - the record (`--record` with `--answer`, `--after`, `--roles` and `--covers`);
   - `walk-new`'s `captures`, `record_step` and `from_record`;
@@ -36,7 +63,13 @@
 
 The three GIT-G1 edits are truth edits, made under the standing OK for DOC-D-G1 and named in batch 2's pull request.
 
-**Answers and rulings at plan review:** none yet.
+**Answers and rulings at plan review 1** (the coordinator's, binding):
+- **I1, I3 and the Minors and style notes** as the review says.
+- **I2:** R31 reversed. The scratch test moves into BR in Task 1.2, under S3-D16's four conditions. S3-D16's count of three moved blocks becomes four, and batch 1's pull request says so.
+- **R32** stands as written, **pending the maintainer's nod before batch 4**. The coordinator asks the maintainer and rules before Task 4.1 starts.
+- **R1, R2, R3, R5, R8, R10, R12, R17 and R29**, the map split, the trimmed plugin description and `NO_SKELETON` in batch 3 are ruled sound.
+
+No question is open for batches 1 to 3.
 
 **Execution:** subagent-driven, batch by batch. Opus implements every task.
 - **[security-sensitive]** tasks are reviewed by Fable. Tasks 2.4 and 2.5 are the command's two halves, Phases 0–4 and Phases 5–14, each reviewed on its own. Task 3.3 takes two passes, split at the step boundary it names.
@@ -95,7 +128,7 @@ G1 and G2 change WCG by +11 characters, from 19,531 to 19,542 (`LC_ALL=C.UTF-8 w
   - `/docs-init`, `/docs-brand`, `/docs-serve`, `/docs-profile`, `/release-notes` and the hooks;
   - `schema_version`, which stays 1;
   - `gate-ledger.md`, which gains no section (*The gate registry*).
-- **Batches 1, 3 and 4 change no file under `plugins/workflows-core/`**, so that `workflows-core` takes one minor. A step that finds a `workflows-core` sentence its batch makes false reports it, and that sentence is not edited outside batch 2.
+- **Batches 1, 3 and 4 change no file under `plugins/workflows-core/`**, so that `workflows-core` takes one minor. To keep that true, Task 2.8 words each `workflows-core` row by the command and its phase, never by its mode, and its review checks every row for a word batch 3 or 4 would make false. A step that still finds a `workflows-core` sentence its batch makes false reports it, and the batch releases a `workflows-core` patch for it rather than ship a known-false line.
 
 ### Repository rules
 
@@ -187,7 +220,7 @@ set -o pipefail; python3 scripts/validate-catalog.py && ./scripts/check-id-gramm
 - `EXIT=0`.
 - `validate-catalog` prints `0 error(s), 0 warning(s)`.
 - `check-questions` prints `39` at base and `40` from batch 2.
-- `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 197 after batch 1 (Task 1.3 adds 16, Task 1.4 adds 11, Task 1.5 adds 18); 198 after batch 2 (Task 2.5 adds 1); unchanged in batches 3 and 4.
+- `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 199 after batch 1 (Task 1.3 adds 18, Task 1.4 adds 11, Task 1.5 adds 18); 201 after batch 2 (Task 2.5 adds 2); unchanged in batches 3 and 4.
 
 **Notes on the chain:**
 - Every count is re-derived at landing, since a fix batch on `main` can add cases.
@@ -205,7 +238,7 @@ set -o pipefail; python3 scripts/validate-catalog.py && ./scripts/check-id-gramm
 
 A trace that needs a git behaviour (a merge base, a CRLF checkout, a refused commit) builds a throwaway repository under the session's scratchpad, and quotes the commands and their output. A trace that needs an agent's return **simulates** it with a held file and says so, as batch 4's C21 did.
 
-Traces are named T-C*n* for `/docs-capture`, T-V*n* for `/docs-verify`, T-W*n* for `/docs-write`, T-A*n* for `/docs-audit` and T-X*n* for the extraction. Each batch adds one live check to `docs/superpowers/to-test-on-real-project.md`.
+Traces are named T-C*n* for `/docs-capture`, T-V*n* for `/docs-verify`, T-W*n* for `/docs-write`, T-A*n* for `/docs-audit` and T-X*n* for the extraction. Each batch adds one live check to `docs/superpowers/to-test-on-real-project.md`: batch 1's is Task 1.8's, and batches 2 to 4 take the design's three.
 
 ### The gate registry
 
@@ -252,13 +285,13 @@ Sweep by subject over refinement 4's scope: `plugins/` (every `CHANGELOG.md` inc
 - **which commands cut a docs branch** (escalation-rules :448's branch-creating list, R29);
 - the counts.
 
-**The exclusivity probe** adds the design's phrases: "once it ships", "Spec 2's", "a later spec", "the five", "a sixth", "no such command", "No such command", "by hand", "one caller", "never proposes", "for /docs-verify", "shown, not offered", "is planned", plus `the only`, `only writer`, `nothing in this increment`.
+**The exclusivity probe** adds the design's phrases: "once it ships", "Spec 2's", "a later spec", "the five", "a sixth", "no such command", "No such command", "by hand", "one caller", "never proposes", "for /docs-verify", "shown, not offered", "is planned", "in this release", plus `the only`, `only writer`, `nothing in this increment`. **"in this release" finds the notes a batch writes about a later one**, each of which names the task that retires it: BKR's "no command passes them in this release" (written by Tasks 1.3–1.5; narrowed by Task 2.7; retired by Task 3.2) and BL's docstring sentence on whom an export is for (written by Task 1.5; retired by Task 2.5).
 
 The batch's close task checks every count.
 
 ### Shared names (every task uses these, exactly)
 
-**Classes** — BR §3's, unchanged: `UNIT_ID`, `PAGE_PATH` and the page-path test, `ARTIFACT_PATH`, `OBJECT_ID`, the branch class, `rel-path`, `abs-path`, `tool`, `command`. BR §11's (moved from DV:58-61): `URL`, an image extension (`png`, `jpg`, `jpeg`, `gif`, `webp`, `svg`, compared lowercased), the profile's `images` block, an image's reference. New:
+**Classes** — BR §3's, unchanged: `UNIT_ID`, `PAGE_PATH` and the page-path test, `ARTIFACT_PATH`, `OBJECT_ID`, the branch class, `rel-path`, `abs-path`, `tool`, `command`; and, from Task 1.2, **the scratch test**, moved from DV:38-53 (R31). BR §11's (moved from DV:58-61): `URL`, an image extension (`png`, `jpg`, `jpeg`, `gif`, `webp`, `svg`, compared lowercased), the profile's `images` block, an image's reference. New:
 - **`IMAGE_PATH`** — `^[A-Za-z0-9_][A-Za-z0-9._/-]*\.(png|jpg|jpeg|gif|webp|svg)$` (ASCII, lowercase extension), no empty, `.` or `..` segment, at most 4,096 bytes (R13).
 - **A URL by shape** — one line opening `https://`, at most 2,048 characters, holding no whitespace and no character the class test's `X` names (R13). BL holds this alone; BR §11's `URL` stays the one test of a URL a page may reference.
 - **The capture-directory token** — `^[A-Za-z0-9_./][A-Za-z0-9_./@+=,:-]{0,4095}$` (S3-D14).
@@ -272,7 +305,7 @@ The batch's close task checks every count.
 - **The walkthrough** is `<top>/.dev-workflows/walkthroughs/<id>.yml`, the fixed id being the unit id (S3-D9).
 - **The record** is `<top>/.dev-workflows/records/<id>.yml` (S3-D4).
 
-**The backlog-run reference** is `${CLAUDE_PLUGIN_ROOT}/references/docs-iteration/backlog-run.md`. Its sections are §1–§10 as shipped, plus three that batch 1 adds: §11 *Images*, §12 *The held file*, §13 *The export and its canary* (Task 1.2).
+**The backlog-run reference** is `${CLAUDE_PLUGIN_ROOT}/references/docs-iteration/backlog-run.md`. Its sections are §1–§10 as shipped, §3 gaining the scratch test, plus three that batch 1 adds: §11 *Images*, §12 *The held file*, §13 *The export and its canary* (Task 1.2).
 
 **The parameters** each command names in its own body (BR §1):
 
@@ -285,25 +318,51 @@ The batch's close task checks every count.
 | the reach set | the unit's page and its placement targets | the page alone | empty: no writing agent runs |
 | **the reader** (new) | none: it exports nothing | `claim-reader` | `skeleton-planner` |
 
-**`/docs-capture`'s scratch** — each made once by `command mktemp` in `workflows-core:run-flags` §7's place, and held by the scratch test (BR §11 carries no copy of it; the command body copies DV:38-53's program, R31):
+**`/docs-capture`'s scratch** — each made once by `command mktemp` in `workflows-core:run-flags` §7's place, and held by BR §3's scratch test (R31):
 - `<walk dir>` (`dc-docs-capture-walk-XXXXXX`) holds:
   - `account.md`, the account's copy;
   - `folder.json`, the folder program's record;
   - `u<j>.json`, a URL reference;
   - `v<k>.json`, a path for `take`;
   - `w<k>.json`, a typed URL;
-  - `skeleton.json`;
+  - `skeleton.json` (below);
   - `compose.yml`, the composer's handoff;
   - `held.json`, its held return;
   - `spec.json` and `captures.json`;
   - `a<k>.json`, an answer;
-  - `s<k>.json`, a step file;
-  - `roles.json`, `covers.json` and `environment.json`;
+  - `s<k>.json`, a step file (Task 3.2);
+  - `role.json`, `roles.json` and `environment.json` (below);
+  - `covers.json` (R20);
   - `record.yml`, the record's copy.
 - `<image dir>` (`dc-docs-capture-img-XXXXXX`) holds `img-<k>`, each image's copy.
 - `<export root>` (`dc-docs-capture-export-XXXXXX`, BR §13's `<run>-export-XXXXXX`) holds `c<k>`, `c<k>.files`, `.ignore`, `.rgignore`, `canary/`, `handoff.yml` (the planner's) and `plan.json` (its held return).
 
 The run removes all three at Phase 11, and no later run reads any of them (S3-D4).
+
+**The three files that carry the walkthrough's head into `walk-new`'s `--from`** (I3). Each is written once and held as it says; the capture return test (Task 2.5) and the step-file program (Task 3.2) each read all three, and nothing else carries these values:
+- **`roles.json`** — a JSON list of the unit's `roles`, in the backlog's order, 1 to 64 strings, each at most 500 characters on one line. Written with the Write tool at Phase 1, from the entry the Read tool read, once the unit is taken and test 5 has found at least one role; the run makes `<walk dir>` then, its first write into it. `walk-check --record --roles` reads it too (R9).
+- **`role.json`** — `{"role": "<the role>"}`, the role whole as it stands in `roles.json`. Written with the Write tool at Phase 3, once the role question is answered, or at once where the unit has one role (R26); on a resume, by a program from the record's `walkthrough:` block, as `walk-check --record --roles` admitted it. Every reader holds `role` to `roles.json`, whole.
+- **`environment.json`** — `{"environment": "<the answer>"}`, DV:700's shape. Written with the Write tool at Phase 3, the answer a JSON string with its `\`, `"` and control characters escaped, then held by DV:719's answer test's rules for a text (one line, not blank, at most 500 characters); on a resume, by a program from the record. It is asked once.
+
+**`skeleton.json`** (I3) is written by the planner return test alone (Task 2.5), from the held return:
+
+```text
+{"steps": [{"action", "target", "expect"}...],
+ "sources": [{"repo", "path", "lines", "surface"}...],
+ "preconditions": ["<…>"...],
+ "unreached": [{"what", "why", "source": {"repo", "path", "lines"}}...]}
+```
+
+- `steps` and `sources` are index-aligned. `align` reads `steps` alone, whose entries are `walk-new`'s step class exactly.
+- Each `repo` is one of the handoff's `clones[].repo`, each the backlog's `sources[].repo`, whole: with two clones, a path names a file only with its repository.
+- `path` is the repository path the manifest maps the planner's `file` to; `lines` its held range; `surface` a journey surface id, or `null` for a how-to.
+- `preconditions` are the planner's, held to S3-D3's caps. They are the record's preconditions in an interactive capture (S3-D4). In folder mode they are shown and never written: the walkthrough takes the composer's (S3-D5).
+
+**Slots** (m5, S3-D8). The run names each taken capture's slot, never a file. Captures are taken in the order of the step they follow, then of their references in the account:
+- the first capture after step `<n>` is `step-<n>`;
+- the `<k>`-th after the same step, `<k>` from 2, is `step-<n>-<k>`.
+
+Each name is in `UNIT_ID`. `walk-new` refuses a slot given twice (R13), and `captures.json` (Task 2.5) is the one writer of the names.
 
 **The script** is `${CLAUDE_PLUGIN_ROOT}/scripts/backlog-lines.py`. Batch 1 adds (exact interfaces in Tasks 1.3–1.5):
 - `walk-check … [--record [--roles <file>] [--covers <file>]]`;
@@ -374,10 +433,10 @@ Fenced blocks and code spans are the text to write, character for character. The
 - `a MkDocs skeleton, public and internal builds,` → `MkDocs, public and internal builds,`
 - `/docs-brand applies a logo and colours taken from the product's code, contrast-checked.` → `/docs-brand applies the logo and colours in the product's code, contrast-checked.`
 - `into a coverage grid and a prioritised backlog of missing pages;` → `into a coverage grid and a backlog of missing pages;`
-- `/docs-write drafts a unit's page from its evidence, and /docs-verify resolves its claims by a code read or a walk, each committing on a branch behind an Opus review gate.` → `/docs-capture records a how-to's steps from a prepared folder, /docs-write drafts a unit's page from its evidence or capture, and /docs-verify resolves its claims by a code read or a walk, each committing on a branch.`
+- `/docs-write drafts a unit's page from its evidence, and /docs-verify resolves its claims by a code read or a walk, each committing on a branch behind an Opus review gate.` → `/docs-capture records a process's steps from a prepared folder, /docs-write drafts a unit's page from its evidence or capture, and /docs-verify resolves its claims by a code read or a walk, each committing on a branch.`
 - `/document edits prose directly, or keyed to a PRD folder writes product docs from its implementation diffs behind an Opus review gate.` → `/document edits prose directly, or writes docs from a PRD folder's implementation diffs behind an Opus review gate.`
 
-The result is 890 characters. **Batch 3** replaces `records a how-to's steps from a prepared folder,` with `records a how-to's steps in session or from a folder,` (895). Batch 4 changes nothing.
+The result is 891 characters. **Batch 3** replaces `records a process's steps from a prepared folder,` with `records a process's steps in session or from a folder,` (896). Batch 4 changes nothing. "A process" covers a how-to and a tutorial alike (s3).
 
 #### Signatures
 
@@ -427,7 +486,7 @@ This covers `UNKNOWN_FLAG`, `NOT_A_REPOSITORY`, `NO_BACKLOG`, `UNCOMMITTED`, `BA
 
 - `DOCS_CAPTURE_NOT_WRITEABLE: <top> is not writeable, so no unit can be captured there.`
 - `DOCS_CAPTURE_NO_PROFILE: <top>/.dev-workflows/docs-profile.yml <is absent | is unreadable: <reason> | gives no content root inside the repository>, and a capture needs its content roots and its images block — <run /docs-workflows:docs-profile, which writes one | correct its spaces[] content roots>.`
-- **`SELECTOR`, batch 2:** `DOCS_CAPTURE_SELECTOR: name one <unit-id> and a capture directory after it, each once, and --docs-repo at most once with a path after it — a unit id is 1 to 64 letters, digits, '.', '_' or '-', the first a letter or a digit; a capture directory is written out in full, absolute or relative, in ASCII letters, digits and . _ / @ + = , : - alone, so never as ~/… and never holding a space. This release captures from a folder alone; the next docs-workflows release captures in the session too.`
+- **`SELECTOR`, batch 2:** `DOCS_CAPTURE_SELECTOR: name one <unit-id> and a capture directory after it, each once, and --docs-repo at most once with a path after it — a unit id is 1 to 64 letters, digits, '.', '_' or '-', the first a letter or a digit; a capture directory is written out in full, absolute or relative, in ASCII letters, digits and . _ / @ + = , : - alone, so never as ~/… and never holding a space. This release captures from a folder alone; a later docs-workflows release captures in the session too.`
 - **`SELECTOR`, batch 3 onward:** `DOCS_CAPTURE_SELECTOR: name exactly one of <unit-id> or --next, each once — <unit-id> with or without a capture directory after it, --next with none, since a folder is prepared for one unit — and --docs-repo at most once with a path after it; a unit id is 1 to 64 letters, digits, '.', '_' or '-', the first a letter or a digit; a capture directory is written out in full, absolute or relative, in ASCII letters, digits and . _ / @ + = , : - alone, so never as ~/… and never holding a space.`
 - `DOCS_CAPTURE_STATUS: <id> is <its status in TOKEN | a status outside the status class>; this command captures a missing unit only[ — <its page is drafted from its walkthrough by /docs-write <id> | its page is verified by /docs-verify <id>>].` The first bracket is for `captured`, the second for `drafted`.
 - `DOCS_CAPTURE_TYPE: <id> <is a <type> page, and this command captures a how-to or a tutorial alone — draft it with /docs-write <id> | is an engineering page, and a capture records what a user does — draft it with /docs-write <id> | has no role to be captured as — add one to its roles in the backlog | has a type, audience or visibility the coverage model does not admit — correct it in the backlog | is a tutorial whose journey names a surface that is no surfaces[] row — correct its journey>.`
@@ -435,13 +494,13 @@ This covers `UNKNOWN_FLAG`, `NOT_A_REPOSITORY`, `NO_BACKLOG`, `UNCOMMITTED`, `BA
 - **`RECORD`, a record out of its shape or form** (batch 3): `DOCS_CAPTURE_RECORD: .dev-workflows/records/<id>.yml <is outside the shape a record is read in, at line <line> (<reason>) | is outside the form backlog-lines.py writes a record in, at line <line> (<reason>) | names a role that is not one of the unit's roles | records another unit | holds no step | is no regular file of at most 1 MiB | is ignored by git, so no commit could hold it | stands in a .dev-workflows/records that is not a real directory> — a record edited by hand is refused, never copied: remove the record and commit, then run /docs-capture <id> again, which captures afresh.`
 - **`RECORD`, a folder run beside a record here:**
   - batch 3: `DOCS_CAPTURE_RECORD: an interactive capture of <id> is recorded in .dev-workflows/records/<id>.yml, and a folder capture beside it would make two accounts of one process — run /docs-capture <id> with no capture directory, which resumes it; or remove the record and commit, then capture from the folder.`
-  - batch 2: `DOCS_CAPTURE_RECORD: .dev-workflows/records/<id>.yml holds a record of an interactive capture of <id>, which this release cannot resume, and a folder capture beside it would make two accounts of one process — resume it with the next docs-workflows release, or remove the record and commit, then capture from the folder.`
+  - batch 2: `DOCS_CAPTURE_RECORD: .dev-workflows/records/<id>.yml holds a record of an interactive capture of <id>, which this release cannot resume, and a folder capture beside it would make two accounts of one process — resume it with a later docs-workflows release, or remove the record and commit, then capture from the folder.`
 - **`RECORD`, a record on the base this branch lacks** (M5: DW:108-111's three cases):
   - **batch 3:** `DOCS_CAPTURE_RECORD: a record of an interactive capture of <id> stands on <each base, joined by and>, and <where HEAD stands> holds none — <what follows>; a fresh capture here would meet it at one path.` `<where HEAD stands>` and `<what follows>` take three cases:
     - on a branch: `<branch>`, and `merge <the first base> into <branch> and run /docs-capture <id> again, which resumes that capture`;
     - on `<base>`: `your local <base>`, and `pull <base> and run /docs-capture <id> again, which resumes that capture`;
     - on a detached HEAD: `the commit HEAD stands on`, and `switch to <base>, pull it, and run /docs-capture <id> again, which resumes that capture`.
-  - **batch 2:** `DOCS_CAPTURE_RECORD: a record of an interactive capture of <id> stands on <each base, joined by and>, which this release cannot resume, and a folder capture beside it would make two accounts of one process — resume it with the next docs-workflows release, or remove the record there and commit.`
+  - **batch 2:** `DOCS_CAPTURE_RECORD: a record of an interactive capture of <id> stands on <each base, joined by and>, which this release cannot resume, and a folder capture beside it would make two accounts of one process — resume it with a later docs-workflows release, or remove the record there and commit.`
 - **`RECORD`, nothing pairs** (batch 3): `DOCS_CAPTURE_RECORD: no step of .dev-workflows/records/<id>.yml pairs with the skeleton derived from the code now — a second derivation can word a step otherwise on unchanged code, so run /docs-capture <id> again, which derives it once more; or remove the record and commit, then run /docs-capture <id> again, which starts over and discards the answers. Nothing was written.`
 - `DOCS_CAPTURE_BASE_MOVED: <id> was moved on <each base the member names for it, joined by and> after <where HEAD stands> left it, and the backlog there still holds it as missing — <what follows>` This takes DW:108-111's three cases with `capturing it` for `drafting it`, `/docs-capture <id>` for `/docs-write <id>`, and `which is not missing` kept.
 - `DOCS_CAPTURE_FOLDER: the capture directory <the token, as typed> <does not exist, or is not a directory | is a symbolic link | resolves to a path outside the absolute-path class | lies inside the documentation repository <top>, where its screenshots would be untracked changes any git add could take — move it outside the repository | holds more than 1,000 entries — keep one process's screenshots and its capture.md alone in it | holds a <capture.md | notes.md> that is no regular file, is above 1 MiB, or is not UTF-8 | references more than 200 images> — <the fix the alternative names, or: correct it>, and run /docs-capture again; nothing was written.`
@@ -453,18 +512,21 @@ This covers `UNKNOWN_FLAG`, `NOT_A_REPOSITORY`, `NO_BACKLOG`, `UNCOMMITTED`, `BA
 - **`EXPORT`, the first form:** `DOCS_CAPTURE_EXPORT: backlog-lines.py export could not run on clone <k>, <its resolved path>, at <the commit> — <its one stderr line, where it is one line opening backlog-lines: not run ( | it exited <n> with no fixed line>; nothing was written.` Task 2.5's pin reads this line.
 - **`EXPORT`, the second form:** `DOCS_CAPTURE_EXPORT: the search tools did not find <each canary file missed — or, where a search listed another file beside them, only the two canary files> under the export root — a hidden directory or an ignore rule there would hide files from the skeleton planner, so no skeleton was derived and nothing was written.`
 - **`EXPORT`, the third form:** `DOCS_CAPTURE_EXPORT: the skeleton planner's searches did not report <each canary file not reported> under the export root — <its return is BLOCKED and neither list holds a file: a search or a read it made was refused or failed, as its notes say | a hidden directory or an ignore rule there would hide files from it>, so no skeleton was used and nothing was written.`
-- `DOCS_CAPTURE_WALK_WRITE: <.dev-workflows/walkthroughs/<id>.yml | .dev-workflows/records/<id>.yml> <changed outside this run — at <the point> it no longer holds what <Phase 1's read found | this run's last write left there> | changed while <the point> read it | could not be hashed at <the point> | could not be written — <the verb> did not finish (exit <n>) | could not be read — walk-check <did not answer (exit <n>) | found line <line> outside its <shape | form> (<reason>)> | lost answers — walk-append dropped steps <the numbers it printed>, not the superseded <the numbers align printed>>; its state is not this run's — look at it, then commit it or restore it from git.`
-- `DOCS_CAPTURE_BACKLOG_EDIT: backlog-lines.py edit could not finish <the unit's move to captured | the record's edit> — <the one stderr line, whose text is fixed>; the report names the backlog and the copy taken before the edit.`
+- **`WALK_WRITE`, batch 2:** `DOCS_CAPTURE_WALK_WRITE: .dev-workflows/walkthroughs/<id>.yml <changed outside this run — at <the point> it no longer holds what this run's last write left there | changed while <the point> read it | could not be hashed at <the point> | could not be written — walk-new did not finish (exit <n>) | could not be read — walk-check <did not answer (exit <n>) | found line <line> outside its shape (<reason>)>>; its state is not this run's — look at it, then commit it or restore it from git.`
+- **`WALK_WRITE`, batch 3 replaces it** *(batch 3 adds the record's path, Phase 1's read, `form` and the lost-answers alternative)*: `DOCS_CAPTURE_WALK_WRITE: <.dev-workflows/walkthroughs/<id>.yml | .dev-workflows/records/<id>.yml> <changed outside this run — at <the point> it no longer holds what <Phase 1's read found | this run's last write left there> | changed while <the point> read it | could not be hashed at <the point> | could not be written — <the verb> did not finish (exit <n>) | could not be read — walk-check <did not answer (exit <n>) | found line <line> outside its <shape | form> (<reason>)> | lost answers — walk-append dropped steps <the numbers it printed>, not the superseded <the numbers align printed>>; its state is not this run's — look at it, then commit it or restore it from git.`
+- **`BACKLOG_EDIT`, batch 2:** `DOCS_CAPTURE_BACKLOG_EDIT: backlog-lines.py edit could not finish the unit's move to captured — <the one stderr line, whose text is fixed>; the report names the backlog and the copy taken before the edit.`
+- **`BACKLOG_EDIT`, batch 3 replaces it** *(batch 3 adds the record's edit)*: `DOCS_CAPTURE_BACKLOG_EDIT: backlog-lines.py edit could not finish <the unit's move to captured | the record's edit> — <the one stderr line, whose text is fixed>; the report names the backlog and the copy taken before the edit.`
 - **Batch 3 adds:**
   - `DOCS_CAPTURE_NO_SKELETON: <id> has no skeleton to walk — <no code evidence entry of the unit resolves to a clone | no clone was read: <each clone and why> | the skeleton planner's return was unusable: <the first test it failed>> — capture it from a folder instead, /docs-capture <id> <capture-dir>, as the docs-capture page's folder convention describes.`
   - `DOCS_CAPTURE_NO_BASE: <top>'s default branch resolves neither on origin nor as a local main or master, so no unmerged branch's backlog or record can be read — name the unit instead: /docs-capture <unit-id>.`
   - `DOCS_CAPTURE_NO_CANDIDATE: no unit is capturable — <each candidate passed over, with its reason; ids outside UNIT_ID counted>.`
 - **Cancels**, each by the stop route:
   - `Cancelled at the consent — nothing was written.`
-  - `Cancelled at the steps — nothing was written to the walkthrough.`, and in an interactive capture `Cancelled at the steps — nothing was written to the walkthrough; the answers are kept by the record commit.`
+  - `Cancelled at the steps — nothing was written to the walkthrough.`
+  - *(batch 3 adds)* in an interactive capture: `Cancelled at the steps — nothing was written to the walkthrough; the answers are kept by the record commit.`
   - `Cancelled at the image <slot> — nothing was written.`
   - `Cancelled at the fitness question — nothing was written.`
-  - `Cancelled at the record — nothing was written.`
+  - *(batch 3 adds)* `Cancelled at the record — nothing was written.`
 - **`/docs-verify`** (batch 1): `Cancelled at the composed steps — nothing was written.`
 - **`/docs-write`** (batch 2): `Cancelled at the fitness question — nothing was written, and the images stay committed on <the capture's branch | this branch>.`
 - **The report's gates line**, *The gate registry*.
@@ -474,7 +536,7 @@ This covers `UNKNOWN_FLAG`, `NOT_A_REPOSITORY`, `NO_BACKLOG`, `UNCOMMITTED`, `BA
 One function in `backlog-lines.py`, `_norm_key(action: str, target: str | dict) -> bytes`, is the one implementation (S3-D9). It is used by `--answer`'s digest and by every pairing `align` makes:
 1. `action` is one of the five verbs, kept as it stands.
 2. A string `target` becomes `n(target)`. A mapping `target` becomes the mapping of each key but `value`, each value `n(v)`, keys sorted by code point. The keys are ASCII by `walk-new`'s class.
-3. `n(s)` is `" ".join(unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", s).casefold()).split())`. That is: NFKC, case-folded by `str.casefold`, NFKC again, and every run of characters `str.split()` treats as whitespace (Unicode `White_Space`, NBSP among them) made one U+0020, with none at either end.
+3. `n(s)` is `" ".join(unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", s).casefold()).split())`. That is: NFKC, case-folded by `str.casefold`, NFKC again, and every run of characters `str.isspace` takes (a no-break space among them, and U+001C to U+001F) made one U+0020, with none at either end. The expression is the rule; this gloss is not.
 4. **The bytes hashed** are the UTF-8 encoding of `json.dumps([action, t], ensure_ascii=False, sort_keys=True, separators=(",", ":"))`.
 5. **The digest** is `"sha256:" + hashlib.sha256(<those bytes>).hexdigest()`: lowercase hex, 71 characters, in the digest class.
 6. **Pairing.** Two steps pair where their `_norm_key` bytes are equal. A record's digest step pairs with a step whose action equals its action and whose digest equals its `target`.
@@ -482,13 +544,17 @@ One function in `backlog-lines.py`, `_norm_key(action: str, target: str | dict) 
 
 **Test vectors** (`record_digest_vectors` holds each; each was checked with `printf '%s' '<bytes>' | sha256sum` at plan time):
 
-| action | target, as JSON | bytes hashed | digest |
-|---|---|---|---|
-| `click` | `{"value": "x", "label": "  Add   ITEM "}` | `["click",{"label":"add item"}]` | `sha256:ab5008a6aff32ec7f0bc5d5ad148fe6be30d12e133e2d2901f111e4e091a0966` |
-| `navigate` | `"/Orders/New"` | `["navigate","/orders/new"]` | `sha256:9c58b25488d2d62f6e1f00e17c567922971fdcd17f595a18ff280ac00dc85164` |
-| `type` | `{"label": "Straße", "value": "Main St"}` | `["type",{"label":"strasse"}]` | `sha256:865bbf925944f61dfdec8cb73da035d5ccba5f6384c7699bbfd2fb1c90552e33` |
-| `click` | `{"label": "ﬁle"}` | `["click",{"label":"file"}]` | `sha256:dc24458f99e8ea24ab7ed2bb8b526e2281bec702693c1887ba0cfc71388d79f3` |
-| `navigate` | `"/admin/orders"` | `["navigate","/admin/orders"]` | `sha256:84e4ae5afe9566c4b1d430d1602099807d9d88a746b36f435103de28e64bfb10` |
+| # | action | target, as JSON (escapes as JSON reads them) | bytes hashed, as UTF-8 | digest |
+|---|---|---|---|---|
+| 1 | `click` | `{"value": "x", "label": "  Add   ITEM "}` | `["click",{"label":"add item"}]` | `sha256:ab5008a6aff32ec7f0bc5d5ad148fe6be30d12e133e2d2901f111e4e091a0966` |
+| 2 | `navigate` | `"/Orders/New"` | `["navigate","/orders/new"]` | `sha256:9c58b25488d2d62f6e1f00e17c567922971fdcd17f595a18ff280ac00dc85164` |
+| 3 | `type` | `{"label": "Straße", "value": "Main St"}` | `["type",{"label":"strasse"}]` | `sha256:865bbf925944f61dfdec8cb73da035d5ccba5f6384c7699bbfd2fb1c90552e33` |
+| 4 | `click` | `{"label": "ﬁle"}` | `["click",{"label":"file"}]` | `sha256:dc24458f99e8ea24ab7ed2bb8b526e2281bec702693c1887ba0cfc71388d79f3` |
+| 5 | `navigate` | `"/admin/orders"` | `["navigate","/admin/orders"]` | `sha256:84e4ae5afe9566c4b1d430d1602099807d9d88a746b36f435103de28e64bfb10` |
+| 6 | `select` | `{"role": "Combo Box", "label": "Größe  Ändern", "value": "L"}` | `["select",{"label":"grösse ändern","role":"combo box"}]` | `sha256:2e4fff3a3841e8fddd644cb24bfa9b850765ebc24f98f27f0b6ffa9fdbff9d03` |
+| 7 | `click` | `{"label": "ǰ"}` | `["click",{"label":"ǰ"}]`, the label U+01F0 | `sha256:43c37b45de0056a8f84bb8a8fe1694c1272b1f7ddd649ae1f7e9a9948ae58efb` |
+
+Vectors 6 and 7 come from plan review 1 (m3) and were recomputed here. Vector 6 pins `ensure_ascii=False`, the UTF-8 encoding, the key sort, two keys, and a no-break space. Vector 7 pins the second NFKC pass, without which the label is `j` and U+030C. The five ASCII vectors alone pass an implementation that gets any of those wrong.
 
 R7 weighs a version tag in the prefix, and the residual of a digest.
 
@@ -582,8 +648,10 @@ python3 -I -c 'if 1:
 #### BR §1's new parameter (Task 1.2)
 
 ```text
-- *the reader* — the agent the run hands an export to read (§13): `claim-reader` for `/docs-workflows:docs-verify`, `skeleton-planner` for `/docs-workflows:docs-capture`; `/docs-workflows:docs-write` exports nothing and names none.
+- *the reader* — the agent the run hands an export to read (§13); a command that exports nothing names none.
 ```
+
+It is in §1's own form and names no command, so batch 1 names no later one (m1), and each command names its reader in its own body (S3-D16 condition 3).
 
 #### BF §3's rows (Task 2.1)
 
@@ -595,7 +663,14 @@ These are inserted after the `missing → drafted` row:
 | `captured` | `published` | `--refresh` finds a page carrying this unit id **and carrying no marked claim** | **`/docs-audit --refresh`** |
 ```
 
-#### EC's sentences (Tasks 1.4, 2.6, 2.7)
+#### PS:136 and FG:110 (Task 2.7)
+
+- **PS:136**, where an internal unit's image is placed: ``where `/docs-verify` places an internal unit's at `<content root>/internal/assets/<unit-id>/` `` → ``where `/docs-verify` and `/docs-capture` place an internal unit's at `<content root>/internal/assets/<unit-id>/` ``.
+- **FG:110**, who reads `unit:`: `**It has three readers and one automated writer.**` → `**It has four readers and one automated writer.**`; and after ``and never writes it. On a page written any other way`` the new sentence goes first: ``and never writes it. `/docs-capture` reads it to refuse a unit a page already carries, and never writes it. On a page written any other way``.
+
+#### EC's sentences (Tasks 2.6, 2.7)
+
+- **EC:97** (moved from Task 1.4 to Task 2.7, m1): ``which the verification pass fills with the image it produced`` → ``which the image a person took fills — placed by `/docs-verify`'s walk, or by `/docs-capture` before the page is drafted``.
 
 - **EC:147's last sentence**, `` `/docs-capture`, once it ships, writes no stamp and keeps its results out of any walkthrough whose stamp would count them, so they never count. ``, becomes `` `/docs-capture` writes no stamp, and keeps its answers in its record, which no walk reads: the walkthrough it writes holds no result, so a capture's results never count. `` (Task 2.7).
 - **EC:63**: in `A page a backlog run drafts from the product's code and specifications has had no claim resolved by its audience's method`, the words `from the product's code and specifications` become `from the product's code and specifications, or from a capture of a person's walk and that code,` (Task 2.6). The marker's own words are unchanged (Q3).
@@ -665,7 +740,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, after the last `workflows
   - **From DV:771:** the `ref` test, `state`, the tracked test, the five-other-extensions test and `check-ignore`, each with what it finds. DV keeps "each failure leaving the slot unfilled, with nothing more asked".
   - **From DV:893:** the placement path rule and the `state`–tracked–copy–`place` sequence with each exit's meaning. DV keeps "is a unit-level end, the report naming the path"; `/docs-capture` names its own (S3-D11 ends 1, 2).
   - DV:207's sentence on `state` printing `file` immediately before §6.4 moves whole.
-- **R5 — `align`'s sides** (M3). The left list is the record, or the walkthrough to be written. The right list is always the skeleton, so that the tie-break, which favours the earliest right-hand step, asks more and never less. `--left <file>` lists that hold a `record_step` entry take `--id <id>`, the record they resolve in. The design's `--left-record <id>` is kept as written, and `--id` is added because a `record_step` entry needs a record the design's form leaves unnamed.
+- **R5 — `align`'s sides** (M3). The left list is the record, or the walkthrough to be written. The right list is always the skeleton, so that the tie-break, which favours the earliest right-hand step, asks more and never less. `--left <file>` lists that hold a `record_step` entry take `--id <id>`, the record they resolve in. The design's `--left-record <id>` is kept as written, and `--id` is added because a `record_step` entry needs a record the design's form leaves unnamed. **One effect the reconciliation states:** a `not done` step is not in the walkthrough to be written, so its skeleton step also shows as unmatched; the reconciliation names that step beside the `not done` list, rather than as a step the capture missed.
 - **R6 — `align`'s one answer** (M3). The pairing has the longest common subsequence's length. Its pairs are chosen backwards from the last: at each place, of the pairs that can stand there in a longest pairing, the one with the earliest right-hand index, then the latest left-hand index. This makes both of S3-D4's tie-break rules decide every place, not only the last, and gives the self-test one answer.
 
   **Output:** `{"pairs": [[<l>, <r>]...], "expect_differs": [[<l>, <r>]...], "digest_pairs": [[<l>, <r>]...], "left_unpaired": [<l>...], "right_unpaired": [<r>...], "last_pair": [<l>, <r>] | null, "left": <count>, "right": <count>}`. The indices are 1-based. A record's are its step numbers, which run 1 to *k* by its form.
@@ -675,7 +750,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, after the last `workflows
 - **R8 — the record's form, its reasons, and its line ending.** `walk-check --record` holds the form after the shape. The form reasons are:
   - `rewrite`: a line whose values `walk-new`, `walk-append` or `walk-record` would write otherwise — another indent, quoting or spacing, a trailing comment, a raw bidirectional control;
   - `line`: a line the form has no place for — a comment, a blank line, or a key the record does not take;
-  - `class`: a value outside its writing verb's class;
+  - `class`: a value outside its writing verb's class, **or a `target` in the digest class on a step that is not `blocked`** (m14: a digest-shaped target is the digest form's alone);
   - `result`: a step with no result, or a result in block form;
   - `digest`: a `blocked` step not in the digest form, or the digest form on another outcome;
   - `number`: step numbers not 1 to *k*.
@@ -686,6 +761,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, after the last `workflows
   - `walk-new --record`'s `--from` holds `unit`, `role`, `environment`, `preconditions` and `steps`, as `walk-new`'s does.
   - `--after <n>` is `walk-append --record`'s alone.
   - `--answer`, `--roles`, `--covers` and `--after` without `--record` are exit 2, usage.
+  - Under `--record`, a `--from` step whose string `target` is in the digest class is outside the step class: exit 2, the `--from` file outside its class, nothing written (m14). Only `--answer`'s `blocked` writes a digest.
   - **Outputs:** `walk-new --record` prints `{"created": true, "steps": [1]}`. `walk-append --record` prints `{"appended": [<n>]}`, and with `--after` `{"appended": [<n>], "dropped": [<n>...]}` (M2).
 - **R10 — a refusal word of its own for `record_step`, `record-step`** (M1). It covers a `record_step` naming no recorded step, or one whose outcome is not `confirmed`. `record-form` keeps the design's meaning: a record out of form or shape, or of another unit. `record-absent` is unchanged.
 - **R11 — `moved --records`' set and shape** (M5).
@@ -710,14 +786,15 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, after the last `workflows
   - *Cancel* prints its line and takes the stop route with nothing written, the unit `drafted` and the walkthrough untouched.
   - Under `--prepare`, *The prepare* step 1 runs it with the prepare's label.
   - DV:597's "**The steps are shown, not offered**" paragraph, the walk's and the prepare's consent clauses, DV:20's run-order sentence and the `/docs-verify` page are rewritten to the question. The phrase's count is taken before and after; the after-count is 0 outside CHANGELOG history.
-- **R17 — batch 2 refuses the interactive mode and any record**, and names no later behaviour but "the next docs-workflows release".
+- **R17 — batch 2 refuses the interactive mode and any record**, and names no later behaviour but "a later docs-workflows release" (s2: true whatever patch lands between).
   - A run with no capture directory is `DOCS_CAPTURE_SELECTOR`, batch 2's form.
   - Test 7 refuses a record here, and a record on the base this branch lacks, each by its batch-2 `RECORD` form.
   - An unmerged ref's record that is `ahead` is named in the consent with nothing recommended.
   - Batch 3 replaces the three lines. Its sweep counts batch 2's forms gone (0).
 - **R18 — the grammar of a `capture.md`**, the folder program's (*What is left to the builder*). The account's copy is read with each CR before `\n` and a leading byte-order mark set aside.
   - **An item opens** at a line matching `^ {0,3}[0-9]{1,9}[.)][ \t]+\S`. **Items are taken in file order**: a written number that disagrees with its place, including the `1.` a Markdown writer repeats, is reported and never re-orders.
-  - **An item runs** to the line before the next opener at indent 0–3, or the line before the first non-blank line at column 0 that is no opener. Blank lines, indented lines and nested lists inside it are its lines.
+  - **An item runs** to the line before the next opener at indent 0–3, or the line before the first non-blank line at column 0 that is no opener and is no **lazy continuation**. Blank lines, indented lines and nested lists inside it are its lines.
+  - **A lazy continuation** (m4) is a non-blank column-0 line that directly follows a non-blank line of the item, with no blank line between, and is neither an opener, an ATX heading (`#`), nor a thematic break (`---`, `***`, `___`). It is the item's line, as Markdown reads it. So `1. Click Add` followed on the next line by an unindented `![shot](01.png)` takes the image into item 1. The page's folder convention shows this form beside the indented one.
   - **Lines before the first item are the preamble**, which the composer reads for `preconditions`. Lines after an item ends that open no item are **outside**: shown and reported as account lines no step expresses.
   - **An image reference** is `!\[([^\]\n]*)\]\(([^)\s]+)(?:[ \t]+"[^"\n]*")?\)` on any line of an item. Its name is taken where it equals a listed name, whole, and ends in an image extension. A name holding `/`, `..`, `?`, `#` or `:` is refused and counted, save a `https://` URL under `object-store` and `cdn`. Any other name is counted as unlisted. An image referenced in the preamble or outside an item is not taken.
 - **R19 — an image `take` refuses** (`ext`, `not-file`, `size`) **is not taken.** The consent names it with why and recommends nothing (S3-D17).
@@ -771,12 +848,12 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, after the last `workflows
 - **R28 — the record commit's nothing-to-record test**: `git -C '<top>' status --porcelain -z -- ':(literal).dev-workflows/records/<id>.yml' ':(literal).dev-workflows/docs-backlog.yml'` printing nothing.
 - **R29 — escalation-rules :448's branch-creating list gains `/docs-capture`.** The design's *Files touched* omits it, and the sweep by subject (which commands cut a docs branch) finds it: `/docs-capture` cuts through FH §6.2 with the `docs/` fallback. Its generated `branch-prefix` part is regenerated.
 - **R30 — the reconciliation's journey line.** A journey surface whose skeleton steps' indices are all in `align`'s `right_unpaired` is one "the capture did not pass". The surface tags are read from `skeleton.json`, where the planner test held each to the unit's journey.
-- **R31 — the scratch test is copied into the command.** `/docs-capture` copies DV:38-53's program for its templates. S3-D16 moves no scratch test into BR, so this is a second copy of one program, which the batch 2 close compares byte for byte. A later move of it into BR is a to-fix entry, SCRATCH-TEST-COPY, which Task 2.10 adds.
-- **R32 — the `notes` form's account where no `notes.md` stands.** S3-D4 makes `notes.md` optional, but a composer return must quote its account (S3-D5) and hold a step (BL:186). So, with no `notes.md`, the folder program writes the account's copy itself:
+- **R31 — the scratch test moves into BR §3** (plan review 1, I2; reversed from revision 1's copy). DV:38-53, the definition and its program, moves into BR §3, beside the class test and the containment test, under Task 1.2's diff and S3-D16's four conditions. The program takes four arguments and holds no command's literal, so condition 1 needs no allowance beyond R3's. **What stays in DV:** `DOCS_VERIFY_SCRATCH`'s line and DV:238's *Scratch paths* paragraph, its consequences, as R1 and R4 leave other consequences. `/docs-capture` cites BR §3 for the test and names its own stop, `DOCS_CAPTURE_SCRATCH`. **The cost:** about 1.3 KB more in BR, which `/docs-write` reads whole and does not use; one more moved site in batch 1; and **a fourth moved block where S3-D16 counts three**, which batch 1's pull request names (Task 1.9). S3-D4 already says `/docs-capture` needs the test, so the design's count was short.
+- **R32 — the `notes` form's account where no `notes.md` stands — pending the maintainer's nod before batch 4.** The coordinator asks the maintainer and rules before Task 4.1 starts; until then batch 4 does not begin. S3-D4 makes `notes.md` optional, but a composer return must quote its account (S3-D5) and hold a step (BL:186). So, with no `notes.md`, the folder program writes the account's copy itself:
   - one line per numbered image, in number order;
   - each line the image's `<name>` part, the words between `<nn>-` and the extension, with `-` and `_` read as spaces.
 
-  These are the person's own words for each screenshot. With a `notes.md`, the copy is `notes.md`'s, and the names are handed over in `images` alone. A folder whose names say too little to quote ends by the composer's unusable return, its report listing each line and why.
+  These are the person's own words for each screenshot. With a `notes.md`, the copy is `notes.md`'s, and the names are handed over in `images` alone. A folder whose names say too little to quote ends by the composer's unusable return, its report listing each line and why. **The cost**, which the maintainer weighs: file names become the source of walkthrough labels, lowercased and with their separators changed, and those may not be the labels on the screen. The steps question, with nothing recommended, is the guard, and the command page states the rule (Task 4.2).
 
 ## Review Focus
 
@@ -784,7 +861,7 @@ These are the inputs a reasonable person will meet that no gate exercises, most 
 
 | # | Input | Expected | Test |
 |---|---|---|---|
-| RF1 | A `capture.md` written as people write Markdown: items all numbered `1.`, `1)` markers, an image on its own indented line under an item, a title in the reference (`![a](b.png "t")`), a nested bullet, a heading before the list, CRLF endings | Every item is read in file order with its images; a renumbering is reported, never re-ordered; a line no item holds is shown and reported; never a step dropped in silence | 2.4 the folder program's cases; T-C21, T-C22, T-C23 |
+| RF1 | A `capture.md` written as people write Markdown: items all numbered `1.`, `1)` markers, an image on its own line under an item, indented or not, a title in the reference (`![a](b.png "t")`), a nested bullet, a heading before the list, CRLF endings | Every item is read in file order with its images; a renumbering is reported, never re-ordered; a line no item holds is shown and reported; never a step dropped in silence | 2.4 the folder program's cases; T-C7, T-C21, T-C22, T-C23 |
 | RF2 | Screenshots as the desktop names them: `Screenshot 2026-11-28 at 10.03.11.png`, `Screenshot (3).png`, `IMG_0042.HEIC`, `Shot.PNG` | Names with a space or a parenthesis are counted, never printed, and the consent says to rename them; `.HEIC` is no image and is reported; `.PNG` is taken, its placement named `.png`; nothing is recommended where a referenced image is not taken | 2.4 T-C25, T-C26; the page's folder convention |
 | RF3 | An interactive session that ends without *Stop* — a closed terminal or a crash — mid-walk | Each answer is already in the record, uncommitted; the next run's §6.2 names it, *Proceed anyway* keeps it, and the resume names its source *uncommitted in your working tree* | 3.2 T-C47; 3.3 T-C49 |
 | RF4 | A resume on another machine, or after the planner words the skeleton otherwise: the record checked out with CRLF under `core.autocrlf`, or two recorded steps reworded | The record is in form and resumes; reworded steps are superseded and asked again, never skipped, with nothing recommended; where nothing pairs, a stop gives both ways out | 1.3 `record_crlf_in_form`; 1.5 `align_wizard`; 3.3 T-C55, T-C56, T-C62 |
@@ -797,19 +874,19 @@ These are the inputs a reasonable person will meet that no gate exercises, most 
 | S3-D1 command, modes, phases, ending early, shared by citation | 2.4 (signature, Phases 0–4, *Ending early*), 2.5 (Phases 5–14), 3.2 (interactive), 3.4 (`--next`) |
 | S3-D2 selection, tests 1–9, the base read and `--records` | 2.4 (tests 1–9, folder half of test 7), 3.3 (test 7's resume), 3.4 (`--next`) |
 | S3-D3 the skeleton, its outcomes, `skeleton-planner` | 1.2 (BR §13), 2.2 (the agent), 2.5 (Phase 5, the export pin) |
-| S3-D4 the capture: role, environment, record, resume, folder | 2.4 (folder program, image copies, role and environment), 3.2 (the record walk), 3.3 (the resume), 4.2 (fallback form) |
+| S3-D4 the capture: role, environment, record, resume, folder | 2.4 (folder program, image copies, role and environment, `roles.json`, `role.json`, `environment.json`), 2.5 (`skeleton.json`), 3.2 (the record walk, the step-file program), 3.3 (the resume), 4.2 (fallback form) |
 | S3-D5 the composer's `capture` mode | 2.3 (`list`), 3.1 (`record`), 4.1 (`notes`); 1.3 (`--covers`) |
 | S3-D6 the reconciliation | 1.5 (`align`), 2.5 (Phase 7), 3.3 (resume items) |
 | S3-D7 the steps question, the gate | 2.5; 4.2 (fallback array); *The gate registry* |
 | S3-D8 images | 1.2 (BR §11), 1.4 (`IMAGE_PATH`, `captures`), 2.4 (content root, `NO_IMAGE_POLICY`), 2.5 (URLs, fitness, placement) |
 | S3-D9 the walkthrough, the record, BL's verbs | 1.3, 1.4, 1.5; 2.5 (the write); 3.2, 3.3 (record writes) |
 | S3-D10 `captured`, Q6's arms | 2.1 |
-| S3-D11 commits, ends, §6.4, §6.5, §6.6 | 2.5 (ends), 2.7 (FH `capture`), 3.2 (FH `record`, the record commit) |
+| S3-D11 commits, ends, §6.4, §6.5, §6.6 | 2.5 (ends; FH §6's opening, §6.3's `capture`, §6.4's paths, FH:183, §6.6), 3.2 (FH `record`, the record commit) |
 | S3-D12 `/docs-write` takes `captured`, Q4 | 2.6 |
 | S3-D13 `/docs-verify` on a captured page; the filled slot | 1.6; 2.11 (T-V1) |
 | S3-D14 untrusted input | 2.4 (token, folder names), 2.5, 3.2 |
 | S3-D15 never automated | 2.4 and 2.5 (consent, report), 2.9 (the page) |
-| S3-D16 the BR move and its four conditions | 1.2 |
+| S3-D16 the BR move and its four conditions | 1.2, four blocks: S3-D16's three and the scratch test (R31) |
 | S3-D17 stop codes, consent, report | *Exact copy*; 2.4, 2.5, 3.2–3.4 |
 | S3-D18 model routing | 2.4 (Phase 0's block), 2.8 (MR:575) |
 | S3-D19 no regression, versions, coupling | each close task; 2.10 (bullet) |
@@ -818,6 +895,7 @@ These are the inputs a reasonable person will meet that no gate exercises, most 
 | *Files touched*, the budgets | 1.1, 2.7, 2.8, 2.9 |
 | *Risks* | the CHANGELOGs (1.8, 2.10, 3.6, 4.4) and the page's *Limits* (2.9, 3.5) |
 | TF updates | 1.8 (COMPOSED-STEPS-CONSENT), 2.10 (DW-EDIT-FROM, CAPTURE-STALE, the re-owners), 3.6 (CAPTURE-IN-FLIGHT) |
+| Plan review 1 | the revision 2 table at the top |
 | M1 | 1.4 (`record-step`), R10 |
 | M2 | 1.3 (`--after` prints `dropped`), 3.3 (held to the superseded) |
 | M3 | 1.5, R5, R6 |
@@ -871,11 +949,12 @@ No command but `/docs-verify`'s two changes uses them yet.
   - Read the map file with the Read tool to confirm it loads with a `plugins/docs-workflows/` file.
 - [ ] **Step 4: Gates. Step 5: Commit:** `chore(doc-d-g1): the docs backlog's workflow map moves to its own rules file`.
 
-### Task 1.2: BR §11–§13, extracted from `/docs-verify` [security-sensitive]
+### Task 1.2: BR §3's scratch test and §11–§13, extracted from `/docs-verify` [security-sensitive]
 
 **Files:**
 - Modify `plugins/docs-workflows/references/docs-iteration/backlog-run.md`:
-  - §1 gains *the reader* (*Exact copy*), and its stop sentence (BR:11) names `<RUN>_EXPORT` and `<RUN>_WALK_WRITE` among the stops whose lines are the command's;
+  - §1 gains *the reader* (*Exact copy*), and its stop sentence (BR:11) names `<RUN>_EXPORT`, `<RUN>_WALK_WRITE` and `<RUN>_SCRATCH` among the stops whose lines are the command's;
+  - **§3 gains the scratch test**, DV:38-53, the definition and its program, after the containment test (R31, I2);
   - new **§11 *Images***: DV:58-61, DV:63-100, DV:102-205, the tests of DV:771 and DV:893, and DV:207's `state` sentence (R4);
   - new **§12 *The held file***: DV:56's blob program and DV:215-217 (R2);
   - new **§13 *The export and its canary***: DV:459-487 and DV:506's canary test (R1).
@@ -884,11 +963,12 @@ No command but `/docs-verify`'s two changes uses them yet.
 - Modify `plugins/docs-workflows/commands/docs-verify.md`:
   - each moved site becomes a citation of its section;
   - DV names its parameters once, by DV:14's paragraph, *the reader* `claim-reader` among them;
-  - DV keeps every `DOCS_VERIFY_*` line, its routes into `WALK_WRITE` (DV:220-236), DV:218, DV:472, and each consequence R1 and R4 leave it.
-- Modify `.claude/rules/docs-workflows-backlog.md` invariant 1: `backlog-run.md` also holds the image classes and program, the held file's brackets, and the export and its canary, which `/docs-verify` cites.
+  - DV keeps every `DOCS_VERIFY_*` line, its routes into `WALK_WRITE` (DV:220-236), DV:218, DV:472, DV:238's *Scratch paths* paragraph with `DOCS_VERIFY_SCRATCH`'s line, and each consequence R1, R4 and R31 leave it;
+  - DV:34's *Classes and tests* sentence names the scratch test among BR §3's.
+- Modify `.claude/rules/docs-workflows-backlog.md` invariant 1: `backlog-run.md` also holds the scratch test, the image classes and program, the held file's brackets, and the export and its canary, which `/docs-verify` cites.
 - Modify `plugins/docs-workflows/docs/reference/references.md`'s `backlog-run.md` entry.
 
-**Interfaces:** produces BR §11–§13, which Task 2.5 cites with `/docs-capture`'s parameters, and which DV cites with its own. Every program takes its values as single-quoted arguments, and `<plugin root>` (sub-project 2's R2).
+**Interfaces:** produces BR §3's scratch test and §11–§13, which Tasks 2.4 and 2.5 cite with `/docs-capture`'s parameters, and which DV cites with its own. Every program takes its values as single-quoted arguments, and `<plugin root>` (sub-project 2's R2).
 
 - [ ] **Step 1: Before counts.**
   - `LC_ALL=C.UTF-8 wc -c` of BR (23,693) and `wc -m` of DV (251,460);
@@ -897,17 +977,17 @@ No command but `/docs-verify`'s two changes uses them yet.
   - each program's first line, saved;
   - Task 2.3 of sub-project 2's recipes over `plugins/*/commands/*.md` (impl-maintenance 31, emit-cost 31, model-routing 32, `prep.read_only` 11, scan-refresh 8), and whether `docs-verify.md` is among each;
   - `selftest: 152 passed`.
-- [ ] **Step 2: Write §11–§13 by moving text, never rewording a rule**, within R3's allowed differences. `command grep -nE 'Phase [0-9]|step [0-9]' plugins/docs-workflows/references/docs-iteration/backlog-run.md` prints no line in §11–§13 but a cross-reference re-pointed per R3. Then BR's size, and the cost said in the task report: about 48 KB, read whole by `/docs-write` on every run (S3-D16 condition 4).
+- [ ] **Step 2: Write the scratch test into §3, and §11–§13, by moving text, never rewording a rule**, within R3's allowed differences. `command grep -nE 'Phase [0-9]|step [0-9]' plugins/docs-workflows/references/docs-iteration/backlog-run.md` prints no line in the moved text but a cross-reference re-pointed per R3. Then BR's size, and the cost said in the task report: about 49 KB, read whole by `/docs-write` on every run, which uses none of the scratch test, §12 or §13 (S3-D16 condition 4).
 - [ ] **Step 3: DV's sites as citations**, in DV's order. DV keeps its run order and every phase heading.
 - [ ] **Step 4: The extraction trace**, the proof that `/docs-verify` is unchanged (S3-D16 conditions 1–3):
-  1. **Programs, byte for byte.** For each program moved (the walk's class test, the image program, the read call, the write call, `walk-new`'s form, the blob program, the export call, the canary token program), `diff` DV's removed text (`git show HEAD:…`) against BR's, rendered with DV's parameters. The only differences are R3's: list each.
+  1. **Programs, byte for byte.** For each program moved (the scratch test, the walk's class test, the image program, the read call, the write call, `walk-new`'s form, the blob program, the export call, the canary token program), `diff` DV's removed text (`git show HEAD:…`) against BR's, rendered with DV's parameters. The only differences are R3's: list each.
   2. **Stop lines stay.** The Step 1 set of `DOCS_VERIFY_*` codes equals DV's set now, and `command grep -c 'DOCS_VERIFY_' plugins/docs-workflows/references/docs-iteration/backlog-run.md` prints 0. `case_export_blob_line_pinned` passes unchanged.
   3. **The reader is a parameter.** BR names `claim-reader` 0 times outside §1's list.
   4. **Sub-project 2's fixtures re-run** against the new text, each quoting its deciding lines now (`backlog-run.md:<n>`, `docs-verify.md:<n>`) and reaching the same outcome and stop: T-U1, T-U10, T-U11, T-U17, T-E1, T-CAP, T-CANARY, T-P1. Name these traces T-X1…T-X8.
   5. **The loader.** No `workflows-core:` citation is lost (`check-citations`, check 16), and `check-questions` still reports 39.
-  6. **Consequences stay.** For §11, §12 and §13, give a two-column table: what DV does with the section's result (quoting `docs-verify.md:<n>`) beside what `/docs-capture` will do (quoting R1, R4 and S3-D3, S3-D11).
+  6. **Consequences stay.** For the scratch test, §11, §12 and §13, give a two-column table: what DV does with the section's result (quoting `docs-verify.md:<n>`) beside what `/docs-capture` will do (quoting R1, R4 and S3-D3, S3-D11).
 - [ ] **Step 5: After counts.** The recipes print the same counts, with `docs-verify.md` still in each list. Record the sizes of DV, BR and BKR.
-- [ ] **Step 6: Gates.** `selftest: 152 passed`: the slot, marker and visibility pins read DV's programs, which stay. **Step 7: Commit:** `refactor(doc-d-g1): the image program, the held file and the export move to backlog-run.md §11–§13; /docs-verify unchanged`.
+- [ ] **Step 6: Gates.** `selftest: 152 passed`: the slot, marker and visibility pins read DV's programs, which stay. **Step 7: Commit:** `refactor(doc-d-g1): the scratch test, the image program, the held file and the export move to backlog-run.md; /docs-verify unchanged`.
 
 ### Task 1.3: `backlog-lines.py` — the record [security-sensitive]
 
@@ -928,7 +1008,7 @@ No command but `/docs-verify`'s two changes uses them yet.
   - that no walk reads one;
 
   and the record example (*Exact copy*). BKR:28: EC §4, BL and its selftest change in one commit.
-- Modify BKR invariant 1: the record is a third file the script alone reads and writes, in `walk-new`'s form, and its flags are tested by the same `--selftest`; no command passes them in this release.
+- Modify BKR invariant 1: the record is a third file the script alone reads and writes, in `walk-new`'s form, and its flags are tested by the same `--selftest`; no command passes them in this release. Task 2.7 narrows that note and Task 3.2 retires it.
 
 **Interfaces** (Tasks 3.2 and 3.3 call these exactly):
 - **`walk-check --repo <top> --id <id> --record [--roles <file>] [--covers <file>]`**:
@@ -950,8 +1030,8 @@ No command but `/docs-verify`'s two changes uses them yet.
   - `record_not_done_digest`: a step `{"action": "click", "target": {"label": "  Add   ITEM ", "value": "x"}, "expect": {"kind": "visible", "label": "Item"}}` with `{"outcome": "blocked", "note": "not mine"}`.
     - The step's lines are `action: click`, `target: "sha256:ab5008a6aff32ec7f0bc5d5ad148fe6be30d12e133e2d2901f111e4e091a0966"`, no `expect:`, and `result: { outcome: blocked, note: "not mine" }`.
     - `ITEM` and `Item` occur nowhere in the file's bytes.
-  - `record_digest_vectors`: the five vectors (*Exact copy*), both the bytes and the digest.
-  - `record_answer_rules`: under `--record`, each of these is exit 2 with nothing written: no `--answer`; `--from` holding two steps; an answer `{"outcome": "differs"}`.
+  - `record_digest_vectors`: the seven vectors (*Exact copy*), both the bytes and the digest.
+  - `record_answer_rules`: under `--record`, each of these is exit 2 with nothing written: no `--answer`; `--from` holding two steps; an answer `{"outcome": "differs"}`; a `confirmed` step whose string `target` is `sha256:` and 64 hexadecimal digits (m14).
   - `record_shape_refuses_captures_stamp`: a record holding `captures:`, then `stamp:` → `shape out`, `top-key` each.
   - `record_form_reasons`: one hand-edited record per reason. `walk-check --record` prints `form out` with the line and reason, and `walk-append --record` on it is exit 3 `record-form`, the file untouched:
     - keys at six spaces → `rewrite`;
@@ -961,7 +1041,8 @@ No command but `/docs-verify`'s two changes uses them yet.
     - a step with no result → `result`;
     - a `blocked` step holding `expect` → `digest`;
     - step numbers 1, 3 → `number`;
-    - a 501-character target → `class`.
+    - a 501-character target → `class`;
+    - a `confirmed` step, `expect` and all, whose `target` is in the digest class → `class` (m14).
   - `record_roles`: roles file `["customer", "admin"]` → `role_in_roles true`. A record role `Customer` → `false`. Roles file `"customer"` → exit 2.
   - `record_covers`: the record example (step 2 `differs`, step 3 a digest).
     - A file whose one step's values are `Line item details` and `visible`, its entry naming step 2's `result:` line → `covers {state: ok, entries: [], differs_without_entry: []}`.
@@ -973,6 +1054,8 @@ No command but `/docs-verify`'s two changes uses them yet.
     - `--after 9` → exit 3 `step-absent`, the file untouched.
   - `record_crlf_in_form`: the example converted to CRLF throughout → `form written`, and `walk-append --record` writes CRLF lines. One line LF in a CRLF file → `form out`, `rewrite`.
   - `record_symlink_refused`: `records` a link, then the record a link → exit 2 each, nothing read.
+  - `record_new_exists` (m16): `walk-new --record` where a record stands → exit 3 `exists`, the record's bytes unchanged.
+  - `record_append_absent` (m16): `walk-append --record` where no record stands → exit 2, the walkthrough file's line naming the record (`WHY_WALK_FILE`'s record form), nothing made.
   - `record_bad_args`: each of these is exit 2 with nothing read: `--answer`, `--roles`, `--covers` or `--after` without `--record`; `--after 0`; `--record` given twice.
   - `record_ec_example_in_shape`: EC §4's record example → `shape ok`, `form written`, `outcomes {confirmed: [1], differs: [2], blocked: [3]}`.
   - `record_form_paragraph_pinned`: EC §4's *The record* paragraph names exactly `FORM_REASONS`.
@@ -980,7 +1063,7 @@ No command but `/docs-verify`'s two changes uses them yet.
 
   Run: FAIL naming `record_new_written`.
 - [ ] **Step 2: Implement** on the walk verbs' existing readers and writers (`_steps_spec`, `_step_lines`, `_dq`, `_walk_write`, `_create_walk`). `REASONS`, `WALK_REASONS` and the backlog verbs stay as they are, and every earlier case still passes.
-- [ ] **Step 3: Run.** `selftest: 168 passed`.
+- [ ] **Step 3: Run.** `selftest: 170 passed`.
 - [ ] **Step 4: EC §4's paragraph and example; the docstring; BKR's sentence.** Measure BKR.
 - [ ] **Step 5: Gates. Step 6: Commit:** `feat(doc-d-g1): backlog-lines.py writes and reads a record — --record, --answer, --after, --roles, --covers`.
 
@@ -997,8 +1080,9 @@ No command but `/docs-verify`'s two changes uses them yet.
 - Modify `references/docs-audit/evidence-contract.md` §4:
   - EC:114's capture keys: `slot`, `after_step`, `shows` and `image`;
   - `image`'s class: `IMAGE_PATH` or a URL by shape;
-  - the captured example (*Exact copy*);
-  - EC:97's sentence becomes "a placeholder the writer leaves in the page, which the image a person took fills — placed by the verification pass, or by a capture before the page is drafted" (the who-fills subject).
+  - the captured example (*Exact copy*).
+
+  EC:97's who-fills sentence is not edited here: it would name a command batch 1 does not ship (m1). Task 2.7 makes it.
 
 **Interfaces** (Tasks 2.5 and 3.3 call these exactly):
 - **`walk-new --from` JSON:**
@@ -1028,7 +1112,7 @@ No command but `/docs-verify`'s two changes uses them yet.
   - `walk_capture_keys_pinned`: EC §4's *In shape* bullet names exactly `CAPTURE_KEYS`.
 
   Run: FAIL naming the first.
-- [ ] **Step 2: Implement. Step 3: Run:** `selftest: 179 passed`.
+- [ ] **Step 2: Implement. Step 3: Run:** `selftest: 181 passed`.
 - [ ] **Step 4: EC; the docstring.**
 - [ ] **Step 5: Gates. Step 6: Commit:** `feat(doc-d-g1): walk-new writes captures and a recorded walk's confirmed steps; walk-check names an image's kind`.
 
@@ -1039,9 +1123,9 @@ No command but `/docs-verify`'s two changes uses them yet.
   - `cmd_align` (R5, R6, *The normalisation*);
   - `cmd_moved`'s `records` (R11);
   - `SINGLE_FLAGS` and `_args`;
-  - the docstring: `align`'s paragraph; `moved`'s `--records` sentences; BL:3-4's and BL:111-112's "for /docs-verify's claim reader" → "for the reader a command names: /docs-verify's claim reader, and /docs-capture's skeleton planner once it ships". This reads true in batch 1, since a docstring is maintainer text: the sweep subject *whom an export is for*.
+  - the docstring: `align`'s paragraph; `moved`'s `--records` sentences; BL:3-4's and BL:111-112's "for /docs-verify's claim reader" → "for the reader a command names: /docs-verify's claim reader, and /docs-capture's skeleton planner once it ships". The docstring is maintainer text, and the note is the sweep subject *whom an export is for*. **Task 2.5 retires "once it ships"**, and the exclusivity probe's "in this release" and "once it ships" find it.
   - the selftest.
-- Modify BKR invariant 1: `align` is the one implementation of the normalisation; `moved --records` and `align` are tested by the same `--selftest`.
+- Modify BKR invariant 1: `align` is the one implementation of the normalisation; `moved --records` and `align` are tested by the same `--selftest`; no command passes them in this release (the note Task 1.3 opened, which Task 2.7 narrows).
 
 **Interfaces** (Tasks 2.4, 2.6, 3.3 and 3.4 call these exactly):
 - **`align --repo <top> --right <file> (--left <file> [--id <id>] | --left-record <id>)`.**
@@ -1072,7 +1156,7 @@ No command but `/docs-verify`'s two changes uses them yet.
   - `moved_without_records_unchanged`: stdout byte-equal to a literal, with no `records` key.
 
   Run: FAIL naming `align_wizard`.
-- [ ] **Step 2: Implement. Step 3: Run:** `selftest: 197 passed`.
+- [ ] **Step 2: Implement. Step 3: Run:** `selftest: 199 passed`.
 - [ ] **Step 4: The docstring; BKR.** Measure BKR.
 - [ ] **Step 5: Gates. Step 6: Commit:** `feat(doc-d-g1): backlog-lines.py align, the one normalisation, and moved --records`.
 
@@ -1086,7 +1170,7 @@ No command but `/docs-verify`'s two changes uses them yet.
   - *The prepare* step 1;
   - DV:20, DV:597, and the walk's and prepare's consent clauses that say "shown, not offered";
   - the Phase 12 report's images list.
-- Modify `scripts/backlog-lines.py`: `slot_comment_pinned` gains the filled fixtures (the count stays 197).
+- Modify `scripts/backlog-lines.py`: `slot_comment_pinned` gains the filled fixtures (the count stays 199).
 - Modify `plugins/docs-workflows/docs/commands/docs-verify.md` (*Two ways to verify*, *The prepare*, the images) and `docs/docs-workflow.md` where it says "shown, not offered".
 
 **Interfaces:** consumes nothing new. Produces the `filled` answer, which `/docs-write`'s captured pages meet in batch 2 (T-V1).
@@ -1102,7 +1186,7 @@ No command but `/docs-verify`'s two changes uses them yet.
   - `<!-- docs-image-slot: j -->` on the file's last line → `(0, "1")`.
 
   Every existing assertion holds. Run: FAIL.
-- [ ] **Step 3: The program and its prose.** Run: `selftest: 197 passed`.
+- [ ] **Step 3: The program and its prose.** Run: `selftest: 199 passed`.
 - [ ] **Step 4: The question** (R16), the consent clauses and the run-order sentence. After counts: "shown, not offered" 0 outside CHANGELOG. `check-questions` still reports 39, and check 12 passes the two arrays.
 - [ ] **Step 5: Traces:**
   - **T-V2** the question in `compose` (asked); `extend` with `appended` 2 (asked); `extend` with `appended` empty (not asked); `--prepare` (the prepare label); *Cancel* (the line, nothing written, the unit `drafted`, `git status` clean).
@@ -1123,12 +1207,12 @@ No command but `/docs-verify`'s two changes uses them yet.
 
 - [ ] **Step 1: Merge; re-derive** every count and size this batch touched.
 - [ ] **Step 2: Versions:** `docs-workflows`' next free minor (plan time 1.48.0), and no other plugin. The CHANGELOG names:
-  - BR §11–§13, with no behaviour of `/docs-verify` or `/docs-write` changed by the move;
+  - BR §3's scratch test and §11–§13, with no behaviour of `/docs-verify` or `/docs-write` changed by the move;
   - the steps question;
   - the filled slot;
   - the new verbs and flags, which no command passes yet;
   - the normalisation and R7's residual.
-- [ ] **Step 3: `to-fix.md`:** COMPOSED-STEPS-CONSENT closed (Q1). **Feature-gaps:** DOC-D-G1's heading and row gain sub-project 3's design path and this release.
+- [ ] **Step 3: `to-fix.md`:** COMPOSED-STEPS-CONSENT closed (Q1). **`to-test-on-real-project.md`** (m8): a new entry headed with this release's version — on the bookstore demo, `/docs-verify <id>` on a user page asks the steps question before it writes a composed step, and *Cancel* there writes nothing; then a page whose slot comment already carries its image line is walked with that slot asked nothing and reported filled. **Feature-gaps:** DOC-D-G1's heading and row gain sub-project 3's design path and this release.
 - [ ] **Step 4: Gates; measure. Step 5: Commit:** `release(doc-d-g1): docs-workflows <X> — capture groundwork: backlog-run.md §11–§13, the record and align, and /docs-verify's steps question`.
 
 ### Task 1.9: Close, batch 1 [security-sensitive]
@@ -1147,13 +1231,13 @@ No command but `/docs-verify`'s two changes uses them yet.
   - `moved --records` with a ref name outside the branch class → counted, never named.
 - [ ] **Step 4: GIT-G1 audit.** `git diff origin/main...HEAD --stat` shows nothing under a GIT-G1 file or `plugins/workflows-core/`.
 - [ ] **Step 5: The sweep's counts; the full CI list.**
-- [ ] **Step 6: The PR text:** the move and its proof; Q1; the verbs; the attribution lines. The verification record is written last.
+- [ ] **Step 6: The PR text:** the move and its proof, naming **four moved blocks where S3-D16 counts three**, the scratch test the fourth, and why (R31, plan review 1's I2); Q1; the verbs; the attribution lines. The verification record is written last.
 
 ---
 
 # Batch 2 — the spine: folder mode, `capture.md` (`feat/doc-d-g1-capture-folder`)
 
-*Usable:* a unit captured from a folder holding a `capture.md`, drafted by `/docs-write` from its walkthrough with its images, and walked by `/docs-verify`. A run without a capture directory is refused, naming the folder mode and the next release (R17).
+*Usable:* a unit captured from a folder holding a `capture.md`, drafted by `/docs-write` from its walkthrough with its images, and walked by `/docs-verify`. A run without a capture directory is refused, naming the folder mode and a later release (R17).
 
 ### Task 2.1: `captured` in the backlog, the coverage model and `/docs-audit` [security-sensitive]
 
@@ -1185,7 +1269,8 @@ No command but `/docs-verify`'s two changes uses them yet.
 **Files:**
 - Create `plugins/docs-workflows/agents/skeleton-planner.md`.
 - Its docs row: `docs/reference/agents.md`, its count 13 → 14 (a numeral, as check 9 reads it); `docs/README.md`; `README.md`.
-- The map file: a caller line under the map, ``                      └── skeleton-planner (docs-workflows)    (used by /docs-capture)``.
+
+Its caller line goes in with `/docs-capture`'s map line, in Task 2.7 (m15).
 
 **Interfaces** (Task 2.5 dispatches it exactly):
 - **Frontmatter:** `name: skeleton-planner`; the description (*Exact copy*); `tools: ["Read", "Grep", "Glob"]`; no `model:` key.
@@ -1243,7 +1328,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - the core-references preamble and the load-by-part paragraph, copied from DV:8 and DV:10;
   - the relay sentence paragraph from DW:356;
   - the opening, which names the rule owners as DW:14 does, tells the run to read BR whole with the Read tool before Phase 0 (BR:9), and names `/docs-capture`'s parameters once (*Shared names*);
-  - *Signature*, *The phases, in run order*, *Ending early* (S3-D1's five no-tail ends), *Untrusted input* (BR §2 by citation, plus S3-D14), *Classes and tests* (BR §3 and §11 by citation, plus *Shared names*' new classes and the scratch test, R31), *Units and their ends*;
+  - *Signature*, *The phases, in run order*, *Ending early* (S3-D1's five no-tail ends), *Untrusted input* (BR §2 by citation, plus S3-D14), *Classes and tests* (BR §3, its scratch test among them, and §11 by citation, plus *Shared names*' new classes), *Scratch paths* (BR §3's scratch test held on every `mktemp`, with this command's own `DOCS_CAPTURE_SCRATCH`, as DV:238 does for DV), *Units and their ends*;
   - Phases 0–4.
 - Create `plugins/docs-workflows/docs/commands/docs-capture.md`, in `docs/commands/docs-verify.md`'s sections, linking `../workflow.md` and `../docs-workflow.md`. It carries the folder convention (R18, the folder-name class, the caps), which RF1 and RF2 bind.
 - Modify only the rows a gate fails without once the command and its page exist:
@@ -1253,7 +1338,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   Run the gates once and add each row a failing check names, and nothing more.
 
 **Interfaces:**
-- **Consumes:** BR §1–§13 with `/docs-capture`'s parameters; Tasks 1.3–1.5's verbs; FH §6 (Task 2.7 adds the verb `capture`).
+- **Consumes:** BR §1–§13 with `/docs-capture`'s parameters; Tasks 1.3–1.5's verbs; FH §6, which Task 2.5 teaches the verb `capture` before the commit it builds (I1).
 - **Produces:** Phases 0–4, which Task 2.5 continues.
 
 - [ ] **Step 1: Before counts.** WCG:26's recipe (37). `command grep -lF` over `plugins/*/commands/*.md` for `workflows-core:model-routing` (32), `workflows-core:impl-maintenance` (31), `emit-cost` (31), `prep.read_only` (11), `args: "followup-emission")` (14), `scan-refresh` (8), `resolve-address` (24), `strip-run-flags` (39). `check-questions` reports 39.
@@ -1263,7 +1348,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
      - strip `--docs-repo` with its token;
      - any other `--` token is `UNKNOWN_FLAG`, `--batch` and `--next` among them in batch 2;
      - exactly two positional tokens, the first held to `UNIT_ID` and the second to the capture-directory token class, each by a quoted here-document whose delimiter holds spaces (`command grep -Eqx '[A-Za-z0-9_./][A-Za-z0-9_./@+=,:-]{0,4095}' <<'END OF TOKEN'`). Otherwise `SELECTOR`, batch 2's form.
-  3. Then DV Phase 0 steps 2–10 in `/docs-capture`'s words with its codes:
+  3. Then DV Phase 0 steps 2–10 in `/docs-capture`'s words with its codes. S3-D1 cites DW's Phase 0; DV's is the model here because it already holds the `images` block, which this command reads and DW does not (s4):
      - the profile, holding its content roots, its `images` block by BR §11 (`PROFILE_IMAGES`), `branch_naming` and `commit_convention`;
      - no toolchain preflight, no page-level marker read, no repository rules extracted.
   4. **The model-routing block:** MODERATE (S3-D18); `skeleton-planner` and `walkthrough-composer` on the §2 Opus chain; `code-scanner` and `impl-maintenance` on §2.1; `--enforce-model` honoured; no review model, its line saying the steps question is the gate (S3-D7).
@@ -1272,7 +1357,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   2. `blocked_by` (`BLOCKED`).
   3. The page-tag read (`PAGE_TAGGED`).
   4. Surface (`SURFACE`, `RELEASE_UNIT`).
-  5. Type, audience, visibility, roles and journey (`TYPE`).
+  5. Type, audience, visibility, roles and journey (`TYPE`). Once the unit is taken, make `<walk dir>` (held by BR §3's scratch test) and write `<walk dir>/roles.json` with the Write tool (*Shared names*, I3).
   6. The walkthrough: its line, `id-class`, the fixed-id path free (`test -e` and `test -L`), the directory test and `check-ignore` (`WALKTHROUGH`).
   7. The record, folder mode's half. `test -e` or `test -L` on the record's path → `RECORD`, batch 2's beside-a-record form.
   8. Sources: BR §5 steps 1, 2, 4 and 5 (`EVIDENCE`). Artifact entries are not read, and are named by path in `ARTIFACT_PATH`, or by position.
@@ -1304,8 +1389,8 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - the branch and each unreadable ref.
 
   The arrays are *Exact copy*'s. Then:
-  - **the role** (R26, *Exact copy*), its free-text answer resolved against the roles whole, otherwise asked again;
-  - **the environment**, asked once in plain text, one line, held by DV:719's answer test's rules for a text;
+  - **the role** (R26, *Exact copy*), its free-text answer resolved against the roles whole, otherwise asked again; then `<walk dir>/role.json` (*Shared names*), written with the Write tool;
+  - **the environment**, asked once in plain text, one line; `<walk dir>/environment.json` (*Shared names*), written with the Write tool and held by DV:719's answer test's rules for a text, re-asked where it fails;
   - **the content root** where S3-D8 asks it.
 - [ ] **Step 6: Phase 4 — Branch.** §6.2 with slug `docs-capture-<id>`. The re-check: the entry, its surface rows and sources; the walkthrough's absence at the fixed-id path; the record's absence; the profile's content roots and `images` block → `UNIT_CHANGED` or `PROFILE_CHANGED`.
 - [ ] **Step 7: The command page**: *Who runs it*, *Synopsis*, *What it needs* (the folder convention, with a worked `capture.md`), *Phases* (a mermaid flow, labels quoted), *Outputs*, *Failure modes*, *Limits*, *Example*, *See also*.
@@ -1316,6 +1401,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - **T-C4** a unit with no roles;
   - **T-C5** an engineering unit, a `reference` unit and a `release` unit;
   - **T-C6** a folder run beside a record (batch 2's form);
+  - **T-C7** a `capture.md` whose item `1. Click Add` is followed on the next line by an unindented `![shot](01.png)`: the image is item 1's (R18's lazy continuation, m4); and a heading line after an item, which ends it;
   - **T-C8** a page carrying the id;
   - **T-C9** tokens:
     - `~/caps` (`SELECTOR`, its line's cost);
@@ -1324,7 +1410,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
     - a link (`FOLDER`);
     - `./captures/order` inside `<top>` (`FOLDER`, RF5);
     - an absent path;
-  - **T-C10** no capture directory (`SELECTOR`, naming the next release);
+  - **T-C10** no capture directory (`SELECTOR`, naming a later release);
   - **T-C11** an `ahead` ref with a record (named; nothing recommended), and this branch pushed (not named);
   - **T-C12** a base record in each of the three HEAD cases (`RECORD`), and a base move (`BASE_MOVED`);
   - **T-C13** artifact entries in class and out;
@@ -1349,13 +1435,21 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
 **Files:**
 - Modify `plugins/docs-workflows/commands/docs-capture.md`: Phases 5–14.
 - Modify its page.
+- **Modify `references/finish-and-handoff.md`** (moved here from Task 2.7, I1), so the capture commit is built on FH text that already names it, as Task 3.2 does for `record`:
+  - §6's opening names `/docs-workflows:docs-capture`;
+  - §6.3: the verb `capture` (FH:178), its body `Unit:` and `Walkthrough:` with no `Page:` line;
+  - §6.4: its created paths (the walkthrough and each image placed where nothing stood) and edited paths (the backlog, and each image placed over a tracked file);
+  - FH:183's sentence narrowed to `/docs-verify`'s;
+  - §6.6's items for `/docs-capture`.
 - Modify `plugins/docs-workflows/scripts/backlog-lines.py`:
   - `capture_export_line_pinned`, reading `docs-capture.md` as `case_export_blob_line_pinned` reads DV;
-  - `case_marker_phrase_pinned` counts `docs-capture.md` 0.
+  - `capture_image_path_pinned` (m13): `docs-capture.md`'s pre-placement test holds `IMAGE_PATH`'s pattern once, equal to `IMAGE_PATH_RE.pattern`, and, run from the file's bytes on `docs/assets/U-1/step-1.png`, `docs/a b.png`, `docs/x.PNG` and `../x.png`, agrees with `IMAGE_PATH_RE` on each. `walk-new`'s class is the authority; the command's test is held to it;
+  - `case_marker_phrase_pinned` counts `docs-capture.md` 0;
+  - the docstring's "once it ships" (Task 1.5) retired: the export's readers are named as they now ship.
 
-  The selftest runs 198 cases.
+  The selftest runs 201 cases.
 
-**Interfaces:** consumes Task 2.2's agent, Task 2.3's mode, BR §11–§13, and Tasks 1.3–1.5's verbs. Produces the `capture` commit Task 2.6 drafts from.
+**Interfaces:** consumes Task 2.2's agent, Task 2.3's mode, BR §3 and §11–§13, Tasks 1.3–1.5's verbs, and Task 2.4's `roles.json`, `role.json` and `environment.json`. Produces `skeleton.json` (*Shared names*), which Task 3.2 reads, and the `capture` commit Task 2.6 drafts from.
 
 - [ ] **Step 1: Phase 5 — Skeleton** (S3-D3):
   1. **One `code-scanner` per clone**, as DW Phase 4 dispatches them (DW:188-210): the fixed refresh policy, *Exact copy*'s escalation arrays, `prep.read_only`, `scan-refresh`. Each `prep.scanned_ref` resolves to that clone's today.
@@ -1366,21 +1460,23 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   5. **Its return held:**
      - BR §13's canary test (`EXPORT`'s third form);
      - then **the planner return test**, the command's own program, given `'<export root>/plan.json' '<export root>'` and the handoff's clones and journey. It holds each step to `walk-new`'s classes; each `source.file` mapped through that clone's manifest, a known set, to a `rel-path`; `lines` to `^[1-9][0-9]*(-[1-9][0-9]*)?$` within the file's line count; each surface tag to the journey; `preconditions` and `unreached` to S3-D3's caps.
-     - It writes `<walk dir>/skeleton.json`, `{"steps": [{"action", "target", "expect"}...], "sources": [{"path", "lines", "surface"}...]}`, the two lists index-aligned. `align` reads `steps` alone, whose entries are `walk-new`'s step class exactly.
+     - It writes `<walk dir>/skeleton.json` in *Shared names*' shape: `steps`, `sources` with each `repo` held to the handoff's `clones[].repo` (the backlog's `sources[].repo`, whole), `preconditions` and `unreached`. `align` reads `steps` alone.
      - Unusable: folder mode goes on with no skeleton, the reconciliation saying why.
      - Each clone not read, or read in part, is named in the steps question and the report, and, from batch 3, in the walk's opening.
-- [ ] **Step 2: Phase 7 — Compose and confirm.**
+- [ ] **Step 2: Phase 6 — Capture, then Phase 7 — Compose and confirm.**
+  0. **Phase 6, in this release** (m6): the account is the copy Phase 2 made; nothing is asked or written here. The heading stands, so batch 3 adds the walk under it and no phase is renumbered.
   1. **The composer:** `compose.yml` (R23, `form: list`), then
      → Agent (subagent_type: "docs-workflows:walkthrough-composer", model: `<implementation_model — the §2 Opus chain; under §10, run_flags.enforced_model>`) with `handoff_file: <walk dir>/compose.yml`.
-  2. **The capture return test**, the command's own program, given `'<walk dir>/held.json' '<walk dir>/account.md' '<walk dir>/folder.json' 'list' '<walk dir>/spec.json' '<walk dir>/captures.json' '<id>' '<walk dir>/environment.json'`. It holds:
+  2. **The capture return test**, the command's own program, given `'<walk dir>/held.json' '<walk dir>/account.md' '<walk dir>/folder.json' 'list' '<walk dir>/spec.json' '<walk dir>/captures.json' '<id>' '<walk dir>/role.json' '<walk dir>/roles.json' '<walk dir>/environment.json'`. It holds:
      - DV:608-695's return classes;
      - every step named by a coverage entry;
      - every R24 line covered once;
      - each string value but `expect.kind` standing in the account's copy, character for character, with CR and the byte-order mark set aside;
      - `expect.kind` in `^[a-z][a-z_]{0,31}$`;
-     - at least one step.
+     - at least one step;
+     - `role.json`'s `role` one of `roles.json`'s, whole, and `environment.json` in its shape.
 
-     **It writes** `spec.json` (role, environment and preconditions as given; the steps) and `captures.json`: R13's slots; `after_step` the last step covering any line of the item; `shows` the alt text, else the item's first line, each in `walk-new`'s class and not blank; else not taken.
+     **It writes** `spec.json`: `unit` the id; `role` from `role.json`; `environment` from `environment.json`; `preconditions` the composer's held ones (S3-D5); the steps. It writes `captures.json`: *Shared names*' slot names; `after_step` the last step covering any line of the item; `shows` the alt text, else the item's first line, each in `walk-new`'s class and not blank; else not taken.
 
      A failing return is unusable: the stop route, the report quoting the agent's `notes` as BR §2 writes data.
   3. **The reconciliation:** `align --repo '<top>' --left '<walk dir>/spec.json' --right '<walk dir>/skeleton.json'`, read with R30, giving S3-D6's items, or that there is no skeleton and why.
@@ -1388,7 +1484,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   5. **Each file image under `object-store` or `cdn`:** the upload question, the URL written to `w<k>.json` and held by BR §11's `url` test under its prefix; refused URLs are re-asked, never printed.
   6. **The fitness question** where any image is taken, its text per S3-D8 (ROUTE:177).
 - [ ] **Step 3: Phases 8 and 9 — Write and commit** (S3-D11), in this order:
-  1. Each `in-repo` image's placement: BR §11's tests in place of DV:771's `ref`, with `IMAGE_PATH` held, then `place`. Its failures are ends 1 and 2.
+  1. Each `in-repo` image's placement: BR §11's tests in place of DV:771's `ref`, with the placement path held to `IMAGE_PATH` by the command's pre-placement test (pinned to BL by `capture_image_path_pinned`, m13), then `place`. Its failures are ends 1 and 2.
   2. The spec gains each capture's `image`: the placement path, or the URL read from `w<k>.json` or `u<j>.json`.
   3. `walk-new` in BR §12's `walk-new` form (exit 3 → end 3).
   4. One `walk-check` read, its `steps` and `slots` equal to what was handed over (end 4).
@@ -1402,7 +1498,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - the report (S3-D17's sections, *The gate registry*'s line), after removing the three scratch directories;
   - Phases 12–14 as DW's: `command: /docs-capture`, `key: null`, the documentation branches, `emit-cost` with `documenting` and `dev`, the resume pointer, `args: "specs-repo-git commit-artifacts"` last.
   - The invariants in DW's form.
-- [ ] **Step 5: The pin.** `capture_export_line_pinned`: `docs-capture.md` gives the `EXPORT` first form once, quoting the script's line by `<its one stderr line, where it is one line opening backlog-lines: not run (`. `selftest: 198 passed`.
+- [ ] **Step 5: The pins.** `capture_export_line_pinned`: `docs-capture.md` gives the `EXPORT` first form once, quoting the script's line by `<its one stderr line, where it is one line opening backlog-lines: not run (`. `capture_image_path_pinned` as *Files* says. `selftest: 201 passed`.
 - [ ] **Step 6: Traces** (pass 2):
   - **T-C16** a clone above the caps, re-exported by its evidence paths (partial, named);
   - **T-C17** an export that cannot run (crafted tree): `EXPORT` first form, verbatim;
@@ -1421,7 +1517,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - **T-C41** S3-D11's six unit-level ends, each its §6.4;
   - **T-C42** `walk-new`'s bracket printing `no-blob`;
   - **T-C43** the steps question's *Cancel*;
-  - **T-C44** a hook refusing the capture commit: the walkthrough and images under `unfinished/<id>/`, the backlog restored.
+  - **T-C44** a hook refusing the capture commit: the walkthrough and images under `unfinished/<id>/`, the backlog restored, each step decided by FH §6.3–§6.4 as this task wrote them (I1).
 - [ ] **Step 7: After counts.** The recipes print 38, 33, 32, 32, 12, 15, 9, 24 and 40; `check-questions` reports 40. Every page naming `/docs-capture` links its page.
 - [ ] **Step 8: Gates. Step 9: Commit:** `feat(doc-d-g1): /docs-capture — skeleton, composition, reconciliation, images and the capture commit`.
 
@@ -1466,23 +1562,18 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - **T-W7** a `missing` unit's run, unchanged but for Q4's flags (sub-project 1's T-N).
 - [ ] **Step 4: After counts. Step 5: Gates. Step 6: Commit:** `feat(doc-d-g1): /docs-write drafts a captured unit from its walkthrough and places its images by reference`.
 
-### Task 2.7: FH §6, EC, the rules, `CLAUDE.md`, and G1 and G2 [security-sensitive]
+### Task 2.7: EC, the route, the rules, `CLAUDE.md`, and G1 and G2 [security-sensitive]
 
-**Files:**
-- `references/finish-and-handoff.md`:
-  - §6's opening names `/docs-workflows:docs-capture`;
-  - §6.3: the verb `capture` (FH:178), its body `Unit:` and `Walkthrough:` with no `Page:` line;
-  - §6.4: its created paths (the walkthrough and each image placed where nothing stood) and edited paths;
-  - FH:183's sentence narrowed to `/docs-verify`'s;
-  - §6.6's items for `/docs-capture`.
-- EC:7 and EC:119: who writes a walkthrough, and who consumes EC. EC:147 (*Exact copy*).
-- PS:136 and FG:110: the readers become four.
+**Files** (FH §6's edits are Task 2.5's, I1):
+- EC:7 and EC:119: who writes a walkthrough, and who consumes EC. EC:147 and EC:97 (*Exact copy*; EC:97 moved here from Task 1.4, m1).
+- PS:136 and FG:110, each by its own line (*Exact copy*, m11).
 - `docs/docs-workflow.md` (ROUTE): the diagram, step 5 (`/docs-capture` drives it from a folder; by hand otherwise), :179's *Later* line rewritten to what remains, :265-266.
-- The map file: `/docs-capture`'s map line, written from Tasks 2.4–2.5 as built, and `walkthrough-composer`'s caller line naming it.
+- The map file: `/docs-capture`'s map line, written from Tasks 2.4–2.5 as built; under it, `skeleton-planner`'s caller line, ``                      └── skeleton-planner (docs-workflows)    (used by /docs-capture)`` (moved here from Task 2.2, m15); and `walkthrough-composer`'s caller line naming `/docs-capture`.
 - BKR, gaining `/docs-capture`'s invariants:
   - a unit moves to `captured` only in the commit holding its walkthrough and images;
   - no agent reads an image;
-  - BKR:28's export sentence names `skeleton-planner`.
+  - BKR:28's export sentence names `skeleton-planner`;
+  - batch 1's "no command passes them in this release" note narrowed to what is true now: `/docs-capture` passes `walk-new`'s `captures`, `align` and `moved --records`, `/docs-write` passes `--own-moves`, `--records` and `--from`, and no command passes the record's flags in this release (Task 3.2 retires the clause).
 - DWR: :19's subagents (`skeleton-planner`); :27's pages (27, 10 command pages); :73's two lists of the fixed-policy callers.
 - `docs-grounding.md`: `paths:` gains `plugins/docs-workflows/commands/docs-capture.md`; the bold sentence and its reason gain `/docs-capture`.
 - `workflows-core.md`: :30's counts (`--skip-feedback` 32, `--skip-costs` 34, `--enforce-model` 33), :52's `code-scanner` caller line, :59's `32 of the 41`.
@@ -1520,7 +1611,9 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
 
 **Not joined,** by the design: `doc-fixer`, `finding-triage`, `doc-structure-conventions`, `source-truth`, PH:648, and escalation-rules :669, :873, :879 and :889 (no reviewer).
 
-**Interfaces:** consumes Task 2.5's phases by number. Its review is the GIT-G1 audit of G3, and a check that each row names `/docs-capture`'s phase as the command holds it.
+**The wording rule** (m9): each row names `/docs-capture` by the command and its phase, never by its mode — "at its Phase 5", never "from a folder" or "in folder mode" — so batches 3 and 4, which change no `workflows-core` file, leave every row true.
+
+**Interfaces:** consumes Task 2.5's phases by number. Its review is the GIT-G1 audit of G3, a check that each row names `/docs-capture`'s phase as the command holds it, and a check of every row for a word batch 3 or 4 would make false.
 
 - [ ] **Step 1: Before counts**, including "Eight stash choices" (1) and "none of the six runs" (1, and in its part).
 - [ ] **Step 2: The edits, then G3 verbatim; `generate`.** `git diff -- plugins/workflows-core/references/specs-repo-git.md` shows G3 alone.
@@ -1535,7 +1628,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
 - the other plugins' pages the sweep finds naming the docs commands;
 - the root `README.md`.
 
-- [ ] **Step 1: The sweep**, every subject. Known sites beyond Tasks 2.1–2.8: EC:97 (done in 1.4, re-read), BL:3-4 (done in 1.5, re-read), `docs-profile-schema.md` §images.
+- [ ] **Step 1: The sweep**, every subject. Known sites beyond Tasks 2.1–2.8: EC:97 (done in 2.7, re-read), BL:3-4 (done in 1.5 and 2.5, re-read), `docs-profile-schema.md` §images. The probe's "in this release" finds batch 1's notes as Task 2.7 left them.
 - [ ] **Step 2: Edits. Step 3: After counts; the probe.** "No such command" 0 outside history; R17's lines present.
 - [ ] **Step 4: Gates, with the mermaid gate. Step 5: Commit:** `docs(doc-d-g1): /docs-capture on the route and in every inventory`.
 
@@ -1560,7 +1653,6 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - DW-EDIT-FROM closed (Q4(a));
   - STEP-RETARGET and UNWALKABLE-CLAIMS naming `/docs-capture` among their owners;
   - new **CAPTURE-STALE** (*The to-fix … updates*);
-  - new **SCRATCH-TEST-COPY** (R31): the scratch test stands in DV and in `/docs-capture`, two copies held equal only by the batch 2 close, and a move into BR is the fix;
   - what each review left.
 
   **`to-test-on-real-project.md`:** a folder capture on the bookstore demo, drafted and verified. **Feature-gaps:** the versions.
@@ -1571,7 +1663,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
 - [ ] **Step 1: Consistency.**
   - Every batch 2 array and printed line is verbatim in its owner (`command grep -F`).
   - G1–G3 are as Task 2.10 re-derived them.
-  - The scratch test in `docs-capture.md` equals DV:38-53's program byte for byte (R31).
+  - The scratch test stands once, in BR §3: its program's first line, `command grep -cF`, prints 1 in BR and 0 in DV and in `docs-capture.md` (R31).
   - `gate-ledger.md` names no `docs-capture`.
 - [ ] **Step 2: No regression.**
   - A keyed and a direct `/document` dispatch, and a `/docs-write` brief, through `doc-writer` and `doc-reviewer`: a `missing` unit's brief carries `captured_images: []` and no `captured`.
@@ -1627,7 +1719,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - the `record` commit's ends;
   - the report's record lines.
 - `references/finish-and-handoff.md` §6.3, §6.5 and §6.6: the verb `record` for `/docs-capture`.
-- BKR: the record is written by BL's walk verbs alone, in `walk-new`'s form, each step once answered, and read by no command but this one's resume.
+- BKR: the record is written by BL's walk verbs alone, in `walk-new`'s form, each step once answered, and read by no command but this one's resume; and the clause "no command passes the record's flags in this release" retired (Task 2.7 left it).
 - The page.
 
 **Interfaces:** consumes Task 1.3's `--record` verbs in BR §12's write bracket on the record, and `walk-check --record --roles` in its read bracket.
@@ -1643,7 +1735,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - Phase 4's re-check holds the record's blob equal to Phase 1's (`UNIT_CHANGED`, its record alternative).
 - [ ] **Step 2: Phase 6 — the walk** (S3-D4 steps 1–5):
   1. The whole skeleton is shown first (its text per S3-D4 step 1).
-  2. Then per step: the step file `s<k>.json`, written by a program from `skeleton.json`, never retyped.
+  2. Then per step: the step file `s<k>.json`, written by **the step-file program**, the command's own, never retyped (I3). Given `'<walk dir>/skeleton.json' '<k>' '<walk dir>/s<k>.json'`, it writes `{"steps": [<skeleton step k>]}`. For the walk's first answer it is also given `'<walk dir>/role.json' '<walk dir>/environment.json' '<id>'`, and writes `{"unit": <id>, "role": <role.json's>, "environment": <environment.json's>, "preconditions": <skeleton.json's preconditions>, "steps": [<skeleton step k>]}`, which `walk-new --record` takes. It holds `role` to `roles.json` and creates its file `O_EXCL`.
   3. The question (*Exact copy*), its text per S3-D4 step 2, the renamed-control rule and the extra-action rule included.
   4. `differs` and `not done` ask their text (DV:719's answer test). `a<k>.json` is written by the Write tool and held by that test.
   5. The first answer runs `walk-new --record`; each later one `walk-append --record`, in the record's write bracket. The first to exit 0 begins the walk.
@@ -1656,6 +1748,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - `walk-check --record --covers` (R20) in the read bracket;
   - the spec: `from_record`, `record_step` for each `confirmed` step, the composer's steps in place of each `differs`, nothing for a `not done`;
   - the reconciliation `align --repo '<top>' --left '<walk dir>/spec.json' --id '<id>' --right '<walk dir>/skeleton.json'`, in the record's read bracket;
+  - **a spec with no step** (m12) — every answer `not done`, or every `differs` step's coverage `uncoverable` — is unusable, since `walk-new` takes 1 to 200 steps: the run ends by the record commit (S3-D5), its report listing each step and why;
   - the steps question; *Cancel* → the record commit;
   - `walk-new` in *Exact copy*'s held call (R14);
   - the capture commit adds the record to its paths.
@@ -1678,7 +1771,8 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - **T-C59** every clone skipped (`NO_SKELETON`);
   - **T-C60** the steps question's *Cancel* (the record commit);
   - **T-C61** the record's hold failing before the `add` (`WALK_WRITE`, no record commit);
-  - **T-C63** a run with every step `confirmed` (no composer dispatch; one Opus dispatch).
+  - **T-C63** a run with every step `confirmed` (no composer dispatch; one Opus dispatch);
+  - **T-C76** every step answered `not done` (m12): no spec step, the record commit, the report listing why.
 - [ ] **Step 6: Gates. Step 7: Commit:** `feat(doc-d-g1): /docs-capture walks the skeleton with you, writing each answer into the record`.
 
 ### Task 3.3: The resume [security-sensitive] (two passes: Steps 1–3, then 4–5)
@@ -1687,7 +1781,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
 
 **Interfaces:** consumes `align --left-record` (in the record's read bracket) and `walk-append --record --after`.
 
-- [ ] **Step 1: The alignment.** After Phase 5, `align --repo '<top>' --left-record '<id>' --right '<walk dir>/skeleton.json'`:
+- [ ] **Step 1: The resume's head, then the alignment.** At Phase 1, a resume writes `role.json` and `environment.json` by a program from the record's `walkthrough:` block, as `walk-check --record --roles` admitted it (*Shared names*, I3); Phase 3 asks neither. After Phase 5, `align --repo '<top>' --left-record '<id>' --right '<walk dir>/skeleton.json'`:
   - **the steps to ask** are the right indices after `last_pair`;
   - **superseded** are the left indices after `last_pair`'s, where steps are left to ask;
   - a skeleton step before the stopping point that pairs with nothing is reported, not asked;
@@ -1737,6 +1831,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
   - **T-C67** `--next` with a capture directory (`SELECTOR`);
   - **T-C68** no base (`NO_BASE`), and none actionable (`NO_CANDIDATE`, each reason);
   - **T-C69** `--next` taking a candidate whose record stands here (resumed), passing over one on an `ahead` ref;
+  - **T-C77** `--next` passing over a candidate whose record stands on the base and not here (m16), its reason naming the base;
   - **T-W8** `/docs-write --next` passing over the same unit (R27).
 - [ ] **Step 4: Gates. Step 5: Commit:** `feat(doc-d-g1): /docs-capture --next — the next capturable unit, past other branches' moves and records`.
 
@@ -1772,6 +1867,8 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
 
 ### Task 4.1: `walkthrough-composer`'s `notes` form [security-sensitive]
 
+**Starts only once the coordinator has ruled on R32**, pending the maintainer's nod. Where the ruling changes R32, Tasks 4.1 and 4.2 follow it.
+
 **Files:** `plugins/docs-workflows/agents/walkthrough-composer.md`.
 - *Inputs*: `form: notes`, `images` `[{name, number}]`.
 - *Method*: the steps from every line of the account's copy. That copy is `notes.md`'s, or, with no `notes.md`, the folder program's list of the images' names (R32). The composer proposes no step it cannot quote.
@@ -1789,7 +1886,7 @@ Batch 2 writes the `list` form alone. The `record` and `notes` forms are batches
 - `NO_ACCOUNT`'s batch 4 form;
 - batch 4's description.
 
-Also the page.
+Also the page, whose folder convention states R32's rule: with no `notes.md`, the words of each screenshot's name become what the walkthrough says of it, so name them as the screen does (m10).
 
 - [ ] **Step 1: The edits. Step 2: Traces:**
   - **T-C70** an alignment proposed and confirmed, to `captured`;
@@ -1797,7 +1894,9 @@ Also the page.
   - **T-C72** numbered images, no `notes.md` (the account written from the names, R32);
   - **T-C73** a `shows` that is no substring of a notes line (unusable);
   - **T-C74** the alignment question's *Cancel*;
-  - **T-C75** a folder holding both a `capture.md` and numbered images (the `list` form, the preferred).
+  - **T-C75** a folder holding both a `capture.md` and numbered images (the `list` form, the preferred);
+  - **T-C78** a `notes.md` with CRLF endings and a byte-order mark (m7): the same alignment as with LF, each `shows` a substring of a line with its CR set aside;
+  - **T-C79** numbered images whose names say nothing, `01-img.png` and `02-img.png`, and no `notes.md` (m10): the composer's return quotes nothing a step needs, so it is unusable, and the report says to name the screenshots as the screen does or to write a `notes.md`.
 - [ ] **Step 3: Gates. Step 4: Commit:** `feat(doc-d-g1): /docs-capture reads a folder of numbered screenshots and notes, its alignment confirmed`.
 
 ### Task 4.3: Pages and sweep, batch 4 [mechanical]
