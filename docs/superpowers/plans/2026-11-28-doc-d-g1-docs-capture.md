@@ -1206,7 +1206,7 @@ No open PR touches the coupling files, `plugin-updates.md`, or the three `CLAUDE
 - Create `.claude/rules/docs-workflows-backlog-map.md` (*Exact copy*).
 - Modify `.claude/rules/docs-workflows-backlog.md`:
   - delete its `## Workflow map` section, BKR:13-24;
-  - its opening paragraph (BKR:11) adds ``its workflow map is in `.claude/rules/docs-workflows-backlog-map.md`;`` after "the plugin's other rules are there;".
+  - its opening paragraph (BKR:11) adds ``the backlog's workflow map is in `.claude/rules/docs-workflows-backlog-map.md`;`` after "the plugin's other rules are there;".
 - Modify `.claude/rules/docs-workflows.md`:
   - :13's last clause → `` `/docs-audit`'s map line, its three agents' caller lines, the backlog runs' map lines and `claim-reader`'s and `walkthrough-composer`'s caller lines → `.claude/rules/docs-workflows-backlog-map.md`; the backlog runs' invariants → `.claude/rules/docs-workflows-backlog.md` ``;
   - :31's sentence naming that file → the map file.
