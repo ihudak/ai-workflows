@@ -351,11 +351,11 @@ Under the resolved BRD folder — `$SPECS_PATH/specifications/BRD-<BRD-KEY>-<slu
 BRD, and the `PRD-<SLICE-KEY>-<slug>/` slice folder inside it for a slice:
 
 - `decisions.md` — the decision register: one block per `[VD#n]` delivery-team decision and per
-  `[AS#n]` assumption. A decision carries fifteen fields — `id`, `statement`,
+  `[AS#n]` assumption. A decision carries sixteen fields — `id`, `statement`,
   `options_considered`, `chosen`, `argumentation`, `evidence`, `defects`, `settles`, `altitude`,
-  `conditional_on`, `status`, `consumed_by`, `round`, `taken` and `applied_from`. `taken` says how
+  `conditional_on`, `status`, `consumed_by`, `round`, `taken`, `applied_from` and `contract_source`. `taken` says how
   the decision was taken — `asked`, `applied` from another decision without being asked, or
-  confirmed in a `table` — and reads `asked` where a record written before it existed carries none;
+  confirmed in a `table`, or, on a customer decision [`/brd-reconcile`](brd-reconcile.md) recorded from a contract document, `contract`, with `contract_source` naming the document, its version or date and the place the answer was quoted from — and reads `asked` where a record written before it existed carries none;
   `applied_from` names the decision an applied one follows — this slice's by its id, a sibling
   slice's or a `depends-on:` BRD's as `<BRD-KEY>/[VD#n]`, which the package's citation check reads
   as a reference to another BRD — and that decision being reopened, superseded or withdrawn reopens
@@ -773,7 +773,7 @@ A run that stops — on a refusal under *What it needs*, a gate above, a `Cancel
   [`/brd-package`](brd-package.md) is the separate, consented run that carries them out, and
   [`/brd-reconcile`](brd-reconcile.md) is what records the answer once it comes back. A round holding
   a `[C]` stays open across both — until the answer is recorded, or `/brd-reconcile` finds its
-  question has stopped applying — because holding a question is not the customer answering it and the
+  question has stopped applying, or records, with `--contract`, an answer the customer already gave in a contract document, no package needed — because holding a question is not the customer answering it and the
   customer answering it is not the register recording an answer. The one other way out is this
   command's own re-tag, before any package carries the question, where one of your answers shows it
   was yours to decide all along: it then closes as a `[V]`, which corrects a mis-tag and never closes
