@@ -24,6 +24,10 @@ THREE-FORMS and KEPT-PUT-AGAIN, `/create-ard`'s half (`docs/superpowers/specs/20
 - **`agents/ard-reviewer.md`**: its BLOCKER on a Disposition's form counts `Mitigated by …; the rest accepted — …` as one form and blocks one holding both remainders; its acceptance BLOCKER covers an accepted rest, which keeps its form when faulted for its date; `## Answered when sent back` is the run's record and takes no finding. Its Fix vocabulary is unchanged.
 - **The `/create-ard` page** says each of these.
 
+### Fixed
+
+- **Phase 4.3 step 6, *Record an [AD#N] for it*, confirming a decision the ARD already holds.** Where a candidate's `existing` pair, or a decision the PA named, was confirmed, the run wrote `Mitigated by <that pair>` alone and dropped the candidate's `rest_deferred`, which `threat-modeler` sets on any `mitigated` candidate, one naming an `existing` pair included, so what the design still had to answer was lost. Such a confirmation is now followed by the rest a decision the step records takes: `; the rest deferred to design: <what>`, or, where the loaded format holds §11's heading, the one the rest question settles. Older than this release; the `/create-ard` page says it too.
+
 ### Known limits
 
 - **`body_facts` unchanged.** The handoff's "each risk it accepts, with its owner and review date" already covers an accepted rest, and its wording stays as it was.
