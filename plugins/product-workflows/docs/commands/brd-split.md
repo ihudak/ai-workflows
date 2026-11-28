@@ -288,6 +288,7 @@ reads was already independently verified by `/prd-ground`'s own agents.
   `/brd-split <SLICE-KEY>` on the slice above the Epic where it sits in one — or, where that slice's
   `brd-link.md` names no `parent:`, stopping with `BRD_SPLIT_BRD_LINK_NO_PARENT` on that slice instead —
   and no command where it does not.
+- **Every folder directly under the BRD folder named in the folder-name class.** Before a full run reads any existing child's `brd-link.md`, it holds each subdirectory's name to the class every folder name the family reads is held to — letters, digits and combining marks of any script and `. _ @ + -`, first a letter, a digit or `_`, no `..`. A folder outside it may be a child the run cannot read, so the run stops with `BRD_SPLIT_CHILD_NAME`, naming that folder by its position in a listing of the BRD folder's folders and saying to rename it or move it out, having allocated and written nothing. The reserved subdirectories, such as `brd/` and `grounding/`, are passed over untested.
 - **A slice whose `brd-link.md` names its `parent:`.** A `PRD-` folder carrying a `brd-link.md` is a slice whatever its `parent:` says — its prefix decides, and only an unprefixed folder is placed by its `parent:` — so the run never takes one naming none for a root and carves children inside it. [`/brd-split`](brd-split.md) writes a `parent:` into every slice's `brd-link.md`; one a hand edit left with none stops the run with `BRD_SPLIT_BRD_LINK_NO_PARENT` in Phase 0, before anything is read through it and before the run mode is set. The stop names the file, prints `git log -p` on it to find the commit that carried the line, and says to restore the line and land it — or, where no commit carried it, to write it by hand as the key of the BRD folder the slice sits in, or to report it. A legacy folder with no kind prefix whose `brd-link.md` names no `parent:` beside its ledger or inventory is read as a BRD container instead, as before (the [`coverage-ledger-format`](../reference/references.md) reference states the stop once).
 - **Nothing more, at either level.** A key that resolves to a **slice** does not stop the run; it
   sets `allocate-only` (see "Two modes" above) and emits the `BRD_SPLIT_ON_SLICE` notice. What the
@@ -346,7 +347,14 @@ reads was already independently verified by `/prd-ground`'s own agents.
   missing. A **design/** subdirectory that no
   entry in `design-grounding.md`'s frame-set list covers — absent from it, or listed as having no
   index or a stale one (an index whose frames are all gone) — stops with `BRD_SPLIT_DESIGN_NOT_GROUND`, which names `/prd-ground <KEY> --no-code` as
-  the repair so the missing design pass can be added without re-deriving verified code findings. A
+  the repair so the missing design pass can be added without re-deriving verified code findings.
+  A subdirectory named outside the folder-name class — letters, digits and combining marks of any
+  script and `. _ @ + -`, first a letter, a digit or `_`, no `..` — stops the same way first, before
+  `design-grounding.md` is gated, whatever its list records: nothing indexes or grounds such a set,
+  so the stop names it by its position in a listing of **design/**'s folders and says to rename it
+  and run `/workflows-core:frames` before the re-run. A **design/** folder that cannot be listed
+  stops the run before either, with `BRD_SPLIT_DESIGN_UNREADABLE`, since it may hold sets no
+  grounding covers. A
   set the operator explicitly skipped with `--no-design` passes, and is recorded in `slices.md` as
   a limit on what the split could check.
 - **On a slice: every finding verified.** A finding with no recorded verifier outcome (`agree` /
@@ -424,7 +432,8 @@ In `allocate-only` mode the run writes exactly the two files above, `coverage-le
   (`split_mode: full` only),
   `BRD-<KEY>-<slug>/PRD-<CHILD-KEY>-<child-slug>/`, each holding three files: `brd-link.md` naming its
   parent and its claimed `[BR#n]` rows; `brd/brd-inventory.md`, the claimed rows copied verbatim
-  from this BRD's inventory under a header naming the parent's source document, every
+  from this BRD's inventory under a header naming the parent's source document — with each of its
+  restatement notes whose two rows the child both claims — every
   `source_anchor` in it still resolving against the parent's files — its `brd/source/`,
   `brd/source-external/` or `brd/brd-figures.md`, by the anchor's form; and its own `coverage-ledger.md` with
   every row `unallocated`. The claim list is **provisional** until the walk ends and Phase 4's Step 3
@@ -480,7 +489,7 @@ with a "nothing to commit" report on the no-op path, and on a reconcile-path run
   superseded by another `[BR#n]`. *Assign to a named slice* then asks for the slice's key as a
   question of its own, never folded into the row's picker: a picker of the children this run keyed
   or found nested, less any barred for the row, with the child the row's confirmed group was keyed into
-  first, marked recommended where the instruction placed the row there; where more than four are eligible it shows three and names the rest
+  first, marked recommended where the instruction placed the row there. A row the inventory notes as a restatement is shown with the other row of the pair, and where no placement names a child, the slice that already covers that other row comes first, recommended, so the pair stays in one slice. Where more than four are eligible it shows three and names the rest
   in its last option, a typed key reaches any of them and is checked against them, and where only one
   is eligible it is taken without asking. A child whose own ledger holds an **orphan row** for that `[BR#n]`
   — a row for a requirement it no longer claims, recording a claim a walk withdrew from it — is never

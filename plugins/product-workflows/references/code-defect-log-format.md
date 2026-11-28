@@ -57,7 +57,7 @@ round: 2
 |---|---|
 | `id` | `[CDF#1]`, `[CDF#2]`, … — contiguous, assigned once, **never renumbered and never reused**, with no terminal-status qualifier: unlike a decision, this record has no state a later run may reopen. A re-run continues from the highest id on file. The one exception is an entry a stopped run left, which no round record names: `references/decision-register-format.md` §8 calls it a torn write, no reader counts it, and `/brd-interview` removes it |
 | `statement` | one sentence stating what is wrong, not the investigation that found it |
-| `behaviour` | exactly one **verified** `[CG#n]` in this BRD's own `grounding/code-grounding.md`, whose verdict is one that states what the code does — `CONFIRMED`, `AMENDED`, `REWRITTEN` or `FALSE-FRIEND` (`workflows-core:grounding-format` §3). There is no entry without one. **`NOT-PROVABLE` does not qualify**: it is the correct and final answer that the repository cannot settle the claim, so it establishes no behaviour for an `intent` to be judged against, and an entry resting on one would assert a defect nothing found. **Nor does a finding whose verifier `outcome` is `unprovable`**, whatever verdict it keeps: the verifier could not settle the claim either way (`workflows-core:grounding-format` §8), so its verdict states a behaviour nobody confirmed. An entry already on file that cites one stands as written — `behaviour` never moves once written (`commands/brd-interview.md`, its re-disposition bounds) — so this binds an entry's first raise, never one raised before it. Neither does `SUPERSEDED`, whose premise a later finding replaced — cite that later finding instead. `commands/brd-interview.md`'s Phase 6 offer fires on the narrower three, which is a trigger and not this rule: an entry may be raised against a `CONFIRMED` finding at any point |
+| `behaviour` | exactly one **verified** `[CG#n]` in this BRD's own `grounding/code-grounding.md`, whose verdict is one that states what the code does — `CONFIRMED`, `AMENDED`, `REWRITTEN` or `FALSE-FRIEND` (`workflows-core:grounding-format` §3). There is no entry without one. **`NOT-PROVABLE` does not qualify**: it is the correct and final answer that the repository cannot settle the claim, so it establishes no behaviour for an `intent` to be judged against, and an entry resting on one would assert a defect nothing found. **Nor does a finding whose verifier `outcome` is `unprovable`**, whatever verdict it keeps: the verifier could not settle the claim either way (`workflows-core:grounding-format` §8), so its verdict states a behaviour nobody confirmed. An entry already on file that cites one stands as written — `behaviour` never moves once written (`commands/brd-interview.md`, its re-disposition bounds) — so this binds an entry's first raise, never one raised before it. Neither does `SUPERSEDED`, whose premise a later finding replaced — cite that later finding instead. `commands/brd-interview.md`'s Phase 6 asks whether to record an entry only where `workflows-core:question-planner` cites an intent basis on file (§3) — never because a verdict says the code differs from the BRD, which on a change request is the normal state (§1) — and that is a trigger, not this rule: an operator may raise an entry on any finding this rule admits, `CONFIRMED` included, at any point |
 | `intent` | one sentence stating what the code is supposed to do instead |
 | `intent_basis` | what says so — §3 |
 | `disposition` | one of the five in §4 |
@@ -161,13 +161,21 @@ read once:
 
 - **a slice under the flagged slice's parent**, the flagged slice included — the slices the positive
   `brd-link.md` parent test finds (`commands/brd-split.md` Phase 0) against the `parent:` the
-  flagged slice's `brd-link.md` names, never a directory listing;
+  flagged slice's `brd-link.md` names, never a directory listing — each subdirectory's name held to
+  `workflows-core:addressing` §2's class before its `brd-link.md` is read, and one outside it that may
+  be a slice — a listing of the parent's files showing it holding a `brd-link.md`, read as that §2's *A
+  folder refused by its name* reads it, its name entering no command — and so a source slice whose
+  records the reader cannot read, stopping the reader's run in one line that
+  names it by its position, with its remedy (§2 there, *A folder refused by its name*, `<P>` the
+  parent's folder), since a flag it holds would go unasked; one outside the class that may not be a
+  slice is passed over;
 - **the folder a key of the flagged slice's `depends-on:` resolves to** under `resolve-address`
   (`workflows-core:addressing` §3), where that folder is a slice, its own `brd-link.md` naming a
   `parent:`. A key that resolves to any other folder adds none: no run reconciles one, and a record
   the retired two-level model left in a root predates hit lines. A key that resolves `absent` or
   `invalid` adds none, and each reader reports it by key; `ambiguous` is `resolve-address`'s own
-  hard stop, naming every match, and the reader's run stops with it.
+  hard stop, naming every match, and `misnamed` its stop on a folder's name, naming none, and the
+  reader's run stops with either.
 
 In each source slice's folder, read **every** `reconciliation-<YYYYMMDD>.md`, whatever its date,
 every pass in each, none where the folder holds none, through `references/decision-register-format.md`

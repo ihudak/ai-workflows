@@ -17,8 +17,8 @@ convention live in ONE place.
    tolerating a stray `-`/`_` and a human-adjusted slug is exactly what §5 does, and a second copy of
    it here is the drift `addressing.md` §1 warns about. `status: absent` → no ARD exists; return
    `none`. `status: misrooted` is `addressing.md` §3's hard stop and stops the run here with
-   its `SPECS_PATH_INSIDE_TREE` message — never `none`, which would let the caller go on without an
-   ARD it should have enforced.
+   its `SPECS_PATH_INSIDE_TREE` message, and `status: misnamed` its stop with the `ADDRESS_FOLDER_NAME`
+   message — never `none`, which would let the caller go on without an ARD it should have enforced.
 
    **This step is the only route by which that resolution reaches an ARD**, save where a caller passes
    `folder` (*A folder outside the work tree*, below). Every command *Consumers (informative)*
@@ -41,7 +41,8 @@ convention live in ONE place.
    `/product-workflows:brd-intake --sort-existing` writes, never an ARD: `/product-workflows:create-ard`
    Phase 0 step 4), read off a line of that listing that is, whole,
    `<folder>/` followed by one path component, or off the working tree's listing of the folder's
-   files, `(cd "$SPECS_PATH" && find "./<folder>" -mindepth 1 -maxdepth 1 -type f) 2>/dev/null | LC_ALL=C sort`.
+   files, `(cd "$SPECS_PATH" && find "./<folder>" -mindepth 1 -maxdepth 1 -type f -print0) 2>/dev/null | LC_ALL=C sort -z | tr '\n\0' '?\n'`,
+   `addressing.md` §2's listing of a folder's files, a line feed inside a name printed as `?`.
    A name of the second kind is held to `addressing.md` §2's class of a folder's name before any
    command is built from it, `require-on-main`'s and every read below among them: checked as text
    for a `'`, then handed, as one single-quoted argument, to that section's `python3 -I -c`

@@ -5,6 +5,72 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [4.71.10] — 2026-11-27
+
+DOC-D-G1, sub-project 2, batch 3: the roles page names `docs-workflows` 1.46.0's walk of a user page. No command, agent or reference changes, and nothing a run does or prints. Released with `docs-workflows` 1.46.0 and `workflows-core` 1.101.5; its page needs neither, nor they it. 4.71.10 carries 4.71.9, so the 1.101.3 bullet of `.claude/rules/plugin-updates-coupling.md` applies to it, which `workflows-core` 1.101.5, carrying 1.101.3, meets.
+
+### Changed
+
+- **`docs/roles-and-phases.md`**, the Dev role's *Runs*: `/docs-workflows:docs-verify` walks a drafted user page, or reads an engineering page's claims in the code, and moves its unit to `verified`, where it named the read alone.
+
+## [4.71.9] — 2026-11-27
+
+Fix batch B51 (RECORDED-BRANCH-CLASS). **What changes for you.** `/conformance` and `/implement` test the branch an `implementation.md` block records before they fetch it, and read one outside the safe class as naming no branch, so a hand-edited branch name holding `$(` or a backtick runs nothing. Needs `workflows-core` 1.101.3 (`.claude/rules/plugin-updates-coupling.md`, its 1.101.3 bullet).
+
+### Fixed
+
+- **`/conformance` Phase 1 (c)**, its Epic run and its PRD run, and **`/implement` Phase 1.4 step 2's unit branch** hold the block's `branch` (and, on the PRD run, its `commit`) to `workflows-core:implementation-format` §5's *A recorded branch name* before the fetch by refspec names it; a line that would name an out-of-class branch names it as `a branch whose name is outside the safe class`.
+- **`docs/commands/conformance.md`** and **`docs/commands/implement.md`** say so.
+
+### Fixed — the review pass
+
+- **`/conformance`** prints no command naming an out-of-class recorded branch, and holds each recorded commit it reads for a tracer's `hints` to a commit's shape before a command names it.
+
+## [4.71.8] — 2026-11-27
+
+**What changes for you.** `/conformance` reads a threat model's acceptance whose review date alone is missing or malformed as `review due`, and no longer withholds *Accept as shipped* from every architecture Rule of that model's folder on its account. `/design` classes such a threat `accepted`, never as a malformed threat put to you as deferred.
+
+### Fixed
+
+- **`/conformance` Phase 1 (b), *Walk-only mitigations*, and Phase 5's rule 1.** Rule 1 read an `Accepted — ` Disposition faulted for its review date alone as readable, `review due`, while *Walk-only mitigations* took it for a Disposition in none of format §4's three forms, making each `[AD#n]` Rule of its folder walk-only. Both now read it as the third form, citing `workflows-core:threat-model-format` §4's *A faulted review date*.
+- **`/design` Phase 2.5 step 7.** Such a threat is classed `accepted`, as format §4 reads it, rather than marked `malformed`.
+- **`docs/commands/conformance.md`** says such an acceptance is a Disposition the run can read.
+- **`/conformance` Phase 0 step 5.4** lists the `conformance/` branches with `%(refname)` and names each by its full ref in its commands and by its name in its stops, so a branch sharing its name with a tag is neither dropped by the prefix filter nor read at the tag.
+- **`docs/commands/design.md`** says an acceptance whose review date alone is faulted stays an accepted threat.
+
+## [4.71.7] — 2026-11-27
+
+**What changes for you.** When you resume or restart a `/design` run, the files it lists as changed since the unit began now include a file added since then, as `/ready` and `/conformance` already list theirs. `docs/reference/environment.md` says that a path holding a bidirectional control stops a run at resolution, as `workflows-core` 1.101.1 now does.
+
+### Fixed
+
+- **`/design`'s changed-files line** hashed each path its saved listing named with `git hash-object -- "$SPECS_PATH/<the path>"`, building a command from a file's name read back from the specs tree. It now compares that listing with the same listing built now, `comm -3` over the two sorted, as `/ready` and `/conformance` do, so no file's name reaches a command.
+- **`docs/reference/environment.md`** names a bidirectional control beside a line break and another control character among what stops a run on a path `ADDRESS_FOLDER_NAME` prints none of.
+
+## [4.71.6] — 2026-11-27
+
+DOC-D-G1, sub-project 2, batch 2: five pages name `docs-workflows` 1.45.0's `/docs-workflows:docs-verify`, and one count that was already short is corrected. No command, agent or reference changes, and nothing a run does or prints. Released with `docs-workflows` 1.45.0 and `workflows-core` 1.101.0; its pages need neither, nor they it. 4.71.6 carries 4.71.5, 4.71.4 and 4.71.3, so the 1.100.6, 1.100.5 and 1.100.3 bullets of `.claude/rules/plugin-updates-coupling.md` apply to it, which `workflows-core` 1.101.0, carrying all three, `product-workflows` 3.88.7, carrying 3.88.6, 3.88.5 and 3.88.3, and `docs-workflows` 1.45.0, carrying 1.44.5, meet, beside `security-workflows` 0.13.3 or later, which 1.100.6's bullet names.
+
+### Fixed
+
+- **The environment page's branch-naming ladder** is applied by ten commands that name branches outside the specs repository, `/docs-workflows:docs-write` and `/docs-workflows:docs-verify` among them, each where it cuts a branch rather than continuing on yours; it said eight, a count `docs-workflows` 1.43.0's `/docs-write` had already made short. Its `REPOS_PATH` paragraph names `/docs-verify` beside `/docs-audit` and `/docs-write` as the commands that match a docs profile's recorded `origin` as `<owner>/<repo>` rather than build the slug→clone map.
+
+### Changed
+
+- **Pages.** The model-routing page counts twenty-six companion commands that classify themselves, thirty-two in all, `/docs-verify` among them; the session-cost page files `/docs-verify` per documentation repository under `documenting`/`dev` and counts seven `docs-workflows` commands; the roles-and-phases and workflow pages name `/docs-verify` in the Dev role, the `documenting` phase and the commands that emit their own session bookkeeping.
+
+## [4.71.5] — 2026-11-27
+
+**What changes for you.** `/design`, `/implement`, `/ready`, `/conformance` and `/vuln` stop with `ADDRESS_FOLDER_NAME` where the folder their address resolves, or a folder above it, is named outside the folder-name class — letters, digits and combining marks of any script and `. _ @ + -`, first a letter, a digit or `_`, no `..` — naming it by its place in a listing of the folder above it, never by its name, and for an `@<path>` before any command names it. `/implement` no longer lists, tests or picks an Epic folder named outside that class: it names it by its place in the listing, with the remedy, and goes on with the rest — and such an Epic no longer stops a run on its PRD. Needs `workflows-core` 1.100.6 (`.claude/rules/plugin-updates-coupling.md`, its 1.100.6 bullet).
+
+### Fixed
+
+- **`/implement` Phase 0, the Epic listing.** Each name the listing of the PRD folder's folders prints is held to `workflows-core:addressing` §2's class before the listing test or any other command is built from it; a folder outside it that may be an Epic folder is named by its position, with its remedy, before the left-out lines, and never listed, tested or picked. Phase 1.7's folder read leaves it out too.
+- **`/implement` Phase 1, a task that names a patch.** The patch path a follow-up's `starting from` clause holds is text a file holds, so it is held to `workflows-core:addressing` §3's *The path's class* before any command names it; a path outside it is a patch that could not be read.
+- **`/conformance` step 1's `@<path>` and `/vuln`'s preflight and Step 1** read an `@<path>` folder's key only after its path has passed `workflows-core:addressing` §3's test, made before any command names it.
+- **`/design`, `/implement`, `/ready` and `/conformance` name `misnamed`** wherever they map `resolve-address`'s statuses — `/implement`'s *two hard stops* are three — and in their *Ending early* lists of address stops; `/design`'s *Another design under this PRD answers it* asks again on a `misnamed` return, as on `ambiguous`; `/ready`'s refusals after its run folder opens are four.
+- **`docs/commands/implement.md` and `docs/reference/environment.md`** describe the stop and the Epic listing's refusal.
+
 ## [4.71.4] — 2026-11-27
 
 **What changes for you.** `/implement` addressed with an `@<path>` to a unit folder outside the specs repository's work tree — a second clone, say — reads that folder's own ARD, never one of the same key under `$SPECS_PATH`, gates nothing there, reports `Lineage: not checked — no specs repository` rather than `Lineage: current`, and follows each command it names by a key with a sentence saying that command finds the folder by its key in `$SPECS_PATH`. A resumed run addressed by an `@<path>` resolves that path again, never the key it found there, so it no longer stops on a key it cannot find, on another tree's folder, or on an `ambiguous` key the path got past. Update with `workflows-core` 1.100.5 (`.claude/rules/plugin-updates-coupling.md`, its 1.100.5 bullet).

@@ -37,7 +37,7 @@ every other targeted read is an own-folder one — **a later run of this command
 `proposal.md` it left in this same folder as §8's stability anchor (Phase 0's revision note, Phase 6
 step 6), and `proposal-reviewer` inside the run that wrote it (Phase 9).
 `/product-workflows:brd-reconcile`'s stale cross-reference sweep also reads any proposal under the
-parent BRD, as ordinary prose, and never edits one — a stale reference in it goes to *what still
+parent BRD that its listing reads, as ordinary prose, and never edits one — a stale reference in it goes to *what still
 needs a human*, fixed by re-running this command. One read is of the `priced-against` record alone:
 a sibling slice's run of this command reads this proposal's record — and nothing else of it — at its
 next-step offer (Phase 11), to decide whether to offer pricing this slice
@@ -95,7 +95,7 @@ token, so `--redo` would arrive as the address and `--baseline <path>` would sup
 
 2. **Resolve the address.** Resolve the single positional `<ADDRESS>` — a `<KEY>`, or an `@<path>`
    naming a folder — with `resolve-address` (`Skill(skill: "workflows-core:reference", args: "addressing resolve-address")`, §3).
-   A token `read-key` (§1) finds `invalid` stops with
+   A token `read-key` finds `misnamed` takes `workflows-core:addressing` §3's `ADDRESS_FOLDER_NAME` stop, as its §1 says, never the stop below. A token `read-key` (§1) finds `invalid` stops with
    `PRD_PROPOSAL_NEEDS_KEY: /prd-proposal needs an address (^[A-Z][A-Z0-9_]*(-\d+)+$, e.g. PRODUCT-1234 or the slice PRODUCT-1234-01) — re-run '/product-workflows:prd-proposal <ADDRESS>'.`
    A key is validated for shape only and checked against nothing (§1) — it names a folder in `$SPECS_PATH`; a whole folder name is matched against that tree's folder names.
    `status: absent` stops with
@@ -139,7 +139,7 @@ token, so `--redo` would arrive as the address and `--baseline <path>` would sup
    restated here.
 
    Enumerate the slices by `/brd-split` Phase 0's **positive test**: an immediate subdirectory
-   carrying a `brd-link.md` whose `parent:` names this BRD. Stop:
+   carrying a `brd-link.md` whose `parent:` names this BRD — each subdirectory's name held to `workflows-core:addressing` §2's class before its `brd-link.md` is read, and one outside it that may be a slice named by its position, with its remedy, in place of a slice (`workflows-core:addressing` §4.1). Stop:
 
    ```
    PRD_PROPOSAL_BRD_NOT_SLICED: <ADDRESS> resolves to a BRD- container at <path>, and an effort proposal for a container is the umbrella rather than a slice's own estimate.
@@ -229,6 +229,8 @@ token, so `--redo` would arrive as the address and `--baseline <path>` would sup
 
      Then open a pull request from <new-branch> into <default>, merge it, and re-run this command. Ignored, every /prd-proposal run on this folder stops here until it holds a merged prd.md.
    ```
+
+   **Before this form is taken, `<name>` and each component of `<path>` below `specifications/` are held to `workflows-core:addressing` §2's class**, as §4.1's *The rename* holds them — each checked as text for a `'`, then with §2's program — before the `ls-files` test below or any other command names them. Where one is outside it, no command is printed and no name either: the stop reads `PRD_PROPOSAL_NEEDS_PRD: ` followed by §4.1's *Where a name is outside the class* sentence, `<the way on>` `re-run this command`.
 
    `<new-branch>`, `<default-ref>` and `<path>` are named as in the uncommitted `PRD_PROPOSAL_PRD_NOT_HANDED_OFF` form below — `prd/` and the folder's `<KEY>-<slug>`, the lowest free `-<n>` suffix where that name is taken, found before the stop prints — and `<name>` is the pre-rename file's name. Where git does not track that file — `git -C "$SPECS_PATH" ls-files --error-unmatch -- "<path>/<name>" >/dev/null 2>&1` exits non-zero — the `git mv` line gives way to `mv -- "<SPECS_PATH>/<path>/<name>" "<SPECS_PATH>/<path>/prd.md"`, `<path>` relative to `<SPECS_PATH>` there, since `git mv` refuses an untracked file and a bare `mv` reads a path from the shell's own directory; and, since git holds no old name to remove and refuses a path it does not know, the commit names `"<path>/prd.md"` alone and the message drops ` — the old name's removal and prd.md together —`. Where the specs repository has no `origin`, the push line and the pull request give way to `git -C "<SPECS_PATH>" switch <default>` then `git -C "<SPECS_PATH>" merge <new-branch>`. On a read-only specs mount (§3.6) every command names `"<writable path>"` in place of `"<SPECS_PATH>"`, and the stop says the mount is read-only, as §4.4 words it. Print the commands on lines of their own with no `#` comment. This form is reached only on the gate's row F: on `unmanaged` (row H) the mapping above proceeds and makes no pre-rename test.
 
@@ -525,7 +527,10 @@ what can be built, tested and accepted independently.
 1. **The two fixed packages** — a discovery-and-design package first and a test/UAT/release package
    last (§7).
 2. **The middle packages.** Where `EPIC-` folders exist under the resolved folder they seed the
-   clustering; where they do not, nothing is missing and the document says nothing about it. Epics are
+   clustering — each name a listing of its folders prints held to `workflows-core:addressing` §2's
+   class before its `epic.md` is read or any command is built from it, and a folder outside it that
+   may be an Epic folder seeding nothing, named by its position, with its remedy, in one line, as §2's
+   *A folder refused by its name* says, `<P>` the resolved folder's path; where they do not, nothing is missing and the document says nothing about it. Epics are
    never required.
 3. **The defect sweep.** §7 fixes the three sources, what each one admits, and which of them need
    operator confirmation; sweep and union all three, reading that policy there rather than from here.
@@ -849,8 +854,11 @@ Read that as one predicate over the siblings, matching `workflows-core:next-phas
 current proposal, a sibling that was never priced included. Read the other way — dropped unless a
 sibling holds a *stale* one — it would vanish in the commonest case there is. **Current** is
 `/product-workflows:brd-proposal` Phase 3's test, decided as `/product-workflows:brd-proposal`
-Phase 2 decides it (`${CLAUDE_PLUGIN_ROOT}/references/proposal-format.md` §15.5): a sibling's
-`proposal.md` exists, and
+Phase 2 decides it (`${CLAUDE_PLUGIN_ROOT}/references/proposal-format.md` §15.5): a sibling — a
+slice the positive `brd-link.md` parent test finds under the parent, each subdirectory's name held
+to `workflows-core:addressing` §2's class before any command names it, as §4.1 there holds a
+container's slices, and one outside it counted as not current, never handed to the script, and named
+by its position, with its remedy, beside the option — has its `proposal.md`, and
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proposal-record.py" check --specs "$SPECS_PATH" --proposal "<the sibling folder's absolute path>/proposal.md"`
 returns `basis: content` with `current: true` — or, where it returns `basis: none` (a proposal
 written before the record existed, or one whose record does not parse), the times
