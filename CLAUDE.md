@@ -100,7 +100,7 @@ The table abbreviates each file's `paths:` frontmatter, which is authoritative: 
 | `release-notes.md` | `docs-workflows/`: `commands/release-notes.md`, `agents/release-notes-writer.md`, `references/release-note-types.md`, `docs/commands/release-notes.md` | `/release-notes` and its authority |
 | `security-workflows.md` | `security-workflows/**`; `workflows-core/`: `references/security-register-format.md`, `scripts/weakness-classes.py`, `docs/family-map.md` | plugin facts, map, register invariants |
 | `threat-model.md` | `workflows-core/`: `references/threat-*.md`, `references/pre-lint.md`, `scripts/lineage-kinds.json`; `product-workflows/`: `commands/create-ard.md`, `agents/ard-reviewer.md`, `agents/threat-modeler.md`, `docs/commands/create-ard.md`; `dev-workflows/`: `commands/design.md`, `commands/conformance.md`, `references/design-format.md`, `references/conformance-format.md`, `agents/design-*.md` | the threat model and the design threat review: authority, invariants, readers |
-| `docs-grounding.md` | `workflows-core/`: `references/*-grounding.md`, `agents/*-grounder.md`; and 26 command files: the ten docs-grounding consumers, `/design` (architecture only) and fifteen that resolve none | docs/architecture grounding |
+| `docs-grounding.md` | `workflows-core/`: `references/*-grounding.md`, `agents/*-grounder.md`; and 26 command files (the rules file's `paths:` names them) | docs/architecture grounding |
 | `workflows-core.md` | `workflows-core/**`, `*/commands/*.md`, `*/agents/*.md` | plugin facts, authorities, map |
 | `workflows-core-model-routing.md` | as `workflows-core.md` | the model-routing authority and its callers |
 | `workflows-core-bounded-run.md` | `*/scripts/`: `bounded.py`, `tree-snapshot.py`, `run-folder.py`; `*/commands/*.md`, `*/agents/*.md`, `*/references/**`; `.github/workflows/validate-catalog.yml` (repo root) | the bounded-run authority and the copied-scripts rule |
@@ -113,7 +113,7 @@ The table abbreviates each file's `paths:` frontmatter, which is authoritative: 
 | `plugin-updates.md` | `**` (any file) | updating installed plugins after editing |
 | `plugin-authoring.md` | `**` (any file) | the command, agent and skill taxonomy; the Karpathy notes; adding a new plugin |
 | `plugin-updates-coupling.md` | `*/.claude-plugin/plugin.json`, `*/CHANGELOG.md`; `.claude-plugin/marketplace.json` (repo root) | which plugins to update together, one bullet per release pair |
-| `plugin-updates-coupling-history.md`, then `plugin-updates-coupling-history-2.md` to `-history-6.md` | as `plugin-updates-coupling.md` | its older bullets, in that order: `workflows-core` up to 1.58.0, 1.59.0 to 1.74.0, 1.75.0 to 1.83.1, 1.84.0 to 1.91.1, 1.92.0 to 1.97.0, 1.98.0 to 1.100.5 |
+| `plugin-updates-coupling-history.md`, then `plugin-updates-coupling-history-2.md` to `-history-7.md` | as `plugin-updates-coupling.md` | its older bullets, `workflows-core` up to 1.101.3 |
 
 The evidence behind the rules — measured cases, refused widenings, history — is in `docs/maintainers/rationale.md`, reached by each rule's `why` link. It is never auto-loaded; read a rule's section before proposing to change the rule.
 
