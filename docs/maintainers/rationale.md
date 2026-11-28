@@ -752,3 +752,10 @@ The designs its invariants name: `docs/superpowers/specs/2026-11-14-sec-g2-b-thr
 ### threat-model-intake
 
 **The intake is a reference of its own.** RETURNED-INTAKE's design, D2, put its rules in the format, as its §11; the plan's Task 2 review, I3, moved them into `workflows-core:threat-intake`, a departure from D2 the controller made (`docs/superpowers/plans/2026-11-16-returned-intake.md`, T2-I3), so that `/dev-workflows:design`, `/dev-workflows:conformance` and `ard-reviewer`, which load the format whole, do not carry rules only `/create-ard` applies. The format's §11 heading now names the section THREE-FORMS and KEPT-PUT-AGAIN added, `## 11. Threats answered when sent back`.
+
+## conformance-threats
+
+The evidence behind two bullets of `.claude/rules/dev-workflows-conformance.md`'s *Mitigations and threats*, moved here on 2026-11-28 (`dev-workflows` 4.72.1) to keep that file under its 20,000-character warning while it took E3-NOT-LANDED and the narrowed `/product-workflows:create-ard` line. Each rule stays in the rules file; only its evidence moved.
+
+- **A stale threat's readable pairs join nothing, and the Rules they name keep their accept.** SEC-G2 D's design (`docs/superpowers/specs/2026-11-15-sec-g2-d-security-conformance-design.md`), D5: a mitigation is an `[AD#n]` Rule a "live, non-stale" threat in scope names, so a stale threat names none, and the limit is named rather than closed.
+- **An amended mitigation behind a stale or unreadable threat keeps an `open` line.** An in-scope design entry answering such a threat is the maintainer's ruling on that build's final review, finding I1; an `[AD#n]` mitigation every threat joining which took rule 1 is the controller's extension of that ruling to the class's other member, since a stale threat's pairs join nothing.
