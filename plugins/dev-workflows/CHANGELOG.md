@@ -27,6 +27,7 @@ THREE-FORMS and KEPT-PUT-AGAIN, the `dev-workflows` half (`docs/superpowers/spec
 ### Fixed
 
 - **`/conformance` Phase 1 (b) step 6 and `scratch/p1/threats.md`** hold each threat's Disposition, which Phase 5's rules 3 and 4 read: a run resumed from its inventory held none, so it could not tell an accepted threat, a deferred part or a threat's pairs.
+- **`design-threat-modeler`'s rule that it never proposes what falsifies an accepted threat's stated reason** named only an `accepted` threat, while `/design` briefs a threat whose Disposition holds an accepted rest among its *Context threats* as `mitigated: <its Disposition>`, so a proposal could falsify the reason the architect gave for accepting the rest. The rule now covers that reason too, as `design-reviewer`'s `MAJOR` does.
 
 ### Known limits
 
