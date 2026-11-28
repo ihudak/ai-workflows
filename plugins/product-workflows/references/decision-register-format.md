@@ -7,8 +7,8 @@ The canonical shape of the BRD→PRD workflow's **decision register**: the recor
 the rule that makes `argumentation` mandatory, the rule that makes reopening explicit, what
 `conditional_on` means and what it buys, the prohibition on a decision resting solely on a
 `will-change` finding, and the `[AS#n]` assumption record that must reach the customer — and,
-beside the register, the torn write no reader counts (§8) and a worked round record and question-set
-entry in the layout `commands/brd-interview.md` writes them (§9). Design
+beside the register, the torn write no reader counts (§8), a worked round record and question-set
+entry in the layout `commands/brd-interview.md` writes them (§9), and the customer answer a contract document already gave, recorded without a package (§10). Design
 authority: `docs/superpowers/specs/2026-08-29-brd-to-prd-workflow-design.md` §6.2 and decision rows
 D14 and D19 in §3 (removed from the tree 2026-09-23; `git show 62e791e8:docs/superpowers/specs/2026-08-29-brd-to-prd-workflow-design.md` retrieves it).
 
@@ -28,7 +28,7 @@ for a customer-authority gap that only PRD authoring could surface (§7); by `ag
 every live position and open assumption resting on a prerequisite by its `conditional_on` field
 (§5, §7), and every live position following another BRD's decision by its `applied_from` (§1); and by
 `commands/brd-reconcile.md`, which mints the `[CD#n]` records — the only command that does — and
-enforces §6 on them as it freezes them, freezes an answer the reviewer's agent applied from another as one taken `applied` (§1), supersedes the `[AS#n]` each one settles, reopens what an incoming customer decision overturns under
+enforces §6 on them as it freezes them, freezes an answer the reviewer's agent applied from another as one taken `applied` (§1), freezes an answer the customer already gave in a contract document as one taken `contract`, with no package (§10), supersedes the `[AS#n]` each one settles, reopens what an incoming customer decision overturns under
 §4, and what is applied from a record it moves, re-decides in place a `[CD#n]` whose reopened question the customer has answered, and runs the propagation sweep §5 exists to serve, which follows `applied_from` into a sibling's or a dependent's register too (§4). **It has more readers than those**: the three
 commands §1's `altitude` row names each read the register filtered on their own value and stamp
 `consumed_by` on what they drew on, and `commands/prd-ground.md`, `commands/brd-split.md`'s re-cut
@@ -48,7 +48,7 @@ names, is never counted.
 it sits in, under the file's lineage frontmatter where it carries one (below) — and holds its records after that line, one block per record. **Every command that
 creates the file writes that line first**: `commands/brd-interview.md` on the first register it
 creates, whether or not the round recorded anything; `commands/create-prd.md` where it creates the
-register for a roundless `[AS#n]` (§7); and `commands/brd-reconcile.md` where a `--sent` run finds
+register for a roundless `[AS#n]` (§7); and `commands/brd-reconcile.md` where a `--sent` run, or one in its contract mode (§10), finds
 no register on file, whether or not it then freezes a `[CD#n]` (its *Freeze the customer decisions*
 phase). **A register holding no record is that line alone**, and it is an ordinary state —
 `/brd-interview` writes it so where a round it records produced no `[VD#n]` or `[AS#n]`, and
@@ -75,8 +75,9 @@ conditional_on: <BRD-KEY>/<decision-id>   # omitted unless the decision depends 
 status: open | decided | reopened | superseded | withdrawn
 consumed_by: none | [<any of PRD, ARD, specification, in that order>]
 round: 2
-taken: asked | applied | table          # omitted reads as asked
+taken: asked | applied | table | contract   # omitted reads as asked; contract on a [CD#n] only
 applied_from: <decision-id>             # only where taken: applied
+contract_source: ["<document>", "<version or date>", "<location>"]   # only where taken: contract
 ```
 
 | Field | Notes |
@@ -94,8 +95,9 @@ applied_from: <decision-id>             # only where taken: applied
 | `status` | one of the five in §3 |
 | `consumed_by` | the same field, values, starting-at-`none` rule and add-never-replace rule as `workflows-core:grounding-format` §2, applied to a decision instead of a finding — save §4's return to `none` where a decision's position is replaced |
 | `round` | the interview round that produced the decision, per `references/interview-tagging.md` §5 — on a record taken `applied`, the round of the question it closed, whose record names it (§8). **Omitted where the decision came from no round** — a `[CD#n]` answering an `[AS#n]` that itself carries none (§7) is the case that occurs, and inventing a value there would put it into the set `/brd-package` derives the rounds from. That is the only route to a round-less `[VD#n]`/`[CD#n]`: one taken in a round always carries it |
-| `taken` | how the decision was taken (`workflows-core:question-budget` §8): `asked` — its question was put and answered; `applied` — no one was asked, because the decision `applied_from` names determines it; `table` — confirmed as a row of a table (`workflows-core:question-budget` §9). **Omitted, it reads `asked`**, so every record written before the field existed stays valid; `commands/brd-interview.md` writes it on every `[VD#n]` it records first, and `commands/brd-reconcile.md` writes `applied` on a `[CD#n]` frozen from a review's row the reviewer's agent applied from another answer, `applied_from` naming the `[CD#n]` of that answer (its *Confirm every candidate*) |
+| `taken` | how the decision was taken (`workflows-core:question-budget` §8): `asked` — its question was put and answered; `applied` — no one was asked, because the decision `applied_from` names determines it; `table` — confirmed as a row of a table (`workflows-core:question-budget` §9); `contract` — on a `[CD#n]` only, the question was put to no one, because the customer had already answered it in a contract document, quoted from it and confirmed by an operator (§10). **Omitted, it reads `asked`**, so every record written before the field existed stays valid; `commands/brd-interview.md` writes it on every `[VD#n]` it records first, and `commands/brd-reconcile.md` writes `applied` on a `[CD#n]` frozen from a review's row the reviewer's agent applied from another answer, `applied_from` naming the `[CD#n]` of that answer (its *Confirm every candidate*), and `contract` on a `[CD#n]` its contract mode freezes (§10). **A reader tells an answer quoted from a contract document from a package reply by this field alone** |
 | `applied_from` | the one decision a record taken `applied` follows, the whole of its basis — a decision of this register by its bare id, or one of another BRD's register — a sibling slice's under the same parent, or a `depends-on:` BRD's — in the cross-BRD form §5 uses, `<BRD-KEY>/[VD#n]` or `<BRD-KEY>/[CD#n]`, which `references/bundle-packaging.md` §6.2 reads as qualified. **Only where `taken: applied`**, and omitted otherwise. That decision reopened, superseded or withdrawn reopens this record (§4). An applied record writes `evidence: []`: it rests on no finding of its own, so §6 never fires on it. Prose naming another BRD's decision — the record's `argumentation`, a `Reopened` paragraph — writes it `<BRD-KEY> [VD#n]`, the qualified prose spelling §4 gives a cause from another BRD, never the slash form. **A record applied from another BRD's decision is dated**: its `argumentation` opens `Applied from <BRD-KEY> [VD#n] on <YYYYMMDD>: `, the first day the run that applied it read that register, so that the decision reopened and re-decided in place since — reading `decided` again, with a `Reopened` paragraph dated on or after that day — is read as moved (§4) |
+| `contract_source` | where the customer gave an answer taken `contract`: a list of exactly three members, in this order — the document's title, as the customer's document gives it, or, where the operator gave the document by a path in the specs tree alone, that file's name; its version or date as the document states it, or `""` where it states neither; and the place in it the answer was quoted from, a section, clause, page or row. Each member double-quoted, a `"` or `\` inside it written `\"` or `\\`, as YAML reads a double-quoted string. **Only where `taken: contract`**, and omitted otherwise. The passage itself is the record's `argumentation` (§10); this field says where to find it, and its three members are the customer's naming of their own document, never the plugin's words (`references/bundle-packaging.md` §6.3) |
 
 **Which prefix a decision gets is fixed by the tag of the question it answers, not by who typed it.**
 A question tagged `[V]` produces a `[VD#n]`; a question tagged `[C]` produces a `[CD#n]`
@@ -118,7 +120,7 @@ resolve each one `resolved-by: <SLICE-KEY>/[CD#n]` (`references/brd-format.md` �
 rather than from a reading of the customer's prose.
 
 `options_considered` and `chosen` do not apply to an `[AS#n]`, which is not a choice; §7 accounts
-for all fifteen of these fields on an assumption record, one by one.
+for all sixteen of these fields on an assumption record, one by one.
 
 ### 1.1 How a record is serialised
 
@@ -254,7 +256,7 @@ and the original `chosen` stands.
 
 **The cause is written in the record's `argumentation`**, as a closing paragraph appended beneath
 what the field already holds and opening `Reopened <YYYYMMDD>:` — never in place of the reasoning
-the re-decision has to argue against. None of §1's fifteen fields is a cause, and `argumentation`
+the re-decision has to argue against. None of §1's sixteen fields is a cause, and `argumentation`
 is the one that already answers *why*. On a `[CD#n]`, whose `argumentation` is the customer's own
 reason quoted, the paragraph follows the quotation and leaves it exactly as written; its opening
 marker is what tells the plugin's words from the customer's (`references/bundle-packaging.md` §6.3).
@@ -301,7 +303,7 @@ re-grounds it `will-change` again — the ground as it stood. A successor that h
 was decided on moved with it. A record whose successors confirm is not reopened — the ground was
 re-derived and came back as it stood, which is no cause.
 
-**This section names one set — a record's *decision fields*, all fifteen §1 defines — and fixes
+**This section names one set — a record's *decision fields*, all sixteen §1 defines — and fixes
 what each of them does when a record already on file is written again.** A re-decision and a
 reversion both write in place, against the record's own id. **A file that needs to name the fields
 of a decision record cites this set, never part of it**: an enumeration written somewhere else is
@@ -309,12 +311,12 @@ an enumeration that omits whichever field mattered on the day it was read, which
 stale-reference sweep came to leave `settles` — the one structured field holding a `[DEF#n]` —
 outside a rule built for exactly that id.
 
-**Nine are written afresh** — `statement`, `options_considered`, `chosen`, `evidence`, `defects`,
-`conditional_on`, `status`, `taken` and `applied_from` — each under the rule §1 gives it, and
+**Ten are written afresh** — `statement`, `options_considered`, `chosen`, `evidence`, `defects`,
+`conditional_on`, `status`, `taken`, `applied_from` and `contract_source` — each under the rule §1 gives it, and
 `evidence` and `conditional_on` under §6's will-change rule as well, so a record re-decided by an
-answer put to the operator reads `taken: asked` and loses its `applied_from`; on an `[AS#n]`, only
-those of them §7 admits, an assumption having no `options_considered`, no `chosen`, no `taken` and
-no `applied_from`. **`argumentation` is appended to and never
+answer put to the operator reads `taken: asked` and loses its `applied_from` and its `contract_source`; on an `[AS#n]`, only
+those of them §7 admits, an assumption having no `options_considered`, no `chosen`, no `taken`,
+no `applied_from` and no `contract_source`. **`argumentation` is appended to and never
 rewritten**: what stands in it stays, and both writes go after it. **`round`, on these two writes
 and on no other**, takes the round that produced the position now on record — on a re-decision, the
 round that re-decided it; on a reversion, the round of the position being restored, a propagation
@@ -329,7 +331,7 @@ what §1's starting-at-`none` rule is for, and what lets `commands/create-prd.md
 `commands/create-ard.md` and `commands/specify.md` report the record as unconsumed at their own
 altitude. **`altitude` stays**: re-deciding moves the answer, never the level the question sits at.
 **`id` and `settles` stand** — the record's identity, and the `[DEF#n]` the `[C]` question it
-answers was raised by, which the answer's being re-taken does not change. That is all fifteen.
+answers was raised by, which the answer's being re-taken does not change. That is all sixteen.
 
 A **re-decision**, taken by the run that reopened the record or by a
 later one, writes its argumentation after the `Reopened` paragraph: why the change moves the answer,
@@ -344,7 +346,7 @@ or anything above it, so the record carries the original reasoning, each cause a
 cause in the order they happened.
 
 **Where a reversion reads the position it restores, and what it therefore cannot recover.** The
-seven and `round` were written afresh when the position moved, so the record's own fields hold what
+ten and `round` were written afresh when the position moved, so the record's own fields hold what
 replaced it and no earlier value: **the only place an earlier position survives is
 `argumentation`**, which this section never rewrites — its original reasoning, each `Reopened`
 paragraph and each re-decision's answer to one. A reversion is argued from those paragraphs, and it
@@ -483,9 +485,9 @@ something — rests on exactly what it rested on before, minus the record of it.
 ## 7. Assumptions — `[AS#n]`
 
 An `[AS#n]` records **something the package asserts without evidence.** It is not a decision: nothing
-was chosen, so nothing was weighed. It uses the same fifteen fields as §1, and because `/brd-package`
+was chosen, so nothing was weighed. It uses the same sixteen fields as §1, and because `/brd-package`
 puts every open one of them in front of the customer (below), which fields apply is not a
-detail an author may settle for themselves. All fifteen are accounted for here.
+detail an author may settle for themselves. All sixteen are accounted for here.
 
 | §1 field | On an `[AS#n]` |
 |---|---|
@@ -504,6 +506,7 @@ detail an author may settle for themselves. All fifteen are accounted for here.
 | `round` | **As-is where there is one, and omitted where there is not.** An assumption recorded in an interview round carries that round. One recorded outside any round — `/create-prd` writing a customer-authority gap at PRD authoring (below) — **omits the field entirely**, per `workflows-core:grounding-format` §2.1's rule that a field which does not apply is omitted rather than written empty. It is not given the last closed round's number, which would claim it was in front of whoever answered that round, and not given an invented value, which `/brd-package` would read as a round and demand a round record for |
 | `taken` | **Not applicable.** An assumption is asserted, never asked, applied or confirmed in a table as an answer to a question; a customer who confirms one does so in a `[CD#n]` |
 | `applied_from` | **Not applicable**, for the same reason: no decision determines an assumption, which rests on nothing by construction (`evidence`, above) |
+| `contract_source` | **Not applicable**: an assumption is the package's assertion, never an answer quoted from a document of the customer's; a customer who confirms one does so in a `[CD#n]`, and a contract document's answer to a question is §10's, which never answers an `[AS#n]` |
 
 **`evidence` is the field that carries the why-no-evidence explanation.** This is the same
 discipline `workflows-core:grounding-format` §2 applies to a finding asserting an absence — an
@@ -982,3 +985,89 @@ Requirement 4.3 (`source/acme-export-brd.md › § 4.3`) says the monthly export
   record.
 - **The scope paragraph, a question's text and a state's explanation are prose** for whoever reads
   the record; no command parses them.
+
+## 10. An answer the customer already gave in a contract document
+
+**What it is, and what it is not.** A held `[C]` (§9) may already be answered by the customer outside any package, in a contract document: a document the customer issued or signed that binds the engagement — a tender and its conditions, a contract or statement of work, a signed scope workbook. `commands/brd-reconcile.md`'s contract mode, `--contract`, records such an answer as a `[CD#n]` taken `contract` (§1), on an operator's confirmation of the passage quoted, and closes the question *answered by the customer* exactly as an answer frozen from a returned review closes it, so no later package puts it to the customer again. A document the delivery side wrote, the minutes of a conversation and the delivery team's own principles are not contract documents: none is an answer the customer gave. Nor is the requirements document the questions were raised against — the customer's BRD the slice was carved from — whose sentences are what the questions ask about: a question it settled would not have been raised, and a passage the question's own entry quotes as its requirement is never its answer. A question one of these seems to settle stays held — or, where it was the delivery team's to decide all along, `commands/brd-interview.md` re-tags it `[V]` before any package carries it (§9, the `- **Re-tagged:**` line).
+
+**Why it is customer authority, and where D14 still binds.** §1's rule is that a customer decision enters the register only when the customer answered and an operator confirmed the answer. A passage of a document the customer issued or signed is an answer they gave, in their own words, before the question was put; putting the question to them again asks them to repeat a term they have already committed to, and a package carrying many such questions buries the ones still open. What the operator confirms is the reading — which held question the passage answers and which of its options it chooses — beside the verbatim passage and the place it sits, as an operator confirms a review's row beside its quotation. Nothing an agent infers is frozen: the operator supplies the document, the place and the passage and names the option, and confirms the record as it will be written before anything is written.
+
+**Which questions it takes.** A held `[C]` entry of this slice's `interview/customer-questions.md`, addressed by its round and position and resolved against the question set's own `## Round <N>, question <position>` headings — never parsed out of anything else — where every one of these holds, the files read through §8, so a torn write counts for nothing:
+
+1. its last state in its round record is *held for the customer* (§9) — or *answered by the customer*, where that question's live record (`commands/brd-reconcile.md`, *Confirm every candidate*, *Every target resolves to its question's live record*) is a `[CD#n]` taken `contract` reading `decided` or `open`: a contract answer to correct (below) — and it carries no `- **Re-tagged:**` line;
+2. it carries no `- **Re-puts:**` line: an answer to a question that puts a record again acts on that record (`commands/brd-reconcile.md`, *Freeze the customer decisions* step 3), and that path stays with a returned review;
+3. no answer was frozen against it but, on a correction, that contract answer: no `[CD#n]` frozen `open` for want of its reason that an earlier reconciliation record lists as answering it;
+4. its question has not stopped applying: where it carries a `- **Requirement defect:**` line, not every such line names a defect the parent's `brd/brd-defect-log.md` resolves `withdrawn`;
+5. no other answer of the same run takes it.
+
+An entry failing any of them is named with the test it fails, and stays as it is — a held one for a package to put. A strategic `[C]`, one carrying a `- **Covers:**` line, is taken like any other and closes its own question alone: no answer is applied from a contract answer to another question, so each question it covers takes a passage of its own or stays held.
+
+**What the operator supplies, and what the run checks.** Four things, in plain text: the document — its title, and, where it sits in the specs tree, a path to the file, absolute or relative to `$SPECS_PATH` and recorded relative to it, the one or the other or both; its version or date, where it states one; the place in it — a section, clause, page or row; and the passage that answers the question, verbatim. Then the option the passage chooses: one of the options listed under the question in the question set, by its position in that list or its text — `yes` or `no` where none is listed (§1) — or *outside the options*, where the passage answers with none of them. That answer is normalised onto one of those, or asked again; it never becomes a value of its own. The run checks, and asks again where a check fails:
+
+- a path names a file under `$SPECS_PATH` that the default branch holds — `git -C "$SPECS_PATH" cat-file -e "<default-ref>:<path>"` exits 0, `<default-ref>` the ref the preflight resolved — so that a later reader can open it; a path outside the specs tree, naming no file, or naming one only the working tree holds is asked again: land the file first, or give the document by its title. On a specs tree that is no git repository, the file on disk is taken;
+- where that file is readable as UTF-8 text, the passage occurs in it — the default branch's copy — once every run of whitespace on either side is collapsed to one space and a typographic quote is read as a straight one — the test *Correct it* applies to a copy out of a returned review (`commands/brd-reconcile.md`, *Confirm every candidate*);
+- a file that is not text — a spreadsheet, a PDF — and a document given by its title cannot be checked: the show-back and the record say so, and the operator's confirmation is then the whole check.
+
+**The `[CD#n]` it freezes** carries every field §1 defines, each written as `commands/brd-reconcile.md`'s *Freeze the customer decisions* phase writes it for an answer to a held `[C]` — `statement` as confirmed; `evidence`, `defects`, `settles`, `altitude` and `round` copied from the entry and its round; the will-change rule tested on it (§6); `consumed_by: none` — save five:
+
+- `options_considered`: the options listed under the question in the question set, or `["yes", "no"]` where none is listed — what the customer would have been offered, never widened (§1);
+- `chosen`: the option the operator named, or, outside them, `outside the options: <the passage, verbatim>` in §1's marked form;
+- `argumentation`: the passage, verbatim, as a literal block scalar (§1.1), and nothing else. It is the customer's ground for the answer as well as the answer: §2's test — a reader who was not in the room can say what would have to change for the answer to change — is met by that passage of that document, which only an amendment to it changes. So the missing-reason rule (`commands/brd-reconcile.md`, *Confirm every candidate*) does not reach a contract answer, and the operator writes no word of the field;
+- `taken: contract`;
+- `contract_source`: the document, its version or date, and the place (§1).
+
+Its `status` is `decided`, or `open` where the will-change rule holds it (§6).
+
+**The contract-answer record.** Once every answer of the run is confirmed, and before the freeze, the run writes them into `<BRD-dir>/contract-answers-<YYYYMMDD>.md`, this run's date — taking `-2`, `-3` and on, the lowest free, where that name is taken. It is the file a reconciliation pass over contract answers names in its heading, as a pass over a review names the canonicalised review, so every rule keyed on that heading keys on it. It is written once and never edited: an answer to correct is recorded by a later run (*A contract answer is corrected the same way*, below). One entry per answer, its heading the question set's own, the passage in a fence of tildes one longer than the longest run of tildes it holds, at least three:
+
+````markdown
+# Contract-document answers: EPIC-008-01
+
+## Round 1, question 4
+
+- **Document:** Statement of work
+- **Path:** none — given by its title
+- **Version or date:** version 2, signed 2 October 2026
+- **Location:** clause 3.1
+- **Quote checked:** no — given by its title, not as a file in the specs tree
+- **Chosen:** Every invoice issued in the month, credit notes included
+- **Statement:** One month's export covers every invoice issued in the month, credit notes included.
+- **Confirmed:** 20261128
+
+~~~
+The monthly export shall list every invoice issued in the calendar month, credit notes included.
+~~~
+````
+
+The entry froze, in the register:
+
+```yaml
+id: [CD#1]
+statement: One month's export covers every invoice issued in the month, credit notes included.
+options_considered: ["Every invoice issued in the month, credit notes included", "Every invoice issued in the month, credit notes left out", "Only the invoices paid in the month"]
+chosen: Every invoice issued in the month, credit notes included
+argumentation: |
+  The monthly export shall list every invoice issued in the calendar month, credit notes included.
+evidence: [[CG#4]]
+settles: [[DEF#3]]
+altitude: product
+status: decided
+consumed_by: none
+round: 1
+taken: contract
+contract_source: ["Statement of work", "version 2, signed 2 October 2026", "clause 3.1"]
+```
+
+`- **Path:**` names the file relative to `$SPECS_PATH`, or reads `none — given by its title`. `- **Version or date:**` reads `none stated` where the document states neither. `- **Quote checked:**` reads `yes` where the passage was found in the file the entry names, and `no — <why>` otherwise. `- **Chosen:**` reads the option as listed, or `outside the options`. `- **Confirmed:**` is the date the operator confirmed the entry as shown, and an entry without it is never frozen.
+
+**A contract answer is corrected the same way.** Where the operator finds a contract answer misread — the wrong passage, option or document — a later contract-mode run takes its question again, by test 1's second arm, and the answer it records replaces the earlier `[CD#n]`: `commands/brd-reconcile.md`'s *Freeze the customer decisions* step 3 supersedes it, as any answer to a record's own question does, and its step 1 appends a further *answered by the customer* naming the new record. The walk shows the record it replaces beside the new one, and refuses a correction whose `chosen`, passage and `contract_source` are the record's own, which corrects nothing. No package corrects one: the question is no longer held, so none puts it.
+
+**How every reader treats it.**
+
+- **The question closes on the line any answer closes it with**, `- **State:** answered by the customer — [CD#n]`, in its round record and in its question-set entry (§9), and its round closes by the same rule. So `commands/brd-package.md`, which renders held entries alone, never puts it to the customer again, and its rounds gate reads a terminal disposition; and `commands/brd-interview.md` reads the `[CD#n]` as the customer's answer, a `[V]` deferred on the question among its readers (§9, `- **Blocked-on:**`). Neither tells the two kinds of answer apart, and neither needs to: both are the customer's, and both were confirmed.
+- **A later run of `commands/brd-reconcile.md`** finds the contract `[CD#n]` as the question's live record. A returned review whose answer re-affirms it freezes nothing; any other answer to the question replaces it (*Freeze the customer decisions* step 3), so the customer's later word supersedes the passage, on the record. A later contract-mode run does not take the question: it is no longer held.
+- **The defect phase** (*Resolve the defects the review settled*) writes `resolved-by` and `withdrawn` from a contract answer by the rules it applies to any `[CD#n]`, and never `customer-amended`, which needs corrected text a returned review supplied.
+- **A later reader** tells a contract answer from a package reply by `taken: contract`, finds the passage in its `argumentation` and where it came from in `contract_source`, and finds the pass that froze it under the contract-answer record's name in the reconciliation record.
+- **The customer**: the register ships in the slice's next package (`references/bundle-packaging.md` §1.1), so the customer sees each answer recorded from their document, with its passage and its place — the check a misreading meets. That is why a contract-mode run offers a package in place of the hand-over wherever `commands/brd-package.md` has something to send (`commands/brd-reconcile.md`, *Next steps*). `contract_source`, their own naming, is reported rather than stopped on by the plugin-free scan (§6.3 of that reference).
+
+**What it never does.** It mints no `[C]` and writes no question; it answers no `[AS#n]`, no escalated `[SR#n]` and no entry that fails a test above; it applies no answer from one question to another; and it freezes nothing the operator has not confirmed as shown.

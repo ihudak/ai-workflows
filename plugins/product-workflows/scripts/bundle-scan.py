@@ -608,8 +608,9 @@ def _evidence_lines(text):
 def _quoted_spans(base, lines):
     """{line index: [(start, end)]} for the customer's words the figures file and the register quote:
     the figures file's Text, the Says column of its Annotations and its Flow; a [CD#n]'s argumentation,
-    its plugin-written Reopened, Reverted, Withdrawn and Superseded paragraphs aside, and its chosen
-    where that quotes an answer outside the options (section 6.3)."""
+    its plugin-written Reopened, Reverted, Withdrawn and Superseded paragraphs aside, its chosen
+    where that quotes an answer outside the options, and its contract_source, the customer's naming
+    of the contract document an answer taken contract was quoted from (section 6.3)."""
     spans = {}
     if base.endswith("brd-figures.md"):
         section, fence = None, None
@@ -652,6 +653,8 @@ def _quoted_spans(base, lines):
                 marker = False
                 if cd and f.group(2) == "chosen" and "outside the options:" in line:
                     spans.setdefault(i, []).append((line.index("outside the options:"), len(line)))
+                if cd and f.group(2) == "contract_source" and f.group(4).strip():
+                    spans.setdefault(i, []).append((f.start(4), len(line)))
                 if not cd:
                     block = None
                 continue
@@ -1007,6 +1010,11 @@ def citations_selftest(check):
     check("a [VD#n]'s argumentation and a [CD#n]'s Reopened paragraph are the package's own; a [CD#n]'s quoted words are the customer's",
           sorted(h["token"] for h in r["dead"]) == ["[CG#55]", "[CG#57]"]
           and sorted(h["token"] for h in r["customer"]) == ["[BR#77]", "[CG#56]", "[CG#58]"])
+    creg = ("id: [CD#4]\ntaken: contract\ncontract_source: [\"Scope workbook\", \"v3\", \"row [BR#78]\"]\n\n"
+            "id: [VD#8]\ncontract_source: [\"x\", \"y\", \"row [BR#79]\"]\n")
+    r = run({"K-1-decisions.md": creg})
+    check("a [CD#n]'s contract_source is the customer's naming; the same field on a [VD#n] is the package's own",
+          [h["token"] for h in r["customer"]] == ["[BR#78]"] and [h["token"] for h in r["dead"]] == ["[BR#79]"])
     areg = ("id: [VD#5]\ntaken: applied\napplied_from: S-2/[VD#4]\nargumentation: |\n  Applied from S-2 [VD#4]: x\n\n"
             "id: [VD#6]\ntaken: applied\napplied_from: [VD#5]\n\nid: [VD#7]\ntaken: applied\napplied_from: K-1/[VD#99]\n")
     r = run({"K-1-decisions.md": areg}, known_keys=["S-2"])
