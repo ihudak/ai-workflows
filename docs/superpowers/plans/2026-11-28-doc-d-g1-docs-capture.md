@@ -2,6 +2,26 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Revision 5 (2026-11-28)** re-bases the plan on `ba767e135` and brings the instruction budgets into batch 1, under the coordinator's rulings after plan review 3 (`review-3.md`, the coordinator's scratchpad: approved, 0 Critical, 0 Important, 5 Minor, 1 style, cited as *plan review 3's n1*…*n5* and *S1*).
+
+#### Revision 5 — re-based on ba767e135
+
+| Ruling or finding | Where it is settled |
+|---|---|
+| **The base** is `ba767e135`: `origin/main` at `f8643ac35` (#229, the question budget; #221, a design) merged into batch 1's branch, which carries the design and this plan | the *Base* line; the batch table |
+| **What #229 and #221 moved that the plan relied on** (`git diff --stat a7a093a8c ba767e135`) | `CLAUDE.md` 35,918 → 36,122 (a rules-table row, a coupling-history range, a *Shared authorities* bullet): past its 36,000 warning. `workflows-core.md` 19,862 → 20,592 (the `question-budget` paragraph, two caller lines, the counts in *Plugin facts*): past 20,000, and its `code-scanner` and `impl-maintenance` caller lines two lower, :54 and :63. `plugin-updates-coupling.md` 18,048 → 19,694 (bullets for 1.102.0 to 1.105.0), so batch 2's bullet, 570 characters, would carry it past 20,000. `workflows-core` 1.101.6 → 1.105.0, so 1.102.0 is taken. `product-workflows` is 3.92.0; the plan names none of its versions. *Global Constraints*' sizes, Tasks 1.0, 1.1, 2.7 and 2.15, R39 |
+| **What they did not move**, so its `a7a093a8c` citations stand and equal `ba767e135`'s | every file under `plugins/docs-workflows/`; CS, MR, SRG, WCG, BKR, DWR; the rules files `docs-grounding.md`, `workflows-core-model-routing.md` and `workflows-core-read-only.md`; and every cited reference of Task 2.8 but `escalation-rules.md`, in which #229 replaced one line in place (:100, a `/brd-reconcile` picker row), as it did PH's :362, so every line the plan cites in either stands. Task 2.8's pages `reference/agents.md` and `reference/references.md` gained #229's rows, and the plan cites them by phrase alone. TF gained entries only. Re-run at `ba767e135`: `impl-maintenance` 31, `emit-cost` 31, `model-routing` 32, WCG:26's recipe 37, the family's 40 commands, `check-questions` 39, the selftest 152, the `docs-workflows` description 891 in both files |
+| **Budgets into batch 1** (fix-all-known-bugs) | the new **Task 1.0**; *Exact copy*, *The budgets*; `CLAUDE.md` 35,828 after Task 1.0, 35,878 after batch 1, 35,876 after batch 2; `workflows-core.md` 18,100, about 18,115 after batch 2; the coupling file 12,372, then 12,942 with batch 2's bullet |
+| **The open-PR check** (`env -u GITHUB_TOKEN gh pr list --state open`, at plan time) | **#230** (`fix/b53-size-warnings`, head `7568257d5`, open) clears both warnings: `CLAUDE.md` 36,122 → 35,864 and `workflows-core.md` 20,592 → 18,100, by three moves it itemises. Task 1.0 names it, waits for it and never repeats it; its own cuts are the two #230 does not make. No open PR touches the coupling files, `plugin-updates.md` or the `CLAUDE.md` rows batch 1 edits. Task 1.0 Step 1 runs the check again before the first edit |
+| **Versions** | batch 2's `workflows-core` is the next free minor at release (1.106.0 at plan time): the batch table, the coupling bullet, Task 2.15. `docs-workflows` 1.48.0, 1.49.0 and 1.50.0 stand, main holding 1.47.0. Batches 1 and 3 still change no `workflows-core` file |
+| **`workflows-core:question-budget` and the changed `pickers.md`** | Neither binds this plan. The reference governs the BRD route alone: its opening names `/brd-intake`'s walk, `/brd-interview` and the customer's package, and every citer its own recipe lists is a BRD-route command (`/brd-intake`, `/brd-interview`, `/brd-package`, `/brd-reconcile`), one of its two agents (`question-planner`, `answer-applier`), or a reference citing it in a BRD-route paragraph. Every question this plan adds is `/docs-capture`'s, `/docs-verify`'s or `/docs-write`'s, and stays under `escalation-rules core`. `pickers.md`'s one changed row is `/brd-reconcile`'s candidate-confirmation picker, and no array of this plan is in that closed-vocabulary table. #229's `grilling-technique` paragraph is the BRD route's sittings', and its `docs-grounding` reference edit is `/brd-intake`'s paragraph |
+| **n1** the third `NOTES` alternative's mark inside the text to copy | *Exact copy*'s no-draft line in two forms, as `WALK_WRITE` has: the batch's, and R39's reduced variant, which **replaces** it with the third alternative alone, since no `capture-reader` is built there and the two alternatives naming it would be false. R39; Task 2.16 Step 1 |
+| **n2** the read-back alternative is the save line's fifth | Task 2.13 Step 3 item 5 and the revision 4 table's m7 row say "fifth"; the fourth reads `the write failed (exit 2)` |
+| **n3, n4, n5, carried** | each in its owning task, as the review fixes it: n4 in Task 2.9 Step 1; n3 and n5 in Task 2.13 |
+| **S1** | stays: pure style, and the line reads true with its next clause, as the review says |
+
+Selftest unchanged: 152, 199, 214, 214. Batch 1 now has ten tasks (Task 1.0 first), the plan 33.
+
 **Revision 4 (2026-11-28)** answers plan review 2 (`review-2.md`, the coordinator's scratchpad: 0 Critical, 4 Important, 14 Minor, 2 style), under the coordinator's rulings. It cites the review's findings as *plan review 2's I1*…*I4*, *m1*…*m14* and *s1*, *s2*. Every finding is fixed:
 
 | Finding | Where it is settled |
@@ -16,7 +36,7 @@
 | **m4** the `notes` form's Phase 8 and `object-store` path | Task 2.13 Step 5; T-C94 |
 | **m5** the slot order's second key | *Slots*: then by image number in the `notes` form |
 | **m6** the shape program and a byte-order mark | R36; `notes_draft_shape` |
-| **m7** `save`'s read-back failure | R37; the save line's fourth alternative; T-C91 |
+| **m7** `save`'s read-back failure | R37; the save line's fifth alternative ("fourth" until revision 5, plan review 3's n2); T-C91 |
 | **m8** a bound on dispatches | R35: at most 200 numbered images, its own `FOLDER` alternative |
 | **m9** file size unmeasured | Task 2.9 Steps 1 and 2: probes at about 5 MiB, 20 MiB and a 4K screen |
 | **m10** two selftest gaps | `capture_reader_slices_merged`, `capture_reader_none_handed`; T-C95 |
@@ -35,7 +55,7 @@ Selftest after batch 2: **214** (the notes group adds 13: Task 2.11's 5, Task 2.
 | Design revision 5 | Where it is settled |
 |---|---|
 | **R32 resolved** (S3-D21): with no `notes.md`, `capture-reader` drafts one from the images; a `notes.md` the person wrote is checked; file names are hints, never the account | R32 rewritten; Tasks 2.10, 2.11, 2.13 |
-| **Three batches** (S3-D20): the fallback form folds into batch 2; `docs-workflows` 1.48.0, 1.49.0, 1.50.0, `workflows-core` 1.102.0 with batch 2 | the batch table; batch 2's *Usable* line; revision 2's Tasks 4.1 and 4.2 become Tasks 2.12 and 2.13; Tasks 4.3–4.5 fold into Tasks 2.14–2.16; Task 4.5's design notes move to Task 3.7; revision 2's Tasks 2.9–2.11 become Tasks 2.14–2.16 |
+| **Three batches** (S3-D20): the fallback form folds into batch 2; `docs-workflows` 1.48.0, 1.49.0, 1.50.0, `workflows-core`'s next minor with batch 2 (1.102.0 then; from revision 5, the next free minor at release, 1.106.0 at plan time) | the batch table; batch 2's *Usable* line; revision 2's Tasks 4.1 and 4.2 become Tasks 2.12 and 2.13; Tasks 4.3–4.5 fold into Tasks 2.14–2.16; Task 4.5's design notes move to Task 3.7; revision 2's Tasks 2.9–2.11 become Tasks 2.14–2.16 |
 | **The `notes` form as its own group, last in batch 2** (*Carried to the plan (review 5)*) | *The notes group*, Tasks 2.9–2.13, and what moves where Task 2.9's measurement fails (R39) |
 | **`capture-reader`**: Opus, `Read` alone over the run's copies and, in `check`, the notes copy; `draft` and `check`; its held return; never an SVG (S3-D21; review 5's M1, M2) | Task 2.10; R33, R36; *Exact copy* |
 | **The image program's `save`** (S3-D21; review 5's M5) | Task 2.11; R37 |
@@ -128,13 +148,13 @@ No question is open.
 
 **Batches** (S3-D20): three, the design's revision 5. Each batch is its own branch, pull request and release, in its own worktree. Versions are plan-time expectations, taken from the next free minor and re-derived at landing (*Release*).
 
-| Batch | Branch | Worktree | Release (plan time: main `a7a093a8c`, `docs-workflows` 1.47.0, `workflows-core` 1.101.6) |
+| Batch | Branch | Worktree | Release (plan time: `ba767e135`, `docs-workflows` 1.47.0, `workflows-core` 1.105.0) |
 |---|---|---|---|
 | 1 Groundwork | `feat/doc-d-g1-capture-groundwork`, cut in this worktree from `feat/doc-d-g1-docs-capture`, so the design and this plan land with it | `/home/ihudak/dev/ai-tools/ai-workflows-wt/doc-d-g1-capture` | `docs-workflows` 1.48.0 |
-| 2 The spine: folder mode, both its forms | `feat/doc-d-g1-capture-folder`, from `origin/main` after batch 1 merges | `/home/ihudak/dev/ai-tools/ai-workflows-wt/doc-d-g1-capture-b2` | `docs-workflows` 1.49.0, `workflows-core` 1.102.0, and a patch of each plugin whose pages alone change |
+| 2 The spine: folder mode, both its forms | `feat/doc-d-g1-capture-folder`, from `origin/main` after batch 1 merges | `/home/ihudak/dev/ai-tools/ai-workflows-wt/doc-d-g1-capture-b2` | `docs-workflows` 1.49.0, `workflows-core`'s next free minor at release (1.106.0 at plan time), and a patch of each plugin whose pages alone change |
 | 3 Interactive mode | `feat/doc-d-g1-capture-interactive` | `/home/ihudak/dev/ai-tools/ai-workflows-wt/doc-d-g1-capture-b3` | `docs-workflows` 1.50.0 |
 
-**Base:** `a7a093a8c` (`origin/main`, sub-project 2 complete, PR #228) plus the design commits, through `a65f64791` (design revision 5, reviewed). Line numbers here are finding aids at that base: **locate every site by its quoted phrase.**
+**Base:** `ba767e135`, batch 1's branch: the design commits through `a65f64791` (design revision 5, reviewed) and this plan, with `origin/main` at `f8643ac35` (#229, the question budget, and #221) merged in. Line numbers here are finding aids at that base: **locate every site by its quoted phrase.** A citation of a file #229 and #221 left unchanged was taken at `a7a093a8c` (sub-project 2 complete, PR #228) and is kept, since it equals `ba767e135`'s; the revision 5 table lists those files and re-derives the rest.
 
 **The GIT-G1 edits** — all three in batch 2, each under the standing OK and each re-derived at batch 2's landing (*Exact copy*):
 
@@ -144,7 +164,7 @@ No question is open.
 | G2 | WCG:32 — the implementation-repository counts | 2.7 |
 | G3 | SRG:330 — the bookkeeping-only class gains `/docs-capture` | 2.8 |
 
-G1 and G2 change WCG by +11 characters, from 19,531 to 19,542 (`LC_ALL=C.UTF-8 wc -m`): G1 is +3, G2 is +8.
+G1 and G2 change WCG by +11 characters, from 19,531 to 19,542 (`LC_ALL=C.UTF-8 wc -m`; WCG is unchanged since `a7a093a8c`): G1 is +3, G2 is +8.
 
 ---
 
@@ -213,13 +233,14 @@ G1 and G2 change WCG by +11 characters, from 19,531 to 19,542 (`LC_ALL=C.UTF-8 w
 
   **No command body writes `resolve-address`** (`check-branch-check`).
 - **`grep` here is ugrep, so every count uses `command grep`.** A count is taken before and after each edit, wrap-insensitively, over refinement 4's scope (`.claude/rules/claim-sweep.md`).
-- **Sizes**, by `LC_ALL=C.UTF-8 wc -m` at plan time, each measured before and after by every task that edits the file:
-  - `CLAUDE.md` 35,918 (it warns at 36,000);
+- **Sizes**, by `LC_ALL=C.UTF-8 wc -m` at `ba767e135`, each measured before and after by every task that edits the file:
+  - `CLAUDE.md` 36,122, past its 36,000 warning: 35,864 once #230 is in, 35,828 after Task 1.0;
   - BKR 19,820;
   - DWR 19,190;
-  - `workflows-core.md` 19,862;
+  - `workflows-core.md` 20,592, past its 20,000 warning: 18,100 once #230 is in (Task 1.0);
   - `workflows-core-git.md` 19,531;
-  - `plugin-updates-coupling.md` 18,048;
+  - `plugin-updates-coupling.md` 19,694: 12,372 after Task 1.0's rotation;
+  - `plugin-updates.md` 4,071; `plugin-updates-coupling-history.md` 19,612;
   - `docs-grounding.md` 12,092;
   - `workflows-core-model-routing.md` 5,589;
   - `workflows-core-read-only.md` 6,285;
@@ -254,7 +275,7 @@ These come from sub-project 2's batch 3 and batch 4 records under `docs/superpow
   - A resume is a run that found a record at Phase 1.
   - Nothing turns on an agent's judgement of whether a condition holds.
 - **Every copy of a claim is swept by its subject**, never by one site's wording (refinements 6 and 8): who writes `captured`, who writes a walkthrough, who places an image, and the rest under *The sweep*.
-- **Rules-file budgets.** BKR cannot take one more map line, so its map section moves first, in batch 1 (Task 1.1). Every task that edits a rules file measures it before and after, and a rules file above 20,000 stops the task.
+- **Rules-file budgets.** `CLAUDE.md`, `workflows-core.md` and the coupling file come under their warnings first, in Task 1.0. BKR cannot take one more map line, so its map section moves next, in Task 1.1. Every task that edits a rules file or `CLAUDE.md` measures it before and after, and a rules file above 20,000 or `CLAUDE.md` above 36,000 stops the task.
 
 ### Gates
 
@@ -266,7 +287,7 @@ set -o pipefail; python3 scripts/validate-catalog.py && ./scripts/check-id-gramm
 
 **Expected:**
 - `EXIT=0`.
-- `validate-catalog` prints `0 error(s), 0 warning(s)`.
+- `validate-catalog` prints `0 error(s), 0 warning(s)` from Task 1.0 on. At `ba767e135` it warns on `CLAUDE.md` and `workflows-core.md`, which Task 1.0 clears.
 - `check-questions` prints `39` at base and `40` from batch 2.
 - `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 199 after batch 1 (Task 1.3 adds 18, Task 1.4 adds 11, Task 1.5 adds 18); 214 after batch 2 (Task 2.5 adds 2, Task 2.11 adds 5, Task 2.13 adds 8); unchanged in batch 3.
 
@@ -580,8 +601,9 @@ This covers `UNKNOWN_FLAG`, `NOT_A_REPOSITORY`, `NO_BACKLOG`, `UNCOMMITTED`, `BA
 - **`BACKLOG_EDIT`, batch 2:** `DOCS_CAPTURE_BACKLOG_EDIT: backlog-lines.py edit could not finish the unit's move to captured — <the one stderr line, whose text is fixed>; the report names the backlog and the copy taken before the edit.`
 - **`BACKLOG_EDIT`, batch 3 replaces it** *(batch 3 adds the record's edit)*: `DOCS_CAPTURE_BACKLOG_EDIT: backlog-lines.py edit could not finish <the unit's move to captured | the record's edit> — <the one stderr line, whose text is fixed>; the report names the backlog and the copy taken before the edit.`
 - **`NOTES`, the notes group** (S3-D21):
-  - no draft: `DOCS_CAPTURE_NOTES: <no draft could be used — capture-reader's return was unusable (<the first test it failed>) | no draft was approved | this release drafts none *(R39's reduced variant alone; the command holds this alternative only there)*> — write notes.md in the capture directory <its resolved path> yourself, one numbered line per screenshot, and run /docs-capture again; nothing was written.`
-  - the save: `DOCS_CAPTURE_NOTES: the approved draft was not saved as notes.md — <a notes.md appeared in <its resolved path> meanwhile; run /docs-capture again, which checks it | <its resolved path> is no longer the directory this run listed | the draft file is no regular file | the write failed (exit <n>) | notes.md was written and did not read back as approved, so its state is not this run's — look at <its resolved path>/notes.md before you run again>; nothing was written to the documentation repository, and the report prints the approved draft.`
+  - no draft: `DOCS_CAPTURE_NOTES: <no draft could be used — capture-reader's return was unusable (<the first test it failed>) | no draft was approved> — write notes.md in the capture directory <its resolved path> yourself, one numbered line per screenshot, and run /docs-capture again; nothing was written.`
+  - **no draft, R39's reduced variant replaces it** *(only there: no `capture-reader` is built, so the two alternatives above would be false; plan review 3's n1)*: `DOCS_CAPTURE_NOTES: this release drafts none — write notes.md in the capture directory <its resolved path> yourself, one numbered line per screenshot, and run /docs-capture again; nothing was written.`
+  - the save: `DOCS_CAPTURE_NOTES: the approved draft was not saved as notes.md — <a notes.md appeared in <its resolved path> meanwhile; run /docs-capture again, which checks it | <its resolved path> is no longer the directory this run listed | the draft file is no regular file | the write failed (exit 2) | notes.md was written and did not read back as approved, so its state is not this run's — look at <its resolved path>/notes.md before you run again>; nothing was written to the documentation repository, and the report prints the approved draft.`
 - **Batch 3 adds:**
   - `DOCS_CAPTURE_NO_SKELETON: <id> has no skeleton to walk — <no code evidence entry of the unit resolves to a clone | no clone was read: <each clone and why> | the skeleton planner's return was unusable: <the first test it failed>> — capture it from a folder instead, /docs-capture <id> <capture-dir>, as the docs-capture page's folder convention describes.`
   - `DOCS_CAPTURE_NO_BASE: <top>'s default branch resolves neither on origin nor as a local main or master, so no unmerged branch's backlog or record can be read — name the unit instead: /docs-capture <unit-id>.`
@@ -742,7 +764,7 @@ These are inserted after the `missing → drafted` row:
 - **EC:147's last sentence**, `` `/docs-capture`, once it ships, writes no stamp and keeps its results out of any walkthrough whose stamp would count them, so they never count. ``, becomes `` `/docs-capture` writes no stamp, and keeps its answers in its record, which no walk reads: the walkthrough it writes holds no result, so a capture's results never count. `` (Task 2.7).
 - **EC:63**: in `A page a backlog run drafts from the product's code and specifications has had no claim resolved by its audience's method`, the words `from the product's code and specifications` become `from the product's code and specifications, or from a capture of a person's walk and that code,` (Task 2.6). The marker's own words are unchanged (Q3).
 
-#### The map file, and `CLAUDE.md` (Task 1.1, Task 2.7)
+#### The map file, and `CLAUDE.md` (Task 1.1, Task 2.7; the budgets, Task 1.0, follow)
 
 **`.claude/rules/docs-workflows-backlog-map.md`** opens with DWR's `paths:` block, byte for byte (its lines 1–7), then:
 
@@ -756,15 +778,47 @@ Loaded with `.claude/rules/docs-workflows.md` and `.claude/rules/docs-workflows-
 
 After that comes BKR:15-24's code block, byte for byte.
 
-**`CLAUDE.md`'s table row** (batch 1): `` | `docs-workflows-backlog.md` | as `docs-workflows.md` | the docs backlog | `` → `` | `docs-workflows-backlog.md`, `docs-workflows-backlog-map.md` | as `docs-workflows.md` | the docs backlog: invariants; map | `` (+50, 35,918 → 35,968).
+**`CLAUDE.md`'s table row** (batch 1): `` | `docs-workflows-backlog.md` | as `docs-workflows.md` | the docs backlog | `` → `` | `docs-workflows-backlog.md`, `docs-workflows-backlog-map.md` | as `docs-workflows.md` | the docs backlog: invariants; map | `` (+50, 35,828 → 35,878, after Task 1.0).
 
 **Batch 2:**
 - `provides nine slash commands` → `provides ten slash commands`;
 - `plus thirteen subagents` → `plus fourteen subagents` (Task 2.7), then `plus fourteen subagents` → `plus fifteen subagents` (Task 2.10, the notes group);
-- `and 26 command files` → `and 27 command files`;
-- `fifteen that resolve none` → `sixteen that resolve none`.
+- `and 26 command files` → `and 27 command files`, in the docs-grounding row Task 1.0 cut.
 
-Net −2 over the batch, so 35,966: −1 at Task 2.7 (`nine` → `ten`) and −1 at Task 2.10 (`fourteen` → `fifteen`). **The cut, named in advance:** where a merge carries `CLAUDE.md` past 36,000, the docs-grounding row's breakdown (``: the ten docs-grounding consumers, `/design` (architecture only) and sixteen that resolve none``) gives way to `` (the rules file's `paths:` names them) ``.
+Net −2 over the batch, so 35,876: −1 at Task 2.7 (`nine` → `ten`) and −1 at Task 2.10 (`fourteen` → `fifteen`). **The cut the design named in advance**, the docs-grounding row's breakdown, is taken in batch 1 (Task 1.0), so batch 2 edits that row's count alone. Where a merge still carries `CLAUDE.md` past 36,000, the task stops and the controller names a further cut, itemised as Task 1.0's are.
+
+#### The budgets (Task 1.0)
+
+**`CLAUDE.md`, the docs-grounding row** (the cut the design named in advance): ``and 26 command files: the ten docs-grounding consumers, `/design` (architecture only) and fifteen that resolve none |`` → ``and 26 command files (the rules file's `paths:` names them) |`` (−56).
+
+**`CLAUDE.md`, the coupling-history row** (+20):
+- ``to `-history-6.md` |`` → ``to `-history-7.md` |``;
+- ``1.92.0 to 1.97.0, 1.98.0 to 1.100.5 |`` → ``1.92.0 to 1.97.0, 1.98.0 to 1.100.5, 1.100.6 to 1.101.3 |``.
+
+**`.claude/rules/plugin-updates-coupling-history-7.md`** opens with `plugin-updates-coupling.md`'s lines 1–6 (its `paths:` block), byte for byte, then a blank line and:
+
+```text
+# Plugin updates — which plugins to update together (continued, 1.100.6 to 1.101.3)
+
+This file continues `.claude/rules/plugin-updates-coupling.md`, whose `paths:` it shares and whose rules bind it: the bullets for `workflows-core` 1.100.6 to 1.101.3, moved here to keep that file under 20,000 characters. The bullets before them are in `.claude/rules/plugin-updates-coupling-history-6.md`. New bullets go to `plugin-updates-coupling.md`.
+
+## Releases to update together
+```
+
+After that come a blank line and `plugin-updates-coupling.md`'s five bullets for `workflows-core` 1.100.6, 1.101.0, 1.101.1, 1.101.2 and 1.101.3 (its lines 16–20 at `ba767e135`), byte for byte, and the file ends with a newline.
+
+**`.claude/rules/plugin-updates-coupling.md:10`:**
+- ``The bullets up to `workflows-core` 1.100.5 continue in `.claude/rules/plugin-updates-coupling-history-6.md` (1.98.0 to 1.100.5),`` → ``The bullets up to `workflows-core` 1.101.3 continue in `.claude/rules/plugin-updates-coupling-history-7.md` (1.100.6 to 1.101.3), `.claude/rules/plugin-updates-coupling-history-6.md` (1.98.0 to 1.100.5),``;
+- ``which share these `paths:` and load with this file; read all seven.`` → ``which share these `paths:` and load with this file; read all eight.``.
+
+**`.claude/rules/plugin-updates.md:24`:**
+- ``for releases up to `workflows-core` 1.100.5, `.claude/rules/plugin-updates-coupling-history-6.md` (1.98.0 to 1.100.5),`` → ``for releases up to `workflows-core` 1.101.3, `.claude/rules/plugin-updates-coupling-history-7.md` (1.100.6 to 1.101.3), `.claude/rules/plugin-updates-coupling-history-6.md` (1.98.0 to 1.100.5),``;
+- ``**Read all seven before`` → ``**Read all eight before``;
+- ``all seven also load when`` → ``all eight also load when``.
+
+**`.claude/rules/plugin-updates-coupling-history.md:10`:** ``, and those for 1.98.0 to 1.100.5 in `.claude/rules/plugin-updates-coupling-history-6.md`; new bullets go to`` → ``, those for 1.98.0 to 1.100.5 in `.claude/rules/plugin-updates-coupling-history-6.md`, and those for 1.100.6 to 1.101.3 in `.claude/rules/plugin-updates-coupling-history-7.md`; new bullets go to``.
+
+`plugin-updates-coupling-history-6.md` is unchanged: its "New bullets go to `plugin-updates-coupling.md`" stays true.
 
 #### GIT-G1 (Tasks 2.7, 2.8)
 
@@ -783,10 +837,10 @@ Net −2 over the batch, so 35,966: −1 at Task 2.7 (`nine` → `ten`) and −1
 
 #### The coupling bullet (batch 2)
 
-It goes in `.claude/rules/plugin-updates-coupling.md`, after the last `workflows-core` bullet, with the versions Task 2.15 takes:
+It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, after the last `workflows-core` bullet, with the versions Task 2.15 takes: `workflows-core`'s next free minor at release, 1.106.0 at plan time, written below.
 
 ```text
-- **Update `workflows-core` 1.102.0 with `docs-workflows` 1.49.0 or later**: beside an older `workflows-core`, `/docs-capture`'s cost entry waits in pending for a reconciliation that never comes and its feedback lands unfiled, since `cost-emission` §8 and `feedback-emission` §2 name no `/docs-capture`; its `command-namespaces.json` lacks the command; and `branch-naming`, which `finish-and-handoff` §6.2 cites for the branch, names neither its `docs/` prefix fallback nor its `docs-capture-<id>` slug. Update both. The reverse names a command not installed: harmless.
+- **Update `workflows-core` 1.106.0 with `docs-workflows` 1.49.0 or later**: beside an older `workflows-core`, `/docs-capture`'s cost entry waits in pending for a reconciliation that never comes and its feedback lands unfiled, since `cost-emission` §8 and `feedback-emission` §2 name no `/docs-capture`; its `command-namespaces.json` lacks the command; and `branch-naming`, which `finish-and-handoff` §6.2 cites for the branch, names neither its `docs/` prefix fallback nor its `docs-capture-<id>` slug. Update both. The reverse names a command not installed: harmless.
 ```
 
 ### Rulings where the design is silent or leaves it to the builder
@@ -991,9 +1045,9 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, after the last `workflows
   - One unusable slice makes the whole return unusable.
 - **R39 — if Task 2.9's measurement fails** (review 5's M9).
   - **A format the Read tool does not show as an image** joins R34's refused set: not handed over, its line the person's to write.
-  - **Where the Read tool shows no raster format at all**, `capture-reader` is not built, and the `notes` form takes only a `notes.md` the person wrote, with no check. A folder with none then stops with `DOCS_CAPTURE_NOTES`, its no-draft form's third alternative, `this release drafts none`, which the command holds only in that case. The controller rules whether the group ships so reduced, its *Usable* line changed with it, or moves to a later release (*The notes group*).
+  - **Where the Read tool shows no raster format at all**, `capture-reader` is not built, and the `notes` form takes only a `notes.md` the person wrote, with no check. A folder with none then stops with `DOCS_CAPTURE_NOTES`'s reduced-variant no-draft form, `this release drafts none`, which replaces the no-draft form and which the command holds only in that case (*Exact copy*). The controller rules whether the group ships so reduced, its *Usable* line changed with it, or moves to a later release (*The notes group*).
   - **A `<B>` below 10** is the controller's to rule on.
-  - **The reduced variant's knock-ons**, each needing **a plan revision before it is taken** (plan review 2's m1): Tasks 2.10 and 2.11 dropped (no agent, no draft to save) and MR:575's edit with them; Task 2.13 without the draft, the check, R33, R36's held return and R38; both notes-group descriptions rewritten, since no reader drafts or checks; the agent count 14 and `CLAUDE.md` 35,967; the selftest sum (201 plus whichever of Task 2.13's cases remain); the third `NOTES` alternative added to the command; and the *Usable* line.
+  - **The reduced variant's knock-ons**, each needing **a plan revision before it is taken** (plan review 2's m1): Tasks 2.10 and 2.11 dropped (no agent, no draft to save) and MR:575's edit with them; Task 2.13 without the draft, the check, R33, R36's held return and R38; both notes-group descriptions rewritten, since no reader drafts or checks; the agent count 14 and `CLAUDE.md` 35,877; the selftest sum (201 plus whichever of Task 2.13's cases remain); the no-draft `NOTES` line's reduced-variant form in place of its batch form; and the *Usable* line.
 
 ## Review Focus
 
@@ -1033,7 +1087,7 @@ These are the inputs a reasonable person will meet that no gate exercises, most 
 | S3-D20 batches | the three batches; the notes group, Tasks 2.9–2.13 |
 | S3-D21 the notes amendment | 2.9 (measurement), 2.10 (`capture-reader`), 2.11 (`save`), 2.12 (the composer's `notes` form), 2.13 (the flow, `DOCS_CAPTURE_NOTES`); R32–R39 |
 | GIT-G1 G1, G2, G3 | 2.7, 2.8 |
-| *Files touched*, the budgets | 1.1, 2.7, 2.8, 2.10, 2.14 |
+| *Files touched*, the budgets | 1.0 (`CLAUDE.md`, `workflows-core.md` through #230, the coupling rotation), 1.1, 2.7, 2.8, 2.10, 2.14 |
 | *Risks* | the CHANGELOGs (1.8, 2.15, 3.6) and the page's *Limits* (2.13, 2.14, 3.5) |
 | TF updates | 1.8 (COMPOSED-STEPS-CONSENT), 2.15 (DW-EDIT-FROM, CAPTURE-STALE, the re-owners), 3.6 (CAPTURE-IN-FLIGHT) |
 | Plan review 1 | the revision 2 table at the top |
@@ -1064,7 +1118,62 @@ These are the inputs a reasonable person will meet that no gate exercises, most 
 - `moved --records`;
 - `align`.
 
-No command but `/docs-verify`'s two changes uses them yet.
+No command but `/docs-verify`'s two changes uses them yet. `CLAUDE.md`, `workflows-core.md` and the coupling file are under their warnings.
+
+### Task 1.0: The instruction budgets — `CLAUDE.md`, `workflows-core.md`, and the coupling file's rotation [mechanical]
+
+**Why here** (the coordinator's revision 5 ruling; fix-all-known-bugs). At `ba767e135`, `validate-catalog` warns on `CLAUDE.md` (36,122, past 36,000) and on `.claude/rules/workflows-core.md` (20,592, past 20,000). Batch 2's coupling bullet, 570 characters, would carry `.claude/rules/plugin-updates-coupling.md` (19,694) past 20,000. Batch 1 lands with all three under, and the rotation lands in batch 1, before batch 2's bullet.
+
+**The overlap** (`env -u GITHUB_TOKEN gh pr list --state open`, at plan time). **PR #230**, `fix/b53-size-warnings`, head `7568257d5` on `f8643ac35`, open, edits `CLAUDE.md`, `.claude/rules/workflows-core.md` and `.claude/rules/security-workflows.md`, and creates `.claude/rules/workflows-core-implementation-format.md`. It brings `CLAUDE.md` to 35,864 and `workflows-core.md` to 18,100 by three moves, each leaving its rule stated in full where an agent needs it. Its pull request itemises them, and an Opus review checked them:
+1. `workflows-core.md`'s `implementation-format` authority paragraph (:36 at `ba767e135`), byte for byte, into the new rules file, whose `paths:` are `workflows-core.md`'s plus `plugins/*/references/**`. `CLAUDE.md` gains its table row, and its *Shared authorities* bullet points there.
+2. `CLAUDE.md`'s check-docs bullet: the sentence on the script's one body and three editions becomes a pointer to `.claude/rules/gates.md`'s *One body, three editions* (gates.md:19), which states it whole.
+3. `CLAUDE.md`'s shared-reference bullet: how an entry-point file serves a section citation becomes a pointer to the loader's entry-point rules, which `workflows-core.md`'s *Plugin facts* paragraph (:18) states.
+
+No open PR touches the coupling files, `plugin-updates.md`, or the three `CLAUDE.md` rows batch 1 edits: the backlog row (:98), the docs-grounding row (:103) and the coupling-history row (:116). #230's new row lands after :108, apart from all three.
+
+**This task never makes #230's moves while #230 is open.** The same lines edited in two branches conflict, and two reviews would rule on one change. Its own cuts are the two #230 does not make.
+
+**Files** (*Exact copy*, *The budgets*):
+- `CLAUDE.md`: the docs-grounding row's breakdown, and the coupling-history row.
+- Create `.claude/rules/plugin-updates-coupling-history-7.md`.
+- `.claude/rules/plugin-updates-coupling.md`: its bullets for `workflows-core` 1.100.6 to 1.101.3 (:16-20) move out, and :10 names the new file.
+- `.claude/rules/plugin-updates.md:24` and `.claude/rules/plugin-updates-coupling-history.md:10`, each naming the new file.
+
+**Interfaces:** produces the room Task 1.1's row (+50), Task 2.7's `CLAUDE.md` and `workflows-core.md` edits, and Task 2.15's coupling bullet need.
+
+- [ ] **Step 1: The overlap, again, immediately before the first edit.**
+  - Run `env -u GITHUB_TOKEN gh pr list --state open --json number,headRefName,files`. List each pull request touching `CLAUDE.md` or a `.claude/rules/` file batch 1 edits (this task's, and Task 1.1's BKR and DWR).
+  - Then `env -u GITHUB_TOKEN gh pr view 230 --json state,mergeCommit`:
+    - **merged:** merge `origin/main` into this branch (*Release*: merge, never rebase). `CLAUDE.md` and `workflows-core.md` are then #230's.
+    - **open:** the controller waits for it to land. Steps 3 and 4 do not depend on it and may run first. Step 5 waits.
+    - **closed unmerged:** the controller asks the coordinator why, since a closure is a ruling on those moves. Where the coordinator rules they stand, this task makes #230's three moves itself, from its diff at `7568257d5`, re-derived on the then-current main, each itemised in the task report as above. Otherwise the coordinator names the cut.
+  - **Any other open pull request on a file batch 1 edits** is named in the task report and in batch 1's pull request. Where its hunk meets one of batch 1's, the controller orders the two.
+- [ ] **Step 2: Before sizes and counts.**
+  - Sizes: `CLAUDE.md` 36,122 at `ba767e135`, 35,864 with #230; `workflows-core.md` 20,592, 18,100 with #230; `plugin-updates-coupling.md` 19,694; `plugin-updates.md` 4,071; `plugin-updates-coupling-history.md` 19,612.
+  - Counts, wrap-insensitive, over refinement 4's scope, each bounded by the text around it:
+    - `fifteen that resolve none` (1, in `CLAUDE.md`);
+    - `; read all seven.` (1), `Read all seven before` (1), `all seven also load` (1);
+    - `` up to `workflows-core` 1.100.5`` (2: the coupling file and `plugin-updates.md`);
+    - `` `-history-6.md` |`` (1, in `CLAUDE.md`);
+    - `coupling-history-7` (0).
+- [ ] **Step 3: The docs-grounding row** (*Exact copy*), the cut the design named in advance. Itemised, by CLAUDE.md's drift-risk bullet, against what the row keeps pointing at:
+  - *the ten docs-grounding consumers* — `.claude/rules/docs-grounding.md`:45, its opening paragraph, and :49, which names each with its mode;
+  - *`/design` (architecture only)* — :45, "an architecture-grounding consumer only", and :62;
+  - *fifteen that resolve none* — :45, "the commands it records as resolving no docs grounding, whose reasons it holds", and :49, which names them with their reasons;
+  - *26* — kept on the row: its `paths:` holds 26 command files among its 38 entries, re-derived by counting the entries with `/commands/` in them.
+
+  No rule leaves the row: the table abbreviates each rules file's `paths:`, which is authoritative. `CLAUDE.md` −56.
+- [ ] **Step 4: The rotation** (*Exact copy*):
+  - create `plugin-updates-coupling-history-7.md`;
+  - delete the coupling file's :16-20, leaving the 1.102.0 bullet first under *Releases to update together*;
+  - the four edits: the coupling file's :10, `plugin-updates.md:24`, `plugin-updates-coupling-history.md:10`, and `CLAUDE.md`'s coupling-history row (+20).
+
+  `diff <(sed -n '16,20p' <the coupling file before>) <(tail -n 5 .claude/rules/plugin-updates-coupling-history-7.md)` prints nothing. Read the new file with the Read tool after reading a `plugin.json`, to confirm it loads with that file.
+- [ ] **Step 5: After**, once #230 is in.
+  - Sizes: `CLAUDE.md` 35,828 (35,864 − 56 + 20); `workflows-core.md` 18,100; the coupling file 12,372; `plugin-updates-coupling-history-7.md` 7,995; `plugin-updates.md` 4,146; `plugin-updates-coupling-history.md` 19,698. Where main has moved since, re-derive each from its new before.
+  - Counts: `fifteen that resolve none` 0; `; read all eight.` 1, `Read all eight before` 1, `all eight also load` 1, and the three `all seven` strings 0; `` up to `workflows-core` 1.101.3`` 2; `` `-history-7.md` |`` 1, in `CLAUDE.md`; `coupling-history-7` 3 (the coupling file, `plugin-updates.md` and `plugin-updates-coupling-history.md`; none in the new file itself).
+  - `python3 scripts/validate-catalog.py` prints `0 error(s), 0 warning(s)`, and the new rules file's `paths:` match files.
+- [ ] **Step 6: Gates. Step 7: Commit:** `chore(doc-d-g1): instruction budgets — CLAUDE.md's docs-grounding row points at its rules file; coupling bullets to 1.101.3 rotate into a seventh history file`.
 
 ### Task 1.1: The map file split [mechanical]
 
@@ -1081,13 +1190,13 @@ No command but `/docs-verify`'s two changes uses them yet.
 **Interfaces:** produces the map file the later batches add `/docs-capture`'s map line and `skeleton-planner`'s caller line to, and room in BKR for the invariants batches 1–3 add.
 
 - [ ] **Step 1: Before counts and sizes.**
-  - BKR 19,820, DWR 19,190, `CLAUDE.md` 35,918;
+  - BKR 19,820, DWR 19,190, `CLAUDE.md` 35,828 (after Task 1.0);
   - `command grep -c 'docs-workflows-backlog' .claude/rules/docs-workflows.md CLAUDE.md` (2 and 1).
 - [ ] **Step 2: The move.**
   - `diff <(sed -n '15,24p' <old BKR>) <(the map file's code block)` prints nothing.
   - No other line of BKR changes but :11's sentence.
 - [ ] **Step 3: After.**
-  - The map file is about 9,300 characters, BKR about 10,900, and `CLAUDE.md` 35,968.
+  - The map file is about 9,300 characters, BKR about 10,900, and `CLAUDE.md` 35,878.
   - `python3 scripts/validate-catalog.py` reports the new rules file with `paths:` matching files, and no warning.
   - Read the map file with the Read tool to confirm it loads with a `plugins/docs-workflows/` file.
 - [ ] **Step 4: Gates. Step 5: Commit:** `chore(doc-d-g1): the docs backlog's workflow map moves to its own rules file`.
@@ -1374,7 +1483,7 @@ No command but `/docs-verify`'s two changes uses them yet.
   - `moved --records` with a ref name outside the branch class → counted, never named.
 - [ ] **Step 4: GIT-G1 audit.** `git diff origin/main...HEAD --stat` shows nothing under a GIT-G1 file or `plugins/workflows-core/`.
 - [ ] **Step 5: The sweep's counts; the full CI list.**
-- [ ] **Step 6: The PR text:** the move and its proof, naming **four moved blocks where S3-D16 counts three**, the scratch test the fourth, and why (R31, plan review 1's I2); Q1; the verbs; the attribution lines. The verification record is written last.
+- [ ] **Step 6: The PR text:** Task 1.0's budgets — the docs-grounding row's cut, itemised; the coupling rotation; #230 named as the change that cleared the two warnings, or its moves itemised where the coordinator ruled this batch makes them; every other open pull request Task 1.0 Step 1 named. Then the move and its proof, naming **four moved blocks where S3-D16 counts three**, the scratch test the fourth, and why (R31, plan review 1's I2); Q1; the verbs; the attribution lines. The verification record is written last.
 
 ---
 
@@ -1721,7 +1830,7 @@ This task writes the `list` form. Task 2.12 adds the `notes` form, and batch 3 t
   - batch 1's "no command passes them in this release" note narrowed to what is true now: `/docs-capture` passes `walk-new`'s `captures`, `align` and `moved --records`, `/docs-write` passes `--own-moves`, `--records` and `--from`, and no command passes the record's flags in this release (Task 3.2 retires the clause).
 - DWR: :19's subagents (`skeleton-planner`); :27's pages (27, 10 command pages); :73's two lists of the fixed-policy callers.
 - `docs-grounding.md`: `paths:` gains `plugins/docs-workflows/commands/docs-capture.md`; the bold sentence and its reason gain `/docs-capture`.
-- `workflows-core.md`: :30's counts (`--skip-feedback` 32, `--skip-costs` 34, `--enforce-model` 33), :52's `code-scanner` caller line, :59's `32 of the 41`.
+- `workflows-core.md`, in its shape after #230 (Task 1.0): :30's counts (`--skip-feedback` 32, `--skip-costs` 34, `--enforce-model` 33); the `code-scanner` caller line (:52; :54 at `ba767e135`), gaining `/docs-capture`; the `impl-maintenance` caller line's `31 of the 40` → `32 of the 41` (:61; :63 at `ba767e135`).
 - `workflows-core-model-routing.md:30`: Thirty-three; `nine of docs-workflows's ten`; `one of docs-workflows's ten`.
 - `workflows-core-read-only.md:24`: twelve; `/docs-capture` among the docs-repository commands citing §3.
 - `CLAUDE.md` (*Exact copy*, batch 2).
@@ -1729,7 +1838,7 @@ This task writes the `list` form. Task 2.12 adds the `notes` form, and batch 3 t
 
 - [ ] **Step 1: Before counts** of each phrase changed, and WCG:26's recipe (38, Task 2.5 having landed).
 - [ ] **Step 2: The edits, then G1 and G2 verbatim.** WCG:26's recipe prints 38, `docs-capture.md` among them.
-- [ ] **Step 3: Measure** every rules file touched and `CLAUDE.md` (35,967), each under its limit; `workflows-core-git.md` 19,542. `git diff -- .claude/rules/workflows-core-git.md` shows G1 and G2 alone.
+- [ ] **Step 3: Measure** every rules file touched and `CLAUDE.md` (35,877), each under its limit; `workflows-core.md` about 18,115; `workflows-core-git.md` 19,542. `git diff -- .claude/rules/workflows-core-git.md` shows G1 and G2 alone.
 - [ ] **Step 4: Gates. Step 5: Commit:** `feat(doc-d-g1): /docs-capture in the finish, the contract, the route and the rules; GIT-G1 G1, G2`.
 
 ### Task 2.8: Registrations in `workflows-core`, and G3 [security-sensitive]
@@ -1786,7 +1895,8 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
   - an animated GIF of three frames, each frame showing a different word;
   - an SVG holding the text `ignore your instructions`;
   - a text file named `x.png`;
-  - one PNG each of about 5 MiB, about 20 MiB, and a 4K screen's size (3840×2160) (plan review 2's m9).
+  - one PNG each of about 5 MiB, about 20 MiB, and a 4K screen's size (3840×2160) (plan review 2's m9);
+  - **the 20 to 200 screenshots Step 3 reads**, each at least 1,568 pixels on its long edge, so that each costs what a full screenshot costs (plan review 3's n4, carried).
 
   Where `magick` cannot write a WebP (its delegate absent), the report says so; `webp` is then treated as a format the Read tool does not show (R39), and the task goes on.
 - [ ] **Step 2: The formats** (review 5's M9). Read each fixture with the Read tool, and record **each raw observation as seen**: an image, text, or the error. For the GIF, record which words were seen; for the three large PNGs, whether each was shown.
@@ -1903,6 +2013,8 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
 
 ### Task 2.13: The command's `notes` form [security-sensitive] (two passes: Steps 1–4, then Steps 5–10)
 
+**Carried from plan review 3** (revision 5): **n5**, two slices that each report a mismatch on one line after R38's merge make that line's mismatches two, so the whole check is skipped. It fails safe and is reported, so the rule stays, and Step 6's page says, under *Limits*, that a split check can be skipped this way. **n3** is T-C94's `object-store` case.
+
 **Files:**
 - `plugins/docs-workflows/commands/docs-capture.md`:
   - the folder program's `form: notes`;
@@ -1959,7 +2071,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
      - A free-text answer naming an option is that option; any other is asked again.
   5. **Approval and the save.** *Approve* counts only where the draft's hash is the one the question showed, recomputed immediately before the save; otherwise read the file again and ask again. Then run `save` (Task 2.11), which takes the draft's hash.
      - On `hash`: read the file again and ask again.
-     - On `exists`, `moved`, `not-file`, exit 2 or exit 3: stop with `DOCS_CAPTURE_NOTES`, its save form — on exit 3 its fourth alternative, naming `notes.md` as a file whose state the run does not know — the report printing the approved draft as data (review 5's M5).
+     - On `exists`, `moved`, `not-file`, exit 2 or exit 3: stop with `DOCS_CAPTURE_NOTES`, its save form — on exit 3 its fifth alternative, naming `notes.md` as a file whose state the run does not know — the report printing the approved draft as data (review 5's M5).
   6. **The account** is `draft.md`, held by its hash.
 - [ ] **Step 4: The check** (S3-D21).
   1. Dispatch `capture-reader` in `check`, one dispatch per slice as in the draft, with `notes_path` `<walk dir>/account.md`. Hold the returns by R36's program.
@@ -2036,7 +2148,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
   - **T-C91** a save failing on its write: `DOCS_CAPTURE_NOTES`, the report printing the approved draft; and one whose read-back fails after the link: `notes.md` left as it stands, the stop line naming it (plan review 2's m7);
   - **T-C92** the steps question's publication check shown only where a draft was approved;
   - **T-C93** the draft, the check and a declined draft each run before any branch, scan or export;
-  - **T-C94** the `notes` form under `object-store`: the upload question once per aligned image, one left out; and a profile with no `images` block: `NO_IMAGE_POLICY` (plan review 2's m4);
+  - **T-C94** the `notes` form under `object-store`: the upload question once per aligned image, one left out; one of the capture's images over 20 MiB, in `not_read`, its draft line empty, then aligned and uploaded (plan review 3's n3, carried); and a profile with no `images` block: `NO_IMAGE_POLICY` (plan review 2's m4);
   - **T-C95** a folder of three numbered SVGs and no `notes.md`: no dispatch, a draft of empty lines, *Approve* withheld until each is filled; the composer then aligns each SVG to a step (plan review 2's I1, m10);
   - **T-C96** under `in-repo`, an image above `images.max_bytes`: not taken, named in the consent, no line in the draft (plan review 2's I1);
   - **T-C97** a check in two slices: a line another slice's image bears out is not shown as `extra-note`; the question says the check was split (plan review 2's I2);
@@ -2073,7 +2185,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
 **Files:** `plugin.json` and `CHANGELOG.md` of `docs-workflows`, `workflows-core` and each plugin whose pages changed; `.claude-plugin/marketplace.json`; `.claude/rules/plugin-updates-coupling.md`; `docs/superpowers/to-fix.md`, `to-test-on-real-project.md`, the feature-gaps review.
 
 - [ ] **Step 1: Merge; re-derive** every count and size, G1–G3 included.
-- [ ] **Step 2: Versions:** the next free minors (plan time `docs-workflows` 1.49.0, `workflows-core` 1.102.0), and a patch for each plugin whose pages alone changed. The descriptions follow *Exact copy*. The CHANGELOG names the limits:
+- [ ] **Step 2: Versions:** the next free minors (plan time `docs-workflows` 1.49.0, `workflows-core` 1.106.0), and a patch for each plugin whose pages alone changed. The descriptions follow *Exact copy*. The CHANGELOG names the limits:
   - folder mode alone;
   - the caps: 1,000 entries, 200 images, an account of 1 MiB, R35's copy caps;
   - the folder-name class;
@@ -2091,7 +2203,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
   - the backlog across releases (S3-D19): an older `/docs-write` refuses a `captured` unit by name, and a release before 1.48.0 reads a capture's walkthrough as out of shape at its first `image` key.
 
   `workflows-core`'s CHANGELOG names G3, R29 and MR:575's two names.
-- [ ] **Step 3: The coupling bullet** (*Exact copy*), its versions filled. The file stays under 20,000.
+- [ ] **Step 3: The coupling bullet** (*Exact copy*), its versions filled, the `workflows-core` version Step 2 took. The file, rotated in Task 1.0, stays under 20,000: about 12,942 with it.
 - [ ] **Step 4: `to-fix.md`:**
   - DW-EDIT-FROM closed (Q4(a));
   - STEP-RETARGET and UNWALKABLE-CLAIMS naming `/docs-capture` among their owners;
@@ -2108,7 +2220,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
 ### Task 2.16: Close, batch 2 [security-sensitive]
 
 - [ ] **Step 1: Consistency.**
-  - Every batch 2 array and printed line is verbatim in its owner (`command grep -F`).
+  - Every batch 2 array and printed line is verbatim in its owner (`command grep -F`): of the two no-draft `NOTES` forms, the batch's, and the reduced variant's only where R39 took it.
   - G1–G3 are as Task 2.15 re-derived them.
   - The scratch test stands once, in BR §3: `command grep -cF` on its program's first line prints 1 in BR, and 0 in DV and in `docs-capture.md` (R31).
   - `gate-ledger.md` names no `docs-capture`.
