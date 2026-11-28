@@ -1694,7 +1694,7 @@ scan. Every group is read by its `span`:
   words and a stop;
 - `none` — a stop, save where the hit sits in a span §6.3 names that position alone cannot place: a
   figures section's *Text*, *Says* or *Flow*, or its heading or *Linked from* line; a manifest map
-  line; a `[CD#n]`'s quoted `argumentation`, its `chosen` where that quotes an answer, or its `contract_source`; for a model
+  line; a `[CD#n]`'s quoted `argumentation`, its `chosen` where that quotes an answer, or the first two members of its `contract_source`, never its place, which is the operator's words; for a model
   id alone, a grounding block's `claim` or a value one of its fields quotes; or a part of the prompt
   rendered from one of these or from an inventory or ledger `text` cell. Read the line to tell.
 
@@ -1982,7 +1982,7 @@ or a copy that failed, among its causes.
    document by what it is — *the inventory*, *the decision register* — names it by its bundled
    filename too, so no such sentence is left to judgement. The customer's own files (rule 2), a
    prerequisite's copied files (rule 5), and every span rule 2 keeps exactly as written — an
-   inventory or ledger `text` cell, a `[CD#n]`'s quoted `argumentation`, `chosen` or `contract_source`, an `[SR#n]`'s
+   inventory or ledger `text` cell, a `[CD#n]`'s quoted `argumentation`, `chosen` or `contract_source` title and version or date, an `[SR#n]`'s
    `target`, `attack` or `what_would_settle_it` — are outside it, as they are outside every rewrite. **Every file the bundle carries
    takes the prefix, images included** — an image copied in is named `<BRD-KEY>-` followed by its
    own basename. **Where two of this package's own images share a basename** — frames in different
@@ -2035,7 +2035,7 @@ or a copy that failed, among its causes.
    by rule; and they are the customer's own writing going back to them. Anything in them a plain
    reader cannot open is named **in the manifest**, never fixed in the file. For every *other*
    document: rewrite wikilinks to plain filename references — save a `[[…]]` or a link quoted in an
-   inventory or ledger `text` cell, in a `[CD#n]`'s quoted `argumentation`, `chosen` or `contract_source`, or inside
+   inventory or ledger `text` cell, in a `[CD#n]`'s quoted `argumentation`, `chosen` or `contract_source` title and version or date, or inside
    an `[SR#n]`'s `target`, `attack` or `what_would_settle_it` as parts 7 and 9 render them, which is
    somebody else's words — the customer's, or the reviewer's, which *Where to attack us hardest*
    says are not this command's to change — and stays exactly as written (`bundle-packaging.md`
@@ -2187,7 +2187,7 @@ or a copy that failed, among its causes.
      the paragraph below on that says, grouped by `groups`; its `span` says where — `captured-file`,
      `locator`, `locator-tail`, `anchor`, `inventory-text` or `ledger-text` as rule 7 reads them, and
      `quoted` for the figures file's *Text*, *Says* or *Flow* or a `[CD#n]`'s quoted `argumentation`,
-     `chosen` or `contract_source`.
+     `chosen` or `contract_source` title and version or date.
    - `ambiguous` → a class-4 `[DG#n]` whose claim names no requirement, or more than one;
      `unqualified` → a `prerequisite` value carrying no known BRD's key, a bare `resolved-by` value,
      or a slash form outside a structured field; `unknown_key` → a key-shaped word before an id that
