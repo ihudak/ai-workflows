@@ -12,7 +12,7 @@ Wording that `dev-workflows` 4.72.1's fixes to `/dev-workflows:conformance` fals
 ### Fixed
 
 - **`references/phase-handoff.md` §4.0, the `_conformance.md` row**, restated when `/dev-workflows:conformance` prints its `/product-workflows:create-ard` line above the handoff's array — where a threat of a model it read, or a landed model it could not use, may rest on an `[AD#n]` Rule, and its record holds an entry on it decided `amend-document` or `accept` or takes one out of nomination — which `dev-workflows` 4.72.1 changes twice: it counts a `threat-model.md` only the working tree holds, and its first arm prints only for an entry that nominates and that no bullet of the model's `## Answered when sent back` names unchanged. The row now cites that command's paragraph *The `/product-workflows:create-ard` line* for where the line prints, and restates none of it.
-- **`references/threat-model-format.md` §8 and §11's *Its readers*** named one thing `/dev-workflows:conformance` does with `## Answered when sent back`, the route it drops; since 4.72.1 it also leaves out of its `/product-workflows:create-ard` line an entry the section names unchanged for each threat resting on that entry's decision, on a run that read every source. Both now say so.
+- **`references/threat-model-format.md` §8 and §11's *Its readers*** named one thing `/dev-workflows:conformance` does with `## Answered when sent back`, the route it drops; since 4.72.1 it also leaves out of its `/product-workflows:create-ard` line an entry the section names unchanged for each threat resting on that entry's decision, on a run that read every source, and never on a decision a threat model the run did not read may rest on. Both now say so.
 
 ## [1.106.0] — 2026-11-28
 
