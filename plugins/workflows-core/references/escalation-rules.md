@@ -88,12 +88,12 @@ to protect that by omitting the free-text option. **Under §0 they cannot** — 
 whatever the array says — so the protection moves from the array's shape to the run's handling of the
 answer:
 
-**A free-text answer on one of the eleven arrays below is normalised into that array's own vocabulary,
+**A free-text answer on one of the twelve arrays below is normalised into that array's own vocabulary,
 or the question is re-asked. It is never written through as a new value.** `/document`'s image
 disposition is the shipped worked example: its free text *"resolves to one of the three dispositions
 above … There is no fourth disposition and no 'skip on my own judgement' path here."*
 
-**The eleven:**
+**The twelve:**
 
 | Array | Its closed vocabulary | Owner |
 |---|---|---|
@@ -108,6 +108,7 @@ above … There is no fourth disposition and no 'skip on my own judgement' path 
 | the conflicting-answer picker | freeze this candidate / keep the earlier one / ask the customer — the one not frozen set aside as a conflicting answer, never a second freeze | `/product-workflows:brd-reconcile`, *Confirm every candidate* |
 | the `/conformance` decision picker, with its PRD-run confirm form, its stale-entry form, its cluster form and its mitigation forms | `fix-code` / `amend-document` / `accept`; on the stale-entry form, mark it resolved or keep Dev's decision; on the cluster form, one of the three for every item of the cluster, or *Split* into a question per item, or a typed `Cancel`, which ends the run as the array's *Cancel* does; on a mitigation's forms, the same less `accept`, on every form and from free text — an answer that would accept, keeping or confirming Dev's `accept` included, is normalised into no option and asked again — never a fourth decision | `/dev-workflows:conformance`, *The walk* |
 | the plan-conflict ruling picker | the finding governs and the plan is revised to it / the fix is applied and the plan text kept, the deviation logged — the two rulings a `review-fixer` `DEFERRED — plan-conflict` finding waits on; never a third | `/dev-workflows:implement`, Phase 3B step 7's review-fixer sub-step |
+| the contract-answer confirmation picker, with its two-option re-read form for an entry a `--contract @<record>` run takes from a record already on file | `confirm` / `correct` / `drop` — *Correct it* asks for the shown item to re-enter, and the entry is put again; on the re-read form, `confirm` / `leave`; never a freeze of an entry not confirmed as shown, and never another outcome | `/product-workflows:brd-reconcile`, *Contract mode* |
 
 **The eighth is the one whose value is re-read as configuration by later runs of the same commands**,
 which is why it is here rather than left to the command: the answer is written to a committed
@@ -116,10 +117,10 @@ which of `product-workflows:proposal-format` §4's two section shapes to render 
 written through would be re-read indefinitely by two commands with no shape to render for it. It is
 never consumed once and closed.
 
-**Outliving its own run is not what distinguishes it, and seven other rows falsify that weaker
+**Outliving its own run is not what distinguishes it, and eight other rows falsify that weaker
 property** — it was claimed here once and was wrong. Row 5's `[SR#n]` disposition is read by a later
 run of a **different** command, as the defect-remediation sweep's third source
-(`product-workflows:proposal-format` §7). Rows 1, 2, 4 and 9 write into `decisions.md`, whose frozen
+(`product-workflows:proposal-format` §7). Rows 1, 2, 4, 9 and 12 write into `decisions.md`, whose frozen
 `[VD#n]`s and `[CD#n]`s are read on later runs by `/create-prd`, `/create-ard` and `/specify`, each
 filtering them by altitude. Row 3's disposition is written onto a dependent BRD's register row and
 read there the same way. Row 10's decisions are written into `_conformance.md` and read back by later runs of `/conformance` (`dev-workflows:conformance-format` §5). Every one of those is a **record** of what was decided, read back as evidence
@@ -134,7 +135,7 @@ the row is in the table.
 The eighth also has a **second route to the same field** — the proposal-profile confirmation
 picker's *Correct a field* option, in both commands — and that route is normalised the same way.
 
-**The first three, and the ninth, are load-bearing beyond tidiness, and the reason is worth carrying.** They are the
+**The first three, the ninth and the twelfth are load-bearing beyond tidiness, and the reason is worth carrying.** They are the
 pickers through which a customer's authority enters the decision register, and D14 exists because
 **normalising prose into a register row is inference, and promoting inference to customer authority
 silently is the one way that workflow could fabricate a mandate the customer never gave.** A free-text
@@ -147,7 +148,7 @@ to assert against a reference that overrules it.
 **No operator is trapped, and the reason is no longer `Cancel`.** Three of the first nine carried a
 trailing `Cancel` until the four-option cap was enforced, and it was dropped from each — a fifth slot
 the harness would not render. The escape that replaces it is the free-text option, which is always
-present and, on these eleven, is normalised rather than frozen. The tenth keeps its `Cancel` within the cap on every form but its cluster form, whose four slots hold the three decisions and *Split*: there the exit is the free-text answer, a typed `Cancel`, which the walk's preamble names above the first question and which ends the run as the other forms' *Cancel* does. The second keeps one too, labelled for what it does: it returns the candidate to the first's four options rather than aborting, so it adds no value to that picker's vocabulary. Where aborting has a consequence the
+present and, on these twelve, is normalised rather than frozen. The tenth keeps its `Cancel` within the cap on every form but its cluster form, whose four slots hold the three decisions and *Split*: there the exit is the free-text answer, a typed `Cancel`, which the walk's preamble names above the first question and which ends the run as the other forms' *Cancel* does. The second keeps one too, labelled for what it does: it returns the candidate to the first's four options rather than aborting, so it adds no value to that picker's vocabulary. Where aborting has a consequence the
 operator must see before choosing, the command states it in the prose introducing the walk rather
 than in an option: `/brd-package`'s and `/brd-reconcile`'s walks both do.
 
