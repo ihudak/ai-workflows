@@ -11,7 +11,7 @@
 | **The base** is `ba767e135`: `origin/main` at `f8643ac35` (#229, the question budget; #221, a design) merged into batch 1's branch, which carries the design and this plan | the *Base* line; the batch table |
 | **What #229 and #221 moved that the plan relied on** (`git diff --stat a7a093a8c ba767e135`) | `CLAUDE.md` 35,918 → 36,122 (a rules-table row, a coupling-history range, a *Shared authorities* bullet): past its 36,000 warning. `workflows-core.md` 19,862 → 20,592 (the `question-budget` paragraph, two caller lines, the counts in *Plugin facts*): past 20,000, and its `code-scanner` and `impl-maintenance` caller lines two lower, :54 and :63. `plugin-updates-coupling.md` 18,048 → 19,694 (bullets for 1.102.0 to 1.105.0), so batch 2's bullet, 570 characters, would carry it past 20,000. `workflows-core` 1.101.6 → 1.105.0, so 1.102.0 is taken. `product-workflows` is 3.92.0; the plan names none of its versions. *Global Constraints*' sizes, Tasks 1.0, 1.1, 2.7 and 2.15, R39 |
 | **What they did not move**, so its `a7a093a8c` citations stand and equal `ba767e135`'s | every file under `plugins/docs-workflows/`; CS, MR, SRG, WCG, BKR, DWR; the rules files `docs-grounding.md`, `workflows-core-model-routing.md` and `workflows-core-read-only.md`; and every cited reference of Task 2.8 but `escalation-rules.md`, in which #229 replaced one line in place (:100, a `/brd-reconcile` picker row), as it did PH's :362, so every line the plan cites in either stands. Task 2.8's pages `reference/agents.md` and `reference/references.md` gained #229's rows, and the plan cites them by phrase alone. TF gained entries only. Two more files moved without breaking a citation (plan review 4's p3): `docs/superpowers/to-test-on-real-project.md` gained entries only, and the plan only adds entries to it; `.github/workflows/validate-catalog.yml` gained the *Self-test the question registry* step, and the plan's chain is a subset whose close tasks run the full CI list. Re-run at `ba767e135`: `impl-maintenance` 31, `emit-cost` 31, `model-routing` 32, WCG:26's recipe 37, the family's 40 commands, `check-questions` 39, the selftest 152, the `docs-workflows` description 891 in both files |
-| **Budgets into batch 1** (fix-all-known-bugs) | the new **Task 1.0**; *Exact copy*, *The budgets*; with #230, `CLAUDE.md` 35,718 after Task 1.0, 35,768 after batch 1, 35,766 after batch 2; `workflows-core.md` 18,100, about 18,115 after batch 2; the coupling file 12,372, then 12,942 with batch 2's bullet (sizes as amended by plan review 4's p2) |
+| **Budgets into batch 1** (fix-all-known-bugs) | the new **Task 1.0**; *Exact copy*, *The budgets*; with #230, `CLAUDE.md` 35,831 after Task 1.0, 35,881 after batch 1, 35,879 after batch 2; `workflows-core.md` 18,100, about 18,115 after batch 2; the coupling file 12,372, then 12,942 with batch 2's bullet (sizes as amended by plan review 4's p2 and re-based by Task 1.0's review, the last row) |
 | **The open-PR check** (`env -u GITHUB_TOKEN gh pr list --state open`, at plan time) | **#230** (`fix/b53-size-warnings`, head `7568257d5`, open) clears both warnings: `CLAUDE.md` 36,122 → 35,864 and `workflows-core.md` 20,592 → 18,100, by three moves it itemises. Task 1.0 names it and never repeats it; its own cuts are the ones #230 does not make. They run and commit while #230 is open, under Task 1.0's interim clause, and `origin/main` is merged once #230 lands, before batch 1's release (Task 1.8 Step 1; plan review 4's p1). No open PR touches the coupling files, `plugin-updates.md` or the `CLAUDE.md` rows batch 1 edits. Task 1.0 Step 1 runs the check again before the first edit |
 | **Versions** | batch 2's `workflows-core` is the next free minor at release (1.106.0 at plan time): the batch table, the coupling bullet, Task 2.15. `docs-workflows` 1.48.0, 1.49.0 and 1.50.0 stand, main holding 1.47.0. Batches 1 and 3 still change no `workflows-core` file |
 | **`workflows-core:question-budget` and the changed `pickers.md`** | Neither binds this plan. The reference governs the BRD route alone: its opening names `/brd-intake`'s walk, `/brd-interview` and the customer's package, and every citer its own recipe lists is a BRD-route command (`/brd-intake`, `/brd-interview`, `/brd-package`, `/brd-reconcile`), one of its two agents (`question-planner`, `answer-applier`), or a reference citing it in a BRD-route paragraph. Every question this plan adds is `/docs-capture`'s, `/docs-verify`'s or `/docs-write`'s, and stays under `escalation-rules core`. `pickers.md`'s one changed row is `/brd-reconcile`'s candidate-confirmation picker, and no array of this plan is in that closed-vocabulary table. #229's `grilling-technique` paragraph is the BRD route's sittings', and its `docs-grounding` reference edit is `/brd-intake`'s paragraph |
@@ -21,11 +21,12 @@
 | **S1** | stays: pure style, and the line reads true with its next clause, as the review says |
 | **Plan review 4** (`review-4.md`: approved, 0 Critical, 0 Important, 4 Minor, 2 style; cited as *plan review 4's p1*…*p4*, *S1*, *S2*) | the rows below |
 | **p1** the order the controller takes: Task 1.0's own cuts while #230 is open, main merged once #230 lands | Task 1.0's **interim clause**: interim sizes as expected values, `validate-catalog` showing main's warnings and no third, the stop rule read net of #230's −258, Task 1.0 committing without waiting; Task 1.0 Steps 1, 5–7; Task 1.1 Steps 1 and 3; the merge in Task 1.8 Step 1, the sizes re-measured there; *Gates*; *Lessons* |
-| **p2** a second `CLAUDE.md` cut, named in advance | taken now, in Task 1.0: the coupling-history row's range list becomes `` `workflows-core` up to 1.101.3`` (−110), itemised in Task 1.0 Step 4; *Exact copy*, *The budgets*; every `CLAUDE.md` size: 35,976 after Task 1.0 and 36,026 after Task 1.1 while #230 is open; 35,718, 35,768 and 35,766 with it, 234 under after batch 2 |
+| **p2** a second `CLAUDE.md` cut, named in advance | taken now, in Task 1.0: the coupling-history row's range list becomes `` `workflows-core` up to 1.101.3`` (−110; −125 with `in that order:`, which the controller's ruling drops with it), itemised in Task 1.0 Step 4; *Exact copy*, *The budgets*; every `CLAUDE.md` size: 35,961 after Task 1.0 and 36,011 after Task 1.1 while #230 is open; 35,831, 35,881 and 35,879 with it and Task 1.0's review (+128), 121 under after batch 2 |
 | **p3** two moved files the "did not move" row left out | that row names `to-test-on-real-project.md` and `validate-catalog.yml` |
 | **p4** a Read of a new rules file proves nothing in the session that made it | Task 1.0 Step 4 and, by the same subject, Task 1.1 Step 3: `validate-catalog`'s `paths:` check is the gate, and the Read is dropped |
 | **S1** R39's knock-ons | they name the save `NOTES` line and `Cancelled at the notes check` as dropped |
 | **S2** `plugin-updates-coupling-history-2.md` 35 under its warning | *Global Constraints*' sizes name it, with the next rotation's cut for the first history file |
+| **Task 1.0's review** (`task-1.0-review.md`: the commit `db676383f` correct, 0 Critical, 0 Important, 3 Minor and 1 style, *M1*…*M4*, each fixed under fix-all-known-bugs) and **#230 merged** (`4a26b4aee`; `origin/main` merged into batch 1's branch at `aa7632c1d`, after Task 1.0's commit) | The controller's ruling also drops `in that order:` from the coupling-history row: −125 for its range list, −105 for the row. **M1** completes `CLAUDE.md`'s docs-grounding row to its file's `paths:` (+128), and **M2** completes `docs-grounding.md:45` (+418): *Exact copy*, *The budgets*. **M3** is this row and the figures it re-bases: `CLAUDE.md` 35,961 at Task 1.0's cuts, 35,703 with #230, 35,831 after the review, 35,881 after Task 1.1, 35,880 after Task 2.7 and 35,879 after batch 2 (121 under); *Global Constraints*' sizes; Tasks 1.0, 1.1, 1.8 and 2.7; R39. **M4** gives `-history-7.md:10` its siblings' wording (+29, 8,024). Task 1.0's interim clause is moot since `aa7632c1d` and kept as history; Task 1.8 Step 1's merge brings in only what main gained since |
 
 Selftest unchanged: 152, 199, 214, 214. Batch 1 now has ten tasks (Task 1.0 first), the plan 33.
 
@@ -241,7 +242,7 @@ G1 and G2 change WCG by +11 characters, from 19,531 to 19,542 (`LC_ALL=C.UTF-8 w
   **No command body writes `resolve-address`** (`check-branch-check`).
 - **`grep` here is ugrep, so every count uses `command grep`.** A count is taken before and after each edit, wrap-insensitively, over refinement 4's scope (`.claude/rules/claim-sweep.md`).
 - **Sizes**, by `LC_ALL=C.UTF-8 wc -m` at `ba767e135`, each measured before and after by every task that edits the file:
-  - `CLAUDE.md` 36,122, past its 36,000 warning: 35,976 after Task 1.0's own cuts, 35,718 once #230 is in too (Task 1.0's interim clause);
+  - `CLAUDE.md` 36,122, past its 36,000 warning: 35,961 after Task 1.0's own cuts, 35,703 with #230 too (merged at `aa7632c1d`), 35,831 once Task 1.0's review completes the docs-grounding row (+128), 35,881 after Task 1.1;
   - BKR 19,820;
   - DWR 19,190;
   - `workflows-core.md` 20,592, past its 20,000 warning: 18,100 once #230 is in (Task 1.0);
@@ -249,7 +250,7 @@ G1 and G2 change WCG by +11 characters, from 19,531 to 19,542 (`LC_ALL=C.UTF-8 w
   - `plugin-updates-coupling.md` 19,694: 12,372 after Task 1.0's rotation;
   - `plugin-updates.md` 4,071; `plugin-updates-coupling-history.md` 19,612, 19,698 after Task 1.0;
   - `plugin-updates-coupling-history-2.md` 19,965, 35 under its warning, which no task here edits (plan review 4's S2). The first history file is 302 under after Task 1.0, and each rotation adds about 86 to its :10; the cut there for whoever rotates next is its sibling list, which becomes a pointer to the coupling file's :10, which lists every file;
-  - `docs-grounding.md` 12,092;
+  - `docs-grounding.md` 12,092, 12,510 once Task 1.0's review completes its :45 (+418);
   - `workflows-core-model-routing.md` 5,589;
   - `workflows-core-read-only.md` 6,285;
   - BR 23,693 bytes (`LC_ALL=C.UTF-8 wc -c`);
@@ -283,7 +284,7 @@ These come from sub-project 2's batch 3 and batch 4 records under `docs/superpow
   - A resume is a run that found a record at Phase 1.
   - Nothing turns on an agent's judgement of whether a condition holds.
 - **Every copy of a claim is swept by its subject**, never by one site's wording (refinements 6 and 8): who writes `captured`, who writes a walkthrough, who places an image, and the rest under *The sweep*.
-- **Rules-file budgets.** `CLAUDE.md`, `workflows-core.md` and the coupling file come under their warnings in batch 1: Task 1.0's own cuts first, and #230's at the merge in Task 1.8 Step 1. BKR cannot take one more map line, so its map section moves next, in Task 1.1. Every task that edits a rules file or `CLAUDE.md` measures it before and after, and a rules file above 20,000 or `CLAUDE.md` above 36,000 stops the task. While #230 is open, `CLAUDE.md` is read net of its −258, so 36,258 is the stop (Task 1.0's interim clause).
+- **Rules-file budgets.** `CLAUDE.md`, `workflows-core.md` and the coupling file come under their warnings in batch 1: Task 1.0's own cuts first, then #230's, merged at `aa7632c1d`. BKR cannot take one more map line, so its map section moves next, in Task 1.1. Every task that edits a rules file or `CLAUDE.md` measures it before and after, and a rules file above 20,000 or `CLAUDE.md` above 36,000 stops the task. The interim stop, 36,258 while #230 was open, is moot since `aa7632c1d` (Task 1.0's interim clause).
 
 ### Gates
 
@@ -295,7 +296,7 @@ set -o pipefail; python3 scripts/validate-catalog.py && ./scripts/check-id-gramm
 
 **Expected:**
 - `EXIT=0`.
-- `validate-catalog` prints `0 error(s), 0 warning(s)` once #230 is in, from batch 1's merge of main (Task 1.8 Step 1) on. At `ba767e135` it warns on `CLAUDE.md` and `workflows-core.md`. While #230 is open, it warns on those two at most and never on a third file; Task 1.0's interim clause gives each task's expected warnings.
+- `validate-catalog` prints `0 error(s), 0 warning(s)` from `aa7632c1d` on, the merge of `origin/main` that brought #230 in. At `ba767e135` it warned on `CLAUDE.md` and `workflows-core.md`; Task 1.0's interim clause, moot since that merge, gave each task's expected warnings while #230 was open.
 - `check-questions` prints `39` at base and `40` from batch 2.
 - `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 199 after batch 1 (Task 1.3 adds 18, Task 1.4 adds 11, Task 1.5 adds 18); 214 after batch 2 (Task 2.5 adds 2, Task 2.11 adds 5, Task 2.13 adds 8); unchanged in batch 3.
 
@@ -786,30 +787,30 @@ Loaded with `.claude/rules/docs-workflows.md` and `.claude/rules/docs-workflows-
 
 After that comes BKR:15-24's code block, byte for byte.
 
-**`CLAUDE.md`'s table row** (batch 1): `` | `docs-workflows-backlog.md` | as `docs-workflows.md` | the docs backlog | `` → `` | `docs-workflows-backlog.md`, `docs-workflows-backlog-map.md` | as `docs-workflows.md` | the docs backlog: invariants; map | `` (+50, after Task 1.0: 35,718 → 35,768 with #230; 35,976 → 36,026 while it is open).
+**`CLAUDE.md`'s table row** (batch 1): `` | `docs-workflows-backlog.md` | as `docs-workflows.md` | the docs backlog | `` → `` | `docs-workflows-backlog.md`, `docs-workflows-backlog-map.md` | as `docs-workflows.md` | the docs backlog: invariants; map | `` (+50, after Task 1.0: 35,831 → 35,881, #230 in since `aa7632c1d`).
 
 **Batch 2:**
 - `provides nine slash commands` → `provides ten slash commands`;
 - `plus thirteen subagents` → `plus fourteen subagents` (Task 2.7), then `plus fourteen subagents` → `plus fifteen subagents` (Task 2.10, the notes group);
 - `and 26 command files` → `and 27 command files`, in the docs-grounding row Task 1.0 cut.
 
-Net −2 over the batch, so 35,766: −1 at Task 2.7 (`nine` → `ten`) and −1 at Task 2.10 (`fourteen` → `fifteen`). **The cut the design named in advance**, the docs-grounding row's breakdown, is taken in batch 1 (Task 1.0), so batch 2 edits that row's count alone. Where a merge still carries `CLAUDE.md` past 36,000, the task stops and the controller names a further cut, itemised as Task 1.0's are.
+Net −2 over the batch, so 35,879: −1 at Task 2.7 (`nine` → `ten`) and −1 at Task 2.10 (`fourteen` → `fifteen`). **The cut the design named in advance**, the docs-grounding row's breakdown, is taken in batch 1 (Task 1.0), so batch 2 edits that row's count alone. Where a merge still carries `CLAUDE.md` past 36,000, the task stops and the controller names a further cut, itemised as Task 1.0's are.
 
 #### The budgets (Task 1.0)
 
-**`CLAUDE.md`, the docs-grounding row** (the cut the design named in advance): ``and 26 command files: the ten docs-grounding consumers, `/design` (architecture only) and fifteen that resolve none |`` → ``and 26 command files (the rules file's `paths:` names them) |`` (−56).
+**`CLAUDE.md`, the docs-grounding row** (the cut the design named in advance): ``and 26 command files: the ten docs-grounding consumers, `/design` (architecture only) and fifteen that resolve none |`` → ``and 26 command files (the rules file's `paths:` names them) |`` (−56). Task 1.0's review then completes the row to its file's `paths:` (M1, +128): ``; and 26 command files (the rules file's `paths:` names them) | docs/architecture grounding |`` → ``; the architecture KB's and its promotion's references, scripts, skill and agents; and 26 command files (the rules file's `paths:` names each) | docs/architecture grounding; the architecture KB and promotion authorities |``. It also completes `.claude/rules/docs-grounding.md:45`'s account of what loads that file, adding the knowledge base's and its promotion's files and their two writers, `/harvest-decisions` and `/promote-decisions` (M2, +418).
 
-**`CLAUDE.md`, the coupling-history row** (−90: the seventh file's range, +20, and plan review 4's p2, the range list cut to one range, −110): the whole row,
+**`CLAUDE.md`, the coupling-history row** (−105: the seventh file's range, +20; plan review 4's p2, the range list cut to one range, −110; and the controller's ruling, `in that order: ` dropped with it, −15): the whole row,
 ``| `plugin-updates-coupling-history.md`, then `plugin-updates-coupling-history-2.md` to `-history-6.md` | as `plugin-updates-coupling.md` | its older bullets, in that order: `workflows-core` up to 1.58.0, 1.59.0 to 1.74.0, 1.75.0 to 1.83.1, 1.84.0 to 1.91.1, 1.92.0 to 1.97.0, 1.98.0 to 1.100.5 |``
 →
-``| `plugin-updates-coupling-history.md`, then `plugin-updates-coupling-history-2.md` to `-history-7.md` | as `plugin-updates-coupling.md` | its older bullets, in that order: `workflows-core` up to 1.101.3 |``.
+``| `plugin-updates-coupling-history.md`, then `plugin-updates-coupling-history-2.md` to `-history-7.md` | as `plugin-updates-coupling.md` | its older bullets, `workflows-core` up to 1.101.3 |``.
 
 **`.claude/rules/plugin-updates-coupling-history-7.md`** opens with `plugin-updates-coupling.md`'s lines 1–6 (its `paths:` block), byte for byte, then a blank line and:
 
 ```text
 # Plugin updates — which plugins to update together (continued, 1.100.6 to 1.101.3)
 
-This file continues `.claude/rules/plugin-updates-coupling.md`, whose `paths:` it shares and whose rules bind it: the bullets for `workflows-core` 1.100.6 to 1.101.3, moved here to keep that file under 20,000 characters. The bullets before them are in `.claude/rules/plugin-updates-coupling-history-6.md`. New bullets go to `plugin-updates-coupling.md`.
+This file continues `.claude/rules/plugin-updates-coupling.md`, whose `paths:` it shares and whose rules bind it: the bullets for `workflows-core` 1.100.6 to 1.101.3, moved here to keep that file under 20,000 characters when `.claude/rules/plugin-updates-coupling-history-6.md`, which holds the ones before them, had no room for them. New bullets go to `plugin-updates-coupling.md`.
 
 ## Releases to update together
 ```
@@ -1056,7 +1057,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   - **A format the Read tool does not show as an image** joins R34's refused set: not handed over, its line the person's to write.
   - **Where the Read tool shows no raster format at all**, `capture-reader` is not built, and the `notes` form takes only a `notes.md` the person wrote, with no check. A folder with none then stops with `DOCS_CAPTURE_NOTES`'s reduced-variant no-draft form, `this release drafts none`, which replaces the no-draft form and which the command holds only in that case (*Exact copy*). The controller rules whether the group ships so reduced, its *Usable* line changed with it, or moves to a later release (*The notes group*).
   - **A `<B>` below 10** is the controller's to rule on.
-  - **The reduced variant's knock-ons**, each needing **a plan revision before it is taken** (plan review 2's m1): Tasks 2.10 and 2.11 dropped (no agent, no draft to save) and MR:575's edit with them; Task 2.13 without the draft, the check, R33, R36's held return and R38; both notes-group descriptions rewritten, since no reader drafts or checks; the agent count 14 and `CLAUDE.md` 35,767; the selftest sum (201 plus whichever of Task 2.13's cases remain); the no-draft `NOTES` line's reduced-variant form in place of its batch form; the save `NOTES` line and `Cancelled at the notes check` dropped, since no draft is saved and no check runs (plan review 4's S1); and the *Usable* line.
+  - **The reduced variant's knock-ons**, each needing **a plan revision before it is taken** (plan review 2's m1): Tasks 2.10 and 2.11 dropped (no agent, no draft to save) and MR:575's edit with them; Task 2.13 without the draft, the check, R33, R36's held return and R38; both notes-group descriptions rewritten, since no reader drafts or checks; the agent count 14 and `CLAUDE.md` 35,880; the selftest sum (201 plus whichever of Task 2.13's cases remain); the no-draft `NOTES` line's reduced-variant form in place of its batch form; the save `NOTES` line and `Cancelled at the notes check` dropped, since no draft is saved and no check runs (plan review 4's S1); and the *Usable* line.
 
 ## Review Focus
 
@@ -1142,9 +1143,9 @@ No open PR touches the coupling files, `plugin-updates.md`, or the three `CLAUDE
 
 **This task never makes #230's moves while #230 is open.** The same lines edited in two branches conflict, and two reviews would rule on one change. Its own cuts are the ones #230 does not make: the docs-grounding row and the coupling-history row in `CLAUDE.md`, and the rotation.
 
-**The interim clause: while #230 is open** (plan review 4's p1). The controller runs this task's own cuts now and merges `origin/main` once #230 lands, before batch 1's release. Until that merge:
-- **The expected sizes are the interim ones:** `CLAUDE.md` 35,976 after this task (36,122 − 56 − 90) and 36,026 after Task 1.1; `workflows-core.md` stays 20,592, since batch 1 does not edit it.
-- **The gate** shows main's warnings and no third: after this task, one, on `workflows-core.md` (`CLAUDE.md` is 35,976, under); after Task 1.1, main's two, on `CLAUDE.md` (36,026) and `workflows-core.md`. A warning on any other file is a defect of the task that caused it.
+**The interim clause: while #230 is open** (plan review 4's p1). **Moot since `aa7632c1d`**, where the controller merged `origin/main`, #230 in, after this task's commit `db676383f`. It is kept as history, not as an instruction, with its figures corrected for the ruling's −15 (Task 1.0's review, the revision 5 table's last row). The controller runs this task's own cuts now and merges `origin/main` once #230 lands, before batch 1's release. Until that merge:
+- **The expected sizes are the interim ones:** `CLAUDE.md` 35,961 after this task (36,122 − 56 − 105) and 36,011 after Task 1.1; `workflows-core.md` stays 20,592, since batch 1 does not edit it.
+- **The gate** shows main's warnings and no third: after this task, one, on `workflows-core.md` (`CLAUDE.md` is 35,961, under); after Task 1.1, main's two, on `CLAUDE.md` (36,011) and `workflows-core.md`. A warning on any other file is a defect of the task that caused it.
 - **The stop rule** ("`CLAUDE.md` above 36,000 stops the task") is read net of #230's −258 on `CLAUDE.md`, since its hunks meet none of batch 1's: a task stops above 36,258.
 - **This task commits** Steps 3 and 4 without waiting for #230.
 - **The merge** of `origin/main` waits for #230 and comes before batch 1's release, in Task 1.8 Step 1. The sizes are measured again there, against Step 5's figures with #230.
@@ -1175,26 +1176,26 @@ No open PR touches the coupling files, `plugin-updates.md`, or the three `CLAUDE
 - [ ] **Step 3: The docs-grounding row** (*Exact copy*), the cut the design named in advance. Itemised, by CLAUDE.md's drift-risk bullet, against what the row keeps pointing at:
   - *the ten docs-grounding consumers* — `.claude/rules/docs-grounding.md`:45, its opening paragraph, and :49, which names each with its mode;
   - *`/design` (architecture only)* — :45, "an architecture-grounding consumer only", and :62;
-  - *fifteen that resolve none* — :45, "the commands it records as resolving no docs grounding, whose reasons it holds", and :49, which names them with their reasons;
+  - *fifteen that resolve none* — :45, "the commands it records as resolving no docs grounding, whose reasons it holds", and :49, which names thirteen of them; the other two, `/harvest-decisions` and `/promote-decisions`, write the architecture KB, named at :64 and :66 and, since Task 1.0's review (M2), at :45;
   - *26* — kept on the row: its `paths:` holds 26 command files among its 38 entries, re-derived by counting the entries with `/commands/` in them.
 
   No rule leaves the row: the table abbreviates each rules file's `paths:`, which is authoritative. `CLAUDE.md` −56.
 - [ ] **Step 4: The rotation** (*Exact copy*):
   - create `plugin-updates-coupling-history-7.md`;
   - delete the coupling file's :16-20, leaving the 1.102.0 bullet first under *Releases to update together*;
-  - the four edits: the coupling file's :10, `plugin-updates.md:24`, `plugin-updates-coupling-history.md:10`, and `CLAUDE.md`'s coupling-history row (−90).
+  - the four edits: the coupling file's :10, `plugin-updates.md:24`, `plugin-updates-coupling-history.md:10`, and `CLAUDE.md`'s coupling-history row (−105).
 
-  **The row's range list, cut to `` `workflows-core` up to 1.101.3`` (plan review 4's p2, −110), itemised** by CLAUDE.md's drift-risk bullet. Each range it drops stays stated where a reader of the coupling files meets it, in the coupling file's :10, which names each file with its range, and in `plugin-updates.md:24`, which does the same, and:
+  **The row's range list, cut to `` `workflows-core` up to 1.101.3`` (plan review 4's p2, −110, and −15 more for `in that order:`, which the controller's ruling drops with it), itemised** by CLAUDE.md's drift-risk bullet. Each range it drops stays stated where a reader of the coupling files meets it, in the coupling file's :10, which names each file with its range, and in `plugin-updates.md:24`, which does the same, and:
   - *up to 1.58.0* — the first history file's :10, "`workflows-core` 1.39.0 to 1.58.0" (its heading carries no range);
   - *1.59.0 to 1.74.0*, *1.75.0 to 1.83.1*, *1.84.0 to 1.91.1*, *1.92.0 to 1.97.0* and *1.98.0 to 1.100.5* — the headings of history files 2 to 6, "(continued, <range>)";
   - *1.100.6 to 1.101.3* — the new file's heading (*Exact copy*).
 
-  No rule leaves the row: it keeps the files, their `paths:` (`as plugin-updates-coupling.md`), what they hold and the newest version they reach, and "in that order" still orders the files its first cell names. The row stops growing at each rotation but for its last file's name and the version.
+  No rule leaves the row: it keeps the files, their `paths:` (`as plugin-updates-coupling.md`), what they hold and the newest version they reach, and the first cell's "then" still orders the files. The row stops growing at each rotation but for its last file's name and the version.
 
   `diff <(sed -n '16,20p' <the coupling file before>) <(tail -n 5 .claude/rules/plugin-updates-coupling-history-7.md)` prints nothing. **The gate on the new file is `validate-catalog`'s `paths:` check** (Step 5), never a Read of it: a rules file made during a session may not load until the next one, so a Read that misses it proves nothing (plan review 4's p4).
 - [ ] **Step 5: After.**
-  - Sizes now, while #230 is open: `CLAUDE.md` 35,976 (36,122 − 56 − 90); `workflows-core.md` 20,592. Once #230 is in (Task 1.8 Step 1): `CLAUDE.md` 35,718 (35,864 − 56 − 90), `workflows-core.md` 18,100.
-  - Sizes either way: the coupling file 12,372; `plugin-updates-coupling-history-7.md` 7,995; `plugin-updates.md` 4,146; `plugin-updates-coupling-history.md` 19,698. Where main has moved since, re-derive each from its new before.
+  - Sizes while #230 was open: `CLAUDE.md` 35,961 (36,122 − 56 − 105); `workflows-core.md` 20,592. With #230 (merged at `aa7632c1d`): `CLAUDE.md` 35,703 (35,864 − 56 − 105), `workflows-core.md` 18,100; then 35,831 after the review's M1 (+128), and `docs-grounding.md` 12,510 after its M2 (12,092 before).
+  - Sizes either way: the coupling file 12,372; `plugin-updates-coupling-history-7.md` 7,995, 8,024 after the review's M4; `plugin-updates.md` 4,146; `plugin-updates-coupling-history.md` 19,698. Where main has moved since, re-derive each from its new before.
   - Counts: `fifteen that resolve none` 0; `; read all eight.` 1, `Read all eight before` 1, `all eight also load` 1, and the three `all seven` strings 0; `` up to `workflows-core` 1.101.3`` 2; `` `-history-7.md` |`` 1 and `` `workflows-core` up to 1.101.3 |`` 1, in `CLAUDE.md`; `1.98.0 to 1.100.5 |` 0; `coupling-history-7` 3 (the coupling file, `plugin-updates.md` and `plugin-updates-coupling-history.md`; none in the new file itself).
   - `python3 scripts/validate-catalog.py` reports no error for the new rules file, whose `paths:` match files. Its warnings: while #230 is open, one, on `workflows-core.md`; once #230 is in, none.
 - [ ] **Step 6: Gates**, with the interim clause's warnings while #230 is open. **Step 7: Commit**, without waiting for #230: `chore(doc-d-g1): instruction budgets — CLAUDE.md's docs-grounding and coupling-history rows point at their rules files; coupling bullets to 1.101.3 rotate into a seventh history file`.
@@ -1214,14 +1215,14 @@ No open PR touches the coupling files, `plugin-updates.md`, or the three `CLAUDE
 **Interfaces:** produces the map file the later batches add `/docs-capture`'s map line and `skeleton-planner`'s caller line to, and room in BKR for the invariants batches 1–3 add.
 
 - [ ] **Step 1: Before counts and sizes.**
-  - BKR 19,820, DWR 19,190, `CLAUDE.md` after Task 1.0: 35,976 while #230 is open (Task 1.0's interim clause), 35,718 once it is in;
+  - BKR 19,820, DWR 19,190, `CLAUDE.md` after Task 1.0: 35,831 (#230 in since `aa7632c1d`; Task 1.0's interim clause is moot);
   - `command grep -c 'docs-workflows-backlog' .claude/rules/docs-workflows.md CLAUDE.md` (2 and 1).
 - [ ] **Step 2: The move.**
   - `diff <(sed -n '15,24p' <old BKR>) <(the map file's code block)` prints nothing.
   - No other line of BKR changes but :11's sentence.
 - [ ] **Step 3: After.**
-  - The map file is about 9,300 characters, BKR about 10,900, and `CLAUDE.md` 36,026 while #230 is open (35,768 net of its −258, under the stop), or 35,768 once it is in.
-  - `python3 scripts/validate-catalog.py` reports no error for the new rules file, whose `paths:` match files. Its warnings: while #230 is open, main's two, on `CLAUDE.md` and `workflows-core.md`, and no third; once #230 is in, none.
+  - The map file is about 9,300 characters, BKR about 10,900, and `CLAUDE.md` 35,881.
+  - `python3 scripts/validate-catalog.py` reports no error for the new rules file, whose `paths:` match files, and no warning, since #230 is in.
   - That `paths:` check is the gate on the map file; it is not Read to see whether it loads, since a rules file made during a session may not load until the next one (plan review 4's p4).
 - [ ] **Step 4: Gates. Step 5: Commit:** `chore(doc-d-g1): the docs backlog's workflow map moves to its own rules file`.
 
@@ -1481,7 +1482,7 @@ No open PR touches the coupling files, `plugin-updates.md`, or the three `CLAUDE
 
 **Files:** `plugins/docs-workflows/.claude-plugin/plugin.json`, `CHANGELOG.md`, `.claude-plugin/marketplace.json` (version only; the description is unchanged); `docs/superpowers/to-fix.md`; `docs/superpowers/reviews/2026-10-26-feature-gaps-review.md`.
 
-- [ ] **Step 1: Merge; re-derive** every count and size this batch touched. **This merge brings #230 in** (Task 1.0's interim clause): where #230 is still open, the release waits for it. After the merge, `CLAUDE.md` is 35,768 and `workflows-core.md` 18,100, as Task 1.0 Step 5 and Task 1.1 Step 3 give them with #230, re-derived where main moved further, and `validate-catalog` prints `0 error(s), 0 warning(s)`.
+- [ ] **Step 1: Merge; re-derive** every count and size this batch touched. #230 is already in, merged with `origin/main` at `aa7632c1d` (Task 1.0's interim clause, moot since), so this merge brings in only what main gained after it. After the merge, `CLAUDE.md` is 35,881 and `workflows-core.md` 18,100, as Task 1.1 Step 3 and Task 1.0 Step 5 give them, re-derived where main moved further, and `validate-catalog` prints `0 error(s), 0 warning(s)`.
 - [ ] **Step 2: Versions:** `docs-workflows`' next free minor (plan time 1.48.0), and no other plugin. The CHANGELOG names:
   - BR §3's scratch test and §11–§13, with no behaviour of `/docs-verify` or `/docs-write` changed by the move;
   - the steps question;
@@ -1862,7 +1863,7 @@ This task writes the `list` form. Task 2.12 adds the `notes` form, and batch 3 t
 
 - [ ] **Step 1: Before counts** of each phrase changed, and WCG:26's recipe (38, Task 2.5 having landed).
 - [ ] **Step 2: The edits, then G1 and G2 verbatim.** WCG:26's recipe prints 38, `docs-capture.md` among them.
-- [ ] **Step 3: Measure** every rules file touched and `CLAUDE.md` (35,767), each under its limit; `workflows-core.md` about 18,115; `workflows-core-git.md` 19,542. `git diff -- .claude/rules/workflows-core-git.md` shows G1 and G2 alone.
+- [ ] **Step 3: Measure** every rules file touched and `CLAUDE.md` (35,880), each under its limit; `workflows-core.md` about 18,115; `workflows-core-git.md` 19,542. `git diff -- .claude/rules/workflows-core-git.md` shows G1 and G2 alone.
 - [ ] **Step 4: Gates. Step 5: Commit:** `feat(doc-d-g1): /docs-capture in the finish, the contract, the route and the rules; GIT-G1 G1, G2`.
 
 ### Task 2.8: Registrations in `workflows-core`, and G3 [security-sensitive]
