@@ -7,7 +7,7 @@ paths:
 
 # Plugin updates — which plugins to update together (continued, 1.101.0 to 1.102.0)
 
-This file continues `.claude/rules/plugin-updates-coupling.md`, whose `paths:` it shares and whose rules bind it: the bullets for `workflows-core` 1.101.0 to 1.102.0, moved here to keep that file under 20,000 characters when `.claude/rules/plugin-updates-coupling-history-6.md`, which holds the ones before them, took the 1.100.6 bullet: with the 1.101.0 bullet too it would have stood within 100 characters of its own 20,000-character warning, leaving no room to correct a bullet in place, and above it with the 1.101.1 bullet as well. The 1.102.0 bullet followed on 2026-11-28, when that file took the 1.106.1 bullet and would otherwise have stood above its warning. New bullets go to `plugin-updates-coupling.md`.
+This file continues `.claude/rules/plugin-updates-coupling.md`, whose `paths:` it shares and whose rules bind it: the bullets for `workflows-core` 1.101.0 to 1.102.0, moved here to keep that file under 20,000 characters when `.claude/rules/plugin-updates-coupling-history-6.md`, which holds the ones before them, took the 1.100.6 bullet: with the 1.101.0 bullet too it would have stood within 100 characters of its own 20,000-character warning, leaving no room to correct a bullet in place, and above it with the 1.101.1 bullet as well. The 1.102.0 bullet followed on 2026-11-28, when `plugin-updates-coupling.md` took the 1.106.1 bullet and would otherwise have stood above its warning. New bullets go to `plugin-updates-coupling.md`.
 
 ## Releases to update together
 
