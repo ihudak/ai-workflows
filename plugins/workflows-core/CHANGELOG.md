@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.106.1] — 2026-11-28
+
+Wording that `dev-workflows` 4.72.1's fixes to `/dev-workflows:conformance` falsified. **What changes for you.** Nothing a command of this plugin does. Update `dev-workflows` to 4.72.1 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.106.1 bullet).
+
+### Fixed
+
+- **`references/phase-handoff.md` §4.0, the `_conformance.md` row**, restated when `/dev-workflows:conformance` prints its `/product-workflows:create-ard` line above the handoff's array — where a threat of a model it read, or a landed model it could not use, may rest on an `[AD#n]` Rule — and missed a `threat-model.md` only the working tree holds, which `dev-workflows` 4.72.1 counts. The row now cites that command's paragraph *The `/product-workflows:create-ard` line* for where the line prints, and restates none of it.
+
 ## [1.106.0] — 2026-11-28
 
 THREE-FORMS and KEPT-PUT-AGAIN, the shared half (`docs/superpowers/specs/2026-11-27-threat-forms-and-suppression-design.md`). **What changes for you.** Nothing changes in a command of this plugin. The threat model gains two things that `product-workflows` 3.93.0 and `dev-workflows` 4.72.0 build on: a Disposition that mitigates part of a threat and accepts the rest, and a section in which `/product-workflows:create-ard` records your answer to a threat a design or a conformance record sent back, so a later refine does not ask you again while nothing that sent it back has changed. A model holding neither reads, checks, routes and lineage-compares exactly as before. Update `product-workflows` to 3.93.0 and `dev-workflows` to 4.72.0 with this release (`.claude/rules/plugin-updates-coupling.md`, its 1.106.0 bullet).
