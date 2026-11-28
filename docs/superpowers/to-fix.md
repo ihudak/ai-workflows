@@ -332,7 +332,7 @@ Found while building THREE-FORMS and KEPT-PUT-AGAIN (`docs/superpowers/specs/202
 - **REST-ON-CONFIRM — an accepted rest cannot be written beside a decision `/create-ard` confirms without a grill.** Owner: `product-workflows`, `/create-ard` Phase 4.3 step 7's *Record an [AD#N] for it* and Phase 6 step 2's *Name a live decision that answers it*. Priority: the maintainer's to decide — it widens the design's D3, which the maintainer approved.
   - **The case.** The rest question follows only a grill, or a candidate's `rest_deferred` at step 6 (step 6, *Record an [AD#N] for it*). Step 7's *Record an [AD#N] for it*, confirming a live decision the PA names, has neither, and Phase 6 step 2 records no decision after the review, so neither writes `Mitigated by <named>; the rest accepted — …`, though the threat may have a rest the PA would accept.
   - **What would fix it.** The rest question put after each confirmation of a named decision, on both paths: a change to D3, which tied the rest to a grill or a candidate's proposal, and so the maintainer's to approve.
-  - **Until then.** Write the line by a correction typed whole at step 9, which pre-lint and `ard-reviewer` hold to the format like any other.
+  - **Until then.** On step 7's path, write the line by a correction typed whole at step 9, which pre-lint and `ard-reviewer` hold to the format like any other. Phase 6 step 2 comes after step 9's gate and Phase 5's review, so on its path this run has no route: the next refine's step 9 is where the line can be written.
   - **Evidence.** The fix pass's review, R1 finding 7(b); the design, D3 *An accepted rest can be written wherever a rest is left*.
 
 ## From a live BRD-route engagement (2026-11-21 to 2026-11-24) — any machine
