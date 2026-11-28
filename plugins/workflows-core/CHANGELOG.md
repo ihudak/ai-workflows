@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.107.0] — 2026-11-28
+
+`product-workflows` 3.94.0's contract mode, where the shared rules name it. **What changes for you.** Nothing a command of this plugin does. Update `product-workflows` to 3.94.0 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.107.0 bullet).
+
+### Changed
+
+- **`references/escalation-rules.md`, *Closed-vocabulary pickers must normalise the free-text answer*** names a twelfth array, the contract-answer confirmation picker of `/product-workflows:brd-reconcile`'s *Contract mode* — `confirm` / `correct` / `drop`, and `confirm` / `leave` on its re-read form, never a freeze of an entry not confirmed as shown — among the rows that write `decisions.md` and the pickers through which a customer's authority enters the register; the section's counts follow, and the rows that outlive their run are eight, not seven.
+- **`references/next-phase-offer.md`, the *PM — the BRD-to-PRD route* lane's `/product-workflows:brd-package` bullet**, says a round holding a customer question also closes where `/product-workflows:brd-reconcile <BRD-KEY> --contract` records an answer the customer already gave in a contract document.
+- **`references/phase-handoff.md` §3.4** gains `/product-workflows:brd-reconcile`'s contract-mode row — it gates `interview/customer-questions.md`, `decisions.md` where it is in the folder, and every `interview/round-<N>.md`, in place of the prompt row, and stops on any stopping row or row F — and the prompt row says contract mode does not run it; **§4.0's register** names that gate on the question set and the round records, and classes the contract-answer record `contract-answers-<YYYYMMDD>.md` advisory.
+- The generated parts `reference-parts/escalation-rules/pickers.md`, `reference-parts/next-phase-offer/brd.md` and `reference-parts/phase-handoff/require-on-main.md`, regenerated.
+
 ## [1.106.1] — 2026-11-28
 
 Wording that `dev-workflows` 4.72.1's fixes to `/dev-workflows:conformance` falsified. **What changes for you.** Nothing a command of this plugin does. Update `dev-workflows` to 4.72.1 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.106.1 bullet).
