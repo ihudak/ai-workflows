@@ -5,6 +5,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [4.72.0] — 2026-11-28
+
+THREE-FORMS and KEPT-PUT-AGAIN, the `dev-workflows` half (`docs/superpowers/specs/2026-11-27-threat-forms-and-suppression-design.md`). **What changes for you.** `/conformance` reads a threat the architect mitigated in part and accepted for the rest — `Mitigated by <pairs>; the rest accepted — <owner>; <reason>; review by <date>` — as mitigated by those decisions: they are mitigations, traced in full and never offered *Accept as shipped*, and the threat reads `accepted` once they are verified, `review due` once its review date passes, never `verified`. Where `/product-workflows:create-ard` has recorded the architect's answer to a threat a design or a conformance record sent back, and nothing that sent it back has changed, `/conformance` no longer sends the architect to a refine that would not ask them anything: the threat's line says when they answered, and keeps its Dev routes. `/design` classes such a threat `mitigated`, context for the design. A model holding neither reads, checks and routes exactly as before. Needs `workflows-core` 1.106.0 (`.claude/rules/plugin-updates-coupling.md`, its 4.72.0 bullet).
+
+### Added
+
+- **`/conformance` Phase 5, *Answered already*.** On a run whose loaded `workflows-core:threat-model-format` holds §11's heading, a threat's own line that is `unanswered — returned to the architect`, `unanswered — no design takes it` or `open` on a decision the team will not build is tested by format §11's *The test* against the bullets of its model's `## Answered when sent back`, read from the default branch's copy with the model: its sources are each design entry that sends it back, by the git blob id of that design at the default branch (`git hash-object` on a specs tree that is no git repository), and each entry of the record this run writes that is on one of its pairs' Rules and nominates, by its decision and status, each composed by the run. An `open` line whose deferred part is returned or taken by no design counts that part's design entries too, as a refine does. A source that cannot be fingerprinted, or one the bullet does not name, leaves the architect's route standing. Nothing in the record, its `Threats:` line, its `## Threats` lines or `body_facts` changes.
+- **`/conformance` Phase 5 rule 4, *the accepted part*.** A threat whose Disposition holds an accepted rest takes the worst of its mitigated and its accepted parts, the order now `open`, `unanswered`, `review due`, `not checked`, `accepted`, `verified`; the accepted part is `review due` or `accepted` by rule 3's date test, and the line's reason names the other part's state, `the mitigated part <state>` or `the accepted part <state>`.
+
+### Changed
+
+- **`/conformance` Phase 1 (b).** Step 3 tests the loaded format for §11's heading (`answered_record`); step 4 holds each model's `## Answered when sent back` bullets, and nothing else of the section; step 8 joins the pairs of a `Mitigated by` with or without either remainder, cut where the first of the two markers comes (format §4, *Where the pairs end*), so an accepted rest's pairs are mitigations. *The Rules a threat rests on*, which Phase 6's `/product-workflows:create-ard` line tests, takes the same cut — the reach change the maintainer approved by name, which `workflows-core:threat-intake` §4 makes beside it. *Walk-only mitigations*: an acceptance faulted for its review date alone keeps its form, an accepted rest's the first, so it makes no Rule walk-only.
+- **`/conformance` Phase 5 rule 1**: an accepted rest faulted for its review date alone is not `unreadable`; its threat goes on to rule 4, its accepted part `review due`.
+- **`/conformance` Phase 7.** `### Threats` gives an answered threat's line `answered by the architect <date> — /product-workflows:create-ard puts it again once what sent it back changes` in place of the architect's route; `### Next step` drops the PA route for it, keeps every other route, and says that an Epic run routes the architect wherever it sees a source the answer does not name. A returned threat's Dev route no longer says each refine puts it again: a refine puts it on each run until the Dev answers it again, or, once the architect has answered it, on the first run after that design changes on the default branch.
+- **`/design` Phase 2.5 step 7**, the twin of format §10: a `Mitigated by` with an accepted rest is classed `mitigated`; one whose accepted rest is faulted for its date alone keeps the first form; one holding both remainders takes none of the forms (format §4, *One remainder, whole*). **Phase 5 part 11, *Made moot***: `now mitigated in the ARD, the rest accepted` where the threat's Disposition holds an accepted rest.
+- **`design-reviewer`**: the `MAJOR` on a design that falsifies an acceptance's reason covers a `mitigated` threat's accepted rest; a model's `## Answered when sent back` is read as data and takes no finding.
+- **`references/conformance-format.md` §2**: a threat with an accepted rest takes one line and one state, never `verified`, its reason naming the other part's state.
+- **The docs**: the `/conformance` page's states, their order and owners, and the answered threat; the `/design` page's classes, faulted acceptance and *Made moot*; the workflow page's routes.
+
+### Fixed
+
+- **`/conformance` Phase 1 (b) step 6 and `scratch/p1/threats.md`** hold each threat's Disposition, which Phase 5's rules 3 and 4 read: a run resumed from its inventory held none, so it could not tell an accepted threat, a deferred part or a threat's pairs.
+
+### Known limits
+
+- **Beside an older `workflows-core`**, whose format has no §11, `/conformance` routes every threat sent back to the architect as before; and a threat whose Disposition holds an accepted rest reads `unreadable` at `/conformance`, and `stale` by the check at `/design`, which leaves it out of the review.
+- **Phase 6's `/product-workflows:create-ard` line** keeps its two arms and its wording: its first arm prints for an entry a bullet names unchanged, which the next refine does not put, and its second arm's note that the next refine puts the threat once more holds only where no bullet names the entry it keeps nominating.
+
 ## [4.71.10] — 2026-11-27
 
 DOC-D-G1, sub-project 2, batch 3: the roles page names `docs-workflows` 1.46.0's walk of a user page. No command, agent or reference changes, and nothing a run does or prints. Released with `docs-workflows` 1.46.0 and `workflows-core` 1.101.5; its page needs neither, nor they it. 4.71.10 carries 4.71.9, so the 1.101.3 bullet of `.claude/rules/plugin-updates-coupling.md` applies to it, which `workflows-core` 1.101.5, carrying 1.101.3, meets.
