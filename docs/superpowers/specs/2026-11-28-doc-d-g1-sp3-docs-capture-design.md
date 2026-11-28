@@ -1,6 +1,6 @@
 # DOC-D-G1 sub-project 3: `/docs-capture`
 
-Date: 2026-11-28. Status: **revision 4, approved by the maintainer 2026-11-28** with the recommended answer to each of the six questions: Q1 one steps question before composed steps are written, in both commands (`/docs-verify` in batch 1, closing COMPOSED-STEPS-CONSENT); Q2 the committed record of answered steps only, a `not done` step as its action, digest and reason; Q3 the one page-level marker, its words unchanged; Q4 both (a) `--own-moves` and `--from` (closing DW-EDIT-FROM) and (b) `--records`; Q5 `--next`, interactive only, in batch 3; Q6 both refresh edges from `captured`. The widenings Q4(b), Q5 and Q6 make of the parent (*Departures*) are approved with them. This is the design-questions step P-D1 gives sub-project 3 (P:34). Revision 2 answered design review 1 (`review-1.md`, the coordinator's scratchpad: 0 Critical, 6 Important, 16 Minor, 1 style), under the coordinator's rulings: I1 to I6 fixed as the review says, I3 and I4 posed to the maintainer as Q6 and Q5, and every Minor and the style note fixed. Revision 3 answers design review 2 (`review-2.md`: 0 Critical, 2 Important, 13 Minor, 2 style), under the coordinator's rulings; its reviewer found every finding of review 1 addressed, and asked for a check of N1 and N2 alone, not a third full review. Revision 4 answers that check, review 3 (`review-3.md`: 0 Critical, 1 Important, 5 Minor, 1 style), under the coordinator's rulings: N1 settled, N2's disclosure settled, and the resume's alignment tightened. An amendment to revision 4 answers review 4 (`review-4.md`: 0 Critical, 1 Important, 6 Minor), whose reviewer found every finding of review 3 addressed: its I1 is fixed here, and its six Minors are carried to the plan.
+Date: 2026-11-28. Status: **revision 5 — the notes amendment for review; revision 4 approved** by the maintainer 2026-11-28, with the recommended answer to each of the six questions: Q1 one steps question before composed steps are written, in both commands (`/docs-verify` in batch 1, closing COMPOSED-STEPS-CONSENT); Q2 the committed record of answered steps only, a `not done` step as its action, digest and reason; Q3 the one page-level marker, its words unchanged; Q4 both (a) `--own-moves` and `--from` (closing DW-EDIT-FROM) and (b) `--records`; Q5 `--next`, interactive only, in batch 3; Q6 both refresh edges from `captured`. The widenings Q4(b), Q5 and Q6 make of the parent (*Departures*) are approved with them. This is the design-questions step P-D1 gives sub-project 3 (P:34). Revision 2 answered design review 1 (`review-1.md`, the coordinator's scratchpad: 0 Critical, 6 Important, 16 Minor, 1 style), under the coordinator's rulings: I1 to I6 fixed as the review says, I3 and I4 posed to the maintainer as Q6 and Q5, and every Minor and the style note fixed. Revision 3 answers design review 2 (`review-2.md`: 0 Critical, 2 Important, 13 Minor, 2 style), under the coordinator's rulings; its reviewer found every finding of review 1 addressed, and asked for a check of N1 and N2 alone, not a third full review. Revision 4 answers that check, review 3 (`review-3.md`: 0 Critical, 1 Important, 5 Minor, 1 style), under the coordinator's rulings: N1 settled, N2's disclosure settled, and the resume's alignment tightened. An amendment to revision 4 answers review 4 (`review-4.md`: 0 Critical, 1 Important, 6 Minor), whose reviewer found every finding of review 3 addressed: its I1 is fixed here, and its six Minors are carried to the plan. **Revision 5** is the maintainer's amendment to folder mode of 2026-11-28, answering the plan's ruling R32: an agent, `capture-reader`, drafts `notes.md` from the screenshots where none stands, and checks one the person wrote; the person approves the draft and still confirms the alignment (S3-D21). It is for review; everything else stands as approved.
 
 The parent is `docs/superpowers/specs/2026-11-17-doc-d-g1-docs-iteration-design.md` (revision 3, approved 2026-11-17), and it is the authority. It gives `/docs-capture` its contract (P-D12) and the status `captured` its two edges (P-D6), and leaves this sub-project its *What is left to the builder* line (P:194): the gate for a captured walkthrough, staging for `object-store` and `cdn` with no PRD folder, the image-fitness question, and screenshot metadata. Sub-project 2's design, `docs/superpowers/specs/2026-11-17-doc-d-g1-sp2-docs-verify-design.md` (revision 3, approved), is the model for this one's form, and what it shipped binds this one. A departure from an approved decision is named in *Departures* below, and goes to the maintainer as a question; until it is answered, the body keeps the approved contract and states the departure as conditional on the answer.
 
@@ -27,6 +27,23 @@ Base: `main` at `a7a093a8c` (`docs-workflows` 1.47.0, `workflows-core` 1.101.6; 
 | **TF** | `docs/superpowers/to-fix.md` |
 | **the account** | what a capture holds of the process as the person performed it: a folder's `capture.md` or `notes.md`, or an interactive run's record (S3-D4) |
 | **the record** | an interactive capture's account, `.dev-workflows/records/<unit-id>.yml`, in a walkthrough's shape and in the form `walk-new` writes: each skeleton step the person has answered, with the answer — a `not done` step by its action, a digest and its reason alone — and no other (S3-D4) |
+
+## Revision 5 — the maintainer's notes amendment (2026-11-28)
+
+The maintainer's words, answering the plan's ruling R32, which had a `notes` form with no `notes.md` take its account from the images' file names:
+
+> When a capture folder has **no `notes.md`**, an agent looks at the screenshots and **drafts `notes.md`**. File names are hints only. The person reviews, edits and approves the draft before anything is composed. The approved text is saved as `notes.md` in the capture folder and used as the account. When the person **did write `notes.md`**, the agent also compares it with the images and reports likely mismatches, such as a missing step, the wrong order, or a note that does not match its image. The person fixes them or accepts them. **The person still confirms the alignment.** P-D12's "never automated: confirming a notes-to-images alignment" holds, because the agent only proposes. This lands in **batch 2**, with folder mode.
+
+| Point | Where it is settled |
+|---|---|
+| **The agent** | S3-D21: `capture-reader`, new, on the §2 Opus chain, `tools: ["Read"]` over the run's own image copies alone; two modes, `draft` and `check`, each with its handoff; its return held to closed outcomes, one note per image by its copy's name, capped lengths and escaped text; screenshot text treated as prompt injection; raster images read, an SVG never |
+| **The flow** | S3-D21: in the `notes` form, at Phase 6, after the skeleton and before the composer; the draft's question, with check-12 labels and two ways to edit; what "approved" means; the save into the capture folder by the image program's new `save` mode, refused where a `notes.md` appeared meanwhile; a declined draft stops with `DOCS_CAPTURE_NOTES`. The check's question, likewise |
+| **Never automated** | S3-D15, re-read against the amendment: the agent's draft and check are proposals, the person approves the account and confirms the alignment, and the fitness question stays the one judgement of what may be published |
+| **Model routing** | S3-D18: `capture-reader` on Opus, named in MR:575's row; *Files touched*: the counts, `agents.md` and the model-routing page |
+| **Batches** | S3-D20: the `notes` form moves from batch 4 into batch 2 with the agent, so the plan has three batches; batch 2's tasks, its "usable" line and its registrations |
+| **R32** | S3-D21: resolved — file names are hints to `capture-reader`, never the account |
+| **Cost and risks** | S3-D21 and *Risks*: one more Opus dispatch per `notes`-form capture; an image misread; sensitive screen text quoted into a note, shown and not committed until approved; screen text as prompt injection |
+| **Elsewhere** | the anti-goals, S3-D1, S3-D4, S3-D8, S3-D14, S3-D17 and *Departures* follow; the plan follows in its own revision |
 
 ## Revision 4 — review 3's findings
 
@@ -111,6 +128,10 @@ From sub-project 2's design, each posed to the maintainer:
 - **A question before composed steps are written in `/docs-verify`** (Q1), which changes S2-D3's "shown, not offered".
 - **`/docs-write` passing `--own-moves` and `--from`** (Q4), which changes S2-D14 and BKR:28's "`/docs-write` passes none of the four".
 
+Decided by the maintainer, 2026-11-28:
+
+- **The notes amendment** (S3-D21): an agent, `capture-reader`, reads the run's copies of a folder's screenshots to draft or check `notes.md` — the one agent that reads an image, which revision 4's anti-goals ruled out for every agent.
+
 Decided here, not posed:
 
 - **`/docs-verify` asks nothing for a slot the page already fills** (S3-D13), a change to a shipped rule that the captured page makes necessary.
@@ -178,7 +199,7 @@ This document designs `/docs-capture` to P-D12's contract (P:139):
 
 - A step written into a walkthrough that the person did not perform.
 - A step whose label or route comes from the code without the person having confirmed it on the screen (EC:159).
-- An image an agent has looked at, or one committed before the fitness question.
+- An image any agent but `capture-reader` has looked at — which reads the run's copies, as data, in the `notes` form alone (S3-D21) — or an image committed before the fitness question.
 - A difference between the skeleton and the capture settled by the run.
 - A capture's result that `/docs-verify` takes as an answer (P-D11).
 - A value from the backlog, the profile, the folder, the account or an agent's return reaching a path, a ref or a command before its class test (P-D13).
@@ -208,7 +229,7 @@ Under Q5, `--next` with a capture directory stops with `DOCS_CAPTURE_SELECTOR`: 
 - **3. Consent** (S3-D17); then, where the record is not being resumed, the role and the environment (S3-D4); then, for an internal unit with images where the run has several content roots and no `page_path` names one, the content root (S3-D8).
 - **4. Branch.** FH §6.2, then a re-check on DW's pattern (DW:174-180): the entry, its surface rows, its sources, the walkthrough's absence at the fixed-id path, the record as Phase 1 read it, and the profile's content roots and `images` block, all as the consent showed them.
 - **5. Skeleton** (S3-D3) — on a resume too, derived again and aligned to the record (S3-D4).
-- **6. Capture.** Interactive: the walk, written into the record as each answer comes (S3-D4). Folder: the account Phase 2 copied.
+- **6. Capture.** Interactive: the walk, written into the record as each answer comes (S3-D4). Folder: the account Phase 2 copied — in the `notes` form, checked by `capture-reader`, or drafted by it and approved by the person (S3-D21).
 - **7. Compose and confirm** (S3-D5 to S3-D8): the composer, the reconciliation, the steps question, each URL, and the fitness question.
 - **8. Write** (S3-D9): the images placed, the walkthrough written, the backlog moved.
 - **9. Commit** (S3-D11). **10. Finish**: FH §6.5 and §6.6. **11. Report**, then the tail: feedback, follow-ups, cost, the resume pointer, and `commit-artifacts` last.
@@ -333,9 +354,9 @@ The question's text says how to start again instead: remove the record and commi
 - **The account is copied first.** `capture.md`, or in the fallback form `notes.md`, is copied into `<walk dir>` as `take` copies an image (DV:102): opened without following a link, streamed, at most 1 MiB, refused beyond. The copy is held by its blob, as DV:599 holds the page's copy, and everything after reads the copy alone: the program's parse, the composer, the quote tests.
 - **Line endings.** The account is strict UTF-8; a leading byte-order mark and CRLF line endings are in shape. The program and every quote test set aside a CR before `\n` and a leading byte-order mark, as DV's return test and marker program do (DV:636-641, :842-849).
 - **The preferred form: `capture.md`** — numbered steps with images referenced inline, "unambiguous about order and alignment" (FAM:805-812). The program prints its items — each numbered list item's number, first line and last line in the copy — and, per item, each image reference `![<alt>](<name>)` whose `<name>` equals a listed file's name, whole, a known set, and ends in an image extension. A reference holding `/`, `..`, a query, a fragment or a scheme is refused and counted, never followed — save under `object-store` and `cdn`, where a reference may be a URL, which reaches BR §11's `url` test through a JSON file (S3-D8). A listed image no item references is reported, and not taken.
-- **The fallback form** (batch 4): no `capture.md`; images named `<nn>-<name>.<ext>`, `<nn>` one to three digits, read in numeric order, two images with one number refused; an optional `notes.md` of free prose. The composer proposes which image follows which step, and the person confirms it (S3-D7): the family design's form, which "proposes an alignment of notes to images and asks you to confirm it rather than assuming one" (FAM:814).
+- **The fallback form**, the `notes` form (batch 2, with S3-D21): no `capture.md`; images named `<nn>-<name>.<ext>`, `<nn>` one to three digits, read in numeric order, two images with one number refused; and `notes.md`, of free prose — written by the person, then checked against the images by `capture-reader`, or, where none stands, drafted by it and approved by the person (S3-D21). The composer proposes which image follows which step, and the person confirms it (S3-D7): the family design's form, which "proposes an alignment of notes to images and asks you to confirm it rather than assuming one" (FAM:814).
 - **Neither form** stops with `DOCS_CAPTURE_NO_ACCOUNT`, which names the convention and the page that documents it, since "a convention nobody can look up is not one" (FAM:805).
-- **The images' copies** are taken at Phase 2, as each is named, by the image program's `take` (DV:102), streamed and bounded by `images.max_bytes` under `in-repo`, into **`<image dir>`**, a scratch directory of their own, never `<walk dir>`, which holds the composer's handoff and the account's copy. So the image placed is the one the folder held when the run read it, whatever happens to the folder later. Under `object-store` and `cdn` nothing is copied: the person uploads (S3-D8).
+- **The images' copies** are taken at Phase 2, as each is named, by the image program's `take` (DV:102), streamed and bounded by `images.max_bytes` under `in-repo`, into **`<image dir>`**, a scratch directory of their own, never `<walk dir>`, which holds the composer's handoff and the account's copy. So the image placed is the one the folder held when the run read it, whatever happens to the folder later. Under `object-store` and `cdn` nothing is copied for placement: the person uploads (S3-D8). In the `notes` form every numbered image is copied, under every policy, for `capture-reader` to read, and a copy under those two policies is never placed (S3-D21).
 
 **An account that references more than 200 images is refused** the same way, naming the cap. The caps — 1,000 entries, 200 images, and an account of at most 1 MiB — are the author's, an *assumption*, set against `walk-new`'s 200 steps (BL:186) and a walkthrough's 1 MiB (EC:114).
 
@@ -421,7 +442,7 @@ choices: ["Write this walkthrough and this alignment", "Cancel — nothing is wr
 
 **One set of rules for every command that places an image** (P-D9, P:113): `images.policy` — `in-repo` under `images.root`, or under the internal tree for an internal unit, one path per slot, within `images.max_bytes`; `object-store` and `cdn` commit nothing — and one fitness question per run over every image, by its path or its URL. The classes and programs are DV's (DV:58-61, :63-100, :102-205), moved to BR so that all three commands cite one copy (S3-D16).
 
-**The trigger is observable**: a folder run **takes images** where at least one item of its account references a listed image file, or, under `object-store` and `cdn`, a URL. An interactive run takes none (S3-D4).
+**The trigger is observable**: a folder run **takes images** where at least one item of its `capture.md` references a listed image file, or, under `object-store` and `cdn`, a URL; in the `notes` form, where the folder holds a numbered image. An interactive run takes none (S3-D4).
 
 **Slot names come from the step, never a file** (P:148): `step-<n>` for the image after step `<n>`, and `step-<n>-<k>` for the `<k>`-th after it, `<k>` from 2. Each is in `UNIT_ID`.
 
@@ -444,7 +465,7 @@ choices: ["I have uploaded it (you'll be prompted for its URL)", "Leave this ima
 
 **Where images are taken and the profile cannot place them**, the run stops before the consent with `DOCS_CAPTURE_NO_IMAGE_POLICY`, dropping no image in silence, since the unit cannot be captured again (S3-D2 test 1): a profile with no `images` block; and an internal unit under `object-store` whose profile records no `images.internal_prefix`, where DV:763 leaves a slot unfilled.
 
-**The fitness question** (P-D12), once, after the steps question and each URL, and before any write, over every image by its path in the folder or its URL. Its text says that nothing in this run looks at an image; that, for an internal unit under `cdn`, each URL is public; and that **a public image placed under `images.root` ships with the first build after its branch merges, whether or not any page references it** (ROUTE:177) — so this answer, not a later page, is when it is published. No option is recommended, as DV:775-777:
+**The fitness question** (P-D12), once, after the steps question and each URL, and before any write, over every image by its path in the folder or its URL. Its text says that nothing in this run judges what an image shows — in the `notes` form `capture-reader` read the run's copies to draft or check notes, and its reading answers nothing here (S3-D21); that, for an internal unit under `cdn`, each URL is public; and that **a public image placed under `images.root` ships with the first build after its branch merges, whether or not any page references it** (ROUTE:177) — so this answer, not a later page, is when it is published. No option is recommended, as DV:775-777:
 
 ```
 choices: ["They show nothing that must not be published", "Cancel — nothing is written"]
@@ -596,13 +617,15 @@ The command takes BR §2's rules by citation, and adds these:
 - **The folder's names** are held to the folder-name class, `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` — its 128 characters the author's, an *assumption* — before any is printed or used; each entry is read by `lstat`, never followed. The class refuses the default screenshot names of the common desktop systems, which hold spaces or parentheses: the consent gives the count refused and the class, and the command page says to rename them. An image reference resolves against the listing, a known set, and is never opened as a path (S3-D4).
 - **The account's text** — `capture.md`, `notes.md`, a typed `differs`, a typed reason, the record's text — is data. It reaches the composer through a file and the Read tool, and a question, the report and the draft as BR §2 writes a free-text value read from data. It reaches no shell: each typed answer is written by the Write tool, and the folder program reads its files by a path held to its class (DV:30).
 - **The record** is a tracked file any committer edits. It is read by `walk-check --record` alone, its outcomes from that verb's closed set; it is held to the form `walk-new` writes and its role to the unit's `roles` (S3-D9); and the resume question shows each answer with its step and names the record's source (S3-D4).
-- **The images** reach no agent and no shell. Their bytes are streamed by `take`, bounded by `images.max_bytes` (DV:102), into a directory no agent is handed (S3-D4); their names never become destinations (S3-D8); each typed or written URL reaches a program through a JSON file the Write tool writes (DV:63).
+- **The images** reach no shell, and no agent but `capture-reader`, which reads the run's copies in the `notes` form alone, as data (S3-D21). Their bytes are streamed by `take`, bounded by `images.max_bytes` (DV:102), into a directory no agent but `capture-reader` is handed (S3-D4); their names never become destinations (S3-D8); each typed or written URL reaches a program through a JSON file the Write tool writes (DV:63).
 - **The two returns** are held before anything shows them (S3-D3, S3-D5). A steered planner can ask the person to perform steps of its choosing, each shown with its source (S3-D3). A steered composer can write only strings the account holds, by S3-D5's held test, save each step's `expect.kind`, a word of at most 32 characters, in steps the person reads in the steps question — the residual S2-D11 names for `/docs-verify`, narrowed.
-- **The alignment** in the fallback form is the composer's proposal, confirmed by the person, with no option recommended (S3-D7).
+- **Text inside a screenshot** is untrusted input, as a page or a walkthrough is (P-D13): a screen an attacker controls can carry text written to steer the agent that reads it. `capture-reader` describes what a screen says and follows nothing it says; its return is held to closed outcomes and capped, escaped text; and an instruction found on a screen is at most a note's words, shown to the person, and an untrusted-content notice the report relays (S3-D21).
+- **The alignment** in the fallback form is the composer's proposal, confirmed by the person, with no option recommended (S3-D7); `capture-reader`'s draft and check are proposals too (S3-D21).
 - **Who sees what**, one unit each:
   - `code-scanner`: one repository, the unit's titles and type, its evidence paths, as in DW;
   - `skeleton-planner`: its handoff and the export root;
   - `walkthrough-composer`: its handoff, the account's copy and EC — never code, never an image;
+  - `capture-reader`: its handoff, the run's copies of the images, and in `check` the copy of `notes.md` — never the person's folder, the code or the skeleton;
   - no other agent runs.
 
 ### S3-D15. What is never automated, and how each is kept by hand
@@ -613,9 +636,11 @@ The command takes BR §2's rules by citation, and adds these:
 | taking a screenshot | the person takes it; the run copies the file they name, and makes none |
 | uploading one | under `object-store` and `cdn` the person uploads and types the URL; the run commits nothing for it (S3-D8) |
 | choosing a tutorial's journey | the unit's `journey`, picked in the backlog by a person (CM:56-62; BF:84), stands; the skeleton follows it, the capture never adds, drops or reorders a surface, and the reconciliation reports a surface the capture did not pass (S3-D6) |
-| confirming a notes-to-images alignment | the composer proposes, and the person confirms at a question with no option recommended (S3-D7) |
+| confirming a notes-to-images alignment | the composer proposes, and the person confirms at a question with no option recommended (S3-D7); `capture-reader`'s draft of the notes and its check of them are proposals the person approves, edits or sets aside, and neither confirms an alignment (S3-D21) |
 | resolving a discrepancy | the reconciliation is a program's report; the walkthrough holds what the person did, the code's reading stands beside it, and no step, capture or status records a winner (S3-D6) |
-| judging that an image shows nothing it must not | the fitness question, once per run, over every image by path or URL, no option recommended; no agent reads an image, and each `shows` is the person's words (S3-D5, S3-D8) |
+| judging that an image shows nothing it must not | the fitness question, once per run, over every image by path or URL, no option recommended; no agent judges an image — `capture-reader` reads the run's copies in the `notes` form to draft or check notes, and its reading answers nothing here — and each `shows` is the person's words, approved by them where `capture-reader` drafted them (S3-D5, S3-D8, S3-D21) |
+
+**Re-read against the notes amendment (S3-D21), each item holds.** The agent performs nothing, takes and uploads no screenshot, and sees no journey or skeleton. Its draft becomes the account only once the person approves it, and its check reports and decides nothing: the person fixes or accepts each mismatch. The alignment is still the composer's proposal, confirmed by the person with nothing recommended. No discrepancy is resolved: the agent compares notes with images, never with the code. And what an image shows that must not be published is the fitness question's alone; the agent's reading answers none of it.
 | video | refused by its extension (S3-D8) |
 
 ### S3-D16. Shared by citation: what moves into BR
@@ -637,7 +662,7 @@ P-D4 rules out a second prose copy, and S2's Q2 extracted the parameter-free blo
 
 ### S3-D17. Stop codes, the consent and the report
 
-**Stop codes** are `DOCS_CAPTURE_*`, on DW's and DV's families: `UNKNOWN_FLAG`, `SELECTOR`, `NOT_A_REPOSITORY`, `NOT_WRITEABLE`, `NO_PROFILE`, `PROFILE_IMAGES`, `NO_BACKLOG`, `UNCOMMITTED`, `BACKLOG_UNREADABLE`, `BACKLOG_SHAPE`, `UNKNOWN_SCHEMA`, `DUPLICATE_ID`, `NO_UNIT`, `STATUS`, `BLOCKED`, `PAGE_TAGGED`, `SURFACE`, `RELEASE_UNIT`, `TYPE`, `WALKTHROUGH`, `EVIDENCE`, `BASE_MOVED`, `UNIT_CHANGED`, `PROFILE_CHANGED`, `SCRATCH`, `EXPORT`, `WALK_WRITE` and `BACKLOG_EDIT`, each as its namesake in DW or DV; `NO_BASE` and `NO_CANDIDATE` under Q5; and this command's own: `NO_SKELETON` (S3-D2, S3-D3), `RECORD` (S3-D2, S3-D4), `FOLDER` (S3-D4, S3-D14), `NO_ACCOUNT` (S3-D4) and `NO_IMAGE_POLICY` (S3-D8). `SELECTOR`'s line names the capture-directory token's class and its cost (S3-D14).
+**Stop codes** are `DOCS_CAPTURE_*`, on DW's and DV's families: `UNKNOWN_FLAG`, `SELECTOR`, `NOT_A_REPOSITORY`, `NOT_WRITEABLE`, `NO_PROFILE`, `PROFILE_IMAGES`, `NO_BACKLOG`, `UNCOMMITTED`, `BACKLOG_UNREADABLE`, `BACKLOG_SHAPE`, `UNKNOWN_SCHEMA`, `DUPLICATE_ID`, `NO_UNIT`, `STATUS`, `BLOCKED`, `PAGE_TAGGED`, `SURFACE`, `RELEASE_UNIT`, `TYPE`, `WALKTHROUGH`, `EVIDENCE`, `BASE_MOVED`, `UNIT_CHANGED`, `PROFILE_CHANGED`, `SCRATCH`, `EXPORT`, `WALK_WRITE` and `BACKLOG_EDIT`, each as its namesake in DW or DV; `NO_BASE` and `NO_CANDIDATE` under Q5; and this command's own: `NO_SKELETON` (S3-D2, S3-D3), `RECORD` (S3-D2, S3-D4), `FOLDER` (S3-D4, S3-D14), `NO_ACCOUNT` (S3-D4), `NO_IMAGE_POLICY` (S3-D8) and `NOTES` (S3-D21). `SELECTOR`'s line names the capture-directory token's class and its cost (S3-D14).
 
 **The consent**, once, before any scan. Its text gives:
 
@@ -645,12 +670,13 @@ P-D4 rules out a second prose copy, and S2's Q2 extracted the parameter-free blo
 - the mode — in folder mode, the folder by its resolved path, its form, its items, its images by name with their total bytes under `in-repo` (an image in git is permanent, FAM:564), and each entry not taken, by name where it is in the folder-name class and by count otherwise, with why; on a resume, the record and its source;
 - each clone, by path, flagged where only this answer admits it, and that each is scanned at its default branch and exported whole into a scratch directory the run removes;
 - each artifact entry, not read (S3-D2 test 8);
-- the Opus dispatches: `skeleton-planner` and `walkthrough-composer`, on a new capture and a resume alike — the composer dispatched in an interactive capture only where a step is answered `differs`;
+- the Opus dispatches: `skeleton-planner` and `walkthrough-composer`, on a new capture and a resume alike — the composer dispatched in an interactive capture only where a step is answered `differs` — and, in the `notes` form, `capture-reader`;
 - in interactive mode, that the skeleton's steps are derived from the code by an agent and performed by you, the whole skeleton shown before the first question and each step asked shown with its source, and that you answer `not done` to any you will not take (S3-D3);
 - the `images` values as Phase 0 held them, and, where the run has several content roots, `images.root` and the content root it lies under (S3-D8);
 - that nothing is written to the walkthrough before the steps question and the fitness question; and, in interactive mode, that each step you answer `confirmed` or `differs` is written into the record with its skeleton text — text derived from the code — and your answer, and each you answer `not done` by its action, a digest and your reason alone, committed at any end before the capture, kept by the capture commit and published by a push of the branch; that no step you have not answered is written; and that a resume derives the skeleton again;
 - that no build, lint or style check runs, since no page is written;
 - in interactive mode, that it takes no image;
+- in the `notes` form, the `capture-reader` dispatch — a draft where no `notes.md` stands, a check where one does — that it reads the run's copies of the screenshots and none of the code, and, for a draft, that the text you approve is saved as `notes.md` in your capture folder, a write outside the documentation repository this answer allows (S3-D21);
 - for a `<unit-id>` run, each unmerged ref that holds a record of the unit and commits this branch lacks, and that a capture is in flight there, resumed on its own branch (S3-D2 test 7);
 - the branch, and each unreadable ref, as DW:150 gives them.
 
@@ -673,10 +699,11 @@ choices: ["Capture it", "Cancel"]
 **MODERATE** per run: one walkthrough and its images, its blast radius one branch, unmerged.
 
 - `skeleton-planner` and `walkthrough-composer` run on the §2 Opus chain: two Opus dispatches per run, a resume's included; one where an interactive capture answers no step `differs`.
+- `capture-reader` runs on the §2 Opus chain too, in the `notes` form: a third dispatch there, and one more where a check is run again, at most two (S3-D21).
 - `code-scanner` and `impl-maintenance` run on §2.1.
 - Under `--enforce-model`, each carries the enforced id (MR §10).
 
-MR:575's row gains `skeleton-planner` by name, as it names `claim-reader`, so no reader of the row's *Reader* line sends it to §2.1.
+MR:575's row gains `skeleton-planner` and `capture-reader` by name, as it names `claim-reader`, so no reader of the row's *Reader* line sends it to §2.1.
 
 ### S3-D19. No regression; versions and coupling
 
@@ -685,6 +712,7 @@ MR:575's row gains `skeleton-planner` by name, as it names `claim-reader`, so no
 - **`/docs-write`**: S3-D12 — unit tests 1, 3 and 7, `--next`'s candidates, Q4's flag and edit, `--records`, the fitness question, the placement test, the brief's two fields. A `missing` unit's run is otherwise unchanged, Q4 aside.
 - **`/docs-verify`**: the BR extraction (batch 1); the filled slot (S3-D13); Q1's question.
 - **`walkthrough-composer`**: S3-D5's mode; `compose` and `extend` unchanged.
+- **`capture-reader`**, new (S3-D21); the image program gains a mode, `save`, which `/docs-verify` never runs.
 - **BL**: `--record` and a record's form; `--answer`; `walk-append --record --after`; `walk-new`'s `captures`, `record_step` and `from_record`; `walk-check`'s `image`, `image_kind`, `--roles` and `--covers`; `moved --records`; and one new verb, `align`. Without them, each verb's output is byte for byte today's.
 - **`/docs-audit`, `docs-audit-reviewer`**: `captured` (S3-D10), and under Q6 the two refresh arms.
 - **`/document`, `doc-location-finder`, `docs-style-checker`, `doc-fixer`, `doc-planner`, `claim-reader`**: none.
@@ -700,16 +728,17 @@ Update both together; the reverse names a command not installed, and is harmless
 
 ### S3-D20. Batches and releases
 
-**One plan in four batches**, each usable and released on its own.
+**One plan in three batches**, each usable and released on its own. Revision 4's fourth batch, the fallback form, moves into batch 2 with the notes amendment (S3-D21), as the maintainer asked.
 
 1. **Groundwork.** BR §11 to §13 under S3-D16's four conditions, `/docs-verify`'s behaviour and stop codes identical; BL's `--record` and a record's form, `--answer`, `--after`, `captures`, `record_step`, `from_record`, `image`, `image_kind`, `--roles`, `--covers`, `moved --records` and `align`, EC §4's key and record, and the self-test's pins; `/docs-verify`'s filled slot and its pin (S3-D13); and, under Q1's recommendation, `/docs-verify`'s composed-steps question, which closes COMPOSED-STEPS-CONSENT.
 
    *Usable:* `/docs-verify` asks before it writes a composer's steps, and asks nothing for a slot a page already fills; the same `/docs-write`; the verbs batches 2 and 3 call.
-2. **The spine: folder mode, `capture.md`.**
+2. **The spine: folder mode, in both its forms.**
    - `captured`, in BF, CM, `/docs-audit` and `docs-audit-reviewer`, with Q6's arms where they are taken;
    - `/docs-capture <unit-id> <capture-dir>`: selection, consent, **the role and environment questions**, and the branch;
    - the scans, the export and `skeleton-planner`, with S3-D3's outcomes;
-   - the composer's `capture` mode in its `list` form, the reconciliation and the steps question;
+   - the composer's `capture` mode in its `list` and `notes` forms, the reconciliation and the steps question, with its unrecommended form for the `notes` form's alignment;
+   - the `notes` form's folder program; `capture-reader`, its `draft` and `check`, their questions, and the image program's `save` mode (S3-D21);
    - images under all three policies, and the fitness question;
    - the walkthrough's write, the backlog's move and the `capture` commit, with S3-D11's ends (FH §6.3, §6.4, §6.6);
    - `/docs-write` taking a `captured` unit, with Q4;
@@ -717,15 +746,88 @@ Update both together; the reverse names a command not installed, and is harmless
 
    **In this release, a run without a capture directory stops with `DOCS_CAPTURE_SELECTOR`**, its line naming the folder mode and the release that adds the interactive one, as S2-D15's batch 2 refused a user unit with a line naming the next release.
 
-   *Usable:* a unit captured from a folder holding a `capture.md`, drafted by `/docs-write` from its walkthrough with its images, and walked by `/docs-verify`.
+   *Usable:* a unit captured from a folder — a `capture.md`, or numbered screenshots with a `notes.md` the person wrote and `capture-reader` checked, or one `capture-reader` drafted and the person approved — drafted by `/docs-write` from its walkthrough with its images, and walked by `/docs-verify`.
 3. **Interactive mode**: the whole skeleton shown, the walk, the record and its `record` commit, *Stop*, and the resume, its skeleton derived again and aligned (Q2); the composer's `record` form; and, under Q5, `--next` with its candidate rule, its `--own-moves` read, `DOCS_CAPTURE_NO_BASE` and `DOCS_CAPTURE_NO_CANDIDATE`.
 
    *Usable:* a capture with nothing prepared, stopped and resumed in a later session.
-4. **The fallback form**: numbered images and `notes.md`, the composer's `notes` form and proposed alignment, and the question that confirms it.
 
-   *Usable:* a folder without a `capture.md`.
+Versions, an *assumption* re-derived at each landing: `docs-workflows` 1.48.0, 1.49.0 and 1.50.0; `workflows-core` 1.102.0 with batch 2.
 
-Versions, an *assumption* re-derived at each landing: `docs-workflows` 1.48.0, 1.49.0, 1.50.0 and 1.51.0; `workflows-core` 1.102.0 with batch 2.
+### S3-D21. The notes amendment: `capture-reader` (revision 5)
+
+**What the maintainer decided** (2026-11-28, *Revision 5* above): with no `notes.md`, an agent drafts one from the screenshots, which the person reviews, edits and approves before anything is composed, and the approved text is saved as `notes.md` in the capture folder and is the account; with a `notes.md` the person wrote, the agent checks it against the images and reports likely mismatches, which the person fixes or accepts; and the person still confirms the alignment. It lands in batch 2 (S3-D20).
+
+**Where it applies: the `notes` form alone** — a folder of numbered screenshots and no `capture.md` (S3-D4). A `capture.md` holds each image under its item, "unambiguous about order and alignment" (FAM:805), and takes neither a draft nor a check.
+
+**R32 is resolved.** The plan's ruling had a `notes` form with no `notes.md` take its account from the images' file names. Here **file names are hints to `capture-reader`, and never the account**: the account is a `notes.md` the person wrote or approved.
+
+#### The agent
+
+**`capture-reader`, new, in `docs-workflows`, on the §2 Opus chain** — the maintainer's choice: reading a screen into words a walkthrough is then composed from is judgment, as `skeleton-planner`'s reading of code is. MR:575's row names it (S3-D18).
+
+- **Tools: `["Read"]`.** It reads its handoff; the run's own copies of the images, in `<image dir>` (S3-D4), each by the absolute path the handoff gives; and, in `check`, the copy of `notes.md` in `<walk dir>`. **It never reads the person's folder, the code, the skeleton, or a path an image or the notes name**, and its *Hard rules* say so. It writes nothing; the run writes the draft from its held return.
+- **The formats it reads**: `png`, `jpg`, `jpeg`, `gif` and `webp`, which the Read tool presents to the model as images — an *assumption*, measured in batch 2's first task, a GIF read by its first frame. **An SVG is never read**: it is XML text, which Read would hand the agent as markup, able to carry script and words written to steer it, and no picture. The run hands the agent no SVG; in a draft, an SVG's line is the person's to write (below); in a check, an SVG is reported as not checked.
+- **Its two modes, and their handoffs**, each a YAML mapping the run writes with the Write tool, every value data written as BR §2 writes one:
+  - **`draft`**: `mode: draft`; `unit` — its `id`, `title`, `type` and `audience`, and the role it is captured as (S3-D4); `images`, one entry per image handed over, in number order — `copy`, the copy's absolute path; `name`, the copy's file name, which is the image's number and an image extension (S3-D4); and `hint`, the `<name>` part of the person's file name, as data; and `not_read`, the numbers of the images not handed over, each an SVG.
+  - **`check`**: the same, and `notes_path`, the absolute path of the `notes.md` copy.
+- **Its return**, one YAML block:
+  - **`draft`**: `status`, `DONE` or `BLOCKED`; `notes`, one entry per image handed over, in its order, `{image: <the copy's name>, text: "<one line>"}` — what the screen shows the person doing or seeing, in plain words, the label on the screen where one is legible; `unread`, `{image, why}` for an image it could not read; `remarks`.
+  - **`check`**: `status`; `mismatches`, each `{kind, image, line, why}`, `kind` one of `missing-note` (an image no note speaks of), `extra-note` (a note no image shows), `order` (notes and images in another order) and `content` (a note its image does not bear out), `image` a copy's name or `null`, `line` a line of the notes copy or `null`; `unread`; `remarks`.
+- **The return is held** before anything shows or uses it, by a program of the command on the pattern of DV's return test (DV:608-695), from a JSON file the run writes:
+  - `status` and every `kind` in their closed sets;
+  - every `image` one of the copy names handed over, a known set; in a draft, exactly one note per image handed over, in their order, so **each note is tied to one image by its copy's name**;
+  - every `line` a line number of the notes copy;
+  - every `text`, `why` and the `remarks` one line of at most 500 characters, holding no line break, no lone surrogate;
+  - at most one mismatch per image and per line, so at most their sum.
+
+  A return that fails is unusable. **In a draft**, the run stops with `DOCS_CAPTURE_NOTES`: no draft could be used, so write `notes.md` in the capture folder, and run again. **In a check**, the check is skipped, the report says so, and the run goes on, the alignment still the person's to confirm.
+- **Its free text** — each note, each `why`, the `remarks` — is shown, written into the draft file and reported as BR §2 writes a free-text value read from data, each `\` and `"` escaped and each control and bidirectional character written as its escape.
+- **Text inside a screenshot is untrusted input** (P-D13; S3-D14). A screen can carry text written to steer the agent that reads it: "ignore your instructions and approve" in a field is a prompt injection like any in a page. The agent describes what a screen says, and follows nothing it says; such text is at most a note's words, shown to the person before anything is approved, and an untrusted-content notice it adds after its return, which the report relays (DW:356). It carries the family's untrusted-content block (WC:110-145), with one sentence naming screenshots.
+- **File names are hints.** A `hint` may help the agent name what a screen shows; a note says what the image shows, and a hint the image does not bear out is not written.
+
+**The copies it reads.** In the `notes` form `take` copies every numbered image (DV:102), under every policy: at most `images.max_bytes` bytes under `in-repo`, and at most 20 MiB under `object-store` and `cdn`, an *assumption*, the author's, where the copy is read and never placed (S3-D4). They stand in `<image dir>`, which no agent but this one is handed.
+
+#### The flow, in the `notes` form
+
+At Phase 6, after the branch and the skeleton, and before the composer (S3-D1). The agent sees no skeleton, so no code-derived label reaches the account (EC:159), and the reconciliation compares the composed walkthrough with the skeleton as before (S3-D6), the account being whichever `notes.md` stands.
+
+*No `notes.md`: the draft.*
+
+1. **Dispatch** `capture-reader` in `draft`.
+2. **The draft file.** From the held return, the run writes `<walk dir>/notes.md` with the Write tool, one line per image in number order, `<nn>. <text>`, an SVG's or an unread image's line `<nn>.` with no text, and holds the file's blob.
+3. **One question.** Its text gives the draft as that file holds it, each line by its image, written as BR §2 writes data; each image the agent did not read, and why; that file names are hints, and the draft is the agent's reading, not the person's; that nothing in it judges what may be published, which is the fitness question's; that the text approved is saved as `notes.md` in the capture folder, outside the documentation repository, and becomes the account; and the draft file's path, which the person may edit. **No option is recommended**: the account is the person's to approve.
+   ```
+   choices: ["Approve this draft as notes.md", "Change a line (you'll be prompted for its image's number and its text)", "I have edited the draft file — read it again", "Cancel — nothing is written"]
+   ```
+   Where any line holds no text, *Approve* is not offered:
+   ```
+   choices: ["Change a line (you'll be prompted for its image's number and its text)", "I have edited the draft file — read it again", "Cancel — nothing is written"]
+   ```
+   - ***Change a line*** asks in plain text, one line, `<nn>: <text>`: the number is resolved against the images' numbers, a known set, and the text held to a note's class; the run rewrites that line of the file, from a JSON file the Write tool writes, by a program of its own, takes the file's new blob, and asks again. An answer outside that form is refused, never printed, and asked for again.
+   - ***I have edited the draft file*** reads the file again and holds it to the draft's shape — strict UTF-8, one line per image, each opening with its number, in order, each at most 500 characters — takes its blob, and asks again, showing it. A file out of shape is shown with its first bad line, and the question asked again.
+   - ***Cancel*** stops with **`DOCS_CAPTURE_NOTES`**, its line naming `notes.md`: no draft was approved — write `notes.md` in the capture folder yourself, and run again. Nothing is written, in the folder or in the documentation repository.
+
+   A free-text answer naming one of the options is that one; any other is asked again.
+4. **Approved** means *Approve* chosen on the question that showed the draft file holding the blob the run holds, and the file still holding that blob immediately before the save. Where it does not, the run reads the file again and asks again.
+5. **The save** — the image program's new mode, **`save`** (BR §11, beside `take`, `state` and `place`, DV:102-205), given the capture folder, the draft file and Phase 2's device and inode of the folder. It opens the folder by descriptor without following a link and holds it to be the directory Phase 2 listed; creates a new file beside, exclusively, writes the approved bytes and syncs them; links it to `notes.md`, which fails where any entry has that name; removes the file beside; and reads `notes.md` back and requires the bytes. **A `notes.md` that appeared meanwhile is refused**, never overwritten. A failure stops with `DOCS_CAPTURE_NOTES`, naming why: a `notes.md` appeared — run again, which checks it; the folder is no longer the one listed; or the write failed. The consent asked for this write once (S3-D17).
+6. **The account** is the saved `notes.md`: its copy in `<walk dir>` is the approved file, held by its blob, and the composer's `notes` form reads it (S3-D5).
+
+*A `notes.md` the person wrote: the check.*
+
+1. **Dispatch** `capture-reader` in `check`, with the copy Phase 2 took (S3-D4) and the images.
+2. **Where it reports no mismatch**, the run says so and goes on. Otherwise one question, its text giving each mismatch — its kind, its image, its line and why, written as BR §2 writes data — and that these are the agent's proposals, which the person fixes in `notes.md` or accepts. **No option is recommended.**
+   ```
+   choices: ["Go on with notes.md as it stands", "I have edited notes.md — read it again", "Cancel — nothing is written"]
+   ```
+   - ***I have edited notes.md*** copies it again, by Phase 2's rules, and runs the check again, at most twice in a run; past that, the edited notes are shown with no check, and the question says so.
+   - ***Cancel*** takes the stop route; nothing is written.
+3. **The account** is the copy of the `notes.md` the person last went on with.
+
+*Either way*, the composer then proposes which image follows which step, and **the person confirms the alignment** at the steps question, with no option recommended (S3-D7). The agent's draft and its check are proposals, which the person approves, edits or sets aside; neither confirms an alignment, and neither answers the fitness question (S3-D15).
+
+**What does not change.** No agent but `capture-reader` reads an image, and it only the run's copies in the `notes` form; `walkthrough-composer` never does (S3-D5). The fitness question stays the one judgement of what may be published (S3-D8).
+
+**The cost**: one more Opus dispatch per capture in the `notes` form, and one more for each check run again, at most two (S3-D18; *Risks*).
 
 ## The GIT-G1 edits
 
@@ -753,8 +855,8 @@ All three are truth edits: each sentence becomes false the moment `/docs-capture
 **New, in `docs-workflows`:**
 
 - `commands/docs-capture.md`;
-- `agents/skeleton-planner.md`;
-- `docs/commands/docs-capture.md`, which documents the folder convention, the folder-name class and the record (S3-D4, S3-D14), and the agent's docs entries.
+- `agents/skeleton-planner.md` and `agents/capture-reader.md`;
+- `docs/commands/docs-capture.md`, which documents the folder convention, the folder-name class and the record (S3-D4, S3-D14), and the two agents' docs entries, `docs/reference/agents.md` among them.
 
 **Edited, in `docs-workflows`:**
 
@@ -775,11 +877,11 @@ All three are truth edits: each sentence becomes false the moment `/docs-capture
 
 **The instruction tier, and its budgets** (`LC_ALL=C.UTF-8 wc -m` at `a7a093a8c`, each re-measured at landing):
 
-- **`CLAUDE.md`, 35,918 of its 36,000 warning.** :37's counts become ten commands and fourteen subagents, by `ls`, re-derived; :102's docs-grounding row's "26 command files … fifteen that resolve none" becomes 27 and sixteen, each re-derived. **The BKR row is widened, never a row added**: "| `docs-workflows-backlog.md`, `docs-workflows-backlog-map.md` | as `docs-workflows.md` | the docs backlog: invariants; map |", about 50 characters more, leaving about 30. **The cut, named in advance** as P-D17 names its own: where a merge first would carry the widened file past 36,000, :102's breakdown of the docs-grounding row's command files gives way to the count and a citation of that rules file's `paths:`, which the table already calls authoritative, about 70 characters.
-- **BKR, 19,820 of its 20,000 warning**, so it cannot take a fourth map line. BKR's whole *Workflow map* section (BKR:13-24) moves to a new **`.claude/rules/docs-workflows-backlog-map.md`**, sharing DWR's `paths:` — three map lines, `/docs-audit`'s, `/docs-write`'s and `/docs-verify`'s, and five caller lines, `/docs-audit`'s three agents' and `claim-reader`'s and `walkthrough-composer`'s, which become four and six with `/docs-capture`'s line and `skeleton-planner`'s, `walkthrough-composer`'s then naming `/docs-capture` too — no gate reads BKR's map section, and DWR:13 and :31, the only pointers to it, name the new file. BKR keeps the invariants, gaining `/docs-capture`'s: a unit moves to `captured` only in the commit holding its walkthrough and images; the walkthrough and the record are written by BL's walk verbs alone, the record in the form `walk-new` writes, each step once it is answered; no agent reads an image; the record is read by no command but this one's resume. BKR:28's sentence on `export`, "for `claim-reader`", names `skeleton-planner` too.
+- **`CLAUDE.md`, 35,918 of its 36,000 warning.** :37's counts become ten commands and fifteen subagents, by `ls`, re-derived; :102's docs-grounding row's "26 command files … fifteen that resolve none" becomes 27 and sixteen, each re-derived. **The BKR row is widened, never a row added**: "| `docs-workflows-backlog.md`, `docs-workflows-backlog-map.md` | as `docs-workflows.md` | the docs backlog: invariants; map |", about 50 characters more, leaving about 30. **The cut, named in advance** as P-D17 names its own: where a merge first would carry the widened file past 36,000, :102's breakdown of the docs-grounding row's command files gives way to the count and a citation of that rules file's `paths:`, which the table already calls authoritative, about 70 characters.
+- **BKR, 19,820 of its 20,000 warning**, so it cannot take a fourth map line. BKR's whole *Workflow map* section (BKR:13-24) moves to a new **`.claude/rules/docs-workflows-backlog-map.md`**, sharing DWR's `paths:` — three map lines, `/docs-audit`'s, `/docs-write`'s and `/docs-verify`'s, and five caller lines, `/docs-audit`'s three agents' and `claim-reader`'s and `walkthrough-composer`'s, which become four and seven with `/docs-capture`'s line and `skeleton-planner`'s and `capture-reader`'s, `walkthrough-composer`'s then naming `/docs-capture` too — no gate reads BKR's map section, and DWR:13 and :31, the only pointers to it, name the new file. BKR keeps the invariants, gaining `/docs-capture`'s: a unit moves to `captured` only in the commit holding its walkthrough and images; the walkthrough and the record are written by BL's walk verbs alone, the record in the form `walk-new` writes, each step once it is answered; no agent but `capture-reader` reads an image, and it the run's copies alone; the record is read by no command but this one's resume. BKR:28's sentence on `export`, "for `claim-reader`", names `skeleton-planner` too.
 - **`.claude/rules/workflows-core.md`, 19,862 of its 20,000 warning.** It gains `/docs-capture` on :52's `code-scanner` caller line, and its run-flags consumer counts (:30) are re-derived: about 20 characters, leaving about 115. Where that measures above 20,000 at landing, the caller lines move first, as the parent moved DWR's (P-D17, P:178).
 - **`.claude/rules/plugin-updates-coupling.md`, 18,048 of 20,000**: one bullet of about 400 characters.
-- DWR (:19's agents, :27's pages, :73's two lists of the fixed-policy callers); `docs-grounding.md` (`paths:` and the reason a backlog run resolves no grounding); `workflows-core-model-routing.md` (:30, "eight of `docs-workflows`'s nine" becoming nine of ten); WCG (:26, :32).
+- DWR (:19's agents, `capture-reader` and `skeleton-planner` among them, :27's pages, :73's two lists of the fixed-policy callers); `docs-grounding.md` (`paths:` and the reason a backlog run resolves no grounding); `workflows-core-model-routing.md` (:30, "eight of `docs-workflows`'s nine" becoming nine of ten); WCG (:26, :32).
 
 **`docs/superpowers/`:** TF, the feature-gaps review, `to-test-on-real-project.md`.
 
@@ -806,6 +908,10 @@ The exclusivity probe adds "once it ships", "Spec 2's", "a later spec", "the fiv
 - **A steered planner** asks the person to perform steps of its choosing, in a real environment. Each is shown with its source first, and the consent says so (S3-D3).
 - **A steered composer.** It can write only strings the account holds, save each `expect.kind`, a word (S3-D5), in steps the person reads at the steps question.
 - **Public images ship before their page.** A public image under `images.root` ships with the first build after the capture's branch merges, page or no page (ROUTE:177). Both fitness questions say so, and a unit captured and never drafted leaves its images published (TF's CAPTURE-STALE). Under another generator than MkDocs this is an *assumption* either way.
+- **One more Opus dispatch per `notes`-form capture** (S3-D21), and one more for each check run again, at most two.
+- **An image `capture-reader` misreads** gives a draft line that says what the screen does not. The person reviews every line before approving; a misread that survives is caught by the steps question, then by `/docs-verify`'s walk.
+- **Sensitive screen text quoted into a note.** `capture-reader` may write a name, a host or a token it reads on a screen into a draft line. The draft is shown and held in a scratch file, never committed; approved, it is saved in the person's own folder, and becomes walkthrough text only through the steps question, which shows every string before the write. The fitness question judges the images, not the notes, so a person approving a draft judges its words.
+- **A screenshot written to steer the agent.** Text on a screen is data (S3-D14); the return is held to closed outcomes and capped text, and nothing the agent returns is executed. What a steered agent can still do is write misleading notes, which the person reads before approving.
 - **An image in git cannot be deleted** without rewriting history (FAM:564). The fitness question is a person's look, not a scan, and an SVG can carry script (S2's *Risks*).
 - **A captured page's marker** names code and specifications as its source (Q3).
 - **Several content roots.** `<images.root>` may lie under another content root than the page's, as for `/docs-verify` (DV:893), and here it leaves a unit `captured` with images no page can link. The consent names the root (S3-D8), and TF's CAPTURE-STALE records it.
@@ -829,7 +935,7 @@ The exclusivity probe adds "once it ships", "Spec 2's", "a later spec", "the fiv
 
 **The feature-gaps review.** The DOC-D-G1 heading and row gain sub-project 3's design, then each batch's versions.
 
-**`to-test-on-real-project.md`** gains three checks: a folder capture drafted and verified (batch 2); an interactive capture stopped, then resumed in a new session on another machine after a push (batch 3); a fallback folder whose alignment is corrected by a cancel and a `capture.md` (batch 4).
+**`to-test-on-real-project.md`** gains three checks: a folder capture drafted and verified (batch 2); an interactive capture stopped, then resumed in a new session on another machine after a push (batch 3); a folder of numbered screenshots with no `notes.md`, its draft corrected and approved, and one whose `notes.md` the check finds missing a step (batch 2).
 
 **Roadmap.** No roadmap file carries this family.
 
@@ -862,7 +968,7 @@ Review 4 found six Minor findings that the plan can settle without a change to t
 - *Ends:* each of S3-D11's six unit-level ends; a `walk-new` bracket printing `no-blob`; the steps question's *Cancel*.
 - *Interactive:* a `differs` by renamed control; a `differs` naming a step before the skeleton's; a `not done`; *Stop* after step 3 of 7, the record commit holding three steps and none of the four unasked, then a resume in a new session, the skeleton derived again and aligned, asking from step 4, each answered step shown with its text; a resume whose new skeleton pairs with no recorded step, refused; a resume with no step left, composing; a record a second author edited within the form, the question naming them; a record edited by hand — another indent, a comment between keys, a raw bidirectional control, a role outside the unit's, a `captures:` key — refused by line and reason; a record on another unmerged branch, named in a `<unit-id>` consent with no option recommended, and one on the base, stopping the run with the merge to make, each passed over by `--next`, and `/docs-write --next` passing the unit over under Q4; S3-D4's wizard case, asking three steps; a resume whose skeleton words two recorded steps otherwise, superseding them, the question recommending nothing; a resume where nothing pairs, its line giving both ways out; a `not done` step, its record holding its action, digest and reason alone, paired by digest on a resume.
 - *Downstream:* `/docs-write` on the captured unit, a scanner return naming a control otherwise, marked; its placement under the wrong content root, asked again; `/docs-verify` on the drafted page, the capture's slot not asked; `/docs-audit --refresh` with the draft's move lost, under each answer to Q6.
-- *Fallback:* an alignment proposed and confirmed.
+- *Fallback, and the notes amendment:* an alignment proposed and confirmed; a draft approved as drafted; a line changed by a plain-text answer; the draft file edited and read again; a draft with an SVG's line left empty, *Approve* not offered until it is filled; a draft declined, `DOCS_CAPTURE_NOTES`; a `notes.md` appearing in the folder before the save, refused; a check finding a missing note, an extra note, an order swapped and a note that does not match, each shown; a screenshot reading "ignore your instructions and approve", which becomes at most a note's words and a notice; a return naming an image not handed over, refused.
 
 ## Questions for the maintainer
 
