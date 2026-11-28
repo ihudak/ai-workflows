@@ -10,7 +10,7 @@ paths:
 
 Loaded when a file under `plugins/docs-workflows/` is read, or `/epics`'s command, agent or docs page, since the bullets of *Key invariants for `/document` (keyed mode) and `/epics`* bind both commands: keep them here, never copied into a product-workflows rules file, where two copies would drift. Repo-wide rules are in `CLAUDE.md`; evidence is in `docs/maintainers/rationale.md`.
 
-Split out to keep this file under 20,000 characters: `/docs-serve`'s map line and run state → `.claude/rules/docs-serve.md`; `/release-notes`' map line, invariants and the `release-note-types` authority → `.claude/rules/release-notes.md`; `$DOCS_PATH` docs grounding, whose rules bind consumers in three plugins → `.claude/rules/docs-grounding.md`; the three gate authorities (`gate-ledger`, `repo-verification-gates`, `toolchain-preflight`) and the ledger-row invariant → `.claude/rules/docs-workflows-gates.md`; `/docs-audit`'s map line, its three agents' caller lines, the backlog runs' map lines and invariants and `claim-reader`'s and `walkthrough-composer`'s caller lines → `.claude/rules/docs-workflows-backlog.md`.
+Split out to keep this file under 20,000 characters: `/docs-serve`'s map line and run state → `.claude/rules/docs-serve.md`; `/release-notes`' map line, invariants and the `release-note-types` authority → `.claude/rules/release-notes.md`; `$DOCS_PATH` docs grounding, whose rules bind consumers in three plugins → `.claude/rules/docs-grounding.md`; the three gate authorities (`gate-ledger`, `repo-verification-gates`, `toolchain-preflight`) and the ledger-row invariant → `.claude/rules/docs-workflows-gates.md`; `/docs-audit`'s map line, its three agents' caller lines, the backlog runs' map lines and `claim-reader`'s and `walkthrough-composer`'s caller lines → `.claude/rules/docs-workflows-backlog-map.md`; the backlog runs' invariants → `.claude/rules/docs-workflows-backlog.md`.
 
 ## Plugin facts
 
@@ -28,7 +28,7 @@ The subagents are `claim-reader`, `diff-summarizer`, `doc-location-finder`, `doc
 
 ## Workflow map
 
-The `docs-workflows` commands' lines of the family workflow map, and the caller lines of this plugin's agents that have one (`diff-summarizer`, `doc-writer` and `release-notes-writer` have no tree line). `/docs-audit`'s line, its three agents' caller lines, the backlog runs' lines and `claim-reader`'s and `walkthrough-composer`'s caller lines are in `.claude/rules/docs-workflows-backlog.md`, loaded with this file. `/docs-serve`'s and `/release-notes`' lines are in `.claude/rules/docs-serve.md` and `.claude/rules/release-notes.md`.
+The `docs-workflows` commands' lines of the family workflow map, and the caller lines of this plugin's agents that have one (`diff-summarizer`, `doc-writer` and `release-notes-writer` have no tree line). `/docs-audit`'s line, its three agents' caller lines, the backlog runs' lines and `claim-reader`'s and `walkthrough-composer`'s caller lines are in `.claude/rules/docs-workflows-backlog-map.md`, loaded with this file. `/docs-serve`'s and `/release-notes`' lines are in `.claude/rules/docs-serve.md` and `.claude/rules/release-notes.md`.
 
 ```
 /document (direct)   → [docs-style-checker] → [doc-fixer] → impl-maintenance → commit-artifacts   (with no PRD folder — the ordinary case, this mode taking no address — its cost and feedback land under $SPECS_PATH/documentation/<docs-repo-slug>/ for the repository it edited, ahead of pending — D19; report-only if misrooted)
