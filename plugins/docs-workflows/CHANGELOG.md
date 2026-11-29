@@ -7,11 +7,12 @@ A section headed `— Unreleased` has not been published yet; where more than on
 
 ## [1.47.1] — 2026-11-29
 
-`workflows-core` 1.107.5's no-remote line, where `/release-notes` places its decline line. **What changes for you.** Nothing a command does: 1.107.5's handoff prints its no-remote line, the one line above the consent choice, wherever its push-target probe finds a notice — no `origin`, an `origin` it cannot reach, one holding no default branch, or one that is no GitHub repository `gh` can open a pull request in — and `/release-notes` puts its decline line above that line wherever it is printed, where its text said the line is printed only where the probe found no `origin`. Update `workflows-core` to 1.107.5 with it (`.claude/rules/plugin-updates-coupling.md`, its docs-workflows 1.47.1 bullet).
+`workflows-core` 1.107.5's no-remote line, where `/release-notes` places its decline line. **What changes for you.** Nothing a command does: 1.107.5's handoff prints its no-remote line, the one line above the consent choice, wherever its push-target probe finds a notice — no `origin`, an `origin` it cannot reach, one holding no default branch, or one that is no GitHub repository `gh` can open a pull request in — and `/release-notes` puts its decline line above that line wherever it is printed, where its text said the line is printed only where the probe found no `origin`. Its final report's *Phase handoff* section names whichever §4.1 line its handoff printed, where it listed four variants and left out *Push failed*, *Push refused for access*, *Origin unreachable*, *Commit failed* and *Switch refused*. Update `workflows-core` to 1.107.5 with it (`.claude/rules/plugin-updates-coupling.md`, its docs-workflows 1.47.1 bullet).
 
 ### Fixed
 
 - **`commands/release-notes.md`**, its handoff offer: the decline line goes above `workflows-core:phase-handoff` §4.3's flag or no-remote line wherever that section prints one, without the gloss that the no-remote line is printed only where the probe set `remote: none`.
+- **`commands/release-notes.md`, its final report**: the *Phase handoff* section is step 1a's §4.1 line or whichever other line step 1a emitted, every line that leaves the draft off the default branch included, where it listed the declined, no-remote, gate-failed and nothing-to-commit variants alone.
 
 ## [1.47.0] — 2026-11-28
 

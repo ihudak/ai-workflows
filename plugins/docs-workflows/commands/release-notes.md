@@ -817,7 +817,8 @@ Outside that one case there is no question to ask and no option that replaces th
 
    ### Phase handoff
    [step 1a's §4.1 outcome line, with §4.1's **advisory** <downstream-clause>, and the paths it lists
-   beneath it — or the declined/no-remote/gate-failed/nothing-to-commit variant, or, where step 1a
+   beneath it — or whichever other §4.1 outcome line step 1a emitted, every line that leaves the
+   draft off the default branch included, or, where step 1a
    made no offer, that no handoff was offered, why (`$SPECS_PATH` unset | <the folder> outside
    `$SPECS_PATH`'s work tree), and that the draft is written and uncommitted.
    Never the gated clause: nothing runs require-on-main on release-notes.md]
