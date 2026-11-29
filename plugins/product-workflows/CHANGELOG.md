@@ -12,6 +12,7 @@ KEEP-STALE-PROMPT, the `/prd-ground` page's half. **What changes for you.** Noth
 ### Fixed
 
 - **`docs/commands/prd-ground.md`, *Changed instructions or models***: says that answering *Resume and keep them* reuses a stale result other than a `grounding-verifier` one written below Opus only where the run comes to its dispatch again with the same input, one whose input changed as well — the command's own text for that dispatch, which an update changed too, or a file the input is built from — being redone whatever you answer; and that the Final report's `Kept from earlier agent instructions or models:` line names each kept result the run did not dispatch again, where it said *each result kept*.
+- **`scripts/run-folder.py`** is the copy of `workflows-core` 1.107.2's, whose selftest alone changed.
 
 ## [3.94.1] — 2026-11-29
 

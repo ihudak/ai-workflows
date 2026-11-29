@@ -1586,16 +1586,46 @@ def selftest():
             vf, gf = mkfile("agent v"), mkfile("agent g")
             full(home, f, "v1", inp, vf)
             full(home, f, "v2", inp, vf)
+            # v3 to v5 are kept, then dispatched again: v3 with a changed input, v4 with a changed attachment,
+            # v5 with --redo. Each dispatch is made, and each leaves the list `kept` reads.
+            full(home, f, "v3", inp, vf)
+            os.makedirs(os.path.join(f, "scratch"))
+            att = os.path.join(f, "scratch", "v4.txt")
+            with open(att, "w") as fh:
+                fh.write("one")
+            rc, o, err = disp(home, f, "v4", inp, afile=vf, attach=["scratch/v4.txt"])
+            expect(rc == 0 and o["action"] == "dispatch", (rc, o, err))
+            rc, d, err = cli(["done", f, "v4", "--from", "-"], home, stdin=b"result")
+            expect(rc == 0 and d == {"recorded": True}, (rc, d, err))
+            full(home, f, "v5", inp, vf)
             with open(vf, "w") as fh:
                 fh.write("agent v, edited")
             rc, out, _e = cli(["stale", f, *stale_args(vf, gf)], home)
-            expect(out["total"] == 2, out)
-            rc, out, err = cli(["keep", f, "--ids", "v1", *stale_args(vf, gf)], home)
-            expect(rc == 0 and out == {"kept": ["v1"]}, (rc, out, err))
+            expect(out["total"] == 5, out)
+            rc, out, err = cli(["keep", f, "--ids", "v1", "v3", "v4", "v5", *stale_args(vf, gf)], home)
+            expect(rc == 0 and out == {"kept": ["v1", "v3", "v4", "v5"]}, (rc, out, err))
             _rc, o, _e = disp(home, f, "v1", inp, afile=vf)
             expect(o["action"] == "reuse", o)
             _rc, o, _e = disp(home, f, "v2", inp, afile=vf)
             expect(o["action"] == "dispatch", o)
+            _rc, o, _e = disp(home, f, "v5", inp, afile=vf)
+            expect(o["action"] == "reuse", ("v5 kept, before its --redo", o))
+            with open(att, "w") as fh:
+                fh.write("two")
+            redone = (
+                ("v3", lambda: disp(home, f, "v3", mkfile("hello, changed"), afile=vf)),
+                ("v4", lambda: disp(home, f, "v4", inp, afile=vf, attach=["scratch/v4.txt"])),
+                ("v5", lambda: cli(["dispatch", f, "v5", "--area", "main", "--agent", "v", "--agent-file", vf,
+                                    "--model", "m1", "--input", inp, "--redo"], home)))
+            still_kept = {}
+            for did, call in redone:
+                rc, o, err = call()
+                expect(rc == 0 and o["action"] == "dispatch", (did, rc, o, err))
+                rc, out, err = cli(["kept", f], home)
+                expect(rc == 0, (did, rc, err))
+                still_kept[did] = did in out["kept"]
+            expect(still_kept == {"v3": False, "v4": False, "v5": False},
+                   ("a kept id dispatched again is still listed by kept", still_kept))
             rc, out, _e = cli(["kept", f], home)
             expect(out == {"kept": ["v1"]}, out)
             rc, out, _e = cli(["stale", f, *stale_args(vf, gf)], home)

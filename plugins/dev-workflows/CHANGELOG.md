@@ -12,6 +12,7 @@ KEEP-STALE-PROMPT, the pages' half. **What changes for you.** Nothing a command 
 ### Fixed
 
 - **`docs/commands/design.md`, `upgrade.md`, `conformance.md` and `vuln.md`, *Changed instructions or models***: each says that answering *Resume and keep them* reuses a stale result — on `/conformance`, a stale trace — only where the run comes to its dispatch again with the same input, one whose input changed as well — the command's own text for that dispatch, which an update changed too, or a file the input is built from — being redone whatever you answer; and that the `Kept from earlier agent instructions or models:` line names each kept result the run did not dispatch again, where it said *each one kept*.
+- **`scripts/run-folder.py`** is the copy of `workflows-core` 1.107.2's, whose selftest alone changed.
 
 ## [4.72.1] — 2026-11-28
 
