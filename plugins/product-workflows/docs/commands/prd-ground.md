@@ -200,13 +200,14 @@ per repository, ≤4 concurrent, frontmatter-pinned to Opus — no override unle
   unreadable, or carrying no markdown file is a silent, non-blocking skip. Turned off with
   `--no-docs`, and also off under `--no-code` — a divergence is written into `code-grounding.md`,
   which that mode does not write. **A document is never evidence for a `[CG#n]`** — see the Phase 4.5 gate below.
-- **`python3`** — for three bundled scripts, standard library only: `scripts/bounded.py`, which caps
+- **`python3`** — for four bundled scripts, standard library only: `scripts/bounded.py`, which caps
   the `git remote` call Phase 1 makes in each clone it lists; `scripts/run-folder.py`, which keeps
-  the run's folder ([Stopping and resuming](#stopping-and-resuming)); and, on the BRD route,
+  the run's folder ([Stopping and resuming](#stopping-and-resuming)); `scripts/evidence-check.py`,
+  which checks every place a finding cites before Phase 8 writes it; and, on the BRD route,
   `scripts/ledger-evidence.py`, which writes the coverage ledger's `evidence` column in Phase 8.
   Without it Phase 1 skips every clone whose call fails, the run goes on without a folder after one
-  `NOTE:` line and cannot be resumed, and the ledger's column is left as it stood, the final report
-  saying so.
+  `NOTE:` line and cannot be resumed, the findings are written with no citation checked, and the
+  ledger's column is left as it stood, the final report saying both.
 - **A clean working tree per resolved repository.** The Phase 3 baseline-integrity gate runs
   `rev-parse HEAD`, a `diff --ignore-cr-at-eol --stat`, and a line-count check on anything
   `status --porcelain` reports, **before any finding is written**. Any non-empty content diff stops
@@ -458,6 +459,19 @@ is quoted as given, beside the requirement or the path it comes from; only a mod
 ran on — this run's, a pass's or a tool's — and the record of a tier are kept out. Where a plugin token — a section sign or a command name, say — sits inside such naming,
 the final report names it, because on the BRD route `/brd-package` will still stop on it; it names a
 model id there too, as one `/brd-package` will put to you to rule on as the customer's own. This covers what the run writes: the notes, opening lines and run headings an earlier run left on file stay as they are, and you can reword their free text by hand — an earlier run's tier line or local path among them.
+
+**Every place a finding cites is checked before it is written.** Before Phase 8 writes anything,
+the bundled `scripts/evidence-check.py` looks up each evidence entry the run is about to write —
+whichever agent gave it — a code path at the finding's pinned commit, never in your working tree, a
+frame path in its frame set, and a design finding's other paths at the commit of the code finding it
+cites; and, where the entry cites lines, it checks that none goes past the file's last line. An entry
+that fails — a file the commit or the frame set does not hold, a directory or a link, or a line past
+the end — is left out of what the run writes, a note on the finding names it, and the final report
+lists it; a finding every cited place of which is missing keeps one entry saying so, its verdict
+unchanged, and the final report names it. Nothing here stops the run: its agent results are saved,
+so a stop would meet the same entry again on every resume. An entry whose repository or frame set
+cannot be read is written unchecked and the final report says so; where the script cannot run at all,
+the final report says nothing was checked.
 
 Behind Phase 9's consent choice, these are committed, pushed, and a pull request opened against the
 specs repo's default branch — under the shared `brd/<KEY>-<slug>` branch prefix on the BRD route

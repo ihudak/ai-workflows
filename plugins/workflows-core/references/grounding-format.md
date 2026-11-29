@@ -83,6 +83,17 @@ searched `api/**/*.py` at the pinned commit" is evidence; a bare empty field is 
 was searched or read; `control` (§2.2) is whether that search or reading could have found it**, and
 an absence claim owes both — the first without the second is the reason this field set gained a row.
 
+**A cited place that is not there is never written.** An evidence entry's `path` names a regular
+file the finding's `commit` holds — on a `[DG#n]`, one its frame set holds, or, on a class-4 one, its
+`commit` where its frame set lacks it — and its `lines` go no further than that file's last line.
+`/product-workflows:prd-ground` checks every entry it is about to write against both before it writes
+any, and leaves out each that fails, a frame citation carried from a replaced block among them (§8),
+naming it in the record's notes: written, it would cite a place no reader can open. A block every
+entry of which fails keeps one entry with no `path` naming each place it cited and why it is
+missing — the one case where a finding that asserts no absence carries such an entry alone, since
+writing the citations would record places no reader can open, and settling the verdict again is
+verification's, not the writer's.
+
 **`consumed_by` starts at `none` and is written later**, by whichever downstream authoring command
 actually cites the finding — this file fixes that the field exists, what its values mean and how a
 write combines with what is there, not when a caller updates it. **A command that sets
@@ -1068,7 +1079,8 @@ id in its prefix carries the same `claim`, `commit`, `altitude`, `horizon` and `
 re-derived `verdict` and `evidence`, a `control` wherever that re-derived finding owes one (§2.2),
 taken from the verifier's own and never merely because one was returned, `consumed_by: none`,
 `outcome: contradict`, and a note naming the id it supersedes. **On a `[DG#n]`, either write keeps
-every frame citation the replaced evidence carried beside the re-derived evidence**: a class-4
+every frame citation the replaced evidence carried beside the re-derived evidence** — each its frame
+set holds (§2, *A cited place that is not there is never written*): a class-4
 finding is re-derived against the repository and may come back citing code alone, and a design
 finding that cites no frame can no longer be placed in its frame set. Citations into the old id
 still resolve, to a finding reading `SUPERSEDED`, exactly as after a re-grounding run.
