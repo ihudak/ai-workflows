@@ -1452,7 +1452,7 @@ be given one. The digest is consumed by this orchestrator alone, in exactly two 
    anything. List every such lead — the page, and the subsystem it names — then ask once for them
    all:
    ```
-   choices: ["Add repositories for these leads (you'll be prompted for their names)", "Proceed on the record — claims no resolved repository covers may land as NOT-PROVABLE"]
+   choices: ["Add repositories for these leads (you'll be prompted for their names)", "Proceed on the record — a claim only these subsystems settle is answered by the resolved repositories alone, as absent there or not provable"]
    ```
    *Add repositories for these leads* carries a `description` naming every lead — the page and the
    subsystem it names, in the order listed — so the leads are named in the dialog whether or not the
@@ -1638,9 +1638,7 @@ there** — a `[CG#n]` answers a claim at a repository where its `verdict` is no
 `claim` names that claim's requirement id (read for the id it names, as Phase 8 reads it), and its
 `commit` equals that repository's recorded pin (Phase 3's first bullet) — a pin no other
 repository holds (Phase 3, *No two repositories share a pin*). A repository left with no
-claim to answer is not dispatched. Within that set nothing is pre-filtered: a BRD carries no
-per-repo claim tagging, and a claim that genuinely belongs to a different system is exactly what
-`NOT-PROVABLE` exists to say. **The repositories this run dispatches here are the ones it
+claim to answer is not dispatched. Within that set nothing is pre-filtered: a BRD carries no per-repo claim tagging, and each repository's finding says what that repository holds of a claim that belongs to another system — `NOT-PROVABLE` where this repository holds the surface the claim is about while the behaviour it describes is decided by code it does not contain, and, where that surface is absent here, the verdict `workflows-core:grounding-format` §3, *A rule about a surface the commit does not have*, gives it, whatever another repository holds. **The repositories this run dispatches here are the ones it
 re-grounds, and the claims each dispatch carries are the claims it re-grounds there** — the known
 set Phase 8's frame-set rule reads; Phase 3's baseline finding, minted for every repository it pins,
 puts none in it:
@@ -1654,7 +1652,9 @@ puts none in it:
   >     text: [requirement text]
   >   [… every claim this repository has still to answer (above)]
   > refresh:
-  >   pull: false"
+  >   pull: false
+  > Under $SPECS_PATH, read nothing outside repo_path: no folder's grounding/, the one this run grounds or any other, no brd/ inventory and no design/.
+  > Write no file but the one at result_path, where you are given one, and its temporary file — none in the session's scratchpad, /tmp or any other directory, not even one you remove before replying."
 
 Handle `status`: `OK` → collect `findings` — each tested against Phase 4.5's rule on a repository's prose files before the design dispatch builds `cg_findings` — **and collect `notes`** — a claim that touched a false-friend name, a claim whose search budget was exhausted. Report them with the findings: without them a `NOT-PROVABLE` `[CG#n]` whose search ran out is indistinguishable from one the code genuinely refutes, and only the first is worth another pass. `INPUT_MISSING` / `REPO_MISSING` → should not occur
 (Phases 0/1/3 already checked); if it does, stop and name the gap — save an `INPUT_MISSING` naming
@@ -1839,7 +1839,8 @@ grounding at all:
   >   [… every [CG#n] claim finding this phase merged — never a Phase 3 baseline, which answers no
   >      requirement and so settles no capture question; under --no-code, the set read from file above —
   >      in the shape design-grounder's Inputs declare: id, claim, verdict, evidence, commit — each id
-  >      its stable number, in the order of those numbers]"
+  >      its stable number, in the order of those numbers]
+  > Under $SPECS_PATH, read nothing outside frame_set_dir: no folder's grounding/, the one this run grounds or any other, and no brd/ inventory."
 
 Handle `status`: `OK` → collect `findings` (may be empty — agreement produces none). `INPUT_MISSING`
 / `FRAME_SET_MISSING` → should not occur; stop and name the gap if it does. `NO_INDEX` → this
@@ -2030,7 +2031,8 @@ holds now, Phase 6's successors among them, before any dispatch below.
   >     claim:     [the requirement premise as the finding recorded it — a BR#n on route: brd, an AC#n/FR#n/US#n on route: idea]
   >     class:     [1-4 — DG#n only, omit for CG#n]
   >     commit:    [the finding's pinned commit — every CG#n and every class-4 DG#n; omit only for a class-1/2/3 DG#n]
-  >     repo_path: [class-4 DG#n only — the repository the CG#n it cites is pinned against]"
+  >     repo_path: [class-4 DG#n only — the repository the CG#n it cites is pinned against]
+  > Write no file but the one at result_path, where you are given one, and its temporary file — none in the session's scratchpad, /tmp or any other directory, not even one you remove before replying."
 
 **The derive dispatch carries the question and never the answer.** It names no finding's `verdict`, `evidence`, `control` or `cites`, and no path under `$SPECS_PATH` other than `frame_set_dir`. This replaces a contract that handed the verifier the whole record and relied on it not to read the answer until it had derived its own; four of eight dispatches in one live run reported, unprompted, that they could not honour that, since nothing in an agent's context can be un-read. The agent refuses a derive dispatch carrying any of those fields (`INPUT_UNBLIND`, below), so a slip here stops the run instead of passing as a verification.
 
@@ -2044,7 +2046,8 @@ holds now, Phase 6's successors among them, before any dispatch below.
   >     control:  [the finding's control, where it carries one — omit where it carries none; the agent decides owed-ness itself from grounding-format §2.2's closed-set rule and never from the field being absent]
   >     cites:    [class-4 DG#n only — the CG#n it cites]
   >     cited:    [class-4 DG#n only — that CG#n's record as Phase 6 left it, before this phase acted on any outcome, and in the class-4 sweep as this phase rewrote it: verdict, evidence, control]
-  >     derived:  [this finding's entry from the derive return, verbatim, as the saved return holds it]"
+  >     derived:  [this finding's entry from the derive return, verbatim, as the saved return holds it]
+  > Write no file but the one at result_path, where you are given one, and its temporary file — none in the session's scratchpad, /tmp or any other directory, not even one you remove before replying."
 
 **A finding already reading `verdict: SUPERSEDED` is not in that set, whichever run superseded it.**
 It no longer stands (`workflows-core:grounding-format` §3), and its verifier `outcome` stays exactly
@@ -2061,7 +2064,7 @@ excludes, for the same reason, any finding this phase has itself marked `SUPERSE
 
 **Match every returned entry to its finding by `finding_id`, read back through the stable numbers (Phase 5), never by position.** An agent may return a batch's entries in another order, or leave one out; a finding with no entry in a return is incomplete (*Retry once*, below).
 
-**`own_verdict`, `own_evidence` and `own_control` are read from the derive return, never from the compare return.** Relay each finding's derive entry into its compare dispatch's `derived` verbatim. Compare passes the three through unchanged by its contract, and its echo **differs** from the derive return only where a structured value does: `own_verdict`; the `path` and `lines` of each `own_evidence` entry, entry for entry; or `own_control`'s result, the trailing `<path:line>` or `— no match` of `workflows-core:grounding-format` §2.2's shape. Never the free-text `note` of an evidence entry, `own_control`'s method text or `notes`, and never key order or formatting: **a reworded note is not a difference**, since a relay can paraphrase one without touching anything the record is built from. Where the echo differs, compare revised a blind result it must not touch, and that finding's compare entry is incomplete (*Retry once*, below).
+**`own_verdict`, `own_evidence` and `own_control` are read from the derive return, never from the compare return.** Relay each finding's derive entry into its compare dispatch's `derived` verbatim. Compare passes the three through unchanged by its contract, copying them from `derived` and checking the copy against it before it returns, and its echo **differs** from the derive return only where a structured value does: `own_verdict`; the `path` and `lines` of each `own_evidence` entry, entry for entry; or `own_control`'s result, the trailing `<path:line>` or `— no match` of `workflows-core:grounding-format` §2.2's shape. Never the free-text `note` of an evidence entry, `own_control`'s method text or `notes`, and never key order or formatting: **a reworded note is not a difference**, since a relay can paraphrase one without touching anything the record is built from. Where the echo differs, compare revised a blind result it must not touch, and that finding's compare entry is incomplete (*Retry once*, below).
 
 **Which anchor fields go with which finding is that contract's own Inputs table, not this
 command's** — read it there (`agents/grounding-verifier.md`, Inputs), never from a copy kept here
@@ -3012,8 +3015,7 @@ architecture or a specification is authored against a premise this run's own fin
 settled — and of `workflows-core:grounding-format` §3's closed six, `CONFIRMED` is the one that says
 that: *the premise holds, with evidence*. **No other verdict of the six says it** — `AMENDED` says
 partly true, `REWRITTEN` materially wrong, `FALSE-FRIEND` a decoy, `NOT-PROVABLE` unsettleable from
-the repository, `SUPERSEDED` a finding a later one replaced — and the two §3 names for an absent
-mechanism, `NOT-PROVABLE` and `REWRITTEN`, are what this route's greenfield case lands on, the case
+the repository, `SUPERSEDED` a finding a later one replaced — and the verdicts §3 gives an absent mechanism, `NOT-PROVABLE`, `REWRITTEN`, and `AMENDED` for a rule that only restricts or conditions a surface the commit lacks, are what this route's greenfield case lands on, the case
 the `## Final report` section below already has its own `route: idea` headline for, rather than a
 reason to revise anything. **`<N>` counts distinct requirement claims, not findings.** Read the
 requirement id off each `CONFIRMED` finding's own `claim` field — the field

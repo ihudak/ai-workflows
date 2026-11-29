@@ -204,7 +204,7 @@ present in this same source, and what it returned:
   scheduled job, another frame carrying the class of element that is missing. A control that
   succeeds on an unrelated shape proves only that the tool runs.
 - **Known present.** Established independently of this search — from a finding already settled in
-  this run, or from a file the agent has read and can cite. Not assumed.
+  this run, or from a file the agent has read and can cite. Not assumed. For a surface a premise is about and the commit lacks, the case is the one §3's *Choosing the control's case* names.
 - **Its result**, and it is written whichever way the control went. A control that fired names the
   `file:line` it matched. A control that matched nothing is a **failed control** and says so in the
   same field — `… — no match` after the method and the case it was pointed at — because a failed
@@ -230,11 +230,7 @@ failed control, and the verifier told to reject the record.
 there carries it, whichever of §3's six verdicts it lands on, and wherever in the finding it says so:
 in its verdict, or in the correction an `AMENDED` or `REWRITTEN` finding states. **Keying it to an
 absence is deliberately the second half of `evidence`'s disjunction rather than the whole of it.** `evidence` is owed on a `NOT-PROVABLE`
-finding *or* on one asserting an absence; `control` is owed on the second only. A `NOT-PROVABLE`
-finding that asserts nothing about the source — the mechanism could live in a system this repository
-does not contain, the claim turns on behaviour no code path here determines — has made no absence
-claim to control, and demanding one would ask a writer to demonstrate a search could find something
-they never said was missing. A
+finding *or* on one asserting an absence; `control` is owed on the second only. A `NOT-PROVABLE` finding that asserts nothing about the source — the behaviour the claim describes is decided by a system this repository only calls or feeds, whose code it does not contain, or by no code path here — has made no absence claim to control, and demanding one would ask a writer to demonstrate a search could find something they never said was missing. A premise about a surface this commit does not have is not such a finding, wherever else the surface may live: it asserts that the surface is absent here, owes the control, and takes the verdict §3's *A rule about a surface the commit does not have* gives it. A
 `FALSE-FRIEND` carries one whenever the half being asserted is that the plausible name does *not* do
 the thing.
 
@@ -285,9 +281,9 @@ vocabulary and the exact rule.
 ```
 - id: [CG#31]
   claim: [BR#12] — an approval records which associate approved it
-  verdict: NOT-PROVABLE
+  verdict: REWRITTEN
   evidence:
-    - no column, association or writer under app/models matches approver attribution
+    - an approval records no approver at this commit — no column, association or writer under app/models matches approver attribution
     - searched `git grep -n 'approv' <commit> -- app/models app/services`
   control: same grep shape for `submitted` attribution, which BR#9 settled as written — app/models/request.rb:41
   commit: 4f1c9ab0d2e7c35a91b8f6e04c2d7a5b9e13f860
@@ -317,10 +313,7 @@ re-runs it and fails too **agrees** (§8):
   outcome: agree
 ```
 
-The two records differ in one field and say opposite things about the **search**: the first, that
-this method finds attribution where attribution is written, so the absence it reports is real; the
-second, that it finds nothing even where attribution is known to be there, so it has established
-nothing about the repository at all. An omitted `control` is indistinguishable from either.
+The two records turn on their control, which says opposite things about the **search**, and the verdict and its correction follow it. The first control shows that this method finds attribution where attribution is written, so the absence it reports is real; the premise says an approval records its approver, which it does not, so the premise is materially wrong and the finding is `REWRITTEN` (§3), its first evidence entry stating the correction. The second shows that the method finds nothing even where attribution is known to be there, so it has established nothing about the repository at all, and the verdict may not rest on the absence: `NOT-PROVABLE`. An omitted `control` is indistinguishable from either.
 
 ### 2.3 Free text is written for a reader with no plugin
 
@@ -516,11 +509,18 @@ Two limits hold it in place:
   premise is materially wrong and stays `REWRITTEN`. The test is the premise's own verb — one that
   says how a surface behaves where it occurs restricts it; one that says it occurs asserts it.
 
-The worked pair is the reason for this subsection: of four such restricting premises on one live
-run, the grounder classed all four `AMENDED` while the blind re-derivation classed two `AMENDED` and
-two `REWRITTEN`, and §8's `contradict` branch rewrote the two — so one corpus carried two verdicts
-for one shape of premise, decided by which side ran last. `code-grounder` and `grounding-verifier`
-both apply this rule as written here, so the two sides agree on it rather than racing.
+**Choosing the control's case.** The control on the surface's absence, whether the premise restricts the surface or asserts it, is the same search pointed at a surface of the same kind as the absent one — the sort of thing the premise is about: a list shown to a user for a suggestion list, a scheduled job for an export, an endpoint for an API call. Its case is chosen in this order, so that a grounder and a blind re-derivation, choosing apart, each reach a case that is present wherever the commit has one:
+
+1. a surface of that kind the claim's own text names, where this commit has it — "never suggested or shown in search results" names the search results;
+2. otherwise, the first surface of that kind that a search of this commit for the kind itself finds — for its ordinary names and for the construct the code uses for it, a route table for an endpoint, a scheduler's registration for a job — taken in the order `git grep -n` prints its matches, path then line, and read to confirm it is a surface of that kind before it is used.
+
+Which case of the kind is chosen does not move the verdict; whether the commit has one does. So a control is never recorded as failed for want of a case until that search for the kind has been made.
+
+**A commit that holds nothing of the surface's kind at all is a case of its own.** A rule about a screen, ground against a repository that holds only database migrations, leaves the control no case to point at: the search for the kind finds none, so the search for this surface was never shown able to find one. The verdict is `NOT-PROVABLE`, its control recording the search for the kind and that no surface of that kind exists at this commit, ending `— no match` as a failed control does (§2.2). That keeps it apart from this subsection's rule, where the commit builds surfaces of that kind but not this one, the control fires and the surface's absence is settled: here this repository is not where surfaces of that kind live, and the finding says that much and no more. It is `NOT-PROVABLE` because its control could not fire, never on the ground that the rule is about another system.
+
+**Where a run grounds several repositories, each finding answers for its own commit, and the rule applies in each unchanged.** A claim is ground once per repository, and the surface its premise is about may live in one repository of the run and not in another. The second worked example is that case: "A not-for-sale book is never suggested", ground against a run's storefront, which builds suggestions, and its back office, which builds none. In the back office the search for a suggestion surface finds none, and the same search pointed at a surface of the same kind that the back office does build — its catalogue listing — finds that one, so the control fires and the finding is `AMENDED`, with the correction above; the storefront's own finding on the same requirement says whether the rule holds where suggestions are built. **The back office's finding is never `NOT-PROVABLE` on the ground that the rule is about another system**, or that the surface could live in a repository this one does not contain. That ground says nothing about the search, which the fired control has shown sees surfaces of this kind here, so a `NOT-PROVABLE` resting on it would say the repository cannot settle what it has settled: that the surface is not at this commit. A premise that asserts the surface exists is `REWRITTEN` there, on the same terms. The correction speaks for this commit alone — the rule binds new work here, should the surface be built here — and names no other repository: the finding rests on this repository's search alone, so it holds no evidence of where the surface lives, and the finding of the repository that has the surface is the record of that. `NOT-PROVABLE` stays the verdict on its own grounds: a control that fails — a commit with nothing of the surface's kind, which leaves it no case, among them — or a repository that holds the surface while the behaviour the claim describes is decided by code it does not contain — a service it calls, a store another system writes.
+
+The worked pairs are the reason for this subsection. Of four such restricting premises on one live run, the grounder classed all four `AMENDED` while the blind re-derivation classed two `AMENDED` and two `REWRITTEN`, and §8's `contradict` branch rewrote the two — so one corpus carried two verdicts for one shape of premise, decided by which side ran last. On another, one slice ground against seven repositories, the two sides split wherever the surface lived in another repository of the run, one writing `AMENDED` and the other `NOT-PROVABLE` — *this repository is not the system the rule is about* — and the same branch rewrote several hundred findings, most of that slice's contradicts. `code-grounder` and `grounding-verifier` both apply this rule as written here, the order the control's case is chosen in and the several-repository case included, so the two sides read the rule alike rather than racing on it.
 
 ## 4. Baseline integrity
 
@@ -1001,6 +1001,7 @@ reconciles it against the requirement inventory it was handed — a BRD's `[BR#n
    class-4 finding
    outliving its own foundation is the one way this class reads as settled while resting on nothing,
    and a reader cannot detect it: they follow a citation that resolves.
+   **A class-4 finding answers for one commit: that of the `[CG#n]` it cites.** Where a run grounds several repositories, findings on the same requirement come from more than one of them, told apart by their `commit`, and a capture one repository does not perform another may perform; and the design pass is not always handed them all, since an on-file finding a run did not ground again is not among them. So a class-4 finding says that the capture is not performed at that commit, and never that the code — every repository of the run — cannot perform it, even where every other repository's finding it was handed says the capture is absent there too: those findings are not yet verified when the design pass runs, verification may rewrite any of them, and the rule above re-derives a class-4 finding only when the finding it cites moves, so a claim resting on them could go stale with nothing to catch it. Each repository's own finding on the requirement is the record of what that repository performs. A class-4 finding that claims more than its cited finding's repository is the cross-repository form of a wrong citation: it sends a reader to a real absence in one repository as though it were the whole system's.
 
 ## 7. The derivation matrix
 
