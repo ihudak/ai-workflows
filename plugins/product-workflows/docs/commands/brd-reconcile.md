@@ -21,7 +21,7 @@ to supersede or reopen, and recording each correction and each sweep item as it 
 re-run adopts that pass, finishing its corrections, banners, defect resolutions, ledger moves and
 sweep without freezing, applying or sweeping anything twice — the records the freeze superseded or
 reopened counting as the re-run's own, and any of those writes a freeze cut off part-way did not
-make written by the re-run. Its handoff carries that pass's `reconciliation-<date>.md`, whatever its date, and everything the stopped run wrote, as its own. It takes the corrections the stopped run disposed without asking again
+make written by the re-run. Its handoff carries that pass's `reconciliation-<date>.md`, whatever its date, and what the stopped run wrote in the files it hands off anyway — the register, the round records and question set, the ledger and the parent's defect log — as its own; a file the stopped run bannered only where that banner, byte for byte the one the re-run would write, is all that changed it; and never what the stopped run wrote into another slice's register or into an artifact a correction changed, each of which the re-run names for you to land, since staged whole it would carry whatever else is uncommitted there. It takes the corrections the stopped run disposed without asking again
 where the review was read in schema mode; read in free-text mode, it shows you that run's
 dispositions beside each correction to match. Where a pass records none of this, the re-run asks you to check what its
 interrupted freeze wrote (a re-run over a *different* review stops with
@@ -623,7 +623,7 @@ Typing `cancel` at any question of the walk stops it with `BRD_RECONCILE_CONTRAC
   cross-BRD writes, and each runs `require-on-main` against the
   target first — a write into a dependent BRD, under a `BRD-` folder other than this run's, also
   checks, once per such folder, that the branch the specs checkout stands on is not one the default
-  branch has moved past there, and that check stopping counts as the gate stopping. Either one stopping — including on the artifact being on no branch the commands cut — means **record,
+  branch has moved past there, and that check stopping counts as the gate stopping. Either one stopping — including on the artifact being on no branch the commands cut — or the target already holding uncommitted changes when the run first comes to write into it, none of them the run's own, means **record,
   never write**, naming the intended change and the branch/PR state — save the parent's defect log,
   which the run settles before confirming any answer and waits on rather than record (above).
   Recording never stops the run: letting
@@ -678,8 +678,8 @@ that slice's next
 makes reaches the decisions of that register applied from the one it moves the same way. A decision
 of yet another register applied from one this sweep moves is left to that register's next
 interview, which reads the basis as it then stands. A dependent whose
-own register is in flight is **recorded, never written**, so nothing overwrites somebody else's open
-pull request and no downstream BRD can stall the prerequisite's customer loop. Every id a sweep
+own register is in flight — off the default branch, or holding changes nobody committed — is **recorded, never written**, so nothing overwrites somebody else's open
+pull request or lands their uncommitted work, and no downstream BRD can stall the prerequisite's customer loop. Every id a sweep
 write names carries the key of the BRD whose numbering it is, always in prose as `<BRD-KEY> [CD#n]`
 — never the `<BRD-KEY>/[CD#n]` shape of a declared field such as `conditional_on`, since no sweep
 write names the changed id in one: a `reverted` write restores that field to the value the record

@@ -126,7 +126,7 @@ the one this run was given, execute `require-on-main` (`Skill(skill: "workflows-
 artifact, and the concrete branch/PR state the gate reported all go into the reconciliation record
 and the final report, and the file is left exactly as it was. Row F (`absent` — the artifact is on no
 ref at all) is treated the same way and for the same reason: an artifact nobody has handed off is an
-artifact somebody is still working on. `pass`, `pass_amending` and `unmanaged` → write. **The parent's defect log is the one exception: the run waits for it rather than record.**
+artifact somebody is still working on. `pass`, `pass_amending` and `unmanaged` → write — save an artifact whose working copy already differs from HEAD's when this run first comes to write into it, on a specs tree that is a git repository (`git -C "$SPECS_PATH" diff --quiet HEAD -- "./<path>"` exits 1, or `git -C "$SPECS_PATH" ls-files --others -- "./<path>"` prints it, `<path>` relative to `$SPECS_PATH`), which is recorded as a stopping row is, naming that uncommitted difference as its state: none of that difference is this run's, and `pass_amending` — row B — owns the branch this run stands on, never another run's uncommitted edit of another BRD's file. **The parent's defect log is the one exception: the run waits for it rather than record.**
 The *Resolve inputs and gate the sent package* phase's step 6c settles it before any answer is confirmed, and the *Resolve the defects the review settled* phase writes into it without a second
 test; no resolution is recorded for a later run to write.
 
@@ -2463,6 +2463,8 @@ of a document it has quietly replaced, and nobody can tell which sentences moved
 `[CD#n]`, corrections or sweep dispositions have overturned, and any earlier
 `reconciliation-<YYYYMMDD>.md` a later pass has superseded.
 
+**A banner a pass this run adopts already wrote** is reported as already made and never written twice, as *Confirm every candidate* says of every write an adopted pass made, and it stands as written, since a banner is never edited. *Handoff* declares its file only where that banner is, byte for byte, the banner this run would write for the same changes, and the file's working copy differs from HEAD's by it alone — as it declares a file this run bannered only where this run's banner is all that differs. Any other bannered file is named under *what still needs a human*, with the banner, for a person to land.
+
 **And the one place a banner is refused: inside `bundle-<YYYYMMDD>/`.** That directory is the
 permanent record of exactly what was sent, and its whole value is that it is **byte-identical to the
 customer's copy** — which is what makes D13's property checkable months later (D18,
@@ -3067,7 +3069,11 @@ own shape (§4).
 write guard* above, applied to each dependent's `decisions.md`: `require-on-main` first, and on any
 stopping row the dependent is named in the reconciliation record and in the final report with its
 concrete branch/PR state and the dispositions this run would have written, with **nothing written
-into it**. It is never a stop of the whole run, for the reason that section gives.
+into it**. It is never a stop of the whole run, for the reason that section gives. **A register a
+pass this run adopts wrote into and nobody committed is such a register**: its working copy differs
+from HEAD's, so the guard records it, whatever row the gate returns, and this run's items there are recorded, never written — and
+*Handoff* never declares it on that pass's account, naming it for a person instead (its *What a pass
+this run adopts wrote*).
 
 **Findings are named, not superseded.** A `[CG#n]` or `[DG#n]` carrying `horizon: will-change` whose
 named prerequisite decision this run has just frozen is exactly the shape the horizon exists to make
@@ -3100,7 +3106,9 @@ them: it is reported as already swept, with that line's disposition, and never w
 twice. One reading `recorded-not-written` is swept again in full, as above. An item no line names
 whose record already carries the closing paragraph a disposition writes, naming the same changed
 id, was written by that run after its write and before its line: it is reported as already swept
-too. Any other is put again.
+too. Either kind of write, where the dependent's working copy still holds it uncommitted, is landed
+by no handoff of this run: *Write the reconciliation record* names the file for a person, and
+*Handoff* does not declare it (its *What a pass this run adopts wrote*). Any other is put again.
 
 **The gate.** Any swept item still undisposed when this phase would end → stop:
 `BRD_RECONCILE_UNSWEPT: N positions in dependent BRDs are still undisposed — every one takes inherited-unchanged | reverted | reopened | withdrawn. The records this run froze stay frozen under the pass it opened in reconciliation-<YYYYMMDD>.md; re-run '/product-workflows:brd-reconcile <BRD-KEY> @<review-file>' on this same review to adopt that pass and finish it.`
@@ -3491,7 +3499,18 @@ changed, why, which ids, and what still needs a human:
   `superseded` or `withdrawn` where this run's change would have moved the position had it still
   stood, with the same three; every dependent recorded-not-written, with a re-run of
   `/product-workflows:brd-reconcile <BRD-KEY> @<review-file>` on this same review as the fix — `--contract @<the contract-answer record>` after a contract-mode pass — once
-  that dependent's register is on the default branch; every `needs-a-human` hit, in prose, in a
+  that dependent's register is on the default branch; every file a pass this run adopts wrote into
+  whose working copy differs from HEAD's and which *Handoff* does not declare
+  — a dependent BRD's `decisions.md` that one of its `- **Swept:**` lines reading `written` names, or
+  in which *The propagation sweep* found its write with no line, an artifact that one of its
+  `- **Correction <n>:**` lines records changing, or in which *Apply the required corrections* found
+  its correction with no line — and every bannered file
+  *Handoff* does not declare (*Banner the superseded dated snapshots*), each with its path, the line
+  or the banner, and what to do: read the file; where it holds that write and nothing else
+  uncommitted, commit it on a branch and land it by pull request yourself; where it holds more —
+  another run's records beside it among them — land the write with that work, or alone. A write
+  undone is made again by no later run, since its sweep line reads `written`, its correction is
+  disposed and its banner made; this plugin commits, merges and discards none of it; every `needs-a-human` hit, in prose, in a
   structured record or in an effort proposal, the last with the proposal re-run the stale
   cross-reference sweep names as its fix; every entry the stale cross-reference sweep's listing
   passed over — each `name`, `folder` and `link` line, by its position, and each `unreadable` line,
@@ -3556,7 +3575,7 @@ run whose first handoff was declined lands them here), `decisions.md`, `intervie
 (**the parent's**, on a slice — the slice-owned `code-defect-log.md` is written by nothing here),
 every artifact the *Apply the required corrections* phase changed — a transcription correction on a
 slice lands in the parent's `brd/brd-figures.md`, and a correction nobody declares here is a
-correction that never reaches the default branch — every dated artifact this run bannered,
+correction that never reaches the default branch — every dated artifact this run bannered whose working copy differs from HEAD's by that one banner alone, the one this run wrote or, already made by a pass this run adopts, one that is byte for byte the banner this run would write (*Banner the superseded dated snapshots*) — a bannered file differing by anything more is named under *what still needs a human* instead, never declared —
 `reconciliation-<YYYYMMDD>.md` and every earlier one holding a pass this run adopts, every dependent BRD's `decisions.md` the sweep wrote, and every artifact the stale-reference sweep updated — with what an adopted pass wrote, below;
 `title: <BRD-KEY> Reconcile the returned customer review <YYYYMMDD>` — in contract mode, `<BRD-KEY> Reconcile contract-document answers <YYYYMMDD>`; `inputs_read` = the files the
 *Resolve inputs and gate the sent package* phase's *Record what the run reads* noted; and `body_facts` = what the
@@ -3568,7 +3587,7 @@ defect resolutions; the ledger rows moved; every dependent BRD swept, with its d
 recorded-not-written state; and the count of stale-reference hits by outcome. Emit its §4.1 outcome
 line in the final report, beside the *Canonicalise the returned review* phase's.
 
-**What a pass this run adopts wrote is handed off as this run's**, in either mode (*Confirm every candidate*, *A pass an interrupted run left is adopted*): its run stopped before this handoff, or had it declined, and nothing else lands what it wrote. So `deliverable_paths` holds the dated `reconciliation-<YYYYMMDD>.md` holding each such pass — an earlier date's, where that run started on another day — and every file that run wrote which this run reports as already made, each declared as if this run had written it: an artifact its `- **Correction <n>:**` lines record changing, a dated artifact it bannered, a dependent BRD's `decisions.md` its `- **Swept:**` lines record writing, and, in the files the list above already names, its register writes, the lines closing its questions and rounds, its ledger rows and its defect resolutions. `body_facts` counts its banners, defect resolutions, ledger rows and dependents swept with this run's own.
+**What a pass this run adopts wrote is handed off with this run's where it sits in a file the list above declares, and is declared on that pass's account nowhere else**, in either mode (*Confirm every candidate*, *A pass an interrupted run left is adopted*): its run stopped before *Write the reconciliation record* finished that pass, so before this phase, and nothing else lands what it wrote. So `deliverable_paths` holds the dated `reconciliation-<YYYYMMDD>.md` holding each such pass — an earlier date's, where that run started on another day — and the files the list above names carry that pass's register writes, the lines closing its questions and rounds, its ledger rows and its defect resolutions; a dated artifact it bannered is declared only as the list above declares one. **No other file it wrote is declared on its account**: neither a dependent BRD's `decisions.md` that a `- **Swept:**` line of it reading `written` names, or in which *The propagation sweep* found its write with no line, nor an artifact that a `- **Correction <n>:**` line of it records changing, or in which *Apply the required corrections* found its correction with no line. Held to the test *Contract mode* gives a pass's own writes — HEAD's copy `<default-ref>`'s, and every line of the file's difference from HEAD one those lines record writing, re-derived from what is on file as *Contract mode*'s *What the passes this run adopts wrote is theirs* re-derives a line — none of them could pass: a `reverted`, `reopened` or `withdrawn` sweep write puts words into a record's `argumentation`, and a correction words into its artifact, that no test re-derives, while `inherited-unchanged` writes nothing. Staged whole, such a file would carry whatever else is uncommitted in it — another run's records beside the sweep's write among them. So each such file whose working copy differs from HEAD's is named under *what still needs a human* instead (*Write the reconciliation record*). `body_facts` counts that pass's banners, defect resolutions and ledger rows with this run's own, and names each dependent it swept as swept by the stopped run.
 
 This handoff **reuses the branch that phase created** — in contract mode, the contract-answer record's handoff — (§2.2 rule 3), so both commits land on one
 branch and one pull request — the customer's document first, then what was decided about it, in the
