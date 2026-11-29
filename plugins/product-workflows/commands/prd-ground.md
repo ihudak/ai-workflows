@@ -1652,7 +1652,8 @@ puts none in it:
   >     text: [requirement text]
   >   [… every claim this repository has still to answer (above)]
   > refresh:
-  >   pull: false"
+  >   pull: false
+  > Under $SPECS_PATH, read nothing outside repo_path: no folder's grounding/, this slice's or another's, no brd/ inventory and no design/."
 
 Handle `status`: `OK` → collect `findings` — each tested against Phase 4.5's rule on a repository's prose files before the design dispatch builds `cg_findings` — **and collect `notes`** — a claim that touched a false-friend name, a claim whose search budget was exhausted. Report them with the findings: without them a `NOT-PROVABLE` `[CG#n]` whose search ran out is indistinguishable from one the code genuinely refutes, and only the first is worth another pass. `INPUT_MISSING` / `REPO_MISSING` → should not occur
 (Phases 0/1/3 already checked); if it does, stop and name the gap — save an `INPUT_MISSING` naming
@@ -1837,7 +1838,8 @@ grounding at all:
   >   [… every [CG#n] claim finding this phase merged — never a Phase 3 baseline, which answers no
   >      requirement and so settles no capture question; under --no-code, the set read from file above —
   >      in the shape design-grounder's Inputs declare: id, claim, verdict, evidence, commit — each id
-  >      its stable number, in the order of those numbers]"
+  >      its stable number, in the order of those numbers]
+  > Under $SPECS_PATH, read nothing outside frame_set_dir: no folder's grounding/, this slice's or another's, and no brd/ inventory."
 
 Handle `status`: `OK` → collect `findings` (may be empty — agreement produces none). `INPUT_MISSING`
 / `FRAME_SET_MISSING` → should not occur; stop and name the gap if it does. `NO_INDEX` → this

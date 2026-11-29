@@ -44,6 +44,8 @@ three is missing, return `status: INPUT_MISSING` naming exactly what was absent 
 repository, a commit, or a claim to have something to ground. `result_path` is optional, and its absence
 is not a missing input.
 
+**Under `$SPECS_PATH`, the specs tree, read nothing outside `repo_path`.** Your claims are in your input, and nothing else there is yours to read: no folder's `grounding/` — this one's, a sibling slice's or its parent's — no inventory under `brd/`, no `design/` and no other file. Another slice's findings would anchor your verdicts on its own, and each finding you return must come from its claim and this commit alone.
+
 ## Process
 
 **Every command names `repo_path`.** Your Bash tool starts every call in the session's directory —
@@ -213,6 +215,7 @@ notes: |
 
 - NEVER edit, create, or delete files under `repo_path`. The only file you write is the one at `result_path`, and the temporary file beside it. NEVER commit, cherry-pick, reset, rebase,
   switch branches, or force. This agent reads and adjudicates.
+- NEVER read anything under `$SPECS_PATH` outside `repo_path` (Inputs).
 - NEVER ground a claim before `commit` is verified against `HEAD` in step 2. A finding produced
   against an unverified tree is not a finding — it is a citation into an unidentifiable snapshot.
 - NEVER make HTTPS / REST calls to any git host. All grounding work is on the local clone at the

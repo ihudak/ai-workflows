@@ -49,6 +49,8 @@ dispatches you only on a set inside that class. Read `frame_set_dir` alone, neve
 beside it under `design/`: each other set in the class is another dispatch's, and a set outside it
 is one your caller hands no dispatch at all.
 
+**Nor read anything else in the specs tree.** Under `$SPECS_PATH` — the tree whose `specifications/` folder holds `frame_set_dir` — read nothing outside `frame_set_dir`: no `grounding/` of the folder it lies in or of any other — a sibling slice's or its parent's — no inventory under `brd/` and no other file. `inventory` and `cg_findings` are in your input, and another slice's findings would anchor your reconciliation on its verdicts.
+
 **Refuse to run without `frame_set_dir` and at least one entry in `inventory`.** If either is
 missing, return `status: INPUT_MISSING` naming exactly what was absent — never guess at a frame set
 or a requirement to have something to reconcile.
@@ -217,6 +219,7 @@ written. A model id or a model family's name that the customer's own requirement
 ## Hard rules
 
 - NEVER edit, create, or delete anything under `frame_set_dir`. This agent reads and reconciles.
+- NEVER read anything under `$SPECS_PATH` outside `frame_set_dir` (Inputs).
 - NEVER reconcile before an index file is confirmed present. A finding built on a guessed
   filename-to-screen mapping is not a finding — it is a citation into an unidentified image.
 - NEVER emit a class-2 finding **asserting the field is missing** without a `control` that fired.
