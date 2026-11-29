@@ -7,12 +7,14 @@ A section headed `— Unreleased` has not been published yet; where more than on
 
 ## [0.13.8] — 2026-11-29
 
-B59b (ORIGIN-CREDENTIAL), this plugin's part. **What changes for you.** Nothing in how `/security-workflows:scan` runs. Its copy of `scripts/run-folder.py` takes `workflows-core` 1.108.0's bytes, as CI requires, so a run folder is keyed, and its `run.json` records the specs repository, by `origin`'s URL with every credential stripped, and a folder an earlier release keyed on the URL whole is still found.
+B59b (ORIGIN-CREDENTIAL), this plugin's part. **What changes for you.** The register's directory, `security/<repo-slug>/`, which this command commits, takes what follows the code repository's `origin` URL's last `/`, `:` or `@`, so an origin with no path, `https://<user>:<token>@host`, names `security/host/` where it named `security/<token>@host/`: **if a code repository's `origin` had no path and held a credential, a register an earlier release committed holds it in its directory's name — rotate that credential, and remove it from the specs repository's history if it must not stay there.** Its copy of `scripts/run-folder.py` takes `workflows-core` 1.108.0's bytes, as CI requires, so a run folder is keyed, and its `run.json` records the specs repository, by `origin`'s URL with every credential stripped, and a folder an earlier release keyed on the URL whole is still found, with the credential line printed while its `run.json` still records that URL.
 
 ### Fixed
 
+- **`commands/scan.md` Phase 0**: `<repo-slug>` is what follows the origin URL's last `/`, `:` or `@`, so the committed directory never holds text from before its last `@`.
 - **`scripts/run-folder.py`**: `workflows-core` 1.108.0's copy, which every plugin ships byte for byte.
-- **`docs/reference/environment.md`**: the `Environment:` line's `<url>` is the specs repository's `origin` with every credential stripped.
+- **`docs/reference/environment.md`**: the `Environment:` line's `<url>` is the specs repository's `origin` with every credential stripped, or `unknown` where the helper that strips it cannot run.
+- **`docs/reference/security-register.md`**: `<repo-slug>` is what follows the origin URL's last `/`, `:` or `@`.
 
 ## [0.13.7] — 2026-11-29
 
