@@ -384,12 +384,20 @@
     "fails": "owner-repo: a password holding an @ is stripped through the last @"
   },
   {
+    "id": "owner_repo_first_segment",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "            \"@\" in path.partition(\"/\")[0]",
+    "new": "            False",
+    "fails": "owner-repo: https://tok/en0123@git.example.com, an @ in the segment after its first /"
+  },
+  {
     "id": "owner_repo_past_authority",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    if not local and \"@\" in path and (re.search(r\"[/:]\", path.rpartition(\"@\")[2]) or (",
-    "new": "    if not local and \"@\" in path and (False or (",
-    "fails": "owner-repo: https://tok/en0123@git.example.com/team/docs.git, an @ past the authority's first /"
+    "old": "            or re.search(r\"[/:]\", path.rpartition(\"@\")[2])):",
+    "new": "            or False):",
+    "fails": "owner-repo: https://tok/ab/cd0123@git.example.com/team/docs.git, a host and its path after its last @"
   },
   {
     "id": "owner_repo_host_class",
@@ -398,14 +406,6 @@
     "old": "    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):",
     "new": "    if False:",
     "fails": "owner-repo: ssh://git@[::1]:2222/team/docs.git, a host outside the class"
-  },
-  {
-    "id": "owner_repo_authority_port",
-    "group": "owner_repo",
-    "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "            _SCHEME.match(url) and not _LABEL_PORT.match(_USER.sub(\"\", authority, count=1)))):",
-    "new": "            False)):",
-    "fails": "owner-repo: https://usr7:pa/ss@git.example.com, an @ past a first / that ends no host[:port]"
   },
   {
     "id": "owner_repo_label_class",
