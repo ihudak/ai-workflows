@@ -2199,8 +2199,8 @@ one of them.
   reproduced its result; overturning it would contradict, on every run and forever, the one finding
   on the page that told the truth about its own search.
 
-Where a normalisation does fire it is recorded and counted exactly as the `own_verdict` one below is,
-and it is the only one that can also apply to a returned `unprovable` — the control establishes that
+Where the control route forces `contradict` it is recorded and counted as the `own_verdict` route below is, whether this phase normalised the outcome or the verifier returned `contradict` on that ground itself (*Record every route that forced an outcome*, below),
+and it is the only route that can also apply to a returned `unprovable` — the control establishes that
 the **original** search was incapable, which is a different and stronger fact than the verifier's own
 search having settled nothing.
 
@@ -2245,9 +2245,13 @@ instead:
     line Phase 8 writes where a retry's fresh derive replaced either derive's usable blind verdict
     with one that differs (*Retry once*, above).
 
-**Record every normalisation and report the count** — the finding id, the outcome as returned, and
-both verdicts — in the Final report's verifier tally, and every dispute beside them: the finding
-id, both blind verdicts, and whether the second opinion upheld the `contradict` — **upheld, still disputed by the comparison** where its own compare entry disputed it again — or normalised it to
+**Record every route that forced an outcome, read off the return's own fields whichever side normalised it, and report the count.** Read each route from a compare entry whose outcome this phase acted on, never from whether this phase changed its label: the verifier itself returns `contradict` on a `missing` control, and on a `failed` one beside a verdict other than `NOT-PROVABLE` (`agents/grounding-verifier.md`, step 5a), so counting this phase's changes reads a run whose every forced outcome came back `contradict` as one where the verifier and the findings agreed.
+
+- **The control route** counts every such entry, save a second opinion's (on which the control normalisation forces nothing, *The second opinion*, above), whose `control_outcome` reads `missing`, or `failed` on a finding whose `verdict` is not `NOT-PROVABLE` — returned `contradict` or normalised to it here alike.
+- **The `own_verdict` route** counts every such entry returned `agree` or `extend` whose `own_verdict` differs from the finding's `verdict`. A `contradict` returned with a differing `own_verdict` is not a normalisation: it is a verdict split, which the Final report counts with the contradicts by cause.
+- **The dispute route** counts every disputed `contradict` *Settling* normalised to `unprovable`.
+
+Report them in the Final report's verifier tally — the count on each route, then each finding by id, with the outcome as returned, both verdicts and every route that fired on it, once for each pass that verified it (the first pass, the class-4 sweep) — and every dispute beside them: the finding id, both blind verdicts, and whether the second opinion upheld the `contradict` — **upheld, still disputed by the comparison** where its own compare entry disputed it again — or normalised it to
 `unprovable`; and every `contradict` the control route forced whose compare entry disputed its blind result. A normalisation that happens silently is indistinguishable from an agent that never
 disagreed, which is the state this step exists to make visible.
 
@@ -3350,11 +3354,10 @@ verified by this run** — say so of it by id, beside the `outcome` an earlier r
 own-run finding the same return stops the run instead, with `PRD_GROUND_VERIFY_INCOMPLETE`);
 every `agree`/`extend`/`unprovable` that proceeded after its retry with the blind verdict's own
 control still missing, by id; every blind evidence entry Phase 7 left out of what a `contradict` or an `extend` wrote because its comparison found it false (Phase 7, *Blind evidence the comparison found false*), by finding id and by path and lines, or an explicit "none";
-**and, separately, every outcome Phase 7 normalised**, each named by finding id with the outcome
-as returned, both verdicts, and which route or routes of the three forced it (a differing `own_verdict`; a
+**and, separately, every outcome a route forced, read off the return's own fields whichever side normalised it** (Phase 7, *Record every route that forced an outcome*) — a `contradict` the verifier returned on a missing or failed control counting as one Phase 7 normalised — first the count on each route, then each finding by id with the outcome
+as returned, both verdicts, and which route or routes of the three forced it (a differing `own_verdict` on a returned `agree` or `extend`; a
 `control_outcome` of `missing`, or of `failed` on a finding whose verdict rests on the absence; or a
-disputed `contradict` whose two blind verdicts disagreed, settled `unprovable`), or an explicit "none" where the verifier and the findings agreed
-throughout, so a clean run reads as checked rather than as unchecked; the class-4 sweep's result in every state it reached — every `[DG#n]` re-derived, every one
+disputed `contradict` whose two blind verdicts disagreed, settled `unprovable`), or an explicit "none" where no route forced any outcome, so a clean run reads as checked rather than as unchecked; the class-4 sweep's result in every state it reached — every `[DG#n]` re-derived, every one
 re-checked and left standing, and, where it did nothing, which of the three reasons applied: an
 empty set; a non-empty one over which this phase rewrote no `[CG#n]` at all; or a non-empty one
 where `[CG#n]` **were** rewritten and no finding in the set cites one of them; every class-4
