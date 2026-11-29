@@ -32,7 +32,7 @@ A run that found `$SPECS_PATH` misplaced, or found its environment changed since
 
 ## What is redacted
 
-Every entry is redacted before it is written, because it is committed and pushed to the specs repository, where everyone with access reads it. Secrets become `[SECRET-n]`: private keys, tokens of a known shape, a password in a URL, an `Authorization` value, and a literal assigned to a name or flag ending in key, token, secret or password. Home-directory paths become `~/…`. Private and routable IP addresses, and hosts that are not a publicly reachable service's, become `[HOST-n]`; `localhost` and loopback stay. Email addresses become `[EMAIL-n]`. The `author` field keeps your git email, because it is the entry's attribution. The run reports what it redacted, by category and count, beside the path it wrote.
+Every entry is redacted before it is written, because it is committed and pushed to the specs repository, where everyone with access reads it. Secrets become `[SECRET-n]`: private keys, tokens of a known shape, a URL's whole userinfo — a token standing alone in its user part included — an `Authorization` value, and a literal assigned to a name or flag ending in key, token, secret or password. Home-directory paths become `~/…`. Private and routable IP addresses, and hosts that are not a publicly reachable service's, become `[HOST-n]`; `localhost` and loopback stay. Email addresses become `[EMAIL-n]`. The `author` field keeps your git email, because it is the entry's attribution. The run reports what it redacted, by category and count, beside the path it wrote.
 
 ## Bugs only (`--skip-feedback`)
 
