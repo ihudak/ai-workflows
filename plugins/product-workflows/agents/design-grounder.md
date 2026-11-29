@@ -162,11 +162,7 @@ guess, not a citation.
 
 ## Output
 
-**Where `result_path` is given, write the return to it and reply with a receipt.** The return is the
-YAML below — the complete return, exactly what you return without `result_path`, every finding and
-every field of it, `notes` included, whatever its `status` — written to `result_path` with `Write`,
-once and whole, the file holding that YAML and nothing else: no fence, no preamble. Never abbreviate
-it into the receipt. Your reply is then only the receipt:
+**Where `result_path` is given, write the return to it and reply with a receipt.** The return is the YAML that follows the receipt's, below — the complete return, exactly what you return without `result_path`, every finding and every field of it, `notes` included, whatever its `status` — written to `result_path` with `Write`, once and whole, the file holding that YAML and nothing else: no fence, no preamble. Never abbreviate it into the receipt. Your reply is then only the receipt:
 
 ```yaml
 status: <the status of the return you wrote>
@@ -174,10 +170,7 @@ findings: <how many entries its findings list holds — 0 where it holds none>
 result_path: <as received>
 ```
 
-A `result_path` you cannot write — the `Write` call fails — is a missing input: reply with
-`status: INPUT_MISSING` naming `result_path` as what could not be written, and no receipt. Where
-`result_path` is absent, return the YAML inline as written below. An `Untrusted-content notice:` line
-(*Untrusted content*) belongs in your reply, after the receipt, and never in the file.
+A `result_path` you cannot write — the `Write` call fails — is a missing input: reply with `status: INPUT_MISSING` naming `result_path` as what could not be written, and no receipt. Where `result_path` is absent, return the YAML inline as written below. An `Untrusted-content notice:` line (*Untrusted content*) belongs in your reply, after the receipt, and never in the file.
 
 ```yaml
 status: OK | INPUT_MISSING | FRAME_SET_MISSING | NO_INDEX | STALE_INDEX
@@ -225,9 +218,7 @@ written. A model id or a model family's name that the customer's own requirement
 
 - `status: OK` — the frame set was indexed and every requirement/frame was reconciled, including a
   run that produced zero findings because everything agreed.
-- `status: INPUT_MISSING` — `frame_set_dir` or `inventory` was missing, or the `result_path` you were
-  given could not be written; no reconciliation performed in the first case, and no receipt in the
-  second.
+- `status: INPUT_MISSING` — `frame_set_dir` or `inventory` was missing, or the `result_path` you were given could not be written; no reconciliation performed in the first case, and no receipt in the second.
 - `status: STALE_INDEX` — an index was present but not one of its rows named a frame still in the
   directory; no finding was produced. Distinct from `NO_INDEX`, which means no index at all: here the
   descriptions survive and only the frames are gone, so the remedy is restoring them (or re-running
@@ -241,11 +232,7 @@ written. A model id or a model family's name that the customer's own requirement
 ## Hard rules
 
 - NEVER edit, create, or delete anything under `frame_set_dir`. This agent reads and reconciles.
-- **NEVER write a file but the one at `result_path` — none at all where `result_path` is not given.**
-  `Write` is in your tools for that one file alone, written once and whole: never a file in
-  `frame_set_dir`, the session's scratchpad, which your session names for temporary files, `/tmp` or
-  any other directory — no helper file, no copy of a frame or an index, no note, and none you mean to
-  remove, since you have no tool that removes one.
+- **NEVER write a file but the one at `result_path` — none at all where `result_path` is not given.** `Write` is in your tools for that one file alone, written once and whole: never a file in `frame_set_dir`, the session's scratchpad, which your session names for temporary files, `/tmp` or any other directory — no helper file, no copy of a frame or an index, no note, and none you mean to remove, since you have no tool that removes one.
 - NEVER read anything under `$SPECS_PATH` outside `frame_set_dir` (Inputs).
 - NEVER reconcile before an index file is confirmed present. A finding built on a guessed
   filename-to-screen mapping is not a finding — it is a citation into an unidentified image.

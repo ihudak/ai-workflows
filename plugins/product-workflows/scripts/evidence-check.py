@@ -30,10 +30,10 @@ component. It reaches git only as one argument after "--", with literal pathspec
 to the folder-name class of the workflows-core addressing reference, section 2, before any path is built from it.
 
 Prints one JSON object: {"findings": F, "entries": E, "checked": C, "misses": [...], "unchecked": [...],
-"emptied": [...]}. E counts every entry listed and C those it checked, a pathless one being neither checked nor a
-miss. A miss is {"finding", "entry" (its position in the finding's evidence, from 1), "path", "lines" (where the
-entry has them), "why", "where"}, why being one of not-a-path, bad-lines (lines that are not a non-empty list of
-1-based numbers, or lines with no path), absent, not-a-file, past-end (with "last_line", the file's line count)
+"emptied": [...]}. E counts every entry listed and C those it checked, an entry with neither a path nor lines -- a statement
+of what was searched -- being neither checked nor a miss. A miss is {"finding", "entry" (its position in the finding's evidence, from 1), "path", "lines" (where the
+entry has them), "why", "where"}, why being one of not-a-path (no path beside its lines, or not a path
+from the root), bad-lines (lines that are not a non-empty list of 1-based numbers), absent, not-a-file, past-end (with "last_line", the file's line count)
 and where one of commit, frame-set and frame-set+commit (a class-4 path neither holds), omitted on not-a-path and
 bad-lines. An entry is unchecked -- {"finding", "entry", "path", "why"} -- where its source cannot be read: no
 repos entry names the finding's commit, the clone is no git work tree or does not hold the commit, git cannot

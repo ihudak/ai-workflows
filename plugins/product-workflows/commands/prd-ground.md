@@ -2543,72 +2543,17 @@ but the same agents write both:
 4. **Check every reference again** (Phase 5, *Every reference resolves*), over everything this phase
    is about to write into a block — among it what Phase 7 wrote there from a verifier's return, and
    every note this run added after the first check.
-5. **Check that every place an evidence entry cites is there, before the phase's first write** —
-   once point 3 has rewritten any local path an evidence `path` carried — with the bundled
-   `scripts/evidence-check.py`, whichever agent or step gave the entry: a grounder, a verifier, or a
-   successor copying a block on file. **Build its manifest** from what this phase is about to write,
-   as one JSON object, each value copied as this phase will write it:
-   - `repos` — one object per repository Phase 3 pinned this run, `{"commit": "<the pinned commit>", "path": "<the clone's absolute path>"}`:
-     the two halves of its `pin:<slug>` fact (Phase 3, *This run's own pins*), or, where the run
-     folder is unavailable, the commit Phase 3 pinned and the path Phase 1 resolved;
+5. **Check that every place an evidence entry cites is there, before the phase's first write** — once point 3 has rewritten any local path an evidence `path` carried — with the bundled `scripts/evidence-check.py`, whichever agent or step gave the entry: a grounder, a verifier, or a successor copying a block on file. **Build its manifest** from what this phase is about to write, as one JSON object, each value copied as this phase will write it:
+   - `repos` — one object per repository Phase 3 pinned this run, `{"commit": "<the pinned commit>", "path": "<the clone's absolute path>"}`: the two halves of its `pin:<slug>` fact (Phase 3, *This run's own pins*), or, where the run folder is unavailable, the commit Phase 3 pinned and the path Phase 1 resolved;
    - `design` — `<BRD-dir>/design`'s absolute path, wherever a `[DG#n]` is listed;
-   - `findings` — one object per block this phase writes evidence into: every block it appends, and
-     every block on file to which an `extend` (Phase 7, *Act on `outcome`*) adds or widens an entry.
-     Each is `{"id": …, "commit": …, "frame_set": …, "whole": true, "evidence": […]}`: `commit` only
-     where the block carries one; `frame_set` on every `[DG#n]`, the directory name of the set Phase 5
-     recorded for it, or, for a Phase 6 successor, of the set this phase's placement puts its
-     superseded block in; `whole: true` only on a block this phase appends; and `evidence` the
-     entries as this phase will write them, each `{"path": …, "lines": […]}` with either key left
-     out where the entry has none — every entry of an appended block, in its order, and of a block on
-     file only each entry the `extend` adds, and each it widens, with its widened `lines`.
+   - `findings` — one object per block this phase writes evidence into: every block it appends, and every block on file to which an `extend` (Phase 7, *Act on `outcome`*) adds or widens an entry. Each is `{"id": …, "commit": …, "frame_set": …, "whole": true, "evidence": […]}`: `commit` only where the block carries one; `frame_set` on every `[DG#n]`, the directory name of the set Phase 5 recorded for it, or, for a Phase 6 successor, of the set this phase's placement puts its superseded block in; `whole: true` only on a block this phase appends; and `evidence` the entries as this phase will write them, each `{"path": …, "lines": […]}` with either key left out where the entry has none — every entry of an appended block, in its order, and of a block on file only each entry the `extend` adds, and each it widens, with its widened `lines`.
 
-   Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-check.py" check` with the manifest on its
-   standard input through a quoted here-document (`<<'EVIDENCE_EOF'`, a delimiter the manifest does
-   not contain), so the shell expands nothing in a path. The script tests each path as data and hands
-   it to git only as one argument, at the finding's commit and never in the working tree; it holds
-   each frame set's name to `workflows-core:addressing` §2's class before it builds a path from it,
-   and follows no symbolic link in a frame set. It looks a `[CG#n]`'s path up at the finding's commit,
-   a `[DG#n]`'s in its frame set and, on a class-4 one, at its commit where its frame set lacks it,
-   and counts a file's lines as one per newline and one more where it does not end in one. **Exit 0**
-   prints `{"findings": …, "entries": …, "checked": …, "misses": […], "unchecked": […], "emptied": […]}`:
-   - **Every miss is left out of what this phase writes**, and never written as a citation: an entry
-     of an appended block is not written; an entry an `extend` would add is not added, and one it
-     would widen keeps the `lines` the file holds. A miss names its `finding`, the `entry`'s position
-     in that finding's manifest evidence, counted from 1, its `path` and `lines`, and `why` —
-     `not-a-path` (not one from the root it lies under), `bad-lines` (lines that are not 1-based line
-     numbers, or lines with no path), `absent`, `not-a-file` (a directory, a link or a submodule), or
-     `past-end`, with the file's `last_line` — and, on the last three, `where` it was looked for:
-     `commit`, `frame-set`, or `frame-set+commit`, a class-4 path neither holds. The record's `notes`
-     carry one line for each, in words a reader with no plugin follows, by its `why` and `where`:
-     *this finding cited src/routes/index.ts at lines 120, 121, which go past the file's last line,
-     98, at the pinned commit; that entry is left out of this evidence* — or, in place of the clause
-     after the path and lines, *which the repository does not hold at the pinned commit*, *which is not
-     a file at the pinned commit*, *which its frame set does not hold*, *which is not a file in its
-     frame set*, *which neither its frame set nor the repository at the pinned commit holds*, *which
-     names no file from the root of the repository or the frame set*, or *whose lines are not line
-     numbers*, with *in its frame set* in place of *at the pinned commit* where a frame's lines go past
-     its end. Each line is
-     built from the entry's own `path` and `lines`, which points 2 and 3 have cleared, and these fixed
-     words, so it is scanned no further.
-   - **A block in `emptied` is one this phase appends every entry of which missed**: its evidence is
-     the one entry with no `path` whose note names each place it cited and why it is missing —
-     *every place this finding cited is missing: src/a.ts at line 120, past the file's last line, 98,
-     at the pinned commit; none of its evidence could be written* — so `evidence` is never blank and
-     no citation that resolves to nothing is written (`workflows-core:grounding-format` §2, *A cited
-     place that is not there is never written*). Its verdict and outcome stay as they are, and the
-     Final report names it.
-   - **An unchecked entry**, whose source the script could not read — no repository of the run pinned
-     at the finding's commit, a clone that is no work tree or does not hold the commit, a git that
-     could not run, answer or list the path, or a frame set that is no directory, its `why` saying
-     which — is written as it stands, and the Final report names it as not checked.
+   Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-check.py" check` with the manifest on its standard input through a quoted here-document (`<<'EVIDENCE_EOF'`, a delimiter the manifest does not contain), so the shell expands nothing in a path. The script tests each path as data and hands it to git only as one argument, at the finding's commit and never in the working tree; it holds each frame set's name to `workflows-core:addressing` §2's class before it builds a path from it, and follows no symbolic link in a frame set. It looks a `[CG#n]`'s path up at the finding's commit, a `[DG#n]`'s in its frame set and, on a class-4 one, at its commit where its frame set lacks it, and counts a file's lines as one per newline and one more where it does not end in one. **Exit 0** prints `{"findings": …, "entries": …, "checked": …, "misses": […], "unchecked": […], "emptied": […]}`:
+   - **Every miss is left out of what this phase writes**, and never written as a citation: an entry of an appended block is not written; an entry an `extend` would add is not added, and one it would widen keeps the `lines` the file holds. A miss names its `finding`, the `entry`'s position in that finding's manifest evidence, counted from 1, its `path` and `lines`, and `why` — `not-a-path` (lines with no path beside them, or a path not from the root it lies under), `bad-lines` (lines that are not 1-based line numbers), `absent`, `not-a-file` (a directory, a link or a submodule), or `past-end`, with the file's `last_line` — and, on the last three, `where` it was looked for: `commit`, `frame-set`, or `frame-set+commit`, a class-4 path neither holds. The record's `notes` carry one line for each, in words a reader with no plugin follows, by its `why` and `where`: *this finding cited src/routes/index.ts at lines 120, 121, which go past the file's last line, 98, at the pinned commit; that entry is left out of this evidence* — or, in place of the clause after the path and lines, *which the repository does not hold at the pinned commit*, *which is not a file at the pinned commit*, *which its frame set does not hold*, *which is not a file in its frame set*, *which neither its frame set nor the repository at the pinned commit holds*, *which names no file from the root of the repository or the frame set*, or *whose lines are not line numbers*, with *in its frame set* in place of *at the pinned commit* where a frame's lines go past its end, and an entry with no path named by its lines alone — *this finding cited lines 3, 4 and named no file*. Each line is built from the entry's own `path` and `lines`, which points 2 and 3 have cleared, and these fixed words, so it is scanned no further.
+   - **A block in `emptied` is one this phase appends every entry of which missed**: its evidence is the one entry with no `path` whose note names each place it cited and why it is missing — *every place this finding cited is missing: src/a.ts at line 120, past the file's last line, 98, at the pinned commit; none of its evidence could be written* — so `evidence` is never blank and no citation that resolves to nothing is written (`workflows-core:grounding-format` §2, *A cited place that is not there is never written*). Its verdict and outcome stay as they are, and the Final report names it.
+   - **An unchecked entry**, whose source the script could not read — no repository of the run pinned at the finding's commit, a clone that is no work tree or does not hold the commit, a git that could not run, answer or list the path, or a frame set that is no directory, its `why` saying which — is written as it stands, and the Final report names it as not checked.
 
-   **Exit 3 refused the manifest**, which is this run's own input: rebuild it from the blocks by the
-   rules above and run the script once more; a second refusal is met as any other non-zero exit.
-   **Any other non-zero exit** — exit 2, or the shell's own where `python3` did not run — checked
-   nothing: this phase writes as it would without the check, and the Final report carries
-   `Evidence citations not checked: <the line the script or the shell printed>`. **No miss, and no
-   exit, stops the run**: a resumed run builds the same manifest from its saved results and would meet
-   the same stop, which only *Start over* would clear.
+   **Exit 3 refused the manifest**, which is this run's own input: rebuild it from the blocks by the rules above and run the script once more; a second refusal is met as any other non-zero exit. **Any other non-zero exit** — exit 2, or the shell's own where `python3` did not run — checked nothing: this phase writes as it would without the check, and the Final report carries `Evidence citations not checked: <the line the script or the shell printed>`. **No miss, and no exit, stops the run**: a resumed run builds the same manifest from its saved results and would meet the same stop, which only *Start over* would clear.
 
 **Append Phase 3's held `grounding/baselines.md` entries** once the two finding files below are
 written, and before the ledger's `evidence` column — never under `--no-code`, which holds none (Phase
