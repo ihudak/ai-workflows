@@ -1638,9 +1638,7 @@ there** — a `[CG#n]` answers a claim at a repository where its `verdict` is no
 `claim` names that claim's requirement id (read for the id it names, as Phase 8 reads it), and its
 `commit` equals that repository's recorded pin (Phase 3's first bullet) — a pin no other
 repository holds (Phase 3, *No two repositories share a pin*). A repository left with no
-claim to answer is not dispatched. Within that set nothing is pre-filtered: a BRD carries no
-per-repo claim tagging, and a claim that genuinely belongs to a different system is exactly what
-`NOT-PROVABLE` exists to say. **The repositories this run dispatches here are the ones it
+claim to answer is not dispatched. Within that set nothing is pre-filtered: a BRD carries no per-repo claim tagging, and each repository's finding says what that repository holds of a claim that belongs to another system — `NOT-PROVABLE` where the behaviour it describes is decided by code this repository does not contain, and, where the surface it is about is absent here, the verdict `workflows-core:grounding-format` §3, *A rule about a surface the commit does not have*, gives it, whatever another repository holds. **The repositories this run dispatches here are the ones it
 re-grounds, and the claims each dispatch carries are the claims it re-grounds there** — the known
 set Phase 8's frame-set rule reads; Phase 3's baseline finding, minted for every repository it pins,
 puts none in it:
@@ -3012,8 +3010,7 @@ architecture or a specification is authored against a premise this run's own fin
 settled — and of `workflows-core:grounding-format` §3's closed six, `CONFIRMED` is the one that says
 that: *the premise holds, with evidence*. **No other verdict of the six says it** — `AMENDED` says
 partly true, `REWRITTEN` materially wrong, `FALSE-FRIEND` a decoy, `NOT-PROVABLE` unsettleable from
-the repository, `SUPERSEDED` a finding a later one replaced — and the two §3 names for an absent
-mechanism, `NOT-PROVABLE` and `REWRITTEN`, are what this route's greenfield case lands on, the case
+the repository, `SUPERSEDED` a finding a later one replaced — and the verdicts §3 gives an absent mechanism, `NOT-PROVABLE`, `REWRITTEN`, and `AMENDED` for a rule that only restricts or conditions a surface the commit lacks, are what this route's greenfield case lands on, the case
 the `## Final report` section below already has its own `route: idea` headline for, rather than a
 reason to revise anything. **`<N>` counts distinct requirement claims, not findings.** Read the
 requirement id off each `CONFIRMED` finding's own `claim` field — the field
