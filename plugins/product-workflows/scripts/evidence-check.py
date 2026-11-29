@@ -19,7 +19,8 @@ check: reads one part of the manifest, at most 65,536 bytes --
   - a [CG#n]'s path, and a class-4 [DG#n]'s path its frame set does not hold, names a regular file at the
     finding's commit, in a clone a repos entry pins at that commit (git ls-tree at the commit, never the
     working tree); two clones pinned at one commit -- a fork and its upstream -- are both taken, and the first
-    that git can read answers;
+    that git can read answers, a clone on which a git call has not answered in time being one it cannot read for
+    the rest of the part;
   - a [DG#n]'s path names a regular file in its frame set, design/<frame_set>/<path>;
   - an entry carrying lines cites no line past its file's last: a file holds one line per newline, and one more
     where it does not end in one, so an empty file holds none.
@@ -30,16 +31,19 @@ hold an empty, "." or ".." component. It reaches git only as one argument after 
 a frame set's name is held to the folder-name class of the workflows-core addressing reference, section 2, before
 any path is built from it. A null path or null lines is read as none.
 
-Prints one JSON object: {"findings": F, "entries": E, "checked": C, "misses": [...], "unchecked": [...],
-"emptied": [...]}. E counts every entry listed and C those it checked, an entry with neither a path nor lines -- a
-statement of what was searched -- being neither checked nor a miss.
+Prints one JSON object: {"findings": F, "entries": E, "checked": C, "listed": {...}, "misses": [...],
+"unchecked": [...], "emptied": [...]}. E counts every entry listed and C those it checked, an entry with neither a
+path nor lines -- a statement of what was searched -- being neither checked nor a miss; listed maps each finding's
+id to the number of evidence entries the part listed for it, so the caller can tell an entry it left out of the
+part from one that passed.
 
 A miss is {"finding", "entry" (its position in the finding's evidence, from 1), "path", "lines" (where the entry
-has them), "why", "where"}, why being one of not-a-path (lines with no path beside them, or a path that is not one
-from the root), bad-lines (lines that are not a non-empty list of 1-based numbers), absent, not-a-file (a directory,
-or anything else that is not a regular file, a link and a submodule aside), past-end (with "last_line", the file's
-line count), and where one of commit, frame-set and frame-set+commit (a class-4 path neither holds), omitted on
-not-a-path and bad-lines.
+has them and they are line numbers), "why", "where"}, why being one of not-a-path (lines with no path beside them,
+or a path that is not one from the root), bad-lines (lines that are not a non-empty list of 1-based numbers),
+absent, not-a-file (a directory, or anything else that is not a regular file, a link and a submodule aside),
+past-end (with "last_line", the file's line count, and, where the file has some of the cited lines, "within",
+those lines in the order cited), and where one of commit, frame-set and frame-set+commit (a class-4 path neither
+holds), omitted on not-a-path and bad-lines.
 
 An entry is unchecked -- {"finding", "entry", "path", "why"} -- where it cannot be checked: the entry is no object
 of path and lines, or holds another key; its finding holds a key the manifest does not define, a whole that is
@@ -47,13 +51,18 @@ not true or false, a commit that is not 40 or 64 lowercase hex or none on a [CG#
 in the folder-name class on a [DG#n], or a [DG#n] in a manifest naming no absolute design; no repos entry pins the
 finding's commit, or none pinning it names a clone git can read and that holds it -- the why telling a path that
 is not absolute, a directory that is no work tree, one git refuses as another user's and one that lacks the commit
-apart; git cannot run, does not answer in time or fails to list or read the path; the path is a symbolic link or a
-submodule at the commit, or lies inside or beyond one; its lines are cited and the file is a Git LFS pointer, or
-passes through a filter at checkout, at the commit; or the frame set is no directory, is a symbolic link, cannot be
-read, or the path is or passes through a link in it. The why is fixed text naming which.
+apart; git cannot run, does not answer in time -- GIT_TIMEOUT, 30 seconds a call -- or has stopped answering in
+time on that clone earlier in the part, or fails to list or read the path; the part has run past RUN_BUDGET, 480
+seconds, before it reached the entry; the path is a symbolic link or a submodule at the commit, or lies inside or
+beyond one; its lines are cited and the file is a Git LFS pointer, or passes through a filter at checkout, at the
+commit; the frame set is no directory, is a symbolic link, cannot be read, or the path is or passes through a link
+in it; or reading the place it cites failed. The why is fixed text naming which.
 
-emptied names each finding marked whole whose entries all missed. No output names a local path: a miss or an
-unchecked entry carries "path" only where its path is one from the root, as the manifest gave it.
+emptied names each finding marked whole every entry of which that cites a place -- every entry but a statement of
+what was searched -- missed, a past-end entry with lines within its file not counting as missed. No output names a
+local path or a value the check refused: a miss or an unchecked entry carries "path" only where its path is one from
+the root, as the manifest gave it, and "lines" only where they are line numbers; a refusal names no value from the
+manifest but a finding's id.
 
 It refuses the manifest (exit 3), and checks nothing, only where it cannot read its structure: it is not UTF-8, not one JSON
 object naming each key once, or nested too deep to read; it holds a key it does not define; repos or findings is not
@@ -61,7 +70,9 @@ a list; a repos entry is not an object of exactly commit and path; or a finding 
 or [DG#n] id no other finding holds and an evidence list. Every other value it reads per entry, as above: a repos
 entry whose commit is not hex pins nothing.
 
-Exit 0: it ran. Exit 3: it refused the manifest -- the caller's own input, which it can rebuild and send once more.
+Exit 0: it ran, within RUN_BUDGET and the git calls under way when it ran out, so the caller can give the call a
+timeout of ten minutes. Exit 3: it refused the manifest -- the caller's own input, which it can rebuild and send once
+more.
 Exit 4: the part is above 65,536 bytes, the most one part may hold; nothing was checked, and the caller splits it.
 Exit 2: it could not run. Nothing is written, ever; the cause is one line on stderr, naming no path. Python standard
 library only.
@@ -91,7 +102,8 @@ LINK_MODE, GITLINK_MODE = b"120000", b"160000"
 LFS_POINTER = b"version https://git-lfs.github.com/spec/"
 BIDI = set("؜‎‏‪‫‬‭‮⁦⁧⁨⁩")
 GIT_SET = {"GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
-GIT_TIMEOUT = 120
+GIT_TIMEOUT = 30
+RUN_BUDGET = 480
 GIT_USAGE = 129
 PART_BYTES = 65536
 TOP_KEYS = {"repos", "design", "findings"}
@@ -114,6 +126,9 @@ WHY_DUBIOUS = "git refuses to read the clone pinned at the finding's commit, whi
 WHY_NO_COMMIT = "the clone does not hold the finding's commit"
 WHY_NO_GIT = "git could not run"
 WHY_GIT_SLOW = "git did not answer in time"
+WHY_CLONE_STALLED = "git stopped answering in time on the clone pinned at the finding's commit, which this check asks no more"
+WHY_BUDGET = "the check ran out of the time one part may take before it reached this entry"
+WHY_UNREADABLE = "the check could not read the place this entry cites"
 WHY_GIT_FAILED = "git could not list or read the file at the commit"
 WHY_LINK = "the path is a symbolic link at the commit, which this check does not follow"
 WHY_THROUGH_LINK = "the path passes through a symbolic link at the commit, which this check does not follow"
@@ -128,6 +143,7 @@ WHY_FRAME_LINK = "the path is a symbolic link in its frame set, which this check
 WHY_FRAME_THROUGH_LINK = "the path passes through a symbolic link in its frame set, which this check does not follow"
 
 GIT = "git"
+_DEADLINE = None  # when the part's time runs out, on time.monotonic()'s clock; None outside check()
 
 
 class Refused(Exception):
@@ -144,7 +160,7 @@ def parse_manifest(text):
         seen = {}
         for key, value in items:
             if key in seen:
-                raise Refused("the manifest names the key %s twice in one object" % json.dumps(key))
+                raise Refused("the manifest names one key twice in one object")
             seen[key] = value
         return seen
 
@@ -194,9 +210,8 @@ def _validate(manifest):
     """The manifest's structure, refused where it cannot be read; every other value is read per entry."""
     if not isinstance(manifest, dict):
         raise Refused("the manifest is not one JSON object of repos, design and findings")
-    extra = sorted(set(manifest) - TOP_KEYS)
-    if extra:
-        raise Refused("the manifest holds the key %s, which it does not define" % json.dumps(extra[0]))
+    if set(manifest) - TOP_KEYS:
+        raise Refused("the manifest holds a key it does not define")
     for key in ("repos", "findings"):
         if not isinstance(manifest.get(key), list):
             raise Refused("the manifest's %s is not a list" % key)
@@ -230,7 +245,7 @@ def _finding_problem(f, design):
         return None
     if not frame_set_name_ok(f.get("frame_set")):
         return WHY_FRAME_SET_NAME
-    if not isinstance(design, str) or not os.path.isabs(design):
+    if not isinstance(design, str) or not os.path.isabs(design) or "\0" in design:
         return WHY_NO_DESIGN
     return None
 
@@ -244,17 +259,29 @@ def _git_env():
     return env
 
 
+def _limit():
+    """(seconds, whether the part's budget set them) one git call may take: GIT_TIMEOUT, or what is left of the
+    part's RUN_BUDGET where that is less; Unchecked where nothing is left."""
+    if _DEADLINE is None:
+        return GIT_TIMEOUT, False
+    left = _DEADLINE - time.monotonic()
+    if left <= 0:
+        raise Unchecked(WHY_BUDGET)
+    return (left, True) if left < GIT_TIMEOUT else (GIT_TIMEOUT, False)
+
+
 def _git_run(clone, *args):
     """`git -C <clone> <args>`, an argument list and no shell, its exit, stdout and stderr; Unchecked where git
     cannot start or does not answer in time. Its stderr is never printed: it can echo a path."""
+    limit, budget = _limit()
     try:
         return subprocess.run([GIT, "-c", "safe.bareRepository=explicit", "--literal-pathspecs", "-C", clone]
                               + list(args), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, env=_git_env(), timeout=GIT_TIMEOUT)
+                              stderr=subprocess.PIPE, env=_git_env(), timeout=limit)
     except OSError:
         raise Unchecked(WHY_NO_GIT)
     except subprocess.TimeoutExpired:
-        raise Unchecked(WHY_GIT_SLOW)
+        raise Unchecked(WHY_BUDGET if budget else WHY_GIT_SLOW)
 
 
 def _git(clone, *args):
@@ -286,7 +313,8 @@ def _kill(p):
 
 def _blob_read(clone, oid):
     """(line count, is a Git LFS pointer) of the blob `oid`, read by its id with no filter and streamed, the whole
-    read -- not only the wait after it -- bounded by GIT_TIMEOUT; Unchecked where git cannot read it."""
+    read -- not only the wait after it -- bounded as every git call is (_limit); Unchecked where git cannot read it."""
+    limit, budget = _limit()
     try:
         p = subprocess.Popen([GIT, "-c", "safe.bareRepository=explicit", "-C", clone, "cat-file", "blob", oid],
                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -299,7 +327,7 @@ def _blob_read(clone, oid):
         fired.set()
         _kill(p)
 
-    timer = threading.Timer(GIT_TIMEOUT, expire)
+    timer = threading.Timer(limit, expire)
     timer.daemon = True
     timer.start()
     try:
@@ -311,7 +339,7 @@ def _blob_read(clone, oid):
     finally:
         timer.cancel()
     if fired.is_set():
-        raise Unchecked(WHY_GIT_SLOW)
+        raise Unchecked(WHY_BUDGET if budget else WHY_GIT_SLOW)
     if p.returncode != 0:
         raise Unchecked(WHY_GIT_FAILED)
     return count, first.startswith(LFS_POINTER)
@@ -324,7 +352,7 @@ class Clone:
     def __init__(self, path, commit):
         self.path, self.commit, self.why = path, commit, None
         self.tree, self.blobs, self.filters = {}, {}, {}
-        if not isinstance(path, str) or not os.path.isabs(path):
+        if not isinstance(path, str) or not os.path.isabs(path) or "\0" in path:
             self.why = WHY_CLONE_PATH
             return
         if not os.path.isdir(path) or not os.path.lexists(os.path.join(path, ".git")):
@@ -432,6 +460,19 @@ def _clone_for(clones, commit):
     raise Unchecked(pinned[0].why if pinned else WHY_NO_REPO)
 
 
+def _at_commit(clones, commit, path, lines):
+    """(why, last_line) of a path at the commit, in the first clone that git can read there. A clone on which a git
+    call does not answer in time is one git cannot read for the rest of the part, so a stalled git costs one
+    timeout, never one an entry."""
+    clone = _clone_for(clones, commit)
+    try:
+        return clone.test(path, lines)
+    except Unchecked as e:
+        if str(e) == WHY_GIT_SLOW:
+            clone.why = WHY_CLONE_STALLED
+        raise
+
+
 def _set_problem(set_dir):
     """Why a frame set cannot be read, or None."""
     try:
@@ -480,7 +521,7 @@ def _frame_test(set_dir, path, lines):
 def _test(f, rel, lines, design, clones):
     """(why, last_line, where) of one entry whose path and lines are well formed; Unchecked where it cannot be told."""
     if "frame_set" not in f:
-        why, last = _clone_for(clones, f["commit"]).test(rel, lines)
+        why, last = _at_commit(clones, f["commit"], rel, lines)
         return why, last, "commit"
     set_dir = os.path.join(design, f["frame_set"])
     problem = _set_problem(set_dir)
@@ -495,7 +536,7 @@ def _test(f, rel, lines, design, clones):
         behind_link, why, last = e, "absent", None
     if why != "absent" or "commit" not in f:
         return why, last, "frame-set"
-    why, last = _clone_for(clones, f["commit"]).test(rel, lines)
+    why, last = _at_commit(clones, f["commit"], rel, lines)
     if why != "absent":
         return why, last, "commit"
     if behind_link is not None:
@@ -504,33 +545,46 @@ def _test(f, rel, lines, design, clones):
 
 
 def check(manifest):
-    """Checks every entry of the manifest; raises Refused, checking nothing, where it cannot read its structure."""
+    """Checks every entry of the manifest within RUN_BUDGET seconds; raises Refused, checking nothing, where it cannot
+    read its structure."""
+    global _DEADLINE
     _validate(manifest)
+    _DEADLINE = time.monotonic() + RUN_BUDGET
+    try:
+        return _check(manifest)
+    finally:
+        _DEADLINE = None
+
+
+def _check(manifest):
     design = manifest.get("design")
     clones = _clones(manifest["repos"])
-    result = {"findings": len(manifest["findings"]), "entries": 0, "checked": 0, "misses": [], "unchecked": [],
-              "emptied": []}
+    result = {"findings": len(manifest["findings"]), "entries": 0, "checked": 0, "listed": {}, "misses": [],
+              "unchecked": [], "emptied": []}
     for f in manifest["findings"]:
-        fid, missed, total = f["id"], 0, 0
+        fid, missed, cited = f["id"], 0, 0
+        result["listed"][fid] = len(f["evidence"])
         problem = _finding_problem(f, design)
         for k, entry in enumerate(f["evidence"], 1):
             result["entries"] += 1
             if not isinstance(entry, dict):
+                cited += 1
                 result["unchecked"].append({"finding": fid, "entry": k, "why": WHY_ENTRY_FORM})
                 continue
             path, lines = entry.get("path"), entry.get("lines")
             shown = {"path": path} if path_ok(path) else {}
             if set(entry) - ENTRY_KEYS:
+                cited += 1
                 result["unchecked"].append(dict({"finding": fid, "entry": k}, **shown, why=WHY_ENTRY_KEY))
                 continue
             if path is None and lines is None:
                 continue
-            total += 1
+            cited += 1
             if problem:
                 result["unchecked"].append(dict({"finding": fid, "entry": k}, **shown, why=problem))
                 continue
             miss = dict({"finding": fid, "entry": k}, **shown)
-            if lines is not None:
+            if lines is not None and lines_ok(lines):
                 miss["lines"] = lines
             if not shown:
                 why, last, where = "not-a-path", None, None
@@ -538,20 +592,30 @@ def check(manifest):
                 why, last, where = "bad-lines", None, None
             else:
                 try:
+                    if time.monotonic() >= _DEADLINE:
+                        raise Unchecked(WHY_BUDGET)
                     why, last, where = _test(f, _rooted(path), lines, design, clones)
                 except Unchecked as e:
                     result["unchecked"].append(dict({"finding": fid, "entry": k}, **shown, why=str(e)))
                     continue
+                except (OSError, ValueError):
+                    result["unchecked"].append(dict({"finding": fid, "entry": k}, **shown, why=WHY_UNREADABLE))
+                    continue
             result["checked"] += 1
             if why is not None:
-                missed += 1
+                within = []
                 miss["why"] = why
                 if where is not None:
                     miss["where"] = where
                 if why == "past-end":
                     miss["last_line"] = last
+                    within = [n for n in lines if n <= last]
+                    if within:
+                        miss["within"] = within
+                if not within:
+                    missed += 1
                 result["misses"].append(miss)
-        if f.get("whole") is True and total and missed == total and total == len(f["evidence"]):
+        if f.get("whole") is True and cited and missed == cited:
             result["emptied"].append(fid)
     return result
 
@@ -823,9 +887,15 @@ def case_a_whole_block_every_entry_of_which_misses_is_emptied(tmp):
         _cg("[CG#2]", sha, _e("src/a.py", [3]), _e()),
         _cg("[CG#3]", sha, _e("src/a.py", [3]), whole=False),
         _cg("[CG#4]", sha, _e("src/a.py", [3]), _e("src/a.py", [2])),
-        _cg("[CG#5]", sha)]))
-    assert got["emptied"] == ["[CG#1]"], got
-    assert len(got["misses"]) == 5, got
+        _cg("[CG#5]", sha),
+        _cg("[CG#6]", sha, _e(), _e()),
+        _cg("[CG#7]", sha, "src/a.py:9", _e("src/a.py", [3])),
+        _cg("[CG#8]", sha, {"path": "src/a.py", "lines": [9], "note": "x"}, _e("src/a.py", [3])),
+        _cg("[CG#9]", sha, _e("src/a.py", [2, 3]))]))
+    # a statement of what was searched cites no place, so a block of statements and misses is emptied all the same;
+    # an entry written as it stands, unchecked, or one whose cited lines the file partly has, keeps it from being so
+    assert got["emptied"] == ["[CG#1]", "[CG#2]"], got
+    assert len(got["misses"]) == 8, got
 
 
 def case_a_source_it_cannot_read_leaves_its_entries_unchecked(tmp):
@@ -980,6 +1050,105 @@ def case_a_blob_read_that_hangs_is_bounded(tmp):
         else:
             raise AssertionError("a hung read returned")
     assert time.monotonic() - start < 15, "the read was not bounded"
+
+
+def case_a_refused_lines_value_or_key_is_never_printed(tmp):
+    path, sha = _repo(tmp, {"src/a.py": _lines_text(3)})
+    local = os.path.join(tmp, "code", "secret")
+    got = check(_manifest(repos=[(path, sha)], findings=[_cg("[CG#1]", sha,
+        {"path": "src/a.py", "lines": local}, {"path": "src/a.py", "lines": ["1‮2"]}, {"lines": local},
+        {"path": local, "lines": [2]}, {"lines": [1, 2]})]))
+    m = _misses(got)
+    assert [m[("[CG#1]", i)]["why"] for i in range(1, 6)] == ["bad-lines", "bad-lines", "not-a-path", "not-a-path",
+                                                               "not-a-path"], got
+    assert m[("[CG#1]", 1)]["path"] == "src/a.py" and "lines" not in m[("[CG#1]", 1)], m
+    assert "lines" not in m[("[CG#1]", 2)] and "lines" not in m[("[CG#1]", 3)], m
+    assert m[("[CG#1]", 4)]["lines"] == [2] and m[("[CG#1]", 5)]["lines"] == [1, 2], m
+    text = json.dumps(got, ensure_ascii=False)
+    assert tmp not in text and "‮" not in text, text
+    for stdin in ('{"repos": [], "findings": [], %s: 1}' % json.dumps(local),
+                  '{"repos": [], "findings": [{"id": "[CG#1]", "evidence": [], %s: 1, %s: 2}]}' % (
+                      json.dumps(local), json.dumps(local))):
+        code, out, err = _main_with(["check"], stdin)
+        assert code == 3 and not out and err.count("\n") == 1 and tmp not in err, (code, err)
+
+
+def case_a_design_folder_holding_a_nul_leaves_only_its_own_entries_unchecked(tmp):
+    design = _design(tmp, {"web": {"a.png": b"x"}})
+    cpath, csha = _repo(tmp, {"src/a.py": _lines_text(2)})
+    m = _manifest(repos=[(cpath, csha)], design=design + "\0", findings=[
+        _dg("[DG#1]", "web", _e("a.png")), _cg("[CG#1]", csha, _e("src/a.py", [9]))])
+    code, out, err = _main_with(["check"], json.dumps(m))
+    assert code == 0 and not err, (code, err)
+    got = json.loads(out)
+    assert _unchecked(got)[("[DG#1]", 1)]["why"] == WHY_NO_DESIGN, got
+    assert set(_misses(got)) == {("[CG#1]", 1)}, got
+    # a place that raises on being read is that entry's result, never the part's
+    def raises(*args):
+        raise OSError(errno.EIO, "read failed")
+    with _swapped(_frame_test=raises):
+        got = check(_manifest(repos=[(cpath, csha)], design=design, findings=[
+            _dg("[DG#1]", "web", _e("a.png")), _cg("[CG#1]", csha, _e("src/a.py", [9]))]))
+    assert _unchecked(got)[("[DG#1]", 1)]["why"] == WHY_UNREADABLE and set(_misses(got)) == {("[CG#1]", 1)}, got
+
+
+def case_a_clone_that_stops_answering_is_asked_no_more(tmp):
+    path, sha = _repo(tmp, {"src/a.py": _lines_text(2)})
+    hang = _fake_git(tmp, "hang-ls-tree", 'for a; do case "$a" in ls-tree) exec sleep 30;; esac; done\n'
+                                          'exec git "$@"\n')
+    start = time.monotonic()
+    with _swapped(GIT=hang, GIT_TIMEOUT=1):
+        got = check(_manifest(repos=[(path, sha)], findings=[
+            _cg("[CG#1]", sha, *[_e("src/f%d.py" % i, [1]) for i in range(6)]),
+            _cg("[CG#2]", sha, _e("src/a.py", [1]))]))
+    assert time.monotonic() - start < 5, "each entry waited out its own timeout"
+    u = _unchecked(got)
+    assert u[("[CG#1]", 1)]["why"] == WHY_GIT_SLOW, got
+    assert all(u[("[CG#1]", i)]["why"] == WHY_CLONE_STALLED for i in range(2, 7)), got
+    assert u[("[CG#2]", 1)]["why"] == WHY_CLONE_STALLED and got["misses"] == [], got
+    # a second clone pinned at the commit answers for the entries the stalled one cannot
+    fork = os.path.join(tmp, "fork")
+    _run_git(tmp, "clone", "-q", path, fork)
+    real = _fake_git(tmp, "hang-first", 'case "$*" in *"%s"*ls-tree*) exec sleep 30;; esac\nexec git "$@"\n' % path)
+    with _swapped(GIT=real, GIT_TIMEOUT=1):
+        got = check(_manifest(repos=[(path, sha), (fork, sha)], findings=[
+            _cg("[CG#1]", sha, _e("src/a.py", [1]), _e("src/a.py", [3]))]))
+    assert _unchecked(got)[("[CG#1]", 1)]["why"] == WHY_GIT_SLOW, got
+    assert set(_misses(got)) == {("[CG#1]", 2)}, got
+
+
+def case_a_part_stops_checking_at_its_time_budget(tmp):
+    path, sha = _repo(tmp, {"src/f%d.py" % i: _lines_text(2) for i in range(8)})
+    slow = _fake_git(tmp, "slow-ls-tree", 'for a; do case "$a" in ls-tree) sleep 0.5;; esac; done\nexec git "$@"\n')
+    design = _design(tmp, {"web": {"a.png": b"x"}})
+    start = time.monotonic()
+    with _swapped(GIT=slow, GIT_TIMEOUT=5, RUN_BUDGET=2):
+        got = check(_manifest(repos=[(path, sha)], design=design, findings=[
+            _cg("[CG#1]", sha, *[_e("src/f%d.py" % i, [1]) for i in range(8)]), _dg("[DG#1]", "web", _e("a.png"))]))
+    assert time.monotonic() - start < 5, "the part ran past its budget"
+    u = _unchecked(got)
+    assert ("[CG#1]", 1) not in u and ("[CG#1]", 8) in u and ("[DG#1]", 1) in u, got
+    assert {x["why"] for x in got["unchecked"]} == {WHY_BUDGET}, got
+
+
+def case_lines_past_the_end_beside_lines_within_say_which_are_within(tmp):
+    path, sha = _repo(tmp, {"src/a.py": _lines_text(98), "src/b.py": _lines_text(5)})
+    got = check(_manifest(repos=[(path, sha)], findings=[
+        _cg("[CG#1]", sha, _e("src/a.py", [10, 11, 300]), _e("src/b.py", [2])),
+        _cg("[CG#2]", sha, _e("src/a.py", [99, 300])),
+        _cg("[CG#3]", sha, _e("src/a.py", [300, 11]))]))
+    m = _misses(got)
+    assert m[("[CG#1]", 1)]["why"] == "past-end" and m[("[CG#1]", 1)]["within"] == [10, 11], m
+    assert m[("[CG#1]", 1)]["lines"] == [10, 11, 300] and m[("[CG#1]", 1)]["last_line"] == 98, m
+    assert "within" not in m[("[CG#2]", 1)] and m[("[CG#3]", 1)]["within"] == [11], m
+    assert got["emptied"] == ["[CG#2]"], got
+
+
+def case_the_result_names_how_many_entries_each_finding_listed(tmp):
+    path, sha = _repo(tmp, {"src/a.py": _lines_text(2)})
+    got = check(_manifest(repos=[(path, sha)], findings=[
+        _cg("[CG#1]", sha, _e("src/a.py", [1]), _e(), "x"), _cg("[CG#2]", sha), _cg("[CG#3]", "HEAD", _e("a"))]))
+    assert got["listed"] == {"[CG#1]": 3, "[CG#2]": 0, "[CG#3]": 1}, got
 
 
 def _fake_git(tmp, name, body):
