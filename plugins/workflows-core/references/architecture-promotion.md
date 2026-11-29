@@ -53,7 +53,7 @@ Written by `adr-drafter` at the top of an ADR's Context, and never edited by han
 `Proposes to supersede: <ADR id>`
 
 - **The Origin line** comes first, wherever the draft names records. **Ids** are record ids (`<KEY>-AD<N>`, `architecture-kb.md` §2), comma-separated, before the ` — `.
-- **Specs repository name:** the last path segment of `git -C "$SPECS_PATH" remote get-url origin` without `.git`, else the directory name. Reconciliation counts only the Origin lines that name this repository, so other teams sharing the architecture repository never show up as unknown records.
+- **Specs repository name:** the last path segment of `git -C "$SPECS_PATH" remote get-url origin` — what follows its last `/`, `:` or `@` once any trailing `/` and then a trailing `.git` are stripped, `workflows-core:components` §1's `<repo-slug>`, so it never holds text from before the URL's last `@`, a credential included — else the directory name. Reconciliation counts only the Origin lines that name this repository, so other teams sharing the architecture repository never show up as unknown records.
 - **The supersede line** follows it in a superseding draft — or comes first, where a superseding draft's evidence is only designs' and ARDs' departures and so names no record. Such a draft carries no Origin line and no key: its pull request and its supersede line track it.
 - **Placement:** the body, never the frontmatter, so no frontmatter tooling of the architecture repository is affected.
 - **Lookup:** reconciliation (§4) finds a promotion by its Origin line, and a pending successor by its supersede line, never by the ADR number. A renumbered ADR is still found.

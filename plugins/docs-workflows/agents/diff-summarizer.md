@@ -59,7 +59,7 @@ Refuse to run without `repo_path` and at least one element in **`refs`**.
 
 When `repo_url_slug` is provided, before summarising run
 `git -c safe.bareRepository=explicit -C "<repo_path>" remote get-url origin`, strip any trailing `/` and then a trailing `.git`, and compare
-the URL's last path segment — what follows its last `/` or `:` — to `repo_url_slug`. On mismatch, return
+the URL's last path segment — what follows its last `/`, `:` or `@` — to `repo_url_slug`. On mismatch, return
 `status: REPO_MISSING` with a note naming both slugs — do NOT summarise the wrong
 repository. When `repo_url_slug` is absent, trust `repo_path` as given.
 

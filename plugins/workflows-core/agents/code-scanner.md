@@ -47,7 +47,7 @@ Refuse to run without `repo_path`, at least one entry in `capability_themes`, an
 
    **Then, when `repo_url_slug` is provided, verify it is the expected repository.** Run
    `git -c safe.bareRepository=explicit -C "<repo_path>" remote get-url origin`, strip any trailing `/` and then a trailing `.git`, and compare
-   the URL's last path segment — what follows its last `/` or `:` — to `repo_url_slug`. On mismatch, return
+   the URL's last path segment — what follows its last `/`, `:` or `@` — to `repo_url_slug`. On mismatch, return
    `status: REPO_MISSING` with a note naming both slugs; where the clone has no `origin`, return it with a note
    saying the clone has no `origin` to compare. Either way the directory exists, and the note says so, since
    `REPO_MISSING` here means "not the repository asked for", not "not there". When `repo_url_slug` is

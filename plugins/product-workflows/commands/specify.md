@@ -307,7 +307,11 @@ nothing.
 **Check the branch the run stands on.** Execute `branch-check` (`Skill(skill: "workflows-core:reference", args: "phase-handoff branch-check")`, §6) on the resolved folder — on an Epic address with `prefix: spec`; on a PRD address with `prefix: spec` and `reuse: later`, since Phase 2 Step A may re-point the feature folder at an Epic, and the branch its handoff names is settled only then, where Step A runs this again with the prefix alone. A stop it makes ends the run here; it runs before this step looks for a prior run, so a switch it makes is the checkout that step reads.
 
 4. **Detect a prior run.** If a `_session.md` exists in the resolved feature folder, record that a
-   resume is available — Phase 1 asks the user resume-vs-fresh. If no `_session.md` exists, this is a
+   resume is available — Phase 1 asks the user resume-vs-fresh — and, before anything reads it, run
+   `workflows-core:session-hygiene` §6's *Redact the record before reading it* on it
+   (`Skill(skill: "workflows-core:reference", args: "session-hygiene resume-environment")`), which writes
+   the origin URL an earlier release recorded there over in its redacted form, printing the line it
+   prints; where that call fails, §6's *Stop* follows. If no `_session.md` exists, this is a
    fresh run.
 
 `/specify` is **cwd-agnostic**, like `/epics` — it reads the specs tree and writes specs to
@@ -771,7 +775,7 @@ single-Epic and ≥2-Epic-selection cases), the feature folder becomes that Epic
 `specifications/<PRD>-<vslug>/EPIC-<EPIC>-<eslug>/` (Phase 0 step 3's `focus_key`-set case), superseding the
 provisional PRD-level folder Phase 0 resolved — Phase 0 already marks that folder provisional until
 the folder read runs. Then execute `branch-check` (`Skill(skill: "workflows-core:reference", args: "phase-handoff branch-check")`, §6) on that folder, with `prefix: spec` — a stop it makes ends the run here — and only then re-detect a prior run there (a `_session.md` → a resume is available for that
-Epic, compared per `Skill(skill: "workflows-core:reference", args: "session-hygiene resume-environment")` §6 point 1 before anything the resumed run writes, as Phase 1 compares one, or opened with its `## Run environment` section where the run writes it fresh). The broad-PRD-spec case — the only other one left — leaves the folder Phase 0 resolved unchanged.
+Epic, its record redacted per §6's *Redact the record before reading it* before anything reads it, as step 4 of Phase 0 redacts one, then compared per `Skill(skill: "workflows-core:reference", args: "session-hygiene resume-environment")` §6 point 1 before anything the resumed run writes, as Phase 1 compares one, or opened with its `## Run environment` section where the run writes it fresh). The broad-PRD-spec case — the only other one left — leaves the folder Phase 0 resolved unchanged.
 
 **Check the branch the run stands on, for a broad PRD-level spec.** On a PRD address whose Step A left `focus_key` null, for one broad PRD-level spec, execute `branch-check` (`Skill(skill: "workflows-core:reference", args: "phase-handoff branch-check")`, §6) on the PRD folder, with `prefix: spec`; a stop it makes ends the run here. An Epic address ran it with that prefix in Phase 0, and a re-pointed folder ran it above.
 
@@ -968,7 +972,7 @@ derived, resolved or gated, and Phase 4 dispatches no `code-scanner`.
    ```
 
 2. **Build the slug→clone map** (`/epics`-style). For each top-level directory under each entry of
-   `$REPOS_PATH` where `test -e '<dir>/.git'` succeeds — tested before any git call names the directory, and `<dir>` single-quoted in both commands, each `'` it holds written `'\''` (`workflows-core:read-only-repos` §0) — run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 5 git -c safe.bareRepository=explicit -C '<dir>' remote get-url origin 2>/dev/null` (`workflows-core:bounded-run`), strip any trailing `/` and then a trailing `.git`, and take the URL's last path segment — what follows its last `/` or `:` — as that clone's slug. Skip directories with no `.git`
+   `$REPOS_PATH` where `test -e '<dir>/.git'` succeeds — tested before any git call names the directory, and `<dir>` single-quoted in both commands, each `'` it holds written `'\''` (`workflows-core:read-only-repos` §0) — run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 5 git -c safe.bareRepository=explicit -C '<dir>' remote get-url origin 2>/dev/null` (`workflows-core:bounded-run`), strip any trailing `/` and then a trailing `.git`, and take the URL's last path segment — what follows its last `/`, `:` or `@` — as that clone's slug. Skip directories with no `.git`
    or whose `git remote` call fails/times out. Where `arch_grounding: ON`, mark the clone that is `arch_toplevel` `architecture repository — scanned without refresh`: Phase 4 scans it, where a theme resolves to it, with refresh off.
 
 3. **Resolve each candidate against the map.** One match → use it. An ambiguous slug (multiple

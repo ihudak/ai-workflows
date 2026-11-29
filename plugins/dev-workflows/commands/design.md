@@ -186,7 +186,11 @@ Where `run_folder` is `unavailable`, every step below that names the folder acts
    **Check the branch the run stands on, for the folder step 4 settled.** Where `<EPIC>` was null, once step 4 has settled the feature folder — the Epic it set, by the picker or by auto-selecting the one spec'd Epic, or the PRD folder itself for a broad design, a flat `specification.md` or *Design across components anyway* — execute `branch-check` (`Skill(skill: "workflows-core:reference", args: "phase-handoff branch-check")`, §6) on it, with `prefix: design`; a stop it makes ends the run here. The unit begins first (Phase 0, *Units*).
 
 5. **Detect a prior `/design` run.** If a `_design-session.md` exists in the resolved feature folder,
-   record that a resume is available — Phase 1 asks resume-vs-fresh. (Distinct from `/specify`'s
+   record that a resume is available — Phase 1 asks resume-vs-fresh — and, before anything reads it,
+   run `workflows-core:session-hygiene` §6's *Redact the record before reading it* on it
+   (`Skill(skill: "workflows-core:reference", args: "session-hygiene resume-environment")`), which writes
+   the origin URL an earlier release recorded there over in its redacted form, printing the line it
+   prints; where that call fails, §6's *Stop* follows. (Distinct from `/specify`'s
    `_session.md`, which may coexist in the same flat folder.)
 
 `/design` is **cwd-agnostic** — it reads/writes an absolute `$SPECS_PATH`-rooted feature folder and
@@ -327,7 +331,7 @@ No model joins *Record and check lineage*'s `upstream-check` `docs`: that check 
 
 1. **Auto-derive candidate repos** from the spec's themes / component mentions / any referenced code
    paths — **or, where `<EPIC>` is set and its `epic.md` carries a `target:`** (`workflows-core:components` §1), the target's repository alone, the Epic's other needs being the interfaces the PRD-level ARD's `contracts` fixes. The target's **paths** are those of its `components` entry (Phase 2.5), else the id's own path, or the whole repository for a bare slug; Phase 4's scan and Phase 6's brief carry them. Build the slug→clone map (`/epics`-style): for each top-level dir under each `$REPOS_PATH`
-   entry where `test -e '<dir>/.git'` succeeds — tested before any git call names the directory, and `<dir>` single-quoted in both commands, each `'` it holds written `'\''` (`workflows-core:read-only-repos` §0) — `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 5 git -c safe.bareRepository=explicit -C '<dir>' remote get-url origin 2>/dev/null` (`workflows-core:bounded-run`), strip any trailing `/` and then a trailing `.git`, take the URL's last path segment — what follows its last `/` or `:` — as the slug; skip dirs with no `.git` or a failing/timed-out call. Where `arch_grounding: ON`, mark the clone that is `arch_toplevel` `architecture repository — scanned without refresh`: Phase 4 scans it, where a theme resolves to it, with refresh off.
+   entry where `test -e '<dir>/.git'` succeeds — tested before any git call names the directory, and `<dir>` single-quoted in both commands, each `'` it holds written `'\''` (`workflows-core:read-only-repos` §0) — `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 5 git -c safe.bareRepository=explicit -C '<dir>' remote get-url origin 2>/dev/null` (`workflows-core:bounded-run`), strip any trailing `/` and then a trailing `.git`, take the URL's last path segment — what follows its last `/`, `:` or `@` — as the slug; skip dirs with no `.git` or a failing/timed-out call. Where `arch_grounding: ON`, mark the clone that is `arch_toplevel` `architecture repository — scanned without refresh`: Phase 4 scans it, where a theme resolves to it, with refresh off.
 2. **Confirm the complete set — the developer owns it.** Present the derived candidates and ask the
    developer to confirm the **complete** list of implementation repos this design must span:
    `choices: ["Confirm this set (Recommended)", "Add repos (you'll be prompted)", "Remove repos (you'll be prompted)", "Cancel"]`
