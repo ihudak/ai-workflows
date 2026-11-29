@@ -1382,6 +1382,8 @@ them before its branch and again before its commit, and puts them back after it.
 
 Where `scripts/specs-git.py` runs the two entry points, it renders every line below — `end` the rows, `start` their `Specs preflight:` forms — and the run prints what it returns.
 
+**Git's text from a fetch, a pull or a push is quoted redacted, or not at all.** Where the script runs, every `<git's first error line>` and `<reason>` it quotes from one comes back through its `redact_text`, since an older git or a transport helper can print origin's URL whole, credential and all. Where a run follows this reference by hand — the script could not start, and so neither can its `redact-url --text` — each such line of §3 or of this section reads `git exited <n>`, `<n>` that call's exit status, in place of git's text, save where the line names its own words for a capped call (*the pull did not finish within 60 s*).
+
 `commit-artifacts` step 7 emits exactly one of these, prefixed `Specs repo:`.
 Where `specs-git.py` stopped early (§1 rule 5), its `Specs repo: NOT FINISHED — …` line is the outcome line, in place of a row, and none of the clauses this section appends to a row follows it.
 The caller places it per its own contract (§7) — inside its final report where
