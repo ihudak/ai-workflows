@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.107.1] — 2026-11-29
+
+LB1 of the live BRD-route engagement: `product-workflows`' `code-grounder` and `grounding-verifier` split on a rule about a surface that one repository of several lacks, one writing `NOT-PROVABLE` and the other `AMENDED`, and `/product-workflows:prd-ground` Phase 7's `contradict` branch rewrote several hundred findings to the verifier's verdict. **What changes for you.** Nothing a command of this plugin does: `grounding-format` now states one reading of that case. Update `product-workflows` to 3.94.1 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.107.1 bullet).
+
+### Fixed
+
+- **`references/grounding-format.md` §3, *A rule about a surface the commit does not have***, gains the several-repository case and a second worked example: each finding answers for its own commit, so in a repository that lacks the surface a premise that only restricts or conditions it is `AMENDED` with the standard correction, and one that asserts it `REWRITTEN`, each where the control on the absence fires — never `NOT-PROVABLE` on the ground that the rule is about another system, or that the surface could live in a repository this one does not contain. The correction names no other repository, which the agent that writes it never reads. The subsection's closing paragraph adds the live run's split to the first worked pair and says both agents apply the several-repository case.
+- **§2.2's example of a `NOT-PROVABLE` finding that asserts no absence** no longer reads as covering a surface the repository lacks: it names behaviour decided by a system the repository only calls or feeds, or by no code path in it, and says a premise about a surface the commit does not have asserts that absence, owes the control and takes §3's verdict.
+
 ## [1.107.0] — 2026-11-28
 
 `product-workflows` 3.94.0's contract mode, where the shared rules name it. **What changes for you.** Nothing a command of this plugin does. Update `product-workflows` to 3.94.0 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.107.0 bullet).
