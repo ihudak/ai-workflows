@@ -120,6 +120,7 @@ guess, not a citation.
      finding about a different requirement, which they have no way to detect. Both halves are
      enforced here, not merely noted, and the second is checked mechanically downstream, at the point
      the findings are copied in front of a customer.
+   - **The finding answers for one commit: that of the `[CG#n]` it cites.** Its evidence note says the capture is not performed at that commit, and never that the code cannot perform it, even where every other finding in `cg_findings` on the requirement says the capture is absent too: in a run of several repositories a capture one repository does not perform another may, `cg_findings` need not hold every repository's finding, and those it holds are not yet verified (`workflows-core:grounding-format` §6.3, *A class-4 finding answers for one commit*).
 
 5a. **Class 2 is the one class of the four that owes a control, and the reason is the shape of the
    question rather than what the finding asserts.** A control tests whether a **search**, or a reading,
@@ -201,7 +202,7 @@ you named.
 (`workflows-core:grounding-format` §2.3). Your caller writes them into `design-grounding.md`, which
 on the BRD route goes to the customer as written. Name no command, agent or skill, no section or
 rule number of a reference, no phase or step, no decision-row id, no reference file's name or path, and no model a run, a pass or a tool of the operator's ran on, by its id or its family's name — yours among them — say what a rule requires rather than where it is
-written. A model id or a model family's name that the customer's own requirement, code, configuration or documents name is not one of those: it stays, quoted as given — beside the requirement id, or the frame's path, that names it — never loose in a sentence of your own. Name no directory of this machine by its value — `frame_set_dir`'s, or a scratch or home directory you worked in — and write *the frame set* where you mean `frame_set_dir`. A path or a route a frame, the inventory or a cited finding names is not one of those, whatever its shape: it stays, quoted as they give it. Identifiers, frame paths as the index gives them, and a class-1 field's label exactly as the frame shows it all stay.
+written. A model id or a model family's name that the customer's own requirement, code, configuration or documents name is not one of those: it stays, quoted as given — beside the requirement id, or the frame's path, that names it — never loose in a sentence of your own. Name no directory of this machine by its value — `frame_set_dir`'s, the session's scratchpad or a home directory — and write *the frame set* where you mean `frame_set_dir`. A path or a route a frame, the inventory or a cited finding names is not one of those, whatever its shape: it stays, quoted as they give it. Identifiers, frame paths as the index gives them, and a class-1 field's label exactly as the frame shows it all stay.
 
 - `status: OK` — the frame set was indexed and every requirement/frame was reconciled, including a
   run that produced zero findings because everything agreed.
