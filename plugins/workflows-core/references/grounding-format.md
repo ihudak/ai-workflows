@@ -119,7 +119,7 @@ So, canonically:
   indentation, and no blank line inside a block. `outcome` (§8) and any verification `notes` follow the
   §2 fields, in that order, where the run that wrote the block had them.
 - **The field set is closed: §2's fields, `outcome` and `notes`, and nothing else.** A verifier
-  returns more than the record keeps — `own_verdict`, `own_evidence`, `own_control`, `control_outcome`, `blind_disputed` and its own re-derivation
+  returns more than the record keeps — `own_verdict`, `own_evidence`, `own_control`, `control_outcome`, `blind_disputed`, `blind_false_evidence` and its own re-derivation
   `commit` are how it reports to the caller, which **acts** on them (§8) rather than transcribing
   them. **`own_verdict` in particular is never a record field**, and writing it is not a harmless
   extra: `verdict` is what every downstream consumer reads, so a block carrying both states two
@@ -1072,6 +1072,7 @@ every frame citation the replaced evidence carried beside the re-derived evidenc
 finding is re-derived against the repository and may come back citing code alone, and a design
 finding that cites no frame can no longer be placed in its frame set. Citations into the old id
 still resolve, to a finding reading `SUPERSEDED`, exactly as after a re-grounding run.
+**Neither write carries a re-derived evidence entry the comparison found false**, nor does an `extend`'s: the comparison lists each entry whose lines do not show what its note says, and the caller leaves every listed entry out of what it writes and says so in the notes. Where it would leave none, nothing true stands behind the re-derived verdict, which the comparison's flag on a blind result (below) covers, and **no `contradict` is ever written with no evidence**: where a second blind re-derivation settles the finding and the write it would make carries no entry, the outcome is `unprovable`, and a `contradict` that no second re-derivation reaches is re-derived once, then written only where an entry survives.
 **A `contradict` whose finding owes a control and whose return carries none is incomplete, and
 it writes nothing.** The verifier's own control is the only one the re-derived finding can carry,
 so neither write above can be made honestly: on an own-run finding the caller stops before writing
@@ -1083,14 +1084,14 @@ contradiction beside the verdict it contradicts, which §2.1 forbids.
 
 **A disputed `contradict` gets a second blind re-derivation.** The comparison never revises a blind
 result: it has seen the original, so anything it re-derived would not be independent. It does flag
-a blind result whose own evidence does not establish its own verdict, and never one merely because
+a blind result whose own evidence does not establish its own verdict — a listed false entry that verdict cannot stand without, and a result every entry of whose evidence it lists, among them — and never one merely because
 the original's verdict differs. Where a `contradict` rests on a flagged blind verdict, and not on
-the control route below, the caller re-derives that finding blind once more. **A `contradict` the
-control route forces is never disputed, even where the blind verdict also differs**: that route
+the control route below, the caller re-derives that finding blind once more, and only once: a flag on that second result takes no third. **A `contradict` the
+control route forces takes no second re-derivation, even where the blind verdict also differs and the comparison flags it**: that route
 takes precedence, and it is deterministic, since the same control against the same pinned source
-gives the same result on every run. Where the two blind verdicts agree, the `contradict` stands;
-where they disagree, the outcome is `unprovable`, the finding keeps its verdict and evidence, and
-its notes record the disagreement rather than either comparison's argument.
+gives the same result on every run; such a `contradict` stands, save where it would write no evidence (above), and is reported as still disputed by the comparison. Where the two blind verdicts agree, the `contradict` stands, unless no entry of the second's evidence survives its comparison;
+there, and where the two disagree, the outcome is `unprovable`, the finding keeps its verdict and evidence, and
+its notes record why rather than either comparison's argument.
 `product-workflows:prd-ground`'s *Verify* phase holds the procedure.
 
 **`agree` and `extend` both assert the verdict holds, so a differing re-derived verdict falsifies the
