@@ -1677,7 +1677,8 @@ On *Ground now*, record the commit Phase 6's handoff pushed — `git -C "$SPECS_
    through *Specify a different absolute path for this repo* is carried as that absolute path, which
    `--repos` takes as it takes a slug. Then print that phase's cost
    statement once per chosen child — its N that child's inventory claims, its M that child's
-   findings on file, K the count just named.
+   findings on file, K the count just named, and its F, and whether its frame-set clause stands,
+   from that child's `design/`, read as that phase reads its folder's.
 3. **Confirm.**
    ```
    choices: ["Ground now — <S> slice(s) against <K> repositories (Recommended)", "Stop here — ground later by hand"]
