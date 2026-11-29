@@ -119,7 +119,7 @@ So, canonically:
   indentation, and no blank line inside a block. `outcome` (§8) and any verification `notes` follow the
   §2 fields, in that order, where the run that wrote the block had them.
 - **The field set is closed: §2's fields, `outcome` and `notes`, and nothing else.** A verifier
-  returns more than the record keeps — `own_verdict`, `own_evidence`, `own_control`, `control_outcome`, `blind_disputed` and its own re-derivation
+  returns more than the record keeps — `own_verdict`, `own_evidence`, `own_control`, `control_outcome`, `blind_disputed`, `blind_false_evidence` and its own re-derivation
   `commit` are how it reports to the caller, which **acts** on them (§8) rather than transcribing
   them. **`own_verdict` in particular is never a record field**, and writing it is not a harmless
   extra: `verdict` is what every downstream consumer reads, so a block carrying both states two
@@ -1072,6 +1072,7 @@ every frame citation the replaced evidence carried beside the re-derived evidenc
 finding is re-derived against the repository and may come back citing code alone, and a design
 finding that cites no frame can no longer be placed in its frame set. Citations into the old id
 still resolve, to a finding reading `SUPERSEDED`, exactly as after a re-grounding run.
+**Neither write carries a re-derived evidence entry the comparison found false**, nor does an `extend`'s: the comparison lists each entry whose lines do not show what its note says, and the caller leaves every listed entry out of what it writes and says so in the notes. Where it would leave none, the re-derivation counts as one with no evidence, and the caller re-derives it.
 **A `contradict` whose finding owes a control and whose return carries none is incomplete, and
 it writes nothing.** The verifier's own control is the only one the re-derived finding can carry,
 so neither write above can be made honestly: on an own-run finding the caller stops before writing
@@ -1083,7 +1084,7 @@ contradiction beside the verdict it contradicts, which §2.1 forbids.
 
 **A disputed `contradict` gets a second blind re-derivation.** The comparison never revises a blind
 result: it has seen the original, so anything it re-derived would not be independent. It does flag
-a blind result whose own evidence does not establish its own verdict, and never one merely because
+a blind result whose own evidence does not establish its own verdict — a listed false entry that verdict cannot stand without among them — and never one merely because
 the original's verdict differs. Where a `contradict` rests on a flagged blind verdict, and not on
 the control route below, the caller re-derives that finding blind once more. **A `contradict` the
 control route forces is never disputed, even where the blind verdict also differs**: that route

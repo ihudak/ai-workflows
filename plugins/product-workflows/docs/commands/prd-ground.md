@@ -550,7 +550,7 @@ ever proceeds once `/create-prd`'s own `prd/<KEY>-<slug>` branch has merged.
   pinned to a repository whose `HEAD` still matches its recorded pin (none under `--no-code`), but
   never a `[DG#n]` already on file, nor an earlier baseline finding (the run supersedes a
   repository's for the fresh one it records, and any other repository's is not this run's to
-  re-check). A retired finding keeps the outcome it had, and re-deriving it could only bring it back to life beside its successor. It runs in batches of up to 25 findings per repository or frame set, each in two dispatches: a blind re-derivation that is handed each finding's requirement and source and never its verdict, evidence, control or citation — and refuses a dispatch that carries one — then a comparison that runs the original's control and settles the outcome without changing the blind result. A finding whose result comes back incomplete is re-dispatched once in each verification pass and in each second opinion (below) — the first pass, and the class-4 sweep's re-check of a design finding whose cited code finding this run rewrote. Where a re-dispatch's blind verdict differs from a usable one it replaced — one lacking only the positive control its own absence claim owed — the outcome is the re-dispatch's, and the final report and the finding's notes name both verdicts. The comparison is handed the blind result verbatim, copies it into its return and checks the copy against it before it returns, and its copy counts as changed only where a structured value changed — the re-derived verdict, an evidence entry's path or lines, or a control's result — never where a free-text note was reworded. A finding without a
+  re-check). A retired finding keeps the outcome it had, and re-deriving it could only bring it back to life beside its successor. It runs in batches of up to 25 findings per repository or frame set, each in two dispatches: a blind re-derivation that is handed each finding's requirement and source and never its verdict, evidence, control or citation — and refuses a dispatch that carries one — then a comparison that runs the original's control and settles the outcome without changing the blind result. A finding whose result comes back incomplete is re-dispatched once in each verification pass and in each second opinion (below) — the first pass, and the class-4 sweep's re-check of a design finding whose cited code finding this run rewrote. Where a re-dispatch's blind verdict differs from a usable one it replaced — one lacking only the positive control its own absence claim owed — the outcome is the re-dispatch's, and the final report and the finding's notes name both verdicts. The comparison is handed the blind result verbatim, copies it into its return and checks the copy against it before it returns, and its copy counts as changed only where a structured value changed — the re-derived verdict, an evidence entry's path or lines, or a control's result — never where a free-text note was reworded. The comparison also checks each entry of the blind result's evidence that the run may write, and lists those whose lines do not show what the entry says — a line past the end of its file, or a route the entry calls unmounted that another router mounts. Listing one changes nothing in the blind result: the run never writes a listed entry into a finding, the finding's notes say which entry was left out and why, and the final report lists each; an evidence list whose every entry is listed counts as blank. A finding without a
   verifier outcome is never treated as evidence. **The outcome is first reconciled against the verdict
   the verifier re-derived**, which it returns on every outcome: `agree` means *the same verdict* and
   `extend` means *the claim holds*, so either arriving with a differing verdict is a return that
@@ -570,7 +570,7 @@ ever proceeds once `/create-prd`'s own `prd/<KEY>-<slug>` branch has merged.
   exception is a finding already reading `NOT-PROVABLE` with its own failed control recorded — that is what the format tells
   a writer to do, and reproducing its result is agreement. **A `contradict` the comparison disputes
   gets a second blind opinion.** The comparison never changes the blind result, but it flags one whose
-  own evidence does not establish its own verdict — never one merely because the original's verdict
+  own evidence does not establish its own verdict — a listed entry the verdict cannot stand without among them — never one merely because the original's verdict
   differs. A `contradict` resting on a flagged blind verdict is re-derived blind once more, unless
   the control forced it: that route takes precedence even where the blind verdict also differs, and
   the control gives the same result on every run. Where the two blind verdicts agree the
@@ -590,7 +590,7 @@ ever proceeds once `/create-prd`'s own `prd/<KEY>-<slug>` branch has merged.
   command: `--no-code` where the code finding has a successor, and a plain re-run where it has none,
   since that re-grounds a claim nothing on file answers. An `agree`/`extend`/`unprovable` outcome
   is recorded alongside the finding unchanged (`extend` also
-  adds the evidence the verifier's own search turned up that the finding does not already hold: an
+  adds the evidence the verifier's own search turned up that the comparison did not find false and the finding does not already hold: an
   entry whose lines overlap those of one the finding cites on the same file widens that entry's
   lines, keeping its note, and any other is appended). Which anchor each finding
   is verified against depends on what it rests on: a `[CG#n]` and a class-4 `[DG#n]` are re-derived
@@ -600,8 +600,8 @@ ever proceeds once `/create-prd`'s own `prd/<KEY>-<slug>` branch has merged.
   stops the run before Phase 8 writes anything, and so does a finding this run produced that is still
   incomplete after its retry in the pass that dispatched it (`PRD_GROUND_VERIFY_INCOMPLETE`), so no finding is ever written
   without an outcome, which is what keeps `/brd-split`'s own verification gate reachable on the BRD
-  route. A finding is incomplete when it is missing from a return, has a blank `own_evidence`, is an
-  `INCOMPLETE` entry carrying no outcome, has a comparison echo that differs from the blind result, or
+  route. A finding is incomplete when it is missing from a return, has a blank `own_evidence` (one whose every entry the comparison listed as false among them), is an
+  `INCOMPLETE` entry carrying no outcome, has a comparison echo that differs from the blind result, has a comparison that returned no list of false evidence or listed an entry the blind result does not carry, or
   is a `contradict` whose return lacks the positive control the rewritten finding would owe. The same
   incomplete return on an on-file finding, after its retry, writes nothing: the finding keeps the
   verdict and outcome it had, the report names it as **not verified by this run**, and the run
