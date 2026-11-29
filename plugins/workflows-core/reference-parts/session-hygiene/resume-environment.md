@@ -70,12 +70,18 @@ title, with:
 ## Run environment
 
 - specs_path: <realpath -- "$SPECS_PATH", or unset where $SPECS_PATH is unset or empty>
-- specs_origin: <git -C "$SPECS_PATH" remote get-url origin 2>/dev/null | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url, or none where it prints nothing or $SPECS_PATH is unset or empty, since git -C "" reads the current directory's repository>
+- specs_origin: <what git -C "$SPECS_PATH" remote get-url origin 2>/dev/null | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url || printf unknown prints — none where get-url prints nothing, unknown where the helper cannot run — or none where $SPECS_PATH is unset or empty, since git -C "" reads the current directory's repository>
 - repos_path: <$REPOS_PATH as the citing command resolved it, verbatim, or unresolved where it resolved none>
 - reference_loader: <the base directory the harness named for the workflows-core:reference skill when it loaded in this run, or unobserved where it named none>
 ```
 
-**`specs_origin` is origin's URL redacted**, since a session file is committed with the run's deliverable: `redact-url` is `scripts/specs-git.py`'s one redaction rule — `${CLAUDE_PLUGIN_ROOT}` being `workflows-core`'s root, as in every call this file names — which strips everything after a `<scheme>://` URL's `://` through the last `@` it holds, so neither a token in origin's URL nor one a `url.<base>.insteadOf` setting injects into what `get-url` prints is ever written there; it keeps an scp-like `<user>@<host>:<path>`'s user, an SSH login name, and prints nothing where `get-url` printed nothing.
+**`specs_origin` is origin's URL redacted**, since a session file is committed with the run's deliverable: `redact-url` is `scripts/specs-git.py`'s one redaction rule — `${CLAUDE_PLUGIN_ROOT}` being `workflows-core`'s root, as in every call this file names — which strips everything after a `<scheme>://` URL's `://` through the last `@` it holds, so neither a token in origin's URL nor one a `url.<base>.insteadOf` setting injects into what `get-url` prints is ever written there; it keeps an `ssh://` URL's plain login name (letters, digits, `.`, `_` and `-`) where that is the URL's one `@`, and an scp-like `<user>@<host>:<path>`'s user where that is a plain login name too, each an SSH login name, and prints `none` where `get-url` printed nothing. Where the helper cannot run, the call prints `unknown`, never `none`: a value that could not be read is never taken for a repository with no `origin`.
+
+**Redact the record before reading it.** A session file an earlier release wrote can hold origin's URL whole in its `specs_origin`, credential and all, and reading it would print it. So before a run first reads a session file it did not create in this run — the read-back of its resume-vs-fresh question, a picker's look into it, a stage resume — and again at each point under **Compare**, it makes one Bash call, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url --session-file '<the session file's absolute path, each ' it holds written '\''>'`, never typing the recorded value into any command. It writes the `## Run environment` section's `specs_origin` over in its redacted form wherever the two differ — so the file carries no credential from here on, before any commit, whatever a comparison then answers, *Stop* included — every other byte of the file kept, and prints nothing where there was nothing to write over, or **the credential line** where there was, which the run prints as it stands:
+
+`Credential warning: an earlier release recorded origin's URL with its user part, which can be a credential, in <file>, and it may have been printed, committed and pushed: where it is a credential, rotate it, and remove it from the history of every repository it was pushed to.`
+
+— `<file>` the file it was found in. The same line is printed, each time with its own file, by `/dev-workflows:implement`'s `run-state.py peek`, on stderr, by a run-folder command where `run-folder.py open` returns it as `credential_line` (`workflows-core:run-folder`), and by `/docs-workflows:docs-audit`, for a docs profile. Where the call exits non-zero, it could not read or write the file: print its line, and take that as a mismatch — `session file: unreadable at <path>` where its line says the file could not be read, `session file: not redacted at <path>` where it could not be written — on which *Stop* is taken, asking nothing, wherever the call ran, before a read-back as at a point under **Compare**: the file may still hold the credential, and *Stop* commits nothing.
 
 A session file that holds no such section when the run resumes it — one an earlier release wrote —
 gets it at that resume, from the values resolved then, and the run says in one line that there was
@@ -85,15 +91,15 @@ section with the values resolved now.
 **`/implement`'s record** is the same four members, written as one JSON object into its run-state
 file's `run_environment` key, never as a section, by Phase 1.4's `init`, from the object it is
 handed, when it creates that file — a fresh run's first write into it, or the file a *Start fresh*
-answer leads to. Each is resolved as **Record**'s template resolves it, so `specs_path` reads
+answer leads to. Each is resolved as **Record**'s template resolves it — `specs_origin` through `workflows-core`'s `origin-url` skill, which makes **Record**'s call — so `specs_path` reads
 `unset` and `specs_origin` `none` where `$SPECS_PATH` is unset or empty, as on a direct run with no
 specs tree, and `repos_path` always reads `unresolved`, since `/implement` resolves no `$REPOS_PATH`
 — so that member is never compared. On a resume, wherever this section reads the
 `## Run environment` section, `/implement` reads that key, off the file as its Phase 0 `peek`
 printed it; a key that is `null` is a file with no section; and wherever this section writes or
-rewrites that section — the record a file without one gets at that resume, *Go on in the current
-environment*, or a recorded `specs_origin` written over in its redacted form (**Compare**) — `/implement` writes the key with `run-state.py set`, once its resume has taken the
-file over (`init --resume`), since until then the file is the earlier session's. In the
+rewrites that section — the record a file without one gets at that resume, or *Go on in the current
+environment* — `/implement` writes the key with `run-state.py set`, once its resume has taken the
+file over (`init --resume`), since until then the file is the earlier session's. **`/implement` makes no redaction call of its own**: `run-state.py`'s `peek`, `open` and `read` print `specs_origin` redacted, `peek` printing the credential line on stderr where the file holds the value whole, and every write it makes stores it redacted, `init --resume` — the resume's first write, whatever the comparison answered — among them. A *Stop* at point 1 comes before `init --resume`, so the file, which sits in the code repository's git directory and is never committed, keeps the earlier release's value until a later resume takes it over. In the
 `RESUME_ENVIRONMENT_CHANGED:` stop line, `<address>` is the file's `key`, left out on a direct run,
 and `<session file path>` the run-state file's path. `/implement` compares at point 1 alone.
 
@@ -118,19 +124,19 @@ exception to the citing command's load-by-part rule: that load is what has the h
 loader's base directory now, and `reference_loader` now is the directory it names. Resolve
 `specs_path`, `specs_origin` and `repos_path` again in one new Bash call, exactly as **Record**
 resolves them — never from this conversation — and read the section from the session file at the
-absolute path the run holds for it. `reference_loader` is compared only where neither side reads
+absolute path the run holds for it, once **Redact the record before reading it**'s call has run on that file. `reference_loader` is compared only where neither side reads
 `unobserved`, and `repos_path` only where neither side reads `unresolved`. Every value compared
 equal → go on, silently. At point 2 or 3, a session file that cannot be read at that path is a
 mismatch, `session file: unreadable at <path>`, and a readable one with no such section is one
 too, `run environment: not recorded`.
 
-**`specs_origin` compares by its redacted form, before it counts as differing.** A section an earlier release wrote can hold origin's URL whole, credential and all, so where the recorded `specs_origin` differs from the one resolved now, run the recorded value through the same rule in one new Bash call, `printf '%s\n' '<the recorded value, each ' it holds written '\''>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url`, and compare what it prints in its place, here and under **On a mismatch**; where that matches the value resolved now, the field compares equal, and the run writes the value resolved now over the recorded one, as this section writes the section, so the file no longer carries the credential. Wherever this section prints a recorded `specs_origin` — a mismatch line, the stop line — it prints what that call printed of it.
+**`specs_origin` compares redacted, and `unknown` is a value that could not be read.** The redaction call has written the recorded `specs_origin` over in its redacted form, and **Record**'s call resolves the value now the same way, so the two compare as they read, and a mismatch line or the stop line prints each as it reads. A `specs_origin` reading `unknown` — the helper could not run when it was recorded, or now — is compared as unreadable: against `unknown` it is not compared, as `unobserved` is not, since nothing was read either time; against a URL or `none` it differs, and that difference is never by itself another specs repository — at point 1 it is asked with the second array below, and at points 2 and 3 *Go on pinned to the recorded environment* is not offered on it.
 
 **On a mismatch, stop and ask; never go on silently.** Print each field that differs as
 `<field>: recorded <value> — now <value>`, then ask. At point 1 every path the run holds was
 resolved by this invocation in the current environment, so going on there is sound, and it is
 recommended — the same specs repository reached another way, as after a container restart — save
-where `specs_origin` differs, which is another specs repository, where *Stop* is:
+where `specs_origin` differs, neither side reading `unknown`, which is another specs repository, where *Stop* is:
 
 `choices: ["Stop — write nothing more (Recommended)", "Go on in the current environment — record it in the session file"]` where `specs_origin` differs;
 
@@ -142,7 +148,7 @@ way on is to pin it:
 `choices: ["Stop — write nothing more (Recommended)", "Go on pinned to the recorded environment"]`
 
 — offered only where the recorded `specs_path` is an existing directory whose `origin`, resolved as
-**Record** resolves it, reads the recorded `specs_origin`'s redacted form now, and each recorded `repos_path` entry, where one is recorded, is an
+**Record** resolves it, reads the recorded `specs_origin` now, neither reading `unknown`, and each recorded `repos_path` entry, where one is recorded, is an
 existing directory. Where it is not, there is no way on to offer: print the mismatch and take
 *Stop*, asking nothing. *Go on pinned to the recorded environment* starts every later Bash call of
 the run — a later comparison's included, which then compares equal — with

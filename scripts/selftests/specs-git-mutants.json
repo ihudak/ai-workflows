@@ -467,23 +467,23 @@
     "id": "redact_url_last_at",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "        return url[:scheme.end()] + url[scheme.end():].rpartition(\"@\")[2]",
-    "new": "        return url[:scheme.end()] + url[scheme.end():].partition(\"@\")[2]",
+    "old": "        return url[:scheme.end()] + rest.rpartition(\"@\")[2]",
+    "new": "        return url[:scheme.end()] + rest.partition(\"@\")[2]",
     "fails": "redact-url: 'https://usr7:p@ss@git.example.com/org/repo.git' gives"
   },
   {
     "id": "redact_url_past_authority",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "        return url[:scheme.end()] + url[scheme.end():].rpartition(\"@\")[2]",
-    "new": "        return url[:scheme.end()] + url[scheme.end():].split(\"/\", 1)[0].rpartition(\"@\")[2] + \"/\" + url[scheme.end():].partition(\"/\")[2]",
+    "old": "        return url[:scheme.end()] + rest.rpartition(\"@\")[2]",
+    "new": "        return url[:scheme.end()] + rest.split(\"/\", 1)[0].rpartition(\"@\")[2] + \"/\" + rest.partition(\"/\")[2]",
     "fails": "redact-url: 'https://tok/en0000@git.example.com/org/repo.git' gives"
   },
   {
     "id": "redact_url_file_kept",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    if scheme and not url.startswith(\"file://\"):",
+    "old": "    if scheme and url[:8].lower() != \"file:///\":",
     "new": "    if scheme:",
     "fails": "redact-url: 'file:///home/jdoe@corp.example.com/repos/specs.git' gives"
   },
@@ -499,8 +499,8 @@
     "id": "redact_url_scp_user_kept",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    if scheme or url.startswith((\"/\", \"./\", \"../\")) or not colon or \"/\" in head or \"@\" not in tail:",
-    "new": "    if scheme or url.startswith((\"/\", \"./\", \"../\")) or not colon or \"/\" in head or \"@\" not in url:",
+    "old": "    if \"@\" not in tail and (not at or re.fullmatch(r\"[A-Za-z0-9._-]+\", user)):",
+    "new": "    if \"@\" not in url and (not at or re.fullmatch(r\"[A-Za-z0-9._-]+\", user)):",
     "fails": "redact-url: 'git@github.com:acme/repo.git' gives"
   },
   {
@@ -512,27 +512,27 @@
     "fails": "redact-url: 'usr7:FAKE0000@git.example.com:org/repo.git' gives"
   },
   {
-    "id": "redact_url_cli_exit",
+    "id": "redact_url_cli_none",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    return 0 if found else 1",
-    "new": "    return 0",
-    "fails": "redact-url: stdin holding no URL prints nothing and exits 1"
+    "old": "    sys.stdout.buffer.write(((redact_url(value) if value else \"none\") + \"\\n\").encode(\"utf-8\", \"surrogateescape\"))",
+    "new": "    sys.stdout.buffer.write((redact_url(value) + \"\\n\").encode(\"utf-8\", \"surrogateescape\"))",
+    "fails": "redact-url: stdin holding no value prints none"
   },
   {
     "id": "redact_url_env_line",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    return path + origin + redact_url(url) + mark + tail",
-    "new": "    return path + origin + url + mark + tail",
-    "fails": "redact-url: --env-line redacts an Environment: line's origin value"
+    "old": "    return redact_text(path) + origin + redact_url(url) + mark + redact_text(tail)",
+    "new": "    return redact_text(path) + origin + url + mark + redact_text(tail)",
+    "fails": "redact-url: _redact_env_line redacts the origin value alone"
   },
   {
     "id": "redact_url_first_line",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    return redact_text(found[0]) if found else \"git exited %d\" % r.returncode",
-    "new": "    return found[0] if found else \"git exited %d\" % r.returncode",
+    "old": "             for line in redact_text((stream or b\"\").decode(\"utf-8\", \"replace\")).splitlines() if line.strip()]",
+    "new": "             for line in (stream or b\"\").decode(\"utf-8\", \"replace\").splitlines() if line.strip()]",
     "fails": "redact-url: git's first error line comes back redacted"
   },
   {
@@ -547,8 +547,8 @@
     "id": "gate_g_env_line_redacted",
     "group": "gate",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "  \"$(if [ -n \"${SPECS_PATH-}\" ]; then git -C \"$SPECS_PATH\" remote get-url origin 2>/dev/null | python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py\" redact-url || printf none; else printf none; fi)\" \\",
-    "new": "  \"$(if [ -n \"${SPECS_PATH-}\" ]; then git -C \"$SPECS_PATH\" remote get-url origin 2>/dev/null || printf none; else printf none; fi)\" \\",
+    "old": "  \"$(if [ -n \"${SPECS_PATH-}\" ]; then git -C \"$SPECS_PATH\" remote get-url origin 2>/dev/null | python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py\" redact-url || printf unknown; else printf none; fi)\" \\",
+    "new": "  \"$(if [ -n \"${SPECS_PATH-}\" ]; then git -C \"$SPECS_PATH\" remote get-url origin 2>/dev/null || printf unknown; else printf none; fi)\" \\",
     "fails": "g_env_line_redacted: origin's credential is never printed"
   },
   {
@@ -581,6 +581,166 @@
     "file": "plugins/workflows-core/scripts/specs-git.py",
     "old": "        flag, notice = \"misrooted\", [redact_text(n) for n in misrooted_notice]",
     "new": "        flag, notice = \"misrooted\", list(misrooted_notice)",
-    "fails": "e_env_redacted: a notice handed on stdin is printed redacted"
+    "fails": "e_env_redacted: a notice handed to end() is printed redacted"
+  },
+  {
+    "id": "redact_url_cli_line_break",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if \"\\n\" in value or \"\\r\" in value:",
+    "new": "    if False:",
+    "fails": "redact-url: a value holding a line break is refused, nothing printed"
+  },
+  {
+    "id": "redact_url_cli_text",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        sys.stdout.buffer.write(redact_text(data).encode(\"utf-8\", \"surrogateescape\"))",
+    "new": "        sys.stdout.buffer.write(data.encode(\"utf-8\", \"surrogateescape\"))",
+    "fails": "redact-url: --text redacts every URL of its stdin"
+  },
+  {
+    "id": "redact_url_ssh_login",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        if url[:6].lower() == \"ssh://\" and at and \"@\" not in after and re.fullmatch(r\"[A-Za-z0-9._-]+\", user):",
+    "new": "        if False:",
+    "fails": "redact-url: 'ssh://git@[2001:db8::1]:2222/org/repo.git' gives"
+  },
+  {
+    "id": "redact_url_ssh_login_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        if url[:6].lower() == \"ssh://\" and at and \"@\" not in after and re.fullmatch(r\"[A-Za-z0-9._-]+\", user):",
+    "new": "        if url[:6].lower() == \"ssh://\" and at and \"@\" not in after and user:",
+    "fails": "redact-url: 'ssh://us%72@git.example.com/org/repo.git' gives"
+  },
+  {
+    "id": "redact_url_ssh_one_at",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        if url[:6].lower() == \"ssh://\" and at and \"@\" not in after and re.fullmatch(r\"[A-Za-z0-9._-]+\", user):",
+    "new": "        if url[:6].lower() == \"ssh://\" and at and re.fullmatch(r\"[A-Za-z0-9._-]+\", user):",
+    "fails": "redact-url: 'ssh://alice@git.example.com/org/repo@v2.git' gives"
+  },
+  {
+    "id": "redact_url_scp_login_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if \"@\" not in tail and (not at or re.fullmatch(r\"[A-Za-z0-9._-]+\", user)):",
+    "new": "    if \"@\" not in tail:",
+    "fails": "redact-url: 'us%72@git.example.com:org/repo.git' gives"
+  },
+  {
+    "id": "redact_url_file_authority",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if scheme and url[:8].lower() != \"file:///\":",
+    "new": "    if scheme and url[:7].lower() != \"file://\":",
+    "fails": "redact-url: 'file://FAKE0000@git.example.com/org/repo.git' gives"
+  },
+  {
+    "id": "redact_env_line_closed",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        return redact_text(line)",
+    "new": "        return line",
+    "fails": "redact-url: _redact_env_line fails closed on a line lacking its marks"
+  },
+  {
+    "id": "redact_session_file_value",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        lines[i] = (\"- specs_origin: \" + redact_url(value) + end).encode(\"utf-8\", \"surrogateescape\")",
+    "new": "        lines[i] = (\"- specs_origin: \" + value + end).encode(\"utf-8\", \"surrogateescape\")",
+    "fails": "redact-url: --session-file writes specs_origin over redacted"
+  },
+  {
+    "id": "redact_session_file_section",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "            inside = line.rstrip() == \"## Run environment\"",
+    "new": "            inside = True",
+    "fails": "redact-url: --session-file leaves a file with no ## Run environment section alone"
+  },
+  {
+    "id": "redact_text_run",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "            at = max(re.match(r\"\\S*\", tail).group(0).rfind(\"@\"), tail.rfind(\"@\", 0, len(tail) if slash < 0 else slash))",
+    "new": "            at = max(re.match(r\"[^\\s'\\\"`<>]*\", tail).group(0).rfind(\"@\"), tail.rfind(\"@\", 0, len(tail) if slash < 0 else slash))",
+    "fails": "redact-text: \"remote: https://us'r/tok@git.example.com/o.git\" gives"
+  },
+  {
+    "id": "redact_text_across_whitespace",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "            at = max(re.match(r\"\\S*\", tail).group(0).rfind(\"@\"), tail.rfind(\"@\", 0, len(tail) if slash < 0 else slash))",
+    "new": "            at = re.match(r\"\\S*\", tail).group(0).rfind(\"@\")",
+    "fails": "redact-text: a userinfo holding ' ' is stripped whole"
+  },
+  {
+    "id": "redact_text_repeat",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "            tail = tail[at + 1:]",
+    "new": "            tail = tail[at + 1:]; break",
+    "fails": "redact-text: 'remote: https://h/x@y z@git.example.com' gives"
+  },
+  {
+    "id": "redact_text_ssh_login",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "            if at < 0 or (word == \"ssh://\" and re.fullmatch(r\"[A-Za-z0-9._-]+@\", tail[:at + 1])):",
+    "new": "            if at < 0:",
+    "fails": "redact-text: 'specs_origin: recorded ssh://alice@"
+  },
+  {
+    "id": "redact_text_file",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        while not (word == \"file://\" and tail.startswith(\"/\")):",
+    "new": "        while True:",
+    "fails": "redact-text: \"fatal: 'file:///home/jdoe@corp.example.com/specs.git' does not appear to be a git repository\" holds no credential"
+  },
+  {
+    "id": "redact_text_scp_password",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        return lead + host if at and \"://\" not in w and \":\" in user[len(lead):] else w",
+    "new": "        return w",
+    "fails": "redact-text: \"fatal: 'usr7:FAKE0000@git.example.com:org/repo.git' does not appear to be a git repository\" gives"
+  },
+  {
+    "id": "redact_text_scp_login_kept",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        return lead + host if at and \"://\" not in w and \":\" in user[len(lead):] else w",
+    "new": "        return lead + host if at and \"://\" not in w else w",
+    "fails": "redact-text: 'To git@github.com:o/r.git' holds no credential and is kept"
+  },
+  {
+    "id": "gate_g_env_line_unknown",
+    "group": "gate",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "  \"$(if [ -n \"${SPECS_PATH-}\" ]; then git -C \"$SPECS_PATH\" remote get-url origin 2>/dev/null | python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py\" redact-url || printf unknown; else printf none; fi)\" \\",
+    "new": "  \"$(if [ -n \"${SPECS_PATH-}\" ]; then git -C \"$SPECS_PATH\" remote get-url origin 2>/dev/null | python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py\" redact-url || printf none; else printf none; fi)\" \\",
+    "fails": "g_sh7_pinned:"
+  },
+  {
+    "id": "end_e_env_line_of",
+    "group": "end",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    return _redact_env_line(line) if isinstance(line, str) and line else None",
+    "new": "    return line if isinstance(line, str) and line else None",
+    "fails": "e_env_line_of: the command's record's line is printed redacted"
+  },
+  {
+    "id": "end_e_misrooted_stdin_whole",
+    "group": "end",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "                notice = [line for line in redact_text(sys.stdin.buffer.read().decode(\"utf-8\", \"replace\")).splitlines()",
+    "new": "                notice = [line for line in (sys.stdin.buffer.read().decode(\"utf-8\", \"replace\")).splitlines()",
+    "fails": "e_env_redacted: a notice whose credential a line break splits is printed redacted"
   }
 ]

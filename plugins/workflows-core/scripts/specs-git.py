@@ -12,6 +12,7 @@ both. It loads session-branch.py as a module, so the §2.1 classifier, the §4 s
   specs-git.py --specs <root> push-scope --branch <name> [--session-default-ref <ref>]
   specs-git.py --specs <root> mode --default <name>
   specs-git.py owner-repo --repo <path> [--no-alias]
+  specs-git.py redact-url [--text | --session-file <file> | --env-line-of /<name> [--started <stamp>]]
   specs-git.py declined --command /<name> [--started <stamp>] [--path <p>]... [--paths-from <file>]...
   specs-git.py --specs <root> handoff-stage [--path <p>]... [--paths-from <file>]...
   specs-git.py --specs <root> handoff-commit --message-file <file> [--path <p>]... [--paths-from <file>]...
@@ -32,7 +33,9 @@ both. It loads session-branch.py as a module, so the §2.1 classifier, the §4 s
   specs-git.py --specs <root> snapshot
   specs-git.py --selftest [--group <name>]...
 
-declined appends paths to the run's state record (specs_git_state.py, one file per session and command, outside
+redact-url is the one redaction rule a remote's URL takes (redact_url): stdin, one value, printed redacted, none where
+it is empty; --text, a whole text (redact_text); --session-file, a session file's recorded specs_origin written over
+redacted; --env-line-of, the Environment: line a run's start recorded, redacted. declined appends paths to the run's state record (specs_git_state.py, one file per session and command, outside
 every repository), creating the record where the command's start never ran. handoff-stage, handoff-commit and
 handoff-diff are phase-handoff's path work over a handoff's declared paths: §2.3's staging and its account of every
 declared path, §2.4's commit by pathspec and its index restore, and the two-dot or three-dot diff §2.2 and §2.3 test.
@@ -100,6 +103,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import unicodedata
 
@@ -569,68 +573,185 @@ def keyscan_target(url, ssh_config=None):
 
 
 def redact_url(url):
-    """<url>, a remote's URL, with every credential it can carry stripped: the one redaction rule, which this script's
-    redact-url prints and run-folder.py applies to its identity -- its copy is this function, byte for byte, as the
-    selftest checks. A <scheme>:// URL loses everything after :// through the last @ it holds: its userinfo, and,
-    failing closed as owner-repo does, everything before an @ that follows its first / too, since a userinfo holding a
-    raw / cannot be told from a path by its text (https://host/acme/repo@v2.git keeps https://v2.git, the accepted
-    cost). A file:// URL, and a path -- one opening with /, ./ or ../, one holding no :, or one with a / before its
-    first : -- carries no credential and is kept whole. A <transport>::<address> keeps its transport and redacts its
-    address. An scp-like [<user>@]<host>:<path> keeps its user, an SSH login name, which authenticates nothing, where
-    no @ follows its first :, and otherwise loses everything through its last @. What it returns holds no text before
-    the @ it stripped through, so redacting it again changes nothing: two runs, and two releases, compare equal."""
+    """<url>, a remote's URL, with every credential it can carry stripped: the one redaction rule. specs-git.py's
+    redact-url prints it; run-folder.py applies it to its identity and dev-workflows' run-state.py to what it keeps and
+    prints of origin's URL, each script holding this function byte for byte, as their selftests check. A <scheme>://
+    URL loses everything after :// through the last @ it holds: its userinfo, and, failing closed as owner-repo does,
+    everything before an @ that follows its first / too, since a userinfo holding a raw / cannot be told from a path by
+    its text (https://host/acme/repo@v2.git keeps https://v2.git, and so two repositories whose paths end in the same
+    text after an @ give one value, the accepted cost) -- save an ssh:// URL (ASCII case aside) whose one @ follows a
+    plain login name, letters, digits, ., _ and -, which keeps it, as an scp-like URL keeps its user, and a file:///
+    URL, whose authority is empty, kept whole. A path -- one opening with /, ./ or ../, one holding no :, or one with a
+    / before its first : -- carries no credential and is kept whole. A <transport>::<address> keeps its transport and
+    redacts its address. An scp-like [<user>@]<host>:<path> keeps its user, an SSH login name, which authenticates
+    nothing, where that is a plain login name and no @ follows its first :, and otherwise loses everything through its
+    last @. What it returns holds no text before the @ it stripped through, so redacting it again changes nothing: two
+    runs, and two releases, compare equal."""
     scheme = re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", url)
-    if scheme and not url.startswith("file://"):
-        return url[:scheme.end()] + url[scheme.end():].rpartition("@")[2]
+    if scheme and url[:8].lower() != "file:///":
+        rest = url[scheme.end():]
+        user, at, after = rest.partition("@")
+        if url[:6].lower() == "ssh://" and at and "@" not in after and re.fullmatch(r"[A-Za-z0-9._-]+", user):
+            return url
+        return url[:scheme.end()] + rest.rpartition("@")[2]
     transport = re.match(r"[A-Za-z0-9][A-Za-z0-9+.-]*::", url)
     if transport:
         return url[:transport.end()] + redact_url(url[transport.end():])
     head, colon, tail = url.partition(":")
-    if scheme or url.startswith(("/", "./", "../")) or not colon or "/" in head or "@" not in tail:
+    if scheme or url.startswith(("/", "./", "../")) or not colon or "/" in head:
+        return url
+    user, at, _host = head.rpartition("@")
+    if "@" not in tail and (not at or re.fullmatch(r"[A-Za-z0-9._-]+", user)):
         return url
     return url.rpartition("@")[2]
 
 
-# A <scheme>:// URL inside a line of text: its run of characters up to the next space, quote, backtick or angle
-# bracket -- git's own messages quote a URL in '...'.
-_URL_IN_TEXT = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^\s'\"`<>]*")
-
-
 def redact_text(text):
-    """<text> with each <scheme>:// URL in it redacted (redact_url): a line of git's, which an older git or a transport
-    helper can print with origin's URL whole, or a notice handed on. An scp-like URL in free text cannot be told from
-    other words and is left as it stands; redact_url takes no user from it that authenticates anything."""
-    return _URL_IN_TEXT.sub(lambda m: redact_url(m.group(0)), text)
+    """<text> -- git's output, which an older git or a transport helper can print with origin's URL whole, or a notice
+    handed on -- with every credential a URL in it can carry stripped, failing closed wherever its text cannot tell
+    where the URL ends, since a userinfo can hold a quote, a backtick, an angle bracket, whitespace or a line break. A
+    <scheme>:// URL loses everything after :// through the last @ before the next whitespace, or through the last @
+    before the first / after :// -- or before the text's end, where no / follows -- where that is further, again until
+    neither finds an @: git ends a userinfo at the first / after ://, and redact_url strips through an @ after it. As
+    redact_url does, an ssh:// URL whose only such @ follows a plain login name keeps it, and a file:/// URL is kept.
+    Then a run of non-whitespace characters that holds no :// and a : before its last @ -- an scp-like
+    <user>:<password>@<host>:<path> -- loses everything from its first character that is no quote or opening bracket
+    through that @. An scp-like URL with no : before its @ keeps its user, an SSH login name, as redact_url keeps it.
+    What it returns, redacted again, is unchanged."""
+    done, rest = [], text
+    while True:
+        m = re.search(r"[A-Za-z][A-Za-z0-9+.-]*://", rest)
+        if not m:
+            break
+        word, tail = rest[m.start():m.end()].lower(), rest[m.end():]
+        while not (word == "file://" and tail.startswith("/")):
+            slash = tail.find("/")
+            at = max(re.match(r"\S*", tail).group(0).rfind("@"), tail.rfind("@", 0, len(tail) if slash < 0 else slash))
+            if at < 0 or (word == "ssh://" and re.fullmatch(r"[A-Za-z0-9._-]+@", tail[:at + 1])):
+                break
+            tail = tail[at + 1:]
+        done.append(rest[:m.end()])
+        rest = tail
+
+    def scp(w):
+        lead = re.match(r"""['"`<(\[{]*""", w).group(0)
+        user, at, host = w.rpartition("@")
+        return lead + host if at and "://" not in w and ":" in user[len(lead):] else w
+
+    return re.sub(r"\S+", lambda m: scp(m.group(0)), "".join(done) + rest)
+
+
+# The line a run prints where it finds origin's URL as an earlier release recorded it, user part and all
+# (session-hygiene §6's credential line, character for character; the selftest fails where they differ): <file> is the
+# file it was found in. run-folder.py and dev-workflows' run-state.py hold the same text.
+CREDENTIAL_LINE = ("Credential warning: an earlier release recorded origin's URL with its user part, which can be a "
+                   "credential, in <file>, and it may have been printed, committed and pushed: where it is a credential, "
+                   "rotate it, and remove it from the history of every repository it was pushed to.")
 
 
 def _redact_env_line(line):
     """session-hygiene §7's Environment: line with its origin value as redact_url gives it -- the line an earlier
     release printed named origin's URL whole -- every other character kept: the value between the last " (origin "
-    before the line's first "), REPOS_PATH=" and that mark. A line without both marks comes back as it was."""
+    before the line's first "), REPOS_PATH=" and that mark, the text around it through redact_text. A line without both
+    marks comes back through redact_text, whole, failing closed."""
     head, mark, tail = line.partition("), REPOS_PATH=")
     path, origin, url = head.rpartition(" (origin ")
     if not mark or not origin:
-        return line
-    return path + origin + redact_url(url) + mark + tail
+        return redact_text(line)
+    return redact_text(path) + origin + redact_url(url) + mark + redact_text(tail)
 
 
-def redact_url_cli(env_lines):
-    """redact-url: each line on stdin that holds anything, redacted (redact_url, or with <env_lines> _redact_env_line),
-    one line out for each, its bytes kept as they came; exit 1, printing nothing, where stdin holds no such line."""
+def _redact_session_file(path):
+    """redact-url --session-file: <path>, a session file, with the specs_origin of its ## Run environment section
+    (session-hygiene §6) written over in its redacted form where that differs from it -- the line rewritten in place,
+    every other byte of the file kept, its mode too -- and CREDENTIAL_LINE for <path> printed; nothing printed where the
+    file holds no such field, or holds it redacted. The value it held is never printed. NotRun where the file cannot be
+    read or written."""
+    target = os.path.realpath(path)
+    try:
+        with open(target, "rb") as fh:
+            data = fh.read()
+    except OSError as e:
+        raise NotRun("the session file could not be read: %s: %s" % (path, e.strerror or e))
+    lines, inside = data.split(b"\n"), False
+    for i, raw in enumerate(lines):
+        line = raw.decode("utf-8", "surrogateescape")
+        end = "\r" if line.endswith("\r") else ""
+        line = line[:len(line) - len(end)]
+        if line.startswith("#"):
+            inside = line.rstrip() == "## Run environment"
+            continue
+        if not inside or not line.startswith("- specs_origin: "):
+            continue
+        value = line[len("- specs_origin: "):].rstrip()
+        if redact_url(value) == value:
+            return 0
+        lines[i] = ("- specs_origin: " + redact_url(value) + end).encode("utf-8", "surrogateescape")
+        try:
+            mode = os.stat(target).st_mode & 0o7777
+            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(target), prefix=".redact-")
+            try:
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(b"\n".join(lines))
+                os.chmod(tmp, mode)
+                os.replace(tmp, target)
+            except BaseException:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+                raise
+        except OSError as e:
+            raise NotRun("the session file could not be written: %s: %s" % (path, e.strerror or e))
+        sys.stdout.write(CREDENTIAL_LINE.replace("<file>", path) + "\n")
+        return 0
+    return 0
+
+
+def _record_env_line(command, started):
+    """redact-url --env-line-of: the Environment: line the start of <command>'s run recorded in its state record --
+    the record <started> names (specs_git_state.find), else <command>.json -- redacted (_redact_env_line); None where no
+    record holds one. NotRun where there is no session or <command> is not /<name>."""
+    state = _load_module("specs_git_state")
+    if not state.COMMAND_RE.fullmatch(command):
+        raise NotRun("usage: --env-line-of takes /<name>, got %s" % command)
+    session = state.session_id()
+    rec = state.find(session, command, started)[1] if started else state.load(session, command)
+    line = (rec or {}).get("env_line")
+    return _redact_env_line(line) if isinstance(line, str) and line else None
+
+
+def redact_url_cli(a):
+    """redact-url: stdin, one value with one trailing newline dropped, printed redacted (redact_url), or none where it
+    is empty -- exit 1, printing nothing, where the value still holds a line break, which no caller's URL does and
+    which puts a credential out of the rule's reach, so a caller's || printf unknown reads it; with --text, the whole of
+    stdin through redact_text, exit 0 whatever it holds; with --session-file, _redact_session_file; with --env-line-of,
+    _record_env_line, printed, exit 1 printing nothing where there is none. Bytes come back as they came."""
+    if a.session_file is not None:
+        return _redact_session_file(a.session_file)
+    if a.env_line_of is not None:
+        line = _record_env_line(a.env_line_of, a.started)
+        if line is None:
+            return 1
+        sys.stdout.buffer.write((line + "\n").encode("utf-8", "surrogateescape"))
+        return 0
     data = sys.stdin.buffer.read().decode("utf-8", "surrogateescape")
-    found = [line for line in data.split("\n") if line]
-    for line in found:
-        out = _redact_env_line(line) if env_lines else redact_url(line)
-        sys.stdout.buffer.write((out + "\n").encode("utf-8", "surrogateescape"))
-    return 0 if found else 1
+    if a.text:
+        sys.stdout.buffer.write(redact_text(data).encode("utf-8", "surrogateescape"))
+        return 0
+    value = data[:-1] if data.endswith("\n") else data
+    if "\n" in value or "\r" in value:
+        print("specs-git: redact-url: the value holds a line break, so nothing is printed", file=sys.stderr)
+        return 1
+    sys.stdout.buffer.write(((redact_url(value) if value else "none") + "\n").encode("utf-8", "surrogateescape"))
+    return 0
 
 
 # session-hygiene §7's The line., character for character; the selftest fails where they differ. Its origin is what
 # redact-url prints of git remote get-url's output, so neither a credential in remote.origin.url nor one an insteadOf
-# injects is printed; ${CLAUDE_PLUGIN_ROOT} is this plugin's root, which env_line sets.
+# injects is printed -- none where get-url prints nothing, unknown where the helper cannot run;
+# ${CLAUDE_PLUGIN_ROOT} is this plugin's root, which env_line sets.
 SH7_LINE = r'''printf 'Environment: SPECS_PATH=%s (origin %s), REPOS_PATH=%s\n' \
   "$(if [ -n "${SPECS_PATH-}" ]; then realpath -- "$SPECS_PATH" 2>/dev/null || printf '%s' "$SPECS_PATH"; else printf unset; fi)" \
-  "$(if [ -n "${SPECS_PATH-}" ]; then git -C "$SPECS_PATH" remote get-url origin 2>/dev/null | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url || printf none; else printf none; fi)" \
+  "$(if [ -n "${SPECS_PATH-}" ]; then git -C "$SPECS_PATH" remote get-url origin 2>/dev/null | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url || printf unknown; else printf none; fi)" \
   "${REPOS_PATH-unset}"'''
 
 
@@ -910,13 +1031,14 @@ START_TIMEOUT_MS = 600000  # the Bash call the skill runs start and end in
 
 def _first_line(r, error=False):
     """The first non-empty line of a git call's stderr, else of its stdout; else how it exited. With <error>, the first
-    that opens fatal: or error: where one does, so a pull's or a push's progress lines never stand for its error. The
-    line comes back redacted (redact_text): an older git, or a transport helper, can quote origin's URL whole."""
+    that opens fatal: or error: where one does, so a pull's or a push's progress lines never stand for its error. Each
+    stream is redacted whole (redact_text) before it is split into lines: an older git, or a transport helper, can quote
+    origin's URL whole, and a credential a line break splits is stripped only across the break."""
     found = [line.strip() for stream in (r.stderr, r.stdout)
-             for line in (stream or b"").decode("utf-8", "replace").splitlines() if line.strip()]
+             for line in redact_text((stream or b"").decode("utf-8", "replace")).splitlines() if line.strip()]
     if error:
         found = [line for line in found if line.startswith(("fatal:", "error:"))] or found
-    return redact_text(found[0]) if found else "git exited %d" % r.returncode
+    return found[0] if found else "git exited %d" % r.returncode
 
 
 # specs-repo-git §3.2's safe class: the only branch names this script hands a run, whose text writes them into shell
@@ -5451,7 +5573,11 @@ def main():
     p.add_argument("--repo", required=True)
     p.add_argument("--no-alias", action="store_true")
     p = sub.add_parser("redact-url")
-    p.add_argument("--env-line", action="store_true")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--text", action="store_true")
+    g.add_argument("--session-file")
+    g.add_argument("--env-line-of", metavar="COMMAND")
+    p.add_argument("--started")
     p = sub.add_parser("mode")
     p.add_argument("--default", required=True)
     p = sub.add_parser("declined")
@@ -5525,7 +5651,9 @@ def main():
             print(json.dumps(owner_repo_of(a.repo, not a.no_alias), indent=2, ensure_ascii=False))
             return 0
         if a.cmd == "redact-url":
-            return redact_url_cli(a.env_line)
+            if a.started is not None and a.env_line_of is None:
+                raise NotRun("usage: --started goes with --env-line-of")
+            return redact_url_cli(a)
         if a.cmd == "declined":
             print(json.dumps(declined(a.command, _declared(a.path, a.paths_from), a.started), indent=2,
                              ensure_ascii=False))
@@ -5546,7 +5674,8 @@ def main():
                 raise NotRun("usage: end needs --specs, empty where SPECS_PATH is unset")
             notice = None
             if a.misrooted_stdin:
-                notice = [line for line in sys.stdin.buffer.read().decode("utf-8", "replace").splitlines() if line.strip()]
+                notice = [line for line in redact_text(sys.stdin.buffer.read().decode("utf-8", "replace")).splitlines()
+                          if line.strip()]  # redacted whole, so a credential a line break splits is stripped
             unread = []
             declined_paths = _declared(a.declined, a.declined_from, unread)
             print(json.dumps(end(a.specs, a.command, a.commit_key, a.register_rebuild, a.no_preflight, notice,
