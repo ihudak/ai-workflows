@@ -2504,8 +2504,10 @@ its question held for the customer and its defect travels with that question (*F
 decisions*, step 1), and one the will-change rule held open resolves its defect no sooner than the
 sequence that closes the record — an answer not yet usable downstream settles nothing downstream.
 
-**A requirement this ledger already reads `rejected: [DEF#n]` is not dropped by the answer.** The
-delivery side dropped it, and `/product-workflows:brd-interview` put that rejection to the customer
+**A withdrawal whose record this run supersedes is undone by nobody.** Where a record this run froze supersedes (*Freeze the customer decisions* step 3) the record whose answer withdrew a requirement — a correction of a contract answer that misread it (`decision-register-format.md` §10, *A correction does not undo what the misread answer wrote*), or a later review's answer to the question that record closed — and does not withdraw that requirement itself, what the withdrawal wrote stands: each defect raised on the requirement that an earlier run of this phase resolved `withdrawn` for it, and the row an earlier run of the *Update the coverage ledger* phase moved to `rejected: [DEF#n]` or `rejected: <SLICE-KEY>/[CD#n]` for it. Write nothing over either — `open` is never written back over a resolution (below), and that phase rewrites no `rejected` row — and name each such defect and the row under the reconciliation record's *what still needs a human*, with the superseded record and this run's: putting them back is a person's act, outside the route, which no command of this plugin does. Where this run's record withdraws the requirement too, it stays withdrawn and nothing is named. The next paragraph, on a row the delivery side rejected, does not reach this case.
+
+**A requirement this ledger already reads `rejected: [DEF#n]`, where the log does not resolve that entry `withdrawn`, is not dropped by the answer.** The
+delivery side dropped it (`coverage-ledger-format.md` §3), and `/product-workflows:brd-interview` put that rejection to the customer
 in a question carrying its defect; a customer who answers it — accepting the rejection, or not — has
 answered the question the defect raised, not withdrawn anything. The defect is
 `resolved-by: <SLICE-KEY>/[CD#n]`, whichever rung of the order above the answer's wording would
@@ -2575,7 +2577,8 @@ resolution — a resolution recorded is not un-recorded by a later reading of it
 replaced by another**: a `[CD#n]` whose `settles` names a defect already resolved writes nothing over
 it. Where that resolution is `resolved-by` an earlier record of the same question — one this
 `[CD#n]` supersedes, completes or re-decides — the defect keeps it silently, the chain from that
-record reaching this one. Where it is resolved any other way — `withdrawn` while the question
+record reaching this one. Where that resolution is `withdrawn` by a record this `[CD#n]` supersedes,
+the paragraph on a withdrawal whose record this run supersedes (above) says what is named, and the next sentence does not reach it. Where it is resolved any other way — `withdrawn` while the question
 waited, `customer-amended`, or `resolved-by` another question's record — the record also goes under
 the reconciliation record's *what still needs a human*, naming the resolution it found: a decision
 now stands beside a defect another act already settled, and whether both can stand is a person's
@@ -2687,7 +2690,7 @@ record — an answer not yet usable downstream settles nothing in the ledger eit
 
 **A row this ledger already reads `rejected` is never rewritten here**, whatever the answer: the
 *Resolve the defects the review settled* phase says why, and what happens to it instead, where its
-two rules meet.
+two rules meet — and, for a row rejected because of a record one of this run's records supersedes, `rejected: [DEF#n]` and `rejected: <SLICE-KEY>/[CD#n]` alike, that it is named for a human with its withdrawn defects where this run's record keeps the requirement (*A withdrawal whose record this run supersedes is undone by nobody*).
 
 **Where two of this run's records would move one row, the row's disposition is read off the records, never the walk.**
 A withdrawal wins, as it does in the defect log: the row takes the `rejected` value the table gives
@@ -3436,7 +3439,7 @@ changed, why, which ids, and what still needs a human:
   run withdrew on another answer; one that lost on target order, naming the record that
   decided the defect in its place; corrected text the review supplied for a requirement this run
   withdrew, with the customer's words; and each held entry with a record of its own whose requirement
-  was withdrawn, with that record; every ledger row two of this run's
+  was withdrawn, with that record; every defect still `withdrawn` and every row still `rejected` because of a record that one of this run's records superseded without withdrawing the requirement itself, with both records (*A withdrawal whose record this run supersedes is undone by nobody*); every ledger row two of this run's
   records would have moved differently, with the row, every record set aside and the disposition
   each would have written (*Update the coverage ledger*); every
   question the review did not answer, in **all three** of the id shapes the package put to it, so
