@@ -331,8 +331,8 @@
     "id": "start_t_host_key_stderr",
     "group": "start",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    if rec[\"offline\"] and fetched and HOST_KEY_FAILED in (fetched[0].stderr or b\"\"):",
-    "new": "    if rec[\"offline\"] and fetched and HOST_KEY_FAILED in (fetched[0].stdout or b\"\"):",
+    "old": "    if rec[\"offline\"] and fetched and host_key_failed(fetched[0].stderr):",
+    "new": "    if rec[\"offline\"] and fetched and host_key_failed(fetched[0].stdout):",
     "fails": "t_host_key: the cause named"
   },
   {
@@ -350,6 +350,54 @@
     "old": "        hostport = _SCHEME.sub(\"\", url, count=1).split(\"/\", 1)[0].rpartition(\"@\")[2]",
     "new": "        hostport = _SCHEME.sub(\"\", url, count=1).split(\"/\", 1)[0].partition(\"@\")[2]",
     "fails": "host-key: keyscan_target('ssh://a@b:c@specs.example.com/org/specs.git')"
+  },
+  {
+    "id": "start_t_host_key_line",
+    "group": "start",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    return any(line.strip() == HOST_KEY_FAILED for line in (stderr or b\"\").splitlines())",
+    "new": "    return HOST_KEY_FAILED in (stderr or b\"\")",
+    "fails": "t_host_key: a remote error quoting ssh's message is not named"
+  },
+  {
+    "id": "owner_repo_keyscan_transport",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not url or _TRANSPORT.match(url):",
+    "new": "    if not url:",
+    "fails": "host-key: keyscan_target('hg::https://specs.example.com/org/specs')"
+  },
+  {
+    "id": "owner_repo_keyscan_first_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not host or not _KEYSCAN_HOST.match(host):",
+    "new": "    if not host:",
+    "fails": "host-key: keyscan_target('git@bad_alias:org/specs.git')"
+  },
+  {
+    "id": "owner_repo_last_at",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "_USER = re.compile(r\"^[^/]*@\")",
+    "new": "_USER = re.compile(r\"^[^/@]+@\")",
+    "fails": "owner-repo: a password holding an @ is stripped through the last @"
+  },
+  {
+    "id": "owner_repo_past_authority",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if \"@\" in rest.partition(\"/\")[2]:",
+    "new": "    if False:",
+    "fails": "owner-repo: https://tok/en0123@git.example.com/team/docs.git, an @ past the authority's first /"
+  },
+  {
+    "id": "owner_repo_host_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if host and not _KEYSCAN_HOST.match(host):",
+    "new": "    if False:",
+    "fails": "owner-repo: ssh://git@[::1]:2222/team/docs.git, a host outside the class"
   },
   {
     "id": "selftest_s_group_without_selftest",

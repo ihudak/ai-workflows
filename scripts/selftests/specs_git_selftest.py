@@ -458,12 +458,36 @@ def selftest(groups=None):
         got = cli("owner-repo", "--repo", plain)
         check(one_not_run_line(got), "owner-repo: a path that is no repository exits 2 (%r)" % got)
 
+        # owner-repo's userinfo: the authority's text through its last @ before the first /, never a fragment of it;
+        # a URL holding an @ past that /, whose userinfo held a raw /, or naming a host outside specs-repo-git §3.2's
+        # host class gives nulls. Every credential below is invented.
+        nulls = {"host": None, "slug": None, "name": None, "owner_repo": None}
+        got = owner_repo("https://usr7:p@ss@git.example.com/team/docs.git", resolve_alias=False)
+        check(got == {"host": "git.example.com", "slug": "team/docs", "name": "git.example.com/team/docs",
+                      "owner_repo": "git.example.com/team/docs"},
+              "owner-repo: a password holding an @ is stripped through the last @ (%r)" % got)
+        for url in ("https://tok/en0123@git.example.com/team/docs.git",
+                    "https://usr7:pa/ss@git.example.com/team/docs.git",
+                    "https://usr7:1234/ss@git.example.com/team/docs.git",
+                    "tok/en0123@git.example.com:team/docs.git"):
+            got = owner_repo(url, resolve_alias=False)
+            check(got == nulls, "owner-repo: %s, an @ past the authority's first /, gives nulls (%r)" % (url, got))
+        for url in ("ssh://git@[::1]:2222/team/docs.git", "git@bad_host:team/docs.git"):
+            got = owner_repo(url, resolve_alias=False)
+            check(got == nulls, "owner-repo: %s, a host outside the class, gives nulls (%r)" % (url, got))
+        r.git("remote", "set-url", "origin", "https://x-access-token:gh/p_FAKE0123@github.com/acme/docs.git")
+        got = cli("owner-repo", "--repo", r.path, "--no-alias")
+        check(got["_rc"] == 0 and all(got.get(k) is None for k in ("host", "slug", "name", "owner_repo"))
+              and not any(s in got["_raw"] for s in (b"FAKE0123", b"gh/p", b"x-access-token")),
+              "owner-repo: a credential holding a / is never printed, in part or whole (%r)" % got["_raw"])
+
         # host-key: keyscan_target, specs-repo-git §3.2's host and port for its host-key line -- the authority's text
         # after its last @, a port split off, then ssh -G's hostname; null wherever either is outside the class
         keyconf = os.path.join(tmp, "ssh_config_keyscan")
         with open(keyconf, "w", encoding="utf-8") as fh:
             fh.write("Host specs-alias\n  HostName specs.example.com\n  Port 2222\n"
-                     "Host weird-alias\n  HostName bad_host.example.com\n")
+                     "Host weird-alias\n  HostName bad_host.example.com\n"
+                     "Host bad_alias\n  HostName specs.example.com\n")
         cases = [("git@specs.example.com:org/specs.git", {"host": "specs.example.com", "port": None}),
                  ("ssh://usr7:s3cret@specs.example.com:2222/org/specs.git", {"host": "specs.example.com", "port": 2222}),
                  ("ssh://a@b:c@specs.example.com/org/specs.git", {"host": "specs.example.com", "port": None}),
@@ -474,11 +498,15 @@ def selftest(groups=None):
                  ("git@bad_host:org/specs.git", {"host": None, "port": None}),
                  ("git@-oProxyCommand=x:org/specs.git", {"host": None, "port": None}),
                  ("/srv/git/specs.git", {"host": None, "port": None}),
+                 ("hg::https://specs.example.com/org/specs", {"host": None, "port": None}),
+                 ("ext::ssh git@specs.example.com %S 'org/specs'", {"host": None, "port": None}),
                  ("", {"host": None, "port": None}), (None, {"host": None, "port": None})]
         if shutil.which("ssh"):
+            # bad_alias resolves to a host in the class, so only the test of the URL's own host refuses it
             cases += [("git@specs-alias:org/specs.git", {"host": "specs.example.com", "port": 2222}),
                       ("ssh://git@specs-alias:2200/org/specs.git", {"host": "specs.example.com", "port": 2200}),
-                      ("git@weird-alias:org/specs.git", {"host": None, "port": None})]
+                      ("git@weird-alias:org/specs.git", {"host": None, "port": None}),
+                      ("git@bad_alias:org/specs.git", {"host": None, "port": None})]
         for url, want in cases:
             try:
                 got = keyscan_target(url, ssh_config=keyconf)
@@ -9299,11 +9327,16 @@ def selftest(groups=None):
             return r, env
 
         r, env = host_key_world("t-host-key", "git@specs.example.com:org/specs.git", HOSTKEY)
-        want = lines.fill("pre.host-key", {"<host>": "specs.example.com", "<port>": None})
+        want = lines.fill("pre.host-key", {"<host>": "specs.example.com", "<port>": None,
+                                           "<known-hosts name>": "specs.example.com"})
         got = run_start(env, "/feedback")
         check(got["_rc"] == 0 and got.get("print") == [env_line(r.path), want] and got.get("offline") is True
               and got.get("default_ref") == "origin/main" and got.get("error") is None
-              and "run: ssh-keyscan specs.example.com >> ~/.ssh/known_hosts" in want,
+              and "run mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keyscan specs.example.com > "
+                  "~/.ssh/specs.example.com.keyscan && ssh-keygen -lf ~/.ssh/specs.example.com.keyscan," in want
+              and "run ssh-keygen -R specs.example.com," in want
+              and "run cat ~/.ssh/specs.example.com.keyscan >> ~/.ssh/known_hosts." in want
+              and all(s in want for s in ("HostKeyAlias", "UserKnownHostsFile", "core.sshCommand", "GIT_SSH_COMMAND")),
               "t_host_key: the cause named, with the command that adds the host's key (%r)" % got)
         got = run_start(env, "/feedback", "--rerun")
         check(got.get("print") == [env_line(r.path)] and got.get("offline") is True,
@@ -9316,8 +9349,10 @@ def selftest(groups=None):
                                 hostname="specs.example.com")
         got = run_start(env, "/feedback")
         mine = (got.get("print") or [None, None])[1:]
-        check(mine == [lines.fill("pre.host-key", {"<host>": "specs.example.com", "<port>": "2222"})]
-              and "run: ssh-keyscan -p 2222 specs.example.com >> ~/.ssh/known_hosts" in mine[0]
+        check(mine == [lines.fill("pre.host-key", {"<host>": "specs.example.com", "<port>": "2222",
+                                                   "<known-hosts name>": "'[specs.example.com]:2222'"})]
+              and "ssh-keyscan -p 2222 specs.example.com > ~/.ssh/specs.example.com.keyscan" in mine[0]
+              and "run ssh-keygen -R '[specs.example.com]:2222'," in mine[0]
               and not any(s in mine[0] for s in ("usr7", "s3cret", "specs-alias")),
               "t_host_key: the alias's host and the URL's port, never its user, password or alias (%r)" % got)
         r, env = host_key_world("t-host-key-unnamed", "git@weird-alias:org/specs.git", HOSTKEY,
@@ -9326,6 +9361,18 @@ def selftest(groups=None):
         check(got.get("print") == [env_line(r.path), T["pre.host-key.unnamed"]]
               and "bad_host" not in T["pre.host-key.unnamed"] and "weird-alias" not in T["pre.host-key.unnamed"],
               "t_host_key: a host outside the class is not named (%r)" % got)
+        check(all(s in T["pre.host-key.unnamed"] for s in ("ssh-keygen -lf", "ssh-keygen -R", "mode 700",
+                                                           "HostKeyAlias", "UserKnownHostsFile", "core.sshCommand")),
+              "t_host_key: the unnamed line says how to check, replace and place the key (%r)" % T["pre.host-key.unnamed"])
+        r, env = host_key_world("t-host-key-cr", "git@specs.example.com:org/specs.git", HOSTKEY + "\\r")
+        got = run_start(env, "/feedback")
+        check(got.get("print") == [env_line(r.path), want],
+              "t_host_key: ssh's message ending in a carriage return is named (%r)" % got)
+        r, env = host_key_world("t-host-key-quoted", "git@specs.example.com:org/specs.git",
+                                "fatal: remote error: " + HOSTKEY)
+        got = run_start(env, "/feedback")
+        check(got.get("print") == [env_line(r.path)] and got.get("offline") is True,
+              "t_host_key: a remote error quoting ssh's message is not named (%r)" % got)
         r, env = host_key_world("t-host-key-other", "git@specs.example.com:org/specs.git",
                                 "ssh: Could not resolve hostname specs.example.com: Name or service not known")
         got = run_start(env, "/feedback")

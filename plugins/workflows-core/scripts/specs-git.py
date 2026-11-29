@@ -438,7 +438,9 @@ def declined(command, paths, started=None):
 
 
 _SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://")
-_USER = re.compile(r"^[^/@]+@")
+# The userinfo: the text through the last @ before the first / (greedy), so a password holding an @ leaves no part
+# of itself in the host.
+_USER = re.compile(r"^[^/]*@")
 
 
 def owner_repo(url, resolve_alias=True, ssh_config=None):
@@ -448,11 +450,19 @@ def owner_repo(url, resolve_alias=True, ssh_config=None):
     <resolve_alias> is false, as specs-repo-git §2.1's <docs-repo-slug> requires. A slug that is not
     OWNER/REPO gives owner_repo null; name is the same derivation unvalidated, null only where the
     slug is empty — specs-repo-git §2.1's <docs-repo-slug> source, which a gh-only check must not
-    change. <ssh_config> is passed to ssh as -F (the selftest's)."""
+    change. Every field is null where the URL, its scheme stripped, holds an @ after its first / — a
+    userinfo holding a raw /, whose text would otherwise reach the host, the slug and the name — and
+    where the host, as resolved, is not empty and is outside specs-repo-git §3.2's host class
+    (_KEYSCAN_HOST); a URL with no host, a local path, keeps its derivation. <ssh_config> is passed to
+    ssh as -F (the selftest's)."""
+    nulls = {"host": None, "slug": None, "name": None, "owner_repo": None}
     if not url:
-        return {"host": None, "slug": None, "name": None, "owner_repo": None}
-    host = re.sub(r"[:/].*$", "", _USER.sub("", _SCHEME.sub("", url, count=1), count=1), count=1)
-    slug = _USER.sub("", _SCHEME.sub("", url, count=1), count=1)
+        return nulls
+    rest = _SCHEME.sub("", url, count=1)
+    if "@" in rest.partition("/")[2]:
+        return nulls
+    host = re.sub(r"[:/].*$", "", _USER.sub("", rest, count=1), count=1)
+    slug = _USER.sub("", rest, count=1)
     slug = re.sub(r"^[^/:]+(:[0-9]+)?[/:]", "", slug, count=1)
     slug = re.sub(r"/+$", "", slug, count=1)
     slug = re.sub(r"\.git$", "", slug, count=1)
@@ -469,6 +479,8 @@ def owner_repo(url, resolve_alias=True, ssh_config=None):
             host = "github.com"
         elif real:
             host = real
+    if host and not _KEYSCAN_HOST.match(host):
+        return nulls
     value = slug if host == "github.com" else "%s/%s" % (host, slug)
     # The URL itself is never returned: a remote can carry a credential in its userinfo, which
     # the host and slug expressions strip and an echoed URL would print into the transcript.
@@ -485,10 +497,19 @@ def owner_repo_of(repo, resolve_alias=True):
 
 # ssh's own message where it cannot match a host's key to known_hosts -- a key it holds none of, or one other than the
 # key the host presented -- which ssh, not git, prints, and never translates (specs-repo-git §3.2, the host-key line).
-HOST_KEY_FAILED = b"Host key verification failed"
+HOST_KEY_FAILED = b"Host key verification failed."
+
+
+def host_key_failed(stderr):
+    """Whether a fetch's <stderr> holds ssh's HOST_KEY_FAILED as a line of its own, the whitespace around it, a
+    carriage return included, aside: never where another line quotes it, as a git:// server's remote error can."""
+    return any(line.strip() == HOST_KEY_FAILED for line in (stderr or b"").splitlines())
 # specs-repo-git §3.2's host class: DNS labels of letters, digits and inner hyphens, joined by dots, 253 at most.
 _KEYSCAN_HOST = re.compile(r"(?=.{1,253}\Z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
                            r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\Z", re.ASCII)
+# git's <transport>::<address> form, which hands the address to a remote helper: a run of RFC 3986 unreserved
+# characters, then "::", as git's transport_get reads it. Its first word is a transport, never a host.
+_TRANSPORT = re.compile(r"[A-Za-z0-9._~-]+::", re.ASCII)
 
 
 def keyscan_target(url, ssh_config=None):
@@ -497,10 +518,10 @@ def keyscan_target(url, ssh_config=None):
     between :// and the next /, a :<port> split off; from an scp-like [<user>@]<host>:<path> URL the text before its
     first : -- then, where it is in the class, the hostname ssh -G prints for it (a Host alias's HostName; ssh -G
     connects to nothing), which must be in the class too; the port is the URL's, else ssh -G's, null where it is 22.
-    Nothing before the last @ -- a user, a password, a token -- is ever returned. <ssh_config> is passed to ssh as -F
-    (the selftest's)."""
+    A <transport>::<address> URL names no host (_TRANSPORT). Nothing before the last @ -- a user, a password, a
+    token -- is ever returned. <ssh_config> is passed to ssh as -F (the selftest's)."""
     none = {"host": None, "port": None}
-    if not url:
+    if not url or _TRANSPORT.match(url):
         return none
     host, port = None, None
     if _SCHEME.match(url):
@@ -3478,12 +3499,16 @@ def _b4(run, branch):
 
 def _host_key_line(run):
     """specs-repo-git §3.2's host-key line, once in the run: pre.host-key naming origin's host and port as
-    keyscan_target gives them, or pre.host-key.unnamed where it names none."""
+    keyscan_target gives them, and <known-hosts name>, the name known_hosts holds the host's key under -- the host,
+    or '[<host>]:<port>' where a port is named, quoted for the shell since [ is a pattern character there -- or
+    pre.host-key.unnamed where it names none."""
     url = sb.git(run["specs"], "remote", "get-url", "origin", check=False)
     target = keyscan_target(sb.text(url) if url.returncode == 0 else None)
     if target["host"]:
-        _once(run, "pre.host-key", "pre.host-key", {"<host>": target["host"],
-                                                     "<port>": None if target["port"] is None else str(target["port"])})
+        host, port = target["host"], target["port"]
+        _once(run, "pre.host-key", "pre.host-key", {
+            "<host>": host, "<port>": None if port is None else str(port),
+            "<known-hosts name>": host if port is None else "'[%s]:%d'" % (host, port)})
     else:
         _once(run, "pre.host-key", "pre.host-key.unnamed", {})
 
@@ -3508,7 +3533,7 @@ def _fetch(run):
     run["budget"].check(FETCH_COST)
     fetched = []
     rec.update(resolve_default(specs, fetch=True, fetched=fetched))
-    if rec["offline"] and fetched and HOST_KEY_FAILED in (fetched[0].stderr or b""):
+    if rec["offline"] and fetched and host_key_failed(fetched[0].stderr):
         _host_key_line(run)
     if rec["default"] and default_refused(specs):
         _once(run, "pre.default-refused", "pre.default-refused", {"<default>": rec["default"]})
