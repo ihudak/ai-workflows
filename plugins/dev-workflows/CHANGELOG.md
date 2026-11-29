@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [4.72.2] — 2026-11-29
+
+KEEP-STALE-PROMPT, the pages' half. **What changes for you.** Nothing a command does. The `/design`, `/upgrade`, `/conformance` and `/vuln` pages named *Resume and keep them* without saying that a stale result is reused only where the run comes to its dispatch again with the same input. Install with `workflows-core` 1.107.2, whose `changed-agents` question says the same (`.claude/rules/plugin-updates-coupling.md`, its 1.107.2 bullet).
+
+### Fixed
+
+- **`docs/commands/design.md`, `upgrade.md`, `conformance.md` and `vuln.md`, *Changed instructions or models***: each says what answering *Resume and keep them* reuses. On `/upgrade` and `/vuln`, a stale result only where the run comes to its dispatch again with the same input, one whose input changed as well — the command's own text for that dispatch, which an update changed too, or a file the input is built from — being redone whatever you answer. On `/design`, a stale result where its dispatch comes again with the same input, and a stale scan only while the commit it read still stands: a brief is written once and never built again, so what can change an input is what is built afresh at each dispatch — the working-tree test a review is given, a scan's refresh settings, the scans an interface take reads — and a result whose input changed so, or a scan whose commit no longer stands, is redone whatever you answer. On `/conformance`, each stale trace, since a trace's input and its requirement list are the inventory's saved files, never built again. And each page's `Kept from earlier agent instructions or models:` line names each kept result the run did not dispatch again, where it said *each one kept*.
+- **`scripts/run-folder.py`** is the copy of `workflows-core` 1.107.2's, whose selftest alone changed.
+
 ## [4.72.1] — 2026-11-28
 
 Two fixes to `/conformance`'s threat input and its Phase 6 line for `/product-workflows:create-ard`, a GIT-G1 clause, each change to which the maintainer approved by name. **What changes for you.** A `threat-model.md` at a known path that only your checkout holds now withholds *Accept as shipped* on its folder's ARD Rules, as a model the run cannot use does, and Phase 6's `/product-workflows:create-ard` line tests those Rules. That line no longer warns about a decision a refine would not ask the architect about again: an entry no longer counting as an open decision, or one the threat model records the architect's answer to, unchanged. Needs `workflows-core` 1.106.0, as 4.72.0 does (`.claude/rules/plugin-updates-coupling.md`, its 1.106.1 bullet).
