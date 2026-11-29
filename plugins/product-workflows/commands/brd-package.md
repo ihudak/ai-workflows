@@ -1812,7 +1812,7 @@ Take all three here, step 1 loading the handoff contract that states them:
 
      The recommendation stands because a bundle whose pull request has merged is where a customer
      with repository access can reach it, and the archive is then a copy of a thing they have.
-   - **Any other state — the handoff declined, a gate condition unmet, or a `remote` other than `origin`: `none`, or `unreachable`, where the probe could not fetch from origin** → do
+   - **Any other state — the handoff declined, a gate condition unmet, or a `remote` other than `origin`: `none`, or `unreachable`, where the probe could not reach origin** → do
      not ask. Take the archive route and say why in the delivery-route item (*Next steps*): nothing
      this run does will put the bundle where a customer can pull it — a declined handoff and a
      failed gate commit nothing, and with no remote, or one the probe could not reach, a commit stays on this machine.

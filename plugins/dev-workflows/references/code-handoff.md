@@ -158,8 +158,8 @@ A `gh pr create` that exits 0 but prints nothing parseable as a number or URL is
 Otherwise derive the repository and create it. Run the cheap `gh auth status` pre-check first, bounded — `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 15 gh auth status` — purely so a missing login reports as a login problem rather than a raw `gh` error, then supply every argument that would otherwise make `gh` prompt — the plugin must never block on an interactive editor:
 
     url=$(git -C "<repo>" remote get-url origin)
-    host=$(printf '%s' "$url" | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##; s#^[^/@]+@##; s#[:/].*$##')
-    slug=$(printf '%s' "$url" | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##; s#^[^/@]+@##; s#^[^/:]+(:[0-9]+)?[/:]##; s#/+$##; s#\.git$##')
+    host=$(printf '%s' "$url" | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##; s#^[^/]*@##; s#[:/].*$##')
+    slug=$(printf '%s' "$url" | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##; s#^[^/]*@##; s#^[^/:]+(:[0-9]+)?[/:]##; s#/+$##; s#\.git$##')
     case "$url" in
       http://*|https://*) ;;
       *) case "$host" in
@@ -179,7 +179,9 @@ Otherwise derive the repository and create it. Run the cheap `gh auth status` pr
 
 **The host is kept, not stripped.** `gh -R` accepts `[HOST/]OWNER/REPO`, and `gh auth status` succeeds whenever the user is authenticated to *any* host — so a bare `OWNER/REPO` derived from a GitHub Enterprise remote resolves against **github.com**, silently targeting an unrelated public repository if one happens to sit at that path. Only `github.com` may drop the host. Validate the slug against `^[^/]+/[^/]+$` before calling `gh`; anything else (a Bitbucket `scm/proj/repo`, a nested GitLab group) is not a `gh` target — skip to §3.2.
 
-The `sed` expressions strip, in order: a scheme (`ssh://`, `https://`), a `user@`, and a host with an optional `:port` terminated by `/` **or** `:` (the scp-like `git@host:Org/repo` form uses a colon), then a trailing slash and the `.git` suffix. Verified against `git@host:Org/repo.git`, `https://host/Org/repo(.git)`, `https://user@host/Org/repo.git`, `ssh://git@host/Org/repo.git`, `ssh://git@host:7999/proj/repo.git`, `git@ghe.corp:Team/repo.git`, and a nested `group/sub/repo`. A two-expression form matching only `git@host:` or `https://host/` passes an `ssh://…` URL through **unchanged** — do not simplify it back.
+**Nor is a URL from which the expressions would take part of a credential** — skip to §3.2, naming no `owner_repo` — where the URL, its scheme stripped, holds an `@` after its first `/`: a password or token holding a raw `/`, whose text the expressions would read as the host and the slug. **Nor is one whose host, after the alias resolution, is not DNS labels** — letters, digits and inner hyphens, joined by dots. These are the refusals `workflows-core:phase-handoff` §2.6.1's `owner-repo` makes, stated here because this block is a copy of its own.
+
+The `sed` expressions strip, in order: a scheme (`ssh://`, `https://`), a `user@` — the text through the last `@` before the first `/`, so a password holding an `@` leaves no part of itself in the host — and a host with an optional `:port` terminated by `/` **or** `:` (the scp-like `git@host:Org/repo` form uses a colon), then a trailing slash and the `.git` suffix. Verified against `git@host:Org/repo.git`, `https://host/Org/repo(.git)`, `https://user@host/Org/repo.git`, `ssh://git@host/Org/repo.git`, `ssh://git@host:7999/proj/repo.git`, `git@ghe.corp:Team/repo.git`, and a nested `group/sub/repo`. A two-expression form matching only `git@host:` or `https://host/` passes an `ssh://…` URL through **unchanged** — do not simplify it back.
 
 **Capability probe, not host classification.** Try the call; on any failure fall back to §3.2. Push authority and pull-request authority are independent — push runs over SSH with a per-repo key, `gh` runs over the API with a token, and the same account can have write access to one repository and read access to another. No hostname test can detect that mismatch, which is why `docs-workflows:finish-and-handoff` §4's host classification is right for choosing *instructions* and insufficient here.
 
@@ -342,7 +344,7 @@ On a `clean_finish: false` run the banner is the **first** line, above everythin
     Title: <title>
     The body is at <body-path> — paste it in place of any description the web UI prefills.
 
-For a GitHub remote where `gh` is merely absent, append the command the user may run once it is installed, `<OWNER_REPO>` being §2.6's `owner_repo` (an SSH alias resolved) — carrying `--draft` whenever the banner is present, or the fallback silently produces the mergeable pull request §2.9 exists to prevent:
+For a GitHub remote where `gh` is merely absent, and §2.6 did not refuse its URL, append the command the user may run once it is installed, `<OWNER_REPO>` being §2.6's `owner_repo` (an SSH alias resolved) — carrying `--draft` whenever the banner is present, or the fallback silently produces the mergeable pull request §2.9 exists to prevent:
 
     gh pr create -R <OWNER_REPO> --base <base> --head <branch> \
       --title '<title>' --body-file <body-path> [--draft]
