@@ -1634,7 +1634,8 @@ run's pull request has merged (*Ground now — the operator-elected continuation
 report). **It is offered only where Phase 6's §4.1 outcome reaches the default branch by the
 operator's merge alone** — `PR opened` or `PR already existed` — or is there already — `nothing to
 commit` where its line says the deliverable is already on the default branch; on any other
-outcome (a declined handoff, no remote, a failed push, a pull request not opened, or `nothing to
+outcome (a declined handoff, a failed gate, a refused switch, a failed commit, no remote, an origin
+that could not be reached, a push that failed or was refused, a pull request not opened, or `nothing to
 commit` where its line says the deliverable sits on a branch, unmerged, or changed on the default
 branch after that branch was cut or beyond a local default branch that is behind) the children's files are not known to be on their way to main, so
 it is dropped from the array and the run says what must happen first — that outcome line's own

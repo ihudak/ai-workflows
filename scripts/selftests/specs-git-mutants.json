@@ -328,6 +328,126 @@
     "fails": "k_skill_options: every option"
   },
   {
+    "id": "start_t_host_key_stderr",
+    "group": "start",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if rec[\"offline\"] and fetched and host_key_failed(fetched[0].stderr):",
+    "new": "    if rec[\"offline\"] and fetched and host_key_failed(fetched[0].stdout):",
+    "fails": "t_host_key: the cause named"
+  },
+  {
+    "id": "start_t_host_key_class",
+    "group": "start",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not _KEYSCAN_HOST.match(host):",
+    "new": "    if not host:",
+    "fails": "t_host_key: a host outside the class is not named"
+  },
+  {
+    "id": "owner_repo_keyscan_last_at",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        hostport = _SCHEME.sub(\"\", url, count=1).split(\"/\", 1)[0].rpartition(\"@\")[2]",
+    "new": "        hostport = _SCHEME.sub(\"\", url, count=1).split(\"/\", 1)[0].partition(\"@\")[2]",
+    "fails": "host-key: keyscan_target('ssh://a@b:c@specs.example.com/org/specs.git')"
+  },
+  {
+    "id": "start_t_host_key_line",
+    "group": "start",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    return any(line.strip() == HOST_KEY_FAILED for line in (stderr or b\"\").splitlines())",
+    "new": "    return HOST_KEY_FAILED in (stderr or b\"\")",
+    "fails": "t_host_key: a remote error quoting ssh's message is not named"
+  },
+  {
+    "id": "owner_repo_keyscan_transport",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not url or _TRANSPORT.match(url):",
+    "new": "    if not url:",
+    "fails": "host-key: keyscan_target('hg::https://specs.example.com/org/specs')"
+  },
+  {
+    "id": "owner_repo_keyscan_first_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not host or not _KEYSCAN_HOST.match(host):",
+    "new": "    if not host:",
+    "fails": "host-key: keyscan_target('git@bad_alias:org/specs.git')"
+  },
+  {
+    "id": "owner_repo_last_at",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "_USER = re.compile(r\"^[^/]*@\")",
+    "new": "_USER = re.compile(r\"^[^/@]+@\")",
+    "fails": "owner-repo: a password holding an @ is stripped through the last @"
+  },
+  {
+    "id": "owner_repo_first_segment",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not local and \"@\" in rest.partition(\"/\")[2]:",
+    "new": "    if not local and \"@\" in rest.partition(\"/\")[2].partition(\"/\")[0]:",
+    "fails": "owner-repo: https://tok/ab/cd0123@git.example.com, an @ after its first /"
+  },
+  {
+    "id": "owner_repo_past_authority",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not local and \"@\" in rest.partition(\"/\")[2]:",
+    "new": "    if False:",
+    "fails": "owner-repo: https://tok/en0123@git.example.com, an @ after its first /"
+  },
+  {
+    "id": "owner_repo_host_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):",
+    "new": "    if False:",
+    "fails": "owner-repo: ssh://git@[::1]:2222/team/docs.git, a host outside the class"
+  },
+  {
+    "id": "owner_repo_label_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):",
+    "new": "    if not local and host and not _KEYSCAN_HOST.match(host):",
+    "fails": "owner-repo: git@gh_work:acme/docs.git, which carries no credential"
+  },
+  {
+    "id": "owner_repo_dns_class_alias",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):",
+    "new": "    if not local and host and not _LABEL.match(host):",
+    "fails": "owner-repo: git@bad_host:team/docs.git, a host outside the DNS class where the alias is resolved"
+  },
+  {
+    "id": "owner_repo_local",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    local = _local_url(url)",
+    "new": "    local = False",
+    "fails": "owner-repo: /home/jdoe@corp.example.com/repos/docs.git, which carries no credential"
+  },
+  {
+    "id": "owner_repo_local_no_colon",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    return url.startswith((\"file://\", \"/\", \"./\", \"../\")) or (not _SCHEME.match(url) and \":\" not in url)",
+    "new": "    return url.startswith((\"file://\", \"/\", \"./\", \"../\"))",
+    "fails": "owner-repo: repos/jdoe@corp.example.com/docs.git, which carries no credential"
+  },
+  {
+    "id": "owner_repo_transport_grammar",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "_TRANSPORT = re.compile(r\"[A-Za-z0-9][A-Za-z0-9+.-]*::\", re.ASCII)",
+    "new": "_TRANSPORT = re.compile(r\"[A-Za-z0-9._~-]+::\", re.ASCII)",
+    "fails": "host-key: _TRANSPORT reads 'a+b::x' as git does"
+  },
+  {
     "id": "selftest_s_group_without_selftest",
     "group": "selftest",
     "file": "plugins/workflows-core/scripts/specs-git.py",

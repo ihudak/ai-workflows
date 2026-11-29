@@ -650,7 +650,7 @@ the handoff gate fails on path, repo or permission grounds
 run whenever its own preflight returns `workflows-core:specs-repo-git` §3.3's G0, and
 `specs_git: misrooted`, which it carries whenever that preflight's §3.1 notice set it, or `workflows-core:session-hygiene` §7's `env-check` set it at the handoff's gate. The fourth
 needs only a specs repository whose `pre-commit` hook refuses the commit, a markdown linter for one. The handoff's other non-landing outcome lines are not
-further routes — *No remote*, *Push failed* and *Push refused for access* all committed on a branch first (the handoff commits
+further routes — *No remote*, *Origin unreachable*, *Push failed* and *Push refused for access* all committed on a branch first (the handoff commits
 before it pushes), and *Nothing to commit* changed nothing.
 
 On the next run of any command sharing that repo, §3.3's **G1** matches. Its consequences are three, not
