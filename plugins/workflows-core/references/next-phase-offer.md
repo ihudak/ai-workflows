@@ -218,7 +218,7 @@ array carries every option.
   creates no further child → `/product-workflows:brd-interview <CHILD-KEY>` (PM).
 - `/product-workflows:brd-interview <BRD-KEY>` → `/product-workflows:brd-package <BRD-KEY>` (PM), offered
   only where this run's own state is one `/product-workflows:brd-package` would accept
-  (`/product-workflows:brd-package` Phase 0 owns that test); otherwise → another
+  (`/product-workflows:brd-package` Phase 0 owns that test), and beside it, where a question is held for the customer, `/product-workflows:brd-reconcile <BRD-KEY> --contract` (PM), which records first an answer a contract document the customer issued or signed already gives, so the package leaves that question out; otherwise → another
   `/product-workflows:brd-interview <BRD-KEY>` round (PM), or `/product-workflows:prd-ground <BRD-KEY>` (PM)
   for a question no finding bears on yet. Where nothing is left for the customer to review, the slice is
   decided and hands over from here, with no reconciliation: → `/product-workflows:create-prd <BRD-KEY>`
