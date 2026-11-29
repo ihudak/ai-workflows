@@ -459,8 +459,9 @@ def selftest(groups=None):
         check(one_not_run_line(got), "owner-repo: a path that is no repository exits 2 (%r)" % got)
 
         # owner-repo's userinfo: the authority's text through its last @ before the first /, never a fragment of it;
-        # a URL holding an @ past that /, whose userinfo held a raw /, or naming a host outside specs-repo-git §3.2's
-        # host class gives nulls. Every credential below is invented.
+        # a URL holding an @ past that /, where the text after its last @ reads as a host and a path -- whose
+        # userinfo held a raw / -- or where a <scheme>:// URL's text before that / is no host[:port], or naming a host
+        # outside the mode's class, gives nulls. Every credential below is invented.
         nulls = {"host": None, "slug": None, "name": None, "owner_repo": None}
         got = owner_repo("https://usr7:p@ss@git.example.com/team/docs.git", resolve_alias=False)
         check(got == {"host": "git.example.com", "slug": "team/docs", "name": "git.example.com/team/docs",
@@ -469,12 +470,34 @@ def selftest(groups=None):
         for url in ("https://tok/en0123@git.example.com/team/docs.git",
                     "https://usr7:pa/ss@git.example.com/team/docs.git",
                     "https://usr7:1234/ss@git.example.com/team/docs.git",
-                    "tok/en0123@git.example.com:team/docs.git"):
+                    "tok/en0123@git.example.com:team/docs.git",
+                    "usr7:pa/ss@git.example.com:team/docs.git"):
             got = owner_repo(url, resolve_alias=False)
             check(got == nulls, "owner-repo: %s, an @ past the authority's first /, gives nulls (%r)" % (url, got))
-        for url in ("ssh://git@[::1]:2222/team/docs.git", "git@bad_host:team/docs.git"):
+        for url in ("https://usr7:pa/ss@git.example.com", "https://x-access-token:ab/cd@git.example.com"):
+            got = owner_repo(url, resolve_alias=False)
+            check(got == nulls, "owner-repo: %s, an @ past a first / that ends no host[:port], gives nulls (%r)"
+                  % (url, got))
+        # A URL that carries no credential keeps its derivation: a local path or file:// URL, an @ in a path, and,
+        # under --no-alias, an unresolved alias holding a _ (a label, not a DNS name).
+        for url, name in [("/home/jdoe@corp.example.com/repos/docs.git", "//home/jdoe@corp.example.com/repos/docs"),
+                          ("file:///home/jdoe@corp.example.com/repos/docs.git",
+                           "//home/jdoe@corp.example.com/repos/docs"),
+                          ("../jdoe@corp.example.com/docs.git", "../jdoe@corp.example.com/docs"),
+                          ("repos/jdoe@corp.example.com/docs.git", "repos/jdoe@corp.example.com/docs"),
+                          ("https://git.example.com/acme/repo@v2.git", "git.example.com/acme/repo@v2"),
+                          ("https://git.example.com:8443/acme/repo@v2.git", "git.example.com/acme/repo@v2"),
+                          ("git@git.example.com:acme/repo@v2.git", "git.example.com/acme/repo@v2"),
+                          ("git@gh_work:acme/docs.git", "gh_work/acme/docs")]:
+            got = owner_repo(url, resolve_alias=False)
+            check(got["name"] == name, "owner-repo: %s, which carries no credential, keeps its name %r (%r)"
+                  % (url, name, got))
+        for url in ("ssh://git@[::1]:2222/team/docs.git",):
             got = owner_repo(url, resolve_alias=False)
             check(got == nulls, "owner-repo: %s, a host outside the class, gives nulls (%r)" % (url, got))
+        got = owner_repo("git@bad_host:team/docs.git", resolve_alias=True, ssh_config=conf)
+        check(got == nulls, "owner-repo: git@bad_host:team/docs.git, a host outside the DNS class where the alias is "
+                            "resolved, gives nulls (%r)" % got)
         r.git("remote", "set-url", "origin", "https://x-access-token:gh/p_FAKE0123@github.com/acme/docs.git")
         got = cli("owner-repo", "--repo", r.path, "--no-alias")
         check(got["_rc"] == 0 and all(got.get(k) is None for k in ("host", "slug", "name", "owner_repo"))
@@ -500,6 +523,7 @@ def selftest(groups=None):
                  ("/srv/git/specs.git", {"host": None, "port": None}),
                  ("hg::https://specs.example.com/org/specs", {"host": None, "port": None}),
                  ("ext::ssh git@specs.example.com %S 'org/specs'", {"host": None, "port": None}),
+                 ("a+b::specs.example.com:org/specs", {"host": None, "port": None}),
                  ("", {"host": None, "port": None}), (None, {"host": None, "port": None})]
         if shutil.which("ssh"):
             # bad_alias resolves to a host in the class, so only the test of the URL's own host refuses it
@@ -513,6 +537,14 @@ def selftest(groups=None):
             except Exception as e:
                 got = "%s: %s" % (type(e).__name__, e)
             check(got == want, "host-key: keyscan_target(%r) gives %r (%r)" % (url, want, got))
+        # git's transport_get reads <transport>:: as [A-Za-z0-9][A-Za-z0-9+.-]*:: (is_urlschemechar), and _TRANSPORT
+        # reads it the same way: a + inside, never a leading . or -, never a _ or a ~
+        for text, want in [("a+b::x", True), ("hg::x", True), ("git-remote-x.y::x", True), ("9p::x", True),
+                           ("_x::y", False), (".a::y", False), ("-a::y", False), ("a_b::y", False), ("a~b::y", False),
+                           ("a::", True), ("a:b::x", False)]:
+            got = bool(_TRANSPORT.match(text))
+            check(got == want, "host-key: _TRANSPORT reads %r as git does, %s (%r)"
+                  % (text, "a transport" if want else "no transport", got))
 
     def scenarios_handoff(tmp):
         # phase-handoff §2.2-§2.4's path work, and §4.3's declined record, on declared paths handed over as data:

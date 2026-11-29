@@ -387,17 +387,65 @@
     "id": "owner_repo_past_authority",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    if \"@\" in rest.partition(\"/\")[2]:",
-    "new": "    if False:",
+    "old": "    if not local and \"@\" in path and (re.search(r\"[/:]\", path.rpartition(\"@\")[2]) or (",
+    "new": "    if not local and \"@\" in path and (False or (",
     "fails": "owner-repo: https://tok/en0123@git.example.com/team/docs.git, an @ past the authority's first /"
   },
   {
     "id": "owner_repo_host_class",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "    if host and not _KEYSCAN_HOST.match(host):",
+    "old": "    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):",
     "new": "    if False:",
     "fails": "owner-repo: ssh://git@[::1]:2222/team/docs.git, a host outside the class"
+  },
+  {
+    "id": "owner_repo_authority_port",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "            _SCHEME.match(url) and not _LABEL_PORT.match(_USER.sub(\"\", authority, count=1)))):",
+    "new": "            False)):",
+    "fails": "owner-repo: https://usr7:pa/ss@git.example.com, an @ past a first / that ends no host[:port]"
+  },
+  {
+    "id": "owner_repo_label_class",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):",
+    "new": "    if not local and host and not _KEYSCAN_HOST.match(host):",
+    "fails": "owner-repo: git@gh_work:acme/docs.git, which carries no credential"
+  },
+  {
+    "id": "owner_repo_dns_class_alias",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):",
+    "new": "    if not local and host and not _LABEL.match(host):",
+    "fails": "owner-repo: git@bad_host:team/docs.git, a host outside the DNS class where the alias is resolved"
+  },
+  {
+    "id": "owner_repo_local",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    local = _local_url(url)",
+    "new": "    local = False",
+    "fails": "owner-repo: /home/jdoe@corp.example.com/repos/docs.git, which carries no credential"
+  },
+  {
+    "id": "owner_repo_local_no_colon",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    return url.startswith((\"file://\", \"/\", \"./\", \"../\")) or (not _SCHEME.match(url) and \":\" not in url)",
+    "new": "    return url.startswith((\"file://\", \"/\", \"./\", \"../\"))",
+    "fails": "owner-repo: repos/jdoe@corp.example.com/docs.git, which carries no credential"
+  },
+  {
+    "id": "owner_repo_transport_grammar",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "_TRANSPORT = re.compile(r\"[A-Za-z0-9][A-Za-z0-9+.-]*::\", re.ASCII)",
+    "new": "_TRANSPORT = re.compile(r\"[A-Za-z0-9._~-]+::\", re.ASCII)",
+    "fails": "host-key: _TRANSPORT reads 'a+b::x' as git does"
   },
   {
     "id": "selftest_s_group_without_selftest",

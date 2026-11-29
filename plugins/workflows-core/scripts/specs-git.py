@@ -441,6 +441,17 @@ _SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://")
 # The userinfo: the text through the last @ before the first / (greedy), so a password holding an @ leaves no part
 # of itself in the host.
 _USER = re.compile(r"^[^/]*@")
+# A label: letters, digits, dots, underscores and hyphens -- an unresolved ssh Host alias such as gh_work, which is
+# no DNS name; with an optional :<port>, what a <scheme>:// URL's text before its first / must be, its userinfo
+# stripped, where an @ follows that /.
+_LABEL = re.compile(r"[A-Za-z0-9._-]+\Z", re.ASCII)
+_LABEL_PORT = re.compile(r"[A-Za-z0-9._-]+(?::[0-9]{1,5})?\Z", re.ASCII)
+
+
+def _local_url(url):
+    """Whether remote URL <url> is a local path, which carries no credential: a file:// URL, or one with no scheme
+    that starts with /, ./ or ../, or holds no : at all."""
+    return url.startswith(("file://", "/", "./", "../")) or (not _SCHEME.match(url) and ":" not in url)
 
 
 def owner_repo(url, resolve_alias=True, ssh_config=None):
@@ -450,16 +461,22 @@ def owner_repo(url, resolve_alias=True, ssh_config=None):
     <resolve_alias> is false, as specs-repo-git §2.1's <docs-repo-slug> requires. A slug that is not
     OWNER/REPO gives owner_repo null; name is the same derivation unvalidated, null only where the
     slug is empty — specs-repo-git §2.1's <docs-repo-slug> source, which a gh-only check must not
-    change. Every field is null where the URL, its scheme stripped, holds an @ after its first / — a
-    userinfo holding a raw /, whose text would otherwise reach the host, the slug and the name — and
-    where the host, as resolved, is not empty and is outside specs-repo-git §3.2's host class
-    (_KEYSCAN_HOST); a URL with no host, a local path, keeps its derivation. <ssh_config> is passed to
-    ssh as -F (the selftest's)."""
+    change. Every field is null, so no text of a credential is printed, where the URL, its scheme
+    stripped, holds an @ after its first / and either the text after its last @ holds a / or a : --
+    a host and its path, so the text before that @ is a userinfo holding a raw / -- or the URL has a
+    scheme and the text before that first /, its userinfo stripped, is no label with an optional
+    :<port> (_LABEL_PORT); and where the host, as resolved, is not empty and is outside a class:
+    specs-repo-git §3.2's host class (_KEYSCAN_HOST) where the alias is resolved, a label (_LABEL)
+    where it is not. A local path (_local_url) takes neither refusal. <ssh_config> is passed to ssh
+    as -F (the selftest's)."""
     nulls = {"host": None, "slug": None, "name": None, "owner_repo": None}
     if not url:
         return nulls
+    local = _local_url(url)
     rest = _SCHEME.sub("", url, count=1)
-    if "@" in rest.partition("/")[2]:
+    authority, _, path = rest.partition("/")
+    if not local and "@" in path and (re.search(r"[/:]", path.rpartition("@")[2]) or (
+            _SCHEME.match(url) and not _LABEL_PORT.match(_USER.sub("", authority, count=1)))):
         return nulls
     host = re.sub(r"[:/].*$", "", _USER.sub("", rest, count=1), count=1)
     slug = _USER.sub("", rest, count=1)
@@ -479,7 +496,7 @@ def owner_repo(url, resolve_alias=True, ssh_config=None):
             host = "github.com"
         elif real:
             host = real
-    if host and not _KEYSCAN_HOST.match(host):
+    if not local and host and not (_KEYSCAN_HOST if resolve_alias else _LABEL).match(host):
         return nulls
     value = slug if host == "github.com" else "%s/%s" % (host, slug)
     # The URL itself is never returned: a remote can carry a credential in its userinfo, which
@@ -507,9 +524,10 @@ def host_key_failed(stderr):
 # specs-repo-git §3.2's host class: DNS labels of letters, digits and inner hyphens, joined by dots, 253 at most.
 _KEYSCAN_HOST = re.compile(r"(?=.{1,253}\Z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
                            r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\Z", re.ASCII)
-# git's <transport>::<address> form, which hands the address to a remote helper: a run of RFC 3986 unreserved
-# characters, then "::", as git's transport_get reads it. Its first word is a transport, never a host.
-_TRANSPORT = re.compile(r"[A-Za-z0-9._~-]+::", re.ASCII)
+# git's <transport>::<address> form, which hands the address to a remote helper: a letter or digit, then letters,
+# digits, + . and -, then "::", as git's transport_get reads it (is_urlschemechar). Its first word is a transport,
+# never a host.
+_TRANSPORT = re.compile(r"[A-Za-z0-9][A-Za-z0-9+.-]*::", re.ASCII)
 
 
 def keyscan_target(url, ssh_config=None):
