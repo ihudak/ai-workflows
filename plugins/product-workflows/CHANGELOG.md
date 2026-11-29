@@ -7,12 +7,14 @@ A section headed `— Unreleased` has not been published yet; where more than on
 
 ## [3.94.5] — 2026-11-29
 
-`workflows-core` 1.107.5's push-target probe, where `/brd-package` names its values. **What changes for you.** Nothing a command does: where the run's start could not fetch from `origin` and the probe's own fetch fails too, the probe sets `remote: unreachable`, which `/brd-package`'s *Render the delivery note* phase already took as *Any other state*, the archive route; it now names that value beside `remote: none`, and says that a commit stays on this machine with no remote or with one the probe could not reach. Update `workflows-core` to 1.107.5 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.107.5 bullet).
+`workflows-core` 1.107.5's push-target probe, where `/brd-package` names its values and `/idea` the handoff's outcome rows. **What changes for you.** Nothing a command does: where the run's start could not fetch from `origin` and the probe can neither fetch from it nor reach it, the probe sets `remote: unreachable`, which `/brd-package`'s *Render the delivery note* phase already took as *Any other state*, the archive route; it now names that value beside `remote: none`, and says that a commit stays on this machine with no remote or with one the probe could not reach. `/idea` names the handoff's new *Origin unreachable* outcome among those that committed on a branch, and the `/brd-interview` page says what the line above the handoff's consent choice now says. Update `workflows-core` to 1.107.5 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.107.5 bullet).
 
 ### Fixed
 
 - **`commands/brd-package.md`, *Settle the route from those facts***: the archive route's state names a `remote` other than `origin` — `none`, or `unreachable` — where it named `remote: none` alone, and its reason names a remote the probe could not reach beside no remote.
-- **The `/brd-package` page** (`docs/commands/brd-package.md`) says the `origin` remote to push to is one the handoff's probe could fetch from, where the run's start could not.
+- **The `/brd-package` page** (`docs/commands/brd-package.md`) says the `origin` remote to push to is one the handoff's probe could reach, where the run's start could not fetch from it.
+- **`commands/idea.md`**, the paragraph on a refined run's set left dirty: the handoff's non-landing outcomes that committed on a branch first name *Origin unreachable* beside *No remote*, *Push failed* and *Push refused for access*.
+- **The `/brd-interview` page** (`docs/commands/brd-interview.md`): the probe before the handoff's consent choice is no longer called read-only — it fetches again where the run's start could not — and the line above the choice is described for each thing it can say: no `origin`, an `origin` it cannot fetch from, one holding no default branch, and one that is no GitHub repository `gh` can open a pull request in.
 
 ## [3.94.4] — 2026-11-29
 

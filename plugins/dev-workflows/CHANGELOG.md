@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [4.72.3] — 2026-11-29
+
+`code-handoff`'s copy of the `owner-repo` derivation, which printed part of a password. **What changes for you.** Where a code repository's `origin` URL carries a password or token holding an `@`, the repository named for `gh` no longer holds the part of it after that `@`; where the password or token holds a raw `/`, or the host is not a plain DNS name, no `gh` call is made and no `gh` command is printed: the pull request is opened by hand, from the fallback text. Nothing else changes. `workflows-core` 1.107.5's `owner-repo` makes the same refusals (`.claude/rules/plugin-updates-coupling.md`, its dev-workflows 4.72.3 bullet).
+
+### Fixed
+
+- **`references/code-handoff.md` §2.6**: the block's `user@` expression strips through the last `@` before the first `/`, where it stopped at the first `@`; a URL holding an `@` after its first `/`, its scheme stripped, or a host that is not DNS labels after the alias resolution is no `gh` target, so the run skips to §3.2; and §3.2 appends no `gh pr create` command for a URL §2.6 refused.
+
 ## [4.72.2] — 2026-11-29
 
 KEEP-STALE-PROMPT, the pages' half. **What changes for you.** Nothing a command does. The `/design`, `/upgrade`, `/conformance` and `/vuln` pages named *Resume and keep them* without saying that a stale result is reused only where the run comes to its dispatch again with the same input. Install with `workflows-core` 1.107.2, whose `changed-agents` question says the same (`.claude/rules/plugin-updates-coupling.md`, its 1.107.2 bullet).
