@@ -21,7 +21,7 @@ to supersede or reopen, and recording each correction and each sweep item as it 
 re-run adopts that pass, finishing its corrections, banners, defect resolutions, ledger moves and
 sweep without freezing, applying or sweeping anything twice — the records the freeze superseded or
 reopened counting as the re-run's own, and any of those writes a freeze cut off part-way did not
-make written by the re-run. It takes the corrections the stopped run disposed without asking again
+make written by the re-run. Its handoff carries that pass's `reconciliation-<date>.md`, whatever its date, and everything the stopped run wrote, as its own. It takes the corrections the stopped run disposed without asking again
 where the review was read in schema mode; read in free-text mode, it shows you that run's
 dispositions beside each correction to match. Where a pass records none of this, the re-run asks you to check what its
 interrupted freeze wrote (a re-run over a *different* review stops with

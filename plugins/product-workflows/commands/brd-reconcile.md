@@ -3543,7 +3543,7 @@ run whose first handoff was declined lands them here), `decisions.md`, `intervie
 every artifact the *Apply the required corrections* phase changed — a transcription correction on a
 slice lands in the parent's `brd/brd-figures.md`, and a correction nobody declares here is a
 correction that never reaches the default branch — every dated artifact this run bannered,
-`reconciliation-<YYYYMMDD>.md`, every dependent BRD's `decisions.md` the sweep wrote, and every artifact the stale-reference sweep updated;
+`reconciliation-<YYYYMMDD>.md` and every earlier one holding a pass this run adopts, every dependent BRD's `decisions.md` the sweep wrote, and every artifact the stale-reference sweep updated — with what an adopted pass wrote, below;
 `title: <BRD-KEY> Reconcile the returned customer review <YYYYMMDD>` — in contract mode, `<BRD-KEY> Reconcile contract-document answers <YYYYMMDD>`; `inputs_read` = the files the
 *Resolve inputs and gate the sent package* phase's *Record what the run reads* noted; and `body_facts` = what the
 review was reconciled against (a handed-off package, or `--sent` material with its committed path, or, in contract mode, the contract documents quoted, each named);
@@ -3553,6 +3553,8 @@ review was read in, or `contract`; the `[CD#n]` ids frozen and the count of cand
 defect resolutions; the ledger rows moved; every dependent BRD swept, with its dispositions and any
 recorded-not-written state; and the count of stale-reference hits by outcome. Emit its §4.1 outcome
 line in the final report, beside the *Canonicalise the returned review* phase's.
+
+**What a pass this run adopts wrote is handed off as this run's**, in either mode (*Confirm every candidate*, *A pass an interrupted run left is adopted*): its run stopped before this handoff, or had it declined, and nothing else lands what it wrote. So `deliverable_paths` holds the dated `reconciliation-<YYYYMMDD>.md` holding each such pass — an earlier date's, where that run started on another day — and every file that run wrote which this run reports as already made, each declared as if this run had written it: an artifact its `- **Correction <n>:**` lines record changing, a dated artifact it bannered, a dependent BRD's `decisions.md` its `- **Swept:**` lines record writing, and, in the files the list above already names, its register writes, the lines closing its questions and rounds, its ledger rows and its defect resolutions. `body_facts` counts its banners, defect resolutions, ledger rows and dependents swept with this run's own.
 
 This handoff **reuses the branch that phase created** — in contract mode, the contract-answer record's handoff — (§2.2 rule 3), so both commits land on one
 branch and one pull request — the customer's document first, then what was decided about it, in the

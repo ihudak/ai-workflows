@@ -27,6 +27,7 @@ LB22, which the live engagement rated a blocker: an audit found 147 of one slice
 ### Fixed
 
 - **A question with no recommended option said so only in the command's prose**: `/brd-reconcile`'s package picker and its two pickers of a review committed beside the bundle, and `/brd-interview`'s next-step lists, now say so in the question's own text, as `workflows-core:escalation-rules` core requires.
+- **A `/brd-reconcile` re-run that adopts a stopped run's pass did not hand off what that pass wrote**: Phase 13 declared only this run's `reconciliation-<YYYYMMDD>.md`, so an adopted pass's earlier-dated record never landed and stayed untracked, ending every later preflight at its dirty-tree guard, and the writes the stopped run made, which the re-run reports as already made, were declared by nothing that named them. In either mode the handoff now declares every reconciliation record holding a pass it adopts, and every write that pass made — corrections, banners, writes into a dependent's register, register writes, question and round closures, ledger rows and defect resolutions — as its own.
 - **`references/decision-register-format.md` §4 said "The seven and `round`"** for the fields a reversion finds already replaced, where nine — ten with `contract_source` — are written afresh. It now says ten.
 
 ## [3.93.1] — 2026-11-28
