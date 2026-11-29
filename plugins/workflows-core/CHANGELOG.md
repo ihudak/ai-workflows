@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.107.0] — 2026-11-28
+
+`product-workflows` 3.94.0's contract mode, where the shared rules name it. **What changes for you.** Nothing a command of this plugin does. Update `product-workflows` to 3.94.0 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.107.0 bullet).
+
+### Changed
+
+- **`references/escalation-rules.md`, *Closed-vocabulary pickers must normalise the free-text answer*** names a twelfth array, the contract-answer confirmation picker of `/product-workflows:brd-reconcile`'s *Contract mode* — `confirm` / `correct` / `drop`, and `confirm` / `leave` on its re-read form, a typed `cancel` aborting the walk on either, never a freeze of an entry not confirmed as shown — among the rows that write `decisions.md` and the pickers through which a customer's authority enters the register; *No operator is trapped* names its exit; the section's counts follow, and the rows that outlive their run are eight, not seven.
+- **`references/next-phase-offer.md`, the *PM — the BRD-to-PRD route* lane**: its `/product-workflows:brd-interview` bullet offers `/product-workflows:brd-reconcile <BRD-KEY> --contract` beside the package where a question is held for the customer; its `/product-workflows:brd-package` bullet says a round holding a customer question also closes where `/product-workflows:brd-reconcile <BRD-KEY> --contract` records an answer the customer already gave in a contract document; its `/product-workflows:brd-reconcile` bullet names contract mode, its fifth reason not to hand over — an answer it froze while `/product-workflows:brd-package` has something to send — and the `--contract @<record>` re-run that sweeps a dependent after a contract-mode pass.
+- **`references/question-budget.md` §8** names a `[CD#n]` quoted from a contract document among the ways a recorded decision says it was taken.
+- **`references/phase-handoff.md` §3.4** gains `/product-workflows:brd-reconcile`'s contract-mode row — it gates `interview/customer-questions.md`, `decisions.md` where it is in the folder, and every `interview/round-<N>.md`, in place of the prompt row, and stops on any stopping row or row F, save, on a `--contract @<record>` run, a file whose working copy differs from HEAD's only by what a reconciliation pass the run adopts records writing, HEAD's copy being the default branch's, which the command tests before the gate — re-deriving each line from what is on file, a record that pass froze field for field, so an edit by hand, even inside such a record, still stops — and does not gate, as the parent defect log's row now says for such a run too, of that pass's `resolved-by` resolutions alone and on each check-again, an unfinished pass over any other file stopping the run first — and the prompt row says contract mode does not run it; **§4.0's register** names that gate on the question set and the round records, and classes the contract-answer record `contract-answers-<YYYYMMDD>.md` advisory.
+- The generated parts `reference-parts/escalation-rules/pickers.md`, `reference-parts/next-phase-offer/brd.md` and `reference-parts/phase-handoff/require-on-main.md`, regenerated.
+
 ## [1.106.1] — 2026-11-28
 
 Wording that `dev-workflows` 4.72.1's fixes to `/dev-workflows:conformance` falsified. **What changes for you.** Nothing a command of this plugin does. Update `dev-workflows` to 4.72.1 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.106.1 bullet).

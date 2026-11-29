@@ -165,7 +165,7 @@ array carries every option.
   creates no further child → `/product-workflows:brd-interview <CHILD-KEY>` (PM).
 - `/product-workflows:brd-interview <BRD-KEY>` → `/product-workflows:brd-package <BRD-KEY>` (PM), offered
   only where this run's own state is one `/product-workflows:brd-package` would accept
-  (`/product-workflows:brd-package` Phase 0 owns that test); otherwise → another
+  (`/product-workflows:brd-package` Phase 0 owns that test), and beside it, where a question is held for the customer, `/product-workflows:brd-reconcile <BRD-KEY> --contract` (PM), which records first an answer a contract document the customer issued or signed already gives, so the package leaves that question out; otherwise → another
   `/product-workflows:brd-interview <BRD-KEY>` round (PM), or `/product-workflows:prd-ground <BRD-KEY>` (PM)
   for a question no finding bears on yet. Where nothing is left for the customer to review, the slice is
   decided and hands over from here, with no reconciliation: → `/product-workflows:create-prd <BRD-KEY>`
@@ -179,19 +179,19 @@ array carries every option.
   (`/product-workflows:brd-interview`'s next-step phase owns that list).
 - `/product-workflows:brd-package <BRD-KEY>` → *(the customer reviews it off-platform, and the round
   holding each customer question stays open until the answer comes back, or the question stops
-  applying)* →
+  applying, or `/product-workflows:brd-reconcile <BRD-KEY> --contract` records an answer the customer already gave in a contract document)* →
   `/product-workflows:brd-reconcile <BRD-KEY> [@<review-file>]` (PM) — `@<review-file>` on the
   archive route, and on the repository route only where the customer sent a file back instead of
   committing the review beside the bundle, which `/product-workflows:brd-reconcile` finds without a
   path; `/product-workflows:brd-package`'s own offer writes this as its `<review-clause>`.
-- `/product-workflows:brd-reconcile <BRD-KEY> [@<review-file>]` → the route's hand-over into the PRD
+- `/product-workflows:brd-reconcile <BRD-KEY> [@<review-file>]`, or `--contract [@<contract-answer record>]` → the route's hand-over into the PRD
   pipeline for a slice the customer reviewed (a slice needing no review hands over from
   `/product-workflows:brd-interview`, above), and its own re-entry. **Re-entry:** another `/product-workflows:brd-interview <BRD-KEY>`
   round where this run reopened a decision and no round stays open holding only questions held for the
   customer — a round open on a *deferred*, *untagged* or *needs grounding* question is one that run
   resumes — `/product-workflows:brd-package <BRD-KEY>` where questions
-  remain for the customer, `/product-workflows:prd-ground <BRD-KEY> --rebaseline` where the review
-  challenged a code claim, or `/product-workflows:brd-reconcile <BRD-KEY> @<review-file>` on the same review where this run could only record a dependent's sweep. **Advance is offered off the slice key this run reconciled** —
+  remain for the customer, or where a contract-mode run froze an answer and that command has something to send, `/product-workflows:prd-ground <BRD-KEY> --rebaseline` where the review
+  challenged a code claim, or `/product-workflows:brd-reconcile <BRD-KEY> @<review-file>` on the same review where this run could only record a dependent's sweep — `--contract @<the contract-answer record>` after a contract-mode pass. **Advance is offered off the slice key this run reconciled** —
   `/product-workflows:brd-reconcile` itself never resolves a root, so there is no level of its own
   left to test here. The BRD route on `/product-workflows:create-prd`, `/product-workflows:create-ard`
   and `/product-workflows:specify` all ship, and that command's next-step phase offers all three off
@@ -201,11 +201,11 @@ array carries every option.
   the key it hands over is always the slice `/product-workflows:brd-reconcile` was given.
   **The three are offered only on a run that left nothing to re-enter for.** Advance and re-entry are
   separate arrays, not one: where that run reopened a
-  decision, left a `[C]` held for the customer, left a finding for a `--rebaseline` pass, or could
-  only record a dependent's sweep, all three advance options are dropped: a `reopened` record may not
+  decision, left a `[C]` held for the customer, left a finding for a `--rebaseline` pass, could
+  only record a dependent's sweep, or, in contract mode, froze an answer while `/product-workflows:brd-package` has something to send, all three advance options are dropped: a `reopened` record may not
   be consumed downstream (`product-workflows:decision-register-format` §3) and all three consume the
-  register, and a dependent recorded-not-written still reads a position the customer has since
-  settled. On an advancing slice run, each of the three carries two further conditions:
+  register, a dependent recorded-not-written still reads a position the customer has since
+  settled, and an answer recorded from the operator's reading of a contract document reaches the customer only in the register a package ships (`product-workflows:decision-register-format` §10). On an advancing slice run, each of the three carries two further conditions:
   - **The slice's ledger tests, for all three** — the reconciled ledger leaves no row the slice's
     `brd-link.md` `claims:` names `unallocated`, and at least one `covered-here`, read off the slice's
     `coverage-ledger.md` as the offering run left it (`product-workflows:coverage-ledger-format` §5):

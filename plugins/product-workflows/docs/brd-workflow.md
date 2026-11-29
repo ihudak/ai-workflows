@@ -45,6 +45,7 @@ flowchart TD
     ground -->|"verified [CG#n]/[DG#n] — required before the walk"| splitslice
     splitslice -->|allocated ledger| interview
     interview -->|"decisions.md + held [C] questions"| package
+    interview -.->|"held [C] questions a contract document already answers — --contract, no package"| reconcile
     package -->|bundle sent| review
     review -->|answers come back as one file| reconcile
     reconcile -.->|"a decision reopened, a question askable again, or a dependent slice to re-decide"| interview
@@ -233,7 +234,7 @@ identifier and filename citations do not resolve inside it, and renders the prom
 note, and the dated bundle. `/brd-reconcile` takes the file that comes back, freezes each
 confirmed answer as a `[CD#n]` only once an operator has confirmed it against the customer's own
 words, and then sweeps every dependent BRD and every artifact still asserting a position the answer
-overturned.
+overturned. A held question the customer has already answered in a contract document — a tender's conditions, a signed scope workbook — needs no package: `/brd-reconcile --contract` records that answer, quoted from the document and confirmed by you, closes the question as a package answer would, and the next package leaves it out.
 
 **A decision resting only on findings a prerequisite is about to make false is answered, not
 settled.** Both `/brd-interview` and `/brd-reconcile` write it `conditional_on` that prerequisite or
@@ -308,9 +309,9 @@ never reaches this phase at all: `/brd-reconcile` refuses a resolved root at its
 slice first — so the level question is already settled by the time this next-step phase runs.
 
 That phase then decides whether the slice can advance: a reopened decision, a `[C]` still held for the
-customer, a finding the review left to re-derive, or a dependent it could only record each drops the three advance options:
-a `reopened` record may not be consumed downstream and all three consume the register, and a
-dependent recorded-not-written still reads a position the customer has since settled. On an advancing slice run, each of the three carries two further conditions.
+customer, a finding the review left to re-derive, a dependent it could only record, or — on a `--contract` run that froze an answer — something left for [`/brd-package`](commands/brd-package.md) to send each drops the three advance options:
+a `reopened` record may not be consumed downstream and all three consume the register, a
+dependent recorded-not-written still reads a position the customer has since settled, and an answer recorded from a contract document reaches the customer only in the register a package carries. On an advancing slice run, each of the three carries two further conditions.
 **The first of them is the slice's ledger tests**: the reconciled ledger leaves no row the slice claims
 `unallocated` and at least one `covered-here` — the two tests each of the three applies in its own
 Phase 0, whatever the slice holds, stopping on a slice that fails them (`CREATE_PRD_BRD_UNALLOCATED`
@@ -356,7 +357,7 @@ each of those three also has a keyed form that this route never uses.
 | `/brd-split` | `<BRD-KEY> [<instruction>]` | — | No flags. Mandatory on a root still holding an unallocated row (`BRD_SPLIT_NEEDS_INSTRUCTION`), optional on a slice (allocate-only there), and on a fully allocated root it means the sibling re-cut |
 | `/brd-interview` | `<BRD-KEY>` | `--round N`, `--budget <N>` | Only a slice is interviewed — a root stops with `BRD_INTERVIEW_ROOT_LEVEL`. No flag continues at the first open question; `--round N` resumes or re-opens one, cause recorded |
 | `/brd-package` | `<BRD-KEY>` | `--depends-on <BRD-KEY>…` | Only a slice is packaged — a root stops with `BRD_PACKAGE_ROOT_LEVEL`. `--depends-on` is repeatable; a mistyped key is warned and dropped, never fatal |
-| `/brd-reconcile` | `<BRD-KEY> [@<review-file>]` | `--sent <path>…`, `--free-text` | Only a slice is reconciled — a root stops with `BRD_RECONCILE_ROOT_LEVEL`. The review is a path you give, or the one the customer committed beside the bundle, once you confirm it |
+| `/brd-reconcile` | `<BRD-KEY> [@<review-file>]` | `--sent <path>…`, `--free-text`, `--contract` | Only a slice is reconciled — a root stops with `BRD_RECONCILE_ROOT_LEVEL`. The review is a path you give, or the one committed beside the bundle, once you confirm it; `--contract` takes none |
 | `/create-prd` | `<SLICE-KEY>` | `--lean`/`--hybrid`/`--full`, `--no-docs`, `--docs <path>`, `@<path>` (extra grounding, never the seed) | A `BRD-` container is refused. Offered only where the slice's claimed rows leave none `unallocated` and one `covered-here`, and no `prd.md` is written. Defaults to `--full`. `--from-prd` is refused |
 | `/create-ard` | `<SLICE-KEY>` | `--no-docs`, `--docs <path>` | Refuses a `BRD-` container and a slice failing its ledger tests. Offered where they pass and any `prd.md` is landed; goes on with none, stops on one unlanded. One address (`CREATE_ARD_ONE_ADDRESS`) |
 | `/specify` | `<SLICE-KEY>` | `--no-docs`, `--docs <path>` | Refuses a `BRD-` container, and a slice failing its ledger tests. Offered as `/create-ard` is. One address; a second token stops it (`SPECIFY_ONE_ADDRESS`) |
@@ -443,6 +444,7 @@ specifications/BRD-<BRD-KEY>-<slug>/
     ├── bundle-<date>/           # the de-Obsidianised bundle actually sent, /brd-package
     ├── customer-review-<date>.md # the returned review, copied in byte for byte, /brd-reconcile
     ├── customer-sent-<date>/    # what the customer was sent, --sent runs only, /brd-reconcile
+    ├── contract-answers-<date>.md # answers quoted from contract documents, --contract runs only, /brd-reconcile
     ├── reconciliation-<date>.md # what the review changed and what still needs a human, /brd-reconcile
     └── attachments/             # reserved at either level; no command writes it on this route (/idea, its one writer, refuses a slice)
 ```

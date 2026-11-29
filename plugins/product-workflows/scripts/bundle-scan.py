@@ -436,6 +436,7 @@ TABLE_CORPORA = {"brd-inventory.md", "brd-defect-log.md"}
 GROUNDING = ("code-grounding.md", "design-grounding.md")
 RECORD_ID_RE = re.compile(r"^\s*-?\s*id\s*:\s*(\S.*?)\s*$")
 MARKER_RE = re.compile(r"^\s*(Reopened|Reverted|Withdrawn|Superseded) [0-9]{8}:")
+QUOTED_MEMBER_RE = re.compile(r'"(?:[^"\\]|\\.)*"')  # one double-quoted member of a contract_source list
 # Section 6.2's structured fields, one entry per row of its table: the marker the row's first cell
 # carries, the reading the script gives it, and, for a field written `<name>: <value>` on a line, its
 # name. FIELD_RE and FIELD_READING are built from this list, so a named field it gains is matched
@@ -608,8 +609,10 @@ def _evidence_lines(text):
 def _quoted_spans(base, lines):
     """{line index: [(start, end)]} for the customer's words the figures file and the register quote:
     the figures file's Text, the Says column of its Annotations and its Flow; a [CD#n]'s argumentation,
-    its plugin-written Reopened, Reverted, Withdrawn and Superseded paragraphs aside, and its chosen
-    where that quotes an answer outside the options (section 6.3)."""
+    its plugin-written Reopened, Reverted, Withdrawn and Superseded paragraphs aside, its chosen
+    where that quotes an answer outside the options, and the first two members of its contract_source,
+    the quoted title or file name and version or date of the contract document an answer taken
+    contract was quoted from -- never its third, the place, which is the operator's words (section 6.3)."""
     spans = {}
     if base.endswith("brd-figures.md"):
         section, fence = None, None
@@ -652,6 +655,10 @@ def _quoted_spans(base, lines):
                 marker = False
                 if cd and f.group(2) == "chosen" and "outside the options:" in line:
                     spans.setdefault(i, []).append((line.index("outside the options:"), len(line)))
+                if cd and f.group(2) == "contract_source" and f.group(4).strip():
+                    members = list(QUOTED_MEMBER_RE.finditer(line, f.start(4)))
+                    end = members[1].end() if len(members) >= 3 else len(line)
+                    spans.setdefault(i, []).append((f.start(4), end))
                 if not cd:
                     block = None
                 continue
@@ -1007,6 +1014,12 @@ def citations_selftest(check):
     check("a [VD#n]'s argumentation and a [CD#n]'s Reopened paragraph are the package's own; a [CD#n]'s quoted words are the customer's",
           sorted(h["token"] for h in r["dead"]) == ["[CG#55]", "[CG#57]"]
           and sorted(h["token"] for h in r["customer"]) == ["[BR#77]", "[CG#56]", "[CG#58]"])
+    creg = ("id: [CD#4]\ntaken: contract\ncontract_source: [\"Scope workbook [BR#78]\", \"v3 \\\"[BR#81]\\\"\", \"row [BR#80]\"]\n\n"
+            "id: [VD#8]\ncontract_source: [\"x\", \"y\", \"row [BR#79]\"]\n")
+    r = run({"K-1-decisions.md": creg})
+    check("a [CD#n]'s contract_source title and version are quoted names; its place, and the field on a [VD#n], are the package's own",
+          sorted(h["token"] for h in r["customer"]) == ["[BR#78]", "[BR#81]"]
+          and sorted(h["token"] for h in r["dead"]) == ["[BR#79]", "[BR#80]"])
     areg = ("id: [VD#5]\ntaken: applied\napplied_from: S-2/[VD#4]\nargumentation: |\n  Applied from S-2 [VD#4]: x\n\n"
             "id: [VD#6]\ntaken: applied\napplied_from: [VD#5]\n\nid: [VD#7]\ntaken: applied\napplied_from: K-1/[VD#99]\n")
     r = run({"K-1-decisions.md": areg}, known_keys=["S-2"])
