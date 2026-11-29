@@ -224,6 +224,14 @@ jobs:
         # customer's requirement text. Fixtures are built at run time.
         run: python3 plugins/product-workflows/scripts/ledger-evidence.py --selftest
 
+      - name: Self-test the evidence citation check
+        # /product-workflows:prd-ground runs it before Phase 8 writes, to leave out every evidence entry
+        # whose file its commit or its frame set does not hold, or whose lines its file does not have.
+        # Its failure modes are silent: a miss it passes writes a citation that resolves to nothing, and
+        # one it reports on correct content drops a true citation from the customer's record. Fixtures
+        # are built at run time.
+        run: python3 plugins/product-workflows/scripts/evidence-check.py --selftest
+
       - name: Self-test the question registry
         # /product-workflows:brd-intake and /product-workflows:brd-interview keep their question
         # registry, reopen cascade and account with it. Its failure modes are silent: a miscount
