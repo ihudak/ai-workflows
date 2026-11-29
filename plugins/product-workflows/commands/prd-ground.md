@@ -1531,9 +1531,9 @@ maintenance dispatch are not saved. For each saved dispatch this command names:
 - **The agent and the model**: `--agent <name> --agent-file ${CLAUDE_PLUGIN_ROOT}/agents/<name>.md`,
   and `--model` the `review_model` Phase 2 passes `changed-agents`, which is the Agent call's
   `model:` — under §10, `run_flags.enforced_model`.
-- **`result_path`**: `code-grounder` and `grounding-verifier` take it and reply with a receipt;
-  `design-grounder` returns inline, and its whole return is saved with
-  `done <folder> <id> --from -`. A result is read from its file wherever this command reads that
+- **`result_path`**: `code-grounder`, `design-grounder` and `grounding-verifier` each take it,
+  write their whole return to the file `dispatch` returned as `result`, and reply with a receipt;
+  each such result is recorded with `done <folder> <id>` (`run-dispatch` step 4). A result is read from its file wherever this command reads that
   agent's return, a reused one too, in the same place and the same order, so the renumbering, the
   frame set each `[DG#n]` came from (its dispatch's id names it) and every test after them run
   over it unchanged. A reused result counts in the Final report's figures as the dispatch it
@@ -1569,8 +1569,8 @@ maintenance dispatch are not saved. For each saved dispatch this command names:
   nothing in the run folder but its own result. So a frame set that changed between two sessions
   redoes the dispatches that read it, and only those.
 - **What a reply carries besides its result**: after the reply, write each
-  `Untrusted-content notice:` line a `code-grounder` or `grounding-verifier` reply puts after its
-  receipt to `<folder>/scratch/notices/<name>.txt`, before `done`, `<name>` being the name of the
+  `Untrusted-content notice:` line a `code-grounder`, `design-grounder` or `grounding-verifier` reply
+  puts after its receipt to `<folder>/scratch/notices/<name>.txt`, before `done`, `<name>` being the name of the
   file `dispatch` returned as `result` without its `.md` — `<id>.<nonce>`, which no other dispatch
   takes — through a quoted here-document
   (`cat > "<folder>/scratch/notices/<name>.txt" <<'RUN_FOLDER_EOF'`, `mkdir -p` of its directory
@@ -1581,7 +1581,8 @@ maintenance dispatch are not saved. For each saved dispatch this command names:
 - **What is never recorded.** `done` is made only for a return this command goes on with
   (`run-dispatch` step 4): never for one whose status stops the run — a `code-grounder`
   `INPUT_MISSING` naming an input other than `result_path`, `REPO_MISSING` or `COMMIT_MISMATCH`;
-  a `design-grounder` `INPUT_MISSING` or `FRAME_SET_MISSING`; any verifier batch status but `OK`
+  a `design-grounder` `INPUT_MISSING` naming an input other than `result_path`, or
+  `FRAME_SET_MISSING`; any verifier batch status but `OK`
   (an `INPUT_MISSING` naming `result_path` aside, above), and a verifier return holding a finding
   `INPUT_MISSING` — and never for the returns that leave a finding in the state
   `PRD_GROUND_VERIFY_INCOMPLETE` or `PRD_GROUND_DOC_EVIDENCE` then stops on: a retry's, in
@@ -1840,10 +1841,13 @@ grounding at all:
   >      requirement and so settles no capture question; under --no-code, the set read from file above —
   >      in the shape design-grounder's Inputs declare: id, claim, verdict, evidence, commit — each id
   >      its stable number, in the order of those numbers]
-  > Under $SPECS_PATH, read nothing outside frame_set_dir: no folder's grounding/, the one this run grounds or any other, and no brd/ inventory."
+  > Under $SPECS_PATH, read nothing outside frame_set_dir: no folder's grounding/, the one this run grounds or any other, and no brd/ inventory.
+  > Write no file but the one at result_path, where you are given one — none in frame_set_dir, the session's scratchpad, /tmp or any other directory."
 
 Handle `status`: `OK` → collect `findings` (may be empty — agreement produces none). `INPUT_MISSING`
-/ `FRAME_SET_MISSING` → should not occur; stop and name the gap if it does. `NO_INDEX` → this
+/ `FRAME_SET_MISSING` → should not occur; stop and name the gap if it does — save an
+`INPUT_MISSING` naming `result_path`, which is met as *Saved dispatches* says and never stops the
+run. `NO_INDEX` → this
 frame set cannot be reconciled without an index file; report it and skip that directory rather
 than guessing at frame identity — and name the repair, `/workflows-core:frames <this run's KEY>`,
 which writes the index and lets a re-run ground the set. `STALE_INDEX` → the index is there and
