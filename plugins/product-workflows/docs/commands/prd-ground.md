@@ -574,7 +574,7 @@ ever proceeds once `/create-prd`'s own `prd/<KEY>-<slug>` branch has merged.
   differs. A `contradict` resting on a flagged blind verdict is re-derived blind once more, unless
   the control forced it: that route takes precedence even where the blind verdict also differs, and
   the control gives the same result on every run. Where the two blind verdicts agree the
-  `contradict` stands. Where they disagree the outcome becomes `unprovable`, the finding keeps its
+  `contradict` stands — and where the second comparison disputes its own blind result too, it still stands, and the final report lists it as **upheld, still disputed by the comparison**; a `contradict` the control forced whose comparison disputed it is named the same way, **forced by its control, still disputed by the comparison**. Where they disagree the outcome becomes `unprovable`, the finding keeps its
   verdict, its notes record the two verdicts and the dispute, and the report flags it as
   verification inconclusive, naming both verdicts — and, where the second blind verdict is the
   finding's own, says so, since the settlement compares the two blind verdicts only and the

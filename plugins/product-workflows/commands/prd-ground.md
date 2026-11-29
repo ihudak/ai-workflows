@@ -2220,7 +2220,7 @@ instead:
   `failed` on a verdict other than `NOT-PROVABLE`. The control route takes precedence: it rests on
   the original's own search, which no second blind derivation repairs, and it is deterministic, the
   same control against the same pinned source giving the same result on every run. Nor is a second
-  opinion's own entry: one second opinion per finding per pass.
+  opinion's own entry: one second opinion per finding per pass. **Either may still dispute its blind result; its `contradict` then stands without another blind derivation**, written as the branch below writes it and named in the Final report: **upheld, still disputed by the comparison** for a second opinion's own entry (*Settling*, below), and **forced by its control, still disputed by the comparison** for an entry the control route forced.
 - **The second opinion.** Dispatch one fresh `mode: derive` for each disputed finding, then a
   `mode: compare` handed that second derive entry as `derived`, each built exactly as a first
   dispatch is and on the same `model:` (under §10, `run_flags.enforced_model`). Batch disputed
@@ -2233,7 +2233,7 @@ instead:
   the retry's where a retry's fresh derive replaced that derive (*Retry once*, above):
   - **They agree** → that verdict stands, and the finding takes the `contradict` branch below as any
     other does, on the second opinion's returns: `own_verdict`, `own_evidence` and `own_control`
-    from its derive entry, `notes` and the entries it flags from its compare entry.
+    from its derive entry, `notes` and the entries it flags from its compare entry. **Where that compare entry itself disputes its blind result**, by the test *Which entries are disputable* opens with, the finding still stands — there is one second opinion per finding per pass — and the Final report lists it as **upheld, still disputed by the comparison**; the record's `notes`, that compare entry's, say why.
   - **They differ** → normalise the outcome to `unprovable`. The finding keeps its original
     `verdict`, `evidence` and `control` and takes the `unprovable` branch below, and the Final report
     flags it **verification inconclusive — two blind re-derivations disagreed**, naming both blind
@@ -2247,8 +2247,8 @@ instead:
 
 **Record every normalisation and report the count** — the finding id, the outcome as returned, and
 both verdicts — in the Final report's verifier tally, and every dispute beside them: the finding
-id, both blind verdicts, and whether the second opinion upheld the `contradict` or normalised it to
-`unprovable`. A normalisation that happens silently is indistinguishable from an agent that never
+id, both blind verdicts, and whether the second opinion upheld the `contradict` — **upheld, still disputed by the comparison** where its own compare entry disputed it again — or normalised it to
+`unprovable`; and every `contradict` the control route forced whose compare entry disputed its blind result. A normalisation that happens silently is indistinguishable from an agent that never
 disagreed, which is the state this step exists to make visible.
 
 **None of the verifier's own field NAMES reaches the record**, though a `contradict` writes their
@@ -3336,11 +3336,11 @@ Verification: <K> repositories × <N> claims · batches: <repo> <n>[, <repo> <n>
 a second opinion's) and the step or steps retried (derive then compare, or compare alone), with
 both blind verdicts where the retry's fresh derive differs from a usable one it replaced (Phase 7,
 *Retry once*), or "no retries"; every disputed
-`contradict` by finding id, with both blind verdicts and how its second opinion settled it — upheld,
+`contradict` by finding id, with both blind verdicts and how its second opinion settled it — upheld, as **upheld, still disputed by the comparison** where the second opinion's own compare entry disputed its blind result too (Phase 7, *Settling*),
 or `unprovable` as **verification inconclusive — two blind re-derivations disagreed**, and, on one
 so settled whose second blind verdict equals the finding's own verdict, that it does, and that the
 settlement compares the two blind verdicts only, so the finding's own verdict agreeing with the
-second is not a vote — or "no disputes"; with every `contradict` named by
+second is not a vote — and every `contradict` the control route forced whose compare entry disputed its blind result, by id, as **forced by its control, still disputed by the comparison**, since such a `contradict` takes no second opinion — or "no disputes" where there is none of either; with every `contradict` named by
 id and by what it wrote — an own-run finding's in-place rewrite; an on-file finding's supersession with its
 successor's id; an on-file finding superseded with no successor because the verifier's own verdict
 was `SUPERSEDED`, the one `contradict` no block records; and an on-file finding left incomplete — a
