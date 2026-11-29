@@ -637,7 +637,7 @@ Where `remote: unreachable`:
 
 Where `remote: origin` and the probe noted that the fetch failed while origin answers:
 
-    This specs repo's origin answers, but could not be fetched from at this run's start or now: the first option will push as ever, and a branch it reuses may already be merged on origin, since it tests that against origin/<default> as last fetched.
+    This specs repo's origin answers, but could not be fetched at this run's start or now: the first option will push as ever, and a branch it reuses may already be merged on origin, since it tests that against origin/<default> as last fetched.
 
 Where `remote: origin` and the probe noted that origin holds no `<default>`:
 
