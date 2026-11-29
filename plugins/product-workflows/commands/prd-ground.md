@@ -1653,7 +1653,8 @@ puts none in it:
   >   [… every claim this repository has still to answer (above)]
   > refresh:
   >   pull: false
-  > Under $SPECS_PATH, read nothing outside repo_path: no folder's grounding/, this slice's or another's, no brd/ inventory and no design/."
+  > Under $SPECS_PATH, read nothing outside repo_path: no folder's grounding/, this slice's or another's, no brd/ inventory and no design/.
+  > Write no file but the one at result_path, where you are given one, and its temporary file — none in the session's scratchpad, /tmp or any other directory, not even one you remove before replying."
 
 Handle `status`: `OK` → collect `findings` — each tested against Phase 4.5's rule on a repository's prose files before the design dispatch builds `cg_findings` — **and collect `notes`** — a claim that touched a false-friend name, a claim whose search budget was exhausted. Report them with the findings: without them a `NOT-PROVABLE` `[CG#n]` whose search ran out is indistinguishable from one the code genuinely refutes, and only the first is worth another pass. `INPUT_MISSING` / `REPO_MISSING` → should not occur
 (Phases 0/1/3 already checked); if it does, stop and name the gap — save an `INPUT_MISSING` naming
@@ -2030,7 +2031,8 @@ holds now, Phase 6's successors among them, before any dispatch below.
   >     claim:     [the requirement premise as the finding recorded it — a BR#n on route: brd, an AC#n/FR#n/US#n on route: idea]
   >     class:     [1-4 — DG#n only, omit for CG#n]
   >     commit:    [the finding's pinned commit — every CG#n and every class-4 DG#n; omit only for a class-1/2/3 DG#n]
-  >     repo_path: [class-4 DG#n only — the repository the CG#n it cites is pinned against]"
+  >     repo_path: [class-4 DG#n only — the repository the CG#n it cites is pinned against]
+  > Write no file but the one at result_path, where you are given one, and its temporary file — none in the session's scratchpad, /tmp or any other directory, not even one you remove before replying."
 
 **The derive dispatch carries the question and never the answer.** It names no finding's `verdict`, `evidence`, `control` or `cites`, and no path under `$SPECS_PATH` other than `frame_set_dir`. This replaces a contract that handed the verifier the whole record and relied on it not to read the answer until it had derived its own; four of eight dispatches in one live run reported, unprompted, that they could not honour that, since nothing in an agent's context can be un-read. The agent refuses a derive dispatch carrying any of those fields (`INPUT_UNBLIND`, below), so a slip here stops the run instead of passing as a verification.
 
@@ -2044,7 +2046,8 @@ holds now, Phase 6's successors among them, before any dispatch below.
   >     control:  [the finding's control, where it carries one — omit where it carries none; the agent decides owed-ness itself from grounding-format §2.2's closed-set rule and never from the field being absent]
   >     cites:    [class-4 DG#n only — the CG#n it cites]
   >     cited:    [class-4 DG#n only — that CG#n's record as Phase 6 left it, before this phase acted on any outcome, and in the class-4 sweep as this phase rewrote it: verdict, evidence, control]
-  >     derived:  [this finding's entry from the derive return, verbatim, as the saved return holds it]"
+  >     derived:  [this finding's entry from the derive return, verbatim, as the saved return holds it]
+  > Write no file but the one at result_path, where you are given one, and its temporary file — none in the session's scratchpad, /tmp or any other directory, not even one you remove before replying."
 
 **A finding already reading `verdict: SUPERSEDED` is not in that set, whichever run superseded it.**
 It no longer stands (`workflows-core:grounding-format` §3), and its verifier `outcome` stays exactly

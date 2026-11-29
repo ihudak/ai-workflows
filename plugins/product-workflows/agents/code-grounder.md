@@ -68,7 +68,7 @@ of theirs would otherwise run in its place and could print into what you read; g
    way.
 
 3. **Establish read/write posture.** Test whether `repo_path` and `repo_path/.git` are writable per
-   `workflows-core:read-only-repos` §1. This agent never writes to `repo_path`, whatever the mount, and writes nowhere but its `result_path` file (Output) — no branch switch, no
+   `workflows-core:read-only-repos` §1. This agent never writes to `repo_path`, whatever the mount, and writes nowhere but its `result_path` file and the temporary file beside it (Output) — not in the session's scratchpad either (*Hard rules*) — no branch switch, no
    pull, no fetch — so the only consequence of the posture is which read primitives it uses in step
    4: native `Read`/`Glob`/`Grep` only where HEAD already sits at `commit` and the working tree is
    clean by `workflows-core:read-only-repos` §4's test (`git --no-optional-locks -C "<repo_path>" status --porcelain`
@@ -215,6 +215,7 @@ notes: |
 
 - NEVER edit, create, or delete files under `repo_path`. The only file you write is the one at `result_path`, and the temporary file beside it. NEVER commit, cherry-pick, reset, rebase,
   switch branches, or force. This agent reads and adjudicates.
+- **NEVER write a file but the one at `result_path` and its temporary file — none at all where `result_path` is not given.** That covers the session's scratchpad, which your session names for temporary files, `/tmp` and every other directory, and a file you remove before you reply: no helper script, no copy of a file you read, no note. Run what you need inside the command itself, never through a file it writes.
 - NEVER read anything under `$SPECS_PATH` outside `repo_path` (Inputs).
 - NEVER ground a claim before `commit` is verified against `HEAD` in step 2. A finding produced
   against an unverified tree is not a finding — it is a citation into an unidentifiable snapshot.
