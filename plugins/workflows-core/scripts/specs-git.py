@@ -3517,15 +3517,15 @@ def _b4(run, branch):
 def _host_key_line(run):
     """specs-repo-git §3.2's host-key line, once in the run: pre.host-key naming origin's host and port as
     keyscan_target gives them, and <known-hosts name>, the name known_hosts holds the host's key under -- the host,
-    or '[<host>]:<port>' where a port is named, quoted for the shell since [ is a pattern character there -- or
-    pre.host-key.unnamed where it names none."""
+    or "[<host>]:<port>" where a port is named, double-quoted for the shell since [ is a pattern character there,
+    and since the line single-quotes each command it names -- or pre.host-key.unnamed where it names none."""
     url = sb.git(run["specs"], "remote", "get-url", "origin", check=False)
     target = keyscan_target(sb.text(url) if url.returncode == 0 else None)
     if target["host"]:
         host, port = target["host"], target["port"]
         _once(run, "pre.host-key", "pre.host-key", {
             "<host>": host, "<port>": None if port is None else str(port),
-            "<known-hosts name>": host if port is None else "'[%s]:%d'" % (host, port)})
+            "<known-hosts name>": host if port is None else '"[%s]:%d"' % (host, port)})
     else:
         _once(run, "pre.host-key", "pre.host-key.unnamed", {})
 

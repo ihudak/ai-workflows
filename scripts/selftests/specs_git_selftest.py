@@ -9380,10 +9380,11 @@ def selftest(groups=None):
         got = run_start(env, "/feedback")
         check(got["_rc"] == 0 and got.get("print") == [env_line(r.path), want] and got.get("offline") is True
               and got.get("default_ref") == "origin/main" and got.get("error") is None
-              and "run mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keyscan specs.example.com > "
-                  "~/.ssh/specs.example.com.keyscan && ssh-keygen -lf ~/.ssh/specs.example.com.keyscan," in want
-              and "run ssh-keygen -R specs.example.com," in want
-              and "run cat ~/.ssh/specs.example.com.keyscan >> ~/.ssh/known_hosts." in want
+              and "run 'mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keyscan specs.example.com > "
+                  "~/.ssh/specs.example.com.keyscan && ssh-keygen -lf ~/.ssh/specs.example.com.keyscan'," in want
+              and "run 'ssh-keygen -R specs.example.com'," in want
+              and "run 'cat ~/.ssh/specs.example.com.keyscan >> ~/.ssh/known_hosts'." in want
+              and "~/.ssh/known_hosts." not in want.replace("~/.ssh/known_hosts'.", "")
               and all(s in want for s in ("HostKeyAlias", "UserKnownHostsFile", "core.sshCommand", "GIT_SSH_COMMAND")),
               "t_host_key: the cause named, with the command that adds the host's key (%r)" % got)
         got = run_start(env, "/feedback", "--rerun")
@@ -9398,9 +9399,9 @@ def selftest(groups=None):
         got = run_start(env, "/feedback")
         mine = (got.get("print") or [None, None])[1:]
         check(mine == [lines.fill("pre.host-key", {"<host>": "specs.example.com", "<port>": "2222",
-                                                   "<known-hosts name>": "'[specs.example.com]:2222'"})]
+                                                   "<known-hosts name>": '"[specs.example.com]:2222"'})]
               and "ssh-keyscan -p 2222 specs.example.com > ~/.ssh/specs.example.com.keyscan" in mine[0]
-              and "run ssh-keygen -R '[specs.example.com]:2222'," in mine[0]
+              and "run 'ssh-keygen -R \"[specs.example.com]:2222\"'," in mine[0]
               and not any(s in mine[0] for s in ("usr7", "s3cret", "specs-alias")),
               "t_host_key: the alias's host and the URL's port, never its user, password or alias (%r)" % got)
         r, env = host_key_world("t-host-key-unnamed", "git@weird-alias:org/specs.git", HOSTKEY,
