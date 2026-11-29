@@ -564,6 +564,109 @@ def selftest(groups=None):
             check(got == want, "host-key: _TRANSPORT reads %r as git does, %s (%r)"
                   % (text, "a transport" if want else "no transport", got))
 
+        # redact-url: the one redaction rule (redact_url), which every printed, written, recorded or committed remote
+        # URL takes -- session-hygiene §7's Environment: line and §6's specs_origin, /docs-init's source_repos[].origin,
+        # run-folder.py's identity. A <scheme>:// URL loses everything after :// through the last @ it holds, failing
+        # closed on an @ after the first / as owner-repo does; an scp-like URL keeps its user, an SSH login name, where
+        # no @ follows its first :; a path and a file:// URL are kept; a <transport>:: keeps its transport. Every
+        # credential below is invented.
+        same = object()
+        corpus = [
+            ("https://x-access-token:FAKE0000@git.example.com/org/repo.git", "https://git.example.com/org/repo.git"),
+            ("https://FAKE0000@git.example.com/org/repo.git", "https://git.example.com/org/repo.git"),
+            ("https://usr7:p@ss@git.example.com/org/repo.git", "https://git.example.com/org/repo.git"),
+            ("https://usr7%40corp.example.com:FAKE0000@git.example.com/org/repo.git",
+             "https://git.example.com/org/repo.git"),
+            ("https://x-access-token:FAKE0000@git.example.com:8443/org/repo.git",
+             "https://git.example.com:8443/org/repo.git"),
+            ("https://x-access-token:FAKE0000@[2001:db8::1]:8443/org/repo.git", "https://[2001:db8::1]:8443/org/repo.git"),
+            ("ssh://git@[2001:db8::1]:2222/org/repo.git", "ssh://[2001:db8::1]:2222/org/repo.git"),
+            ("ssh://usr7:FAKE0000@git.example.com/org/repo.git", "ssh://git.example.com/org/repo.git"),
+            ("HTTPS://x-access-token:FAKE0000@git.example.com/org/repo.git", "HTTPS://git.example.com/org/repo.git"),
+            ("https://x-access-token:FAKE0000@git.example.com", "https://git.example.com"),
+            ("https://tok/en0000@git.example.com/org/repo.git", "https://git.example.com/org/repo.git"),
+            ("https://git.example.com/acme/repo@v2.git", "https://v2.git"),
+            ("https://git.example.com/org/repo.git", same),
+            ("git@github.com:acme/repo.git", same),
+            ("git@[2001:db8::1]:org/repo.git", same),
+            ("usr7:FAKE0000@git.example.com:org/repo.git", "git.example.com:org/repo.git"),
+            ("git@git.example.com:acme/repo@v2.git", "v2.git"),
+            ("fake::https://x-access-token:FAKE0000@git.example.com/r.git", "fake::https://git.example.com/r.git"),
+            ("ext::ssh git@git.example.com %S 'org/repo'", same),
+            ("file:///home/jdoe@corp.example.com/repos/specs.git", same),
+            ("/home/jdoe@corp.example.com/repos/specs.git", same),
+            ("../jdoe@corp.example.com/specs.git", same),
+            ("repos/jdoe@corp.example.com:x/specs.git", same),
+            ("none", same),
+            ("", same),
+        ]
+        secrets = ("FAKE0000", "x-access-token", "usr7", "p@ss", "tok/en")
+        rf_path = os.path.join(HERE, "run-folder.py")
+        rf_spec = importlib.util.spec_from_file_location("run_folder_redact", rf_path)
+        rf = importlib.util.module_from_spec(rf_spec)
+        rf_spec.loader.exec_module(rf)
+        for url, want in corpus:
+            want = url if want is same else want
+            got = redact_url(url)
+            check(got == want, "redact-url: %r gives %r (%r)" % (url, want, got))
+            check(redact_url(got) == got, "redact-url: %r redacted again is unchanged (%r)" % (url, redact_url(got)))
+            check(rf.redact_url(url) == got, "redact-url: run-folder.py's copy gives %r for %r (%r)"
+                  % (got, url, rf.redact_url(url)))
+            if url.startswith(("https://", "HTTPS://", "ssh://", "fake::")) or "FAKE0000" in url:
+                check(not any(s in got for s in secrets), "redact-url: %r keeps no credential (%r)" % (url, got))
+
+        def function_text(path):
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            at = text.find("\ndef redact_url(")
+            return text[at:text.index("\n\n\n", at)] if at >= 0 else None
+
+        check(function_text(rf_path) is not None and function_text(rf_path) == function_text(os.path.abspath(__file__)),
+              "redact-url: run-folder.py's redact_url is specs-git.py's, byte for byte")
+        # the CLI: one redacted line for each URL on stdin, bytes kept as given; nothing and exit 1 where stdin holds none
+        got = cli("redact-url", stdin=b"https://x-access-token:FAKE0000@git.example.com/org/r.git\n"
+                                     b"git@git.example.com:org/r.git\n")
+        check(got["_rc"] == 0 and got["_raw"] == b"https://git.example.com/org/r.git\ngit@git.example.com:org/r.git\n"
+              and got["_err"] == "", "redact-url: the CLI prints one redacted line per URL (%r)" % got)
+        got = cli("redact-url", stdin=b"https://usr7:FAKE\xff0000@git.example.com/org/r\xfe.git\n")
+        check(got["_rc"] == 0 and got["_raw"] == b"https://git.example.com/org/r\xfe.git\n",
+              "redact-url: a byte that is no UTF-8 comes back as it was (%r)" % got)
+        for empty in (b"", b"\n"):
+            got = cli("redact-url", stdin=empty)
+            check(got["_rc"] == 1 and got["_raw"] == b"" and got["_err"] == "",
+                  "redact-url: stdin holding no URL prints nothing and exits 1 (%r, %r)" % (empty, got))
+        raw_line = ("Environment: SPECS_PATH=/specs (origin https://x-access-token:FAKE0000@git.example.com/org/s.git), "
+                    "REPOS_PATH=unset")
+        new_line = "Environment: SPECS_PATH=/specs (origin https://git.example.com/org/s.git), REPOS_PATH=unset"
+        got = cli("redact-url", "--env-line", stdin=(raw_line + "\n").encode("utf-8"))
+        check(got["_rc"] == 0 and got["_raw"] == (new_line + "\n").encode("utf-8"),
+              "redact-url: --env-line redacts an Environment: line's origin value (%r)" % got)
+        check(_redact_env_line(raw_line) == new_line and _redact_env_line(new_line) == new_line
+              and _redact_env_line("Environment: SPECS_PATH=unset (origin none), REPOS_PATH=unset")
+              == "Environment: SPECS_PATH=unset (origin none), REPOS_PATH=unset",
+              "redact-url: _redact_env_line redacts the origin value alone (%r)" % _redact_env_line(raw_line))
+        # an insteadOf that injects a token: remote.origin.url is clean, git remote get-url prints the token, and what
+        # the helper prints of it is the clean URL
+        r = new_repo(tmp, "redact-insteadof")
+        r.git("remote", "add", "origin", "https://git.example.com/org/specs.git")
+        r.git("config", "url.https://x-access-token:FAKE0000@git.example.com/.insteadOf", "https://git.example.com/")
+        check("FAKE0000" in r.git("remote", "get-url", "origin"), "redact-url: the insteadOf injects the token")
+        got = shell('git -C "%s" remote get-url origin | python3 "%s" redact-url' % (r.path, me), {})
+        check(got["_rc"] == 0 and got["_raw"] == b"https://git.example.com/org/specs.git\n",
+              "redact-url: an insteadOf-injected token is stripped from what get-url prints (%r)" % got)
+        # git's own lines, and a notice, quote a URL inside text: redact_text, and _first_line, which every line that
+        # quotes git's first error line reads
+        quoted = "fatal: unable to access 'https://x-access-token:FAKE0000@git.example.com/org/r.git/': 403"
+        clean = "fatal: unable to access 'https://git.example.com/org/r.git/': 403"
+        check(redact_text(quoted) == clean, "redact-url: redact_text strips a quoted URL's userinfo (%r)"
+              % redact_text(quoted))
+        check(redact_text("specs_origin: recorded https://usr7:FAKE0000@git.example.com/s.git — now "
+                          "https://git.example.com/s.git") == "specs_origin: recorded https://git.example.com/s.git — now "
+              "https://git.example.com/s.git", "redact-url: redact_text strips each URL of a line")
+        failed = subprocess.CompletedProcess(["git"], 128, b"", ("remote: x\n" + quoted + "\n").encode("utf-8"))
+        check(_first_line(failed, error=True) == clean and _first_line(failed) == "remote: x",
+              "redact-url: git's first error line comes back redacted (%r)" % _first_line(failed, error=True))
+
     def scenarios_handoff(tmp):
         # phase-handoff §2.2-§2.4's path work, and §4.3's declined record, on declared paths handed over as data:
         # --path arguments and --paths-from files of NUL-terminated paths, never a shell word (FOLDER-NAME-CLASS (3)).
@@ -3071,7 +3174,7 @@ def selftest(groups=None):
                 else:
                     os.environ["REPOS_PATH"] = repos
                 for value in ("", r.path + "/", link, "env repo", os.path.join(tmp, "no-such"), r.path):
-                    env = dict(os.environ)
+                    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=os.path.dirname(HERE))
                     env.pop("SPECS_PATH", None)
                     if value:
                         env["SPECS_PATH"] = value
@@ -3091,6 +3194,29 @@ def selftest(groups=None):
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
+
+        # g_env_line_redacted: the line prints origin's URL as redact-url gives it -- a credential in remote.origin.url
+        # or one an insteadOf injects into what git remote get-url prints -- the by-hand run of the block the same, with
+        # CLAUDE_PLUGIN_ROOT unset in the caller's environment, since env_line names the script's own root
+        cred = new_repo(tmp, "env-cred")
+        cred.git("remote", "add", "origin", "https://x-access-token:FAKE0000@git.example.com/org/specs.git")
+        inj = new_repo(tmp, "env-inj")
+        inj.git("remote", "add", "origin", "https://git.example.com/org/specs.git")
+        inj.git("config", "url.https://x-access-token:FAKE0000@git.example.com/.insteadOf", "https://git.example.com/")
+        held = os.environ.pop("CLAUDE_PLUGIN_ROOT", None)
+        try:
+            for repo in (cred, inj):
+                got = env_line(repo.path)
+                check(got.startswith("Environment: SPECS_PATH=%s (origin https://git.example.com/org/specs.git), "
+                                     % real(repo.path)) and "FAKE0000" not in got and "x-access-token" not in got,
+                      "g_env_line_redacted: origin's credential is never printed (%r)" % got)
+                env = dict(os.environ, SPECS_PATH=repo.path, CLAUDE_PLUGIN_ROOT=os.path.dirname(HERE))
+                want = subprocess.run(["bash", "-c", block], env=env, stdout=subprocess.PIPE).stdout.decode("utf-8")
+                check(got + "\n" == want, "g_env_line_redacted: the block run by hand prints the same (%r, %r)"
+                      % (got, want))
+        finally:
+            if held is not None:
+                os.environ["CLAUDE_PLUGIN_ROOT"] = held
 
         # g_unset
         got = gate("")
@@ -3946,6 +4072,41 @@ def selftest(groups=None):
         got = run_end(env, "/create-ard")
         check(got.get("record") == "found" and got.get("row") == "pushed-default" and on_origin(r) == head(r) != h,
               "e_env_changed: a line differing only in its REPOS_PATH half commits (%r)" % got)
+
+        # e_env_redacted: the end compares the redacted forms of both lines, so a record an earlier release wrote,
+        # its line naming origin's URL whole, matches the line this release prints, which names it redacted; and
+        # where the two do differ, the notice names neither credential. origin's URL carries an invented credential
+        # and pushInsteadOf sends the push to the bare origin, which git remote get-url does not show.
+        r, env = world(tmp, "e-env-redacted")
+        raw = "https://x-access-token:FAKE0000@127.0.0.1:9/org/specs.git"
+        r.git("remote", "set-url", "origin", raw)
+        r.git("config", "url.%s.pushInsteadOf" % r.bare, raw)
+        r.write(RESUME, "r\n")
+        h = head(r)
+        old = env_line(r.path).replace("(origin https://127.0.0.1:9/org/specs.git)", "(origin %s)" % raw)
+        seed(env, "/create-ard", env_line=old)
+        got = run_end(env, "/create-ard")
+        check(got.get("record") == "found" and got.get("row") == "pushed-default" and on_origin(r) == head(r) != h
+              and b"FAKE0000" not in got["_raw"],
+              "e_env_redacted: a recorded line naming origin's URL whole matches its redacted form (%r)" % got)
+        r.write(RESUME, "r2\n")
+        h = head(r)
+        elsewhere = ("Environment: SPECS_PATH=/elsewhere (origin https://x-access-token:FAKE0000@git.example.com/o/s.git), "
+                     "REPOS_PATH=unset")
+        seed(env, "/create-ard", env_line=elsewhere)
+        got = run_end(env, "/create-ard")
+        check(got.get("row") == "misrooted" and len(got.get("print") or []) == 2 and head(r) == h
+              and got["print"][1].startswith("Environment changed: started in SPECS_PATH=/elsewhere (origin "
+                                             "https://git.example.com/o/s.git), REPOS_PATH=unset, now SPECS_PATH=%s "
+                                             "(origin https://127.0.0.1:9/org/specs.git), " % os.path.realpath(r.path))
+              and b"FAKE0000" not in got["_raw"],
+              "e_env_redacted: the notice names both lines redacted (%r)" % got)
+        notice = ("RESUME_ENVIRONMENT_CHANGED: specs_origin: recorded https://usr7:FAKE0000@git.example.com/o/s.git — now "
+                  "https://git.example.com/o/s.git — nothing more was written.")
+        got = run_end(env, "/create-ard", "--no-preflight", "--misrooted-stdin", stdin=(notice + "\n").encode("utf-8"))
+        check(got.get("row") == "misrooted" and got.get("print") == [MIS, notice.replace("usr7:FAKE0000@", "")]
+              and b"FAKE0000" not in got["_raw"],
+              "e_env_redacted: a notice handed on stdin is printed redacted (%r)" % got)
 
         # e_d3_below_top
         r, env = world(tmp, "e-d3")
@@ -9429,6 +9590,30 @@ def selftest(groups=None):
         got = run_start(env, "/feedback")
         check(got.get("print") == [env_line(r.path)] and got.get("offline") is True,
               "t_host_key: another failed fetch is carried, not printed (%r)" % got)
+
+        # t_credential_fetch: origin's URL carries a credential and the start's fetch fails, its stderr quoting that
+        # URL whole -- an ssh that echoes it, a remote helper that does -- as an older git or a transport helper may:
+        # nothing the start prints, returns or records holds the credential, and the Environment: line names origin as
+        # redact-url gives it. The fake ssh above is git's transport; git-remote-fake is the helper fake:: names.
+        with open(os.path.join(fake, "git-remote-fake"), "w", encoding="utf-8") as fh:
+            fh.write("#!/bin/sh\nprintf \"fatal: unable to access '%s/': The requested URL returned error: 403\\n\" "
+                     "\"$2\" >&2\nexit 128\n")
+        os.chmod(os.path.join(fake, "git-remote-fake"), 0o755)
+        for name, url, clean in (
+                ("t-cred-ssh", "ssh://x-access-token:FAKE0000@git.example.com/org/specs.git",
+                 "ssh://git.example.com/org/specs.git"),
+                ("t-cred-helper", "fake::https://x-access-token:FAKE0000@git.example.com/org/specs.git",
+                 "fake::https://git.example.com/org/specs.git")):
+            r, env = host_key_world(name, url, "fatal: could not read from " + url)
+            got = run_start(env, "/feedback")
+            rec = record(env, "/feedback") or {}
+            kept = got["_raw"] + got["_err"].encode("utf-8") + json.dumps(rec).encode("utf-8")
+            check(got["_rc"] == 0 and got.get("offline") is True
+                  and got.get("print") == ["Environment: SPECS_PATH=%s (origin %s), REPOS_PATH=%s"
+                                           % (os.path.realpath(r.path), clean, os.environ.get("REPOS_PATH", "unset"))]
+                  and b"FAKE0000" not in kept and b"x-access-token" not in kept,
+                  "t_credential_fetch: %s, the fetch failed, prints, returns and records no credential (%r, %r)"
+                  % (url, got, rec.get("env_line")))
 
         # t_g0
         r, env = world(tmp, "t-g0")

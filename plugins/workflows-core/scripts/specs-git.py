@@ -568,18 +568,78 @@ def keyscan_target(url, ssh_config=None):
     return {"host": host, "port": None if port == 22 else port}
 
 
-# session-hygiene §7's The line., character for character; the selftest fails where they differ.
+def redact_url(url):
+    """<url>, a remote's URL, with every credential it can carry stripped: the one redaction rule, which this script's
+    redact-url prints and run-folder.py applies to its identity -- its copy is this function, byte for byte, as the
+    selftest checks. A <scheme>:// URL loses everything after :// through the last @ it holds: its userinfo, and,
+    failing closed as owner-repo does, everything before an @ that follows its first / too, since a userinfo holding a
+    raw / cannot be told from a path by its text (https://host/acme/repo@v2.git keeps https://v2.git, the accepted
+    cost). A file:// URL, and a path -- one opening with /, ./ or ../, one holding no :, or one with a / before its
+    first : -- carries no credential and is kept whole. A <transport>::<address> keeps its transport and redacts its
+    address. An scp-like [<user>@]<host>:<path> keeps its user, an SSH login name, which authenticates nothing, where
+    no @ follows its first :, and otherwise loses everything through its last @. What it returns holds no text before
+    the @ it stripped through, so redacting it again changes nothing: two runs, and two releases, compare equal."""
+    scheme = re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", url)
+    if scheme and not url.startswith("file://"):
+        return url[:scheme.end()] + url[scheme.end():].rpartition("@")[2]
+    transport = re.match(r"[A-Za-z0-9][A-Za-z0-9+.-]*::", url)
+    if transport:
+        return url[:transport.end()] + redact_url(url[transport.end():])
+    head, colon, tail = url.partition(":")
+    if scheme or url.startswith(("/", "./", "../")) or not colon or "/" in head or "@" not in tail:
+        return url
+    return url.rpartition("@")[2]
+
+
+# A <scheme>:// URL inside a line of text: its run of characters up to the next space, quote, backtick or angle
+# bracket -- git's own messages quote a URL in '...'.
+_URL_IN_TEXT = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^\s'\"`<>]*")
+
+
+def redact_text(text):
+    """<text> with each <scheme>:// URL in it redacted (redact_url): a line of git's, which an older git or a transport
+    helper can print with origin's URL whole, or a notice handed on. An scp-like URL in free text cannot be told from
+    other words and is left as it stands; redact_url takes no user from it that authenticates anything."""
+    return _URL_IN_TEXT.sub(lambda m: redact_url(m.group(0)), text)
+
+
+def _redact_env_line(line):
+    """session-hygiene §7's Environment: line with its origin value as redact_url gives it -- the line an earlier
+    release printed named origin's URL whole -- every other character kept: the value between the last " (origin "
+    before the line's first "), REPOS_PATH=" and that mark. A line without both marks comes back as it was."""
+    head, mark, tail = line.partition("), REPOS_PATH=")
+    path, origin, url = head.rpartition(" (origin ")
+    if not mark or not origin:
+        return line
+    return path + origin + redact_url(url) + mark + tail
+
+
+def redact_url_cli(env_lines):
+    """redact-url: each line on stdin that holds anything, redacted (redact_url, or with <env_lines> _redact_env_line),
+    one line out for each, its bytes kept as they came; exit 1, printing nothing, where stdin holds no such line."""
+    data = sys.stdin.buffer.read().decode("utf-8", "surrogateescape")
+    found = [line for line in data.split("\n") if line]
+    for line in found:
+        out = _redact_env_line(line) if env_lines else redact_url(line)
+        sys.stdout.buffer.write((out + "\n").encode("utf-8", "surrogateescape"))
+    return 0 if found else 1
+
+
+# session-hygiene §7's The line., character for character; the selftest fails where they differ. Its origin is what
+# redact-url prints of git remote get-url's output, so neither a credential in remote.origin.url nor one an insteadOf
+# injects is printed; ${CLAUDE_PLUGIN_ROOT} is this plugin's root, which env_line sets.
 SH7_LINE = r'''printf 'Environment: SPECS_PATH=%s (origin %s), REPOS_PATH=%s\n' \
   "$(if [ -n "${SPECS_PATH-}" ]; then realpath -- "$SPECS_PATH" 2>/dev/null || printf '%s' "$SPECS_PATH"; else printf unset; fi)" \
-  "$(if [ -n "${SPECS_PATH-}" ]; then git -C "$SPECS_PATH" remote get-url origin 2>/dev/null || printf none; else printf none; fi)" \
+  "$(if [ -n "${SPECS_PATH-}" ]; then git -C "$SPECS_PATH" remote get-url origin 2>/dev/null | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url || printf none; else printf none; fi)" \
   "${REPOS_PATH-unset}"'''
 
 
 def env_line(specs):
     """session-hygiene §7's Environment: line, as its Bash call prints it in the run's own shell: SH7_LINE run by
-    bash with SPECS_PATH set to <specs>, or removed where <specs> is empty, and every other variable and the
-    working directory inherited. The line is returned without its newline."""
-    env = dict(os.environ)
+    bash with SPECS_PATH set to <specs>, or removed where <specs> is empty, CLAUDE_PLUGIN_ROOT set to this script's
+    plugin root, whatever the environment held, and every other variable and the working directory inherited. The
+    line is returned without its newline."""
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=os.path.dirname(HERE))
     if specs:
         env["SPECS_PATH"] = specs
     else:
@@ -850,12 +910,13 @@ START_TIMEOUT_MS = 600000  # the Bash call the skill runs start and end in
 
 def _first_line(r, error=False):
     """The first non-empty line of a git call's stderr, else of its stdout; else how it exited. With <error>, the first
-    that opens fatal: or error: where one does, so a pull's or a push's progress lines never stand for its error."""
+    that opens fatal: or error: where one does, so a pull's or a push's progress lines never stand for its error. The
+    line comes back redacted (redact_text): an older git, or a transport helper, can quote origin's URL whole."""
     found = [line.strip() for stream in (r.stderr, r.stdout)
              for line in (stream or b"").decode("utf-8", "replace").splitlines() if line.strip()]
     if error:
         found = [line for line in found if line.startswith(("fatal:", "error:"))] or found
-    return found[0] if found else "git exited %d" % r.returncode
+    return redact_text(found[0]) if found else "git exited %d" % r.returncode
 
 
 # specs-repo-git §3.2's safe class: the only branch names this script hands a run, whose text writes them into shell
@@ -1467,12 +1528,16 @@ def _mode_on_facts(specs, mode, branch, default):
 
 
 def _specs_half(line):
-    """The SPECS_PATH half of session-hygiene §7's Environment: line: SPECS_PATH's real path and its origin."""
-    return line.partition("), REPOS_PATH=")[0]
+    """The SPECS_PATH half of session-hygiene §7's Environment: line: SPECS_PATH's real path and its origin, the origin
+    redacted (_redact_env_line) -- so a line an earlier release recorded, naming origin's URL whole, compares equal to
+    the one this release prints of the same origin, and two lines compare by their redacted forms alone."""
+    return _redact_env_line(line).partition("), REPOS_PATH=")[0]
 
 
 def _values(line):
-    """An Environment: line's values, as env.changed names them: the line without its label."""
+    """An Environment: line's values, as env.changed names them: the line without its label, its origin redacted
+    (_redact_env_line), so the notice never names a credential a recorded line held."""
+    line = _redact_env_line(line)
     return line[len("Environment: "):] if line.startswith("Environment: ") else line
 
 
@@ -1936,13 +2001,14 @@ def _end(run, commit_key, register_rebuild, no_preflight, misrooted_notice, sess
     view = run["view"] = _view(keep, declined)
 
     # Step 1: the flags, in order, the first that holds deciding; a flag's outcome comes before the gate's.
+    # A notice is printed redacted (redact_text): one handed on stdin, or recorded, can quote origin's URL whole.
     flag, notice = None, []
     if found and rec.get("specs_git") == "blocked":
         flag = "blocked"
     elif found and rec.get("specs_git") == "misrooted":
-        flag, notice = "misrooted", list(rec.get("misrooted_notice") or [])
+        flag, notice = "misrooted", [redact_text(n) for n in rec.get("misrooted_notice") or []]
     if flag is None and misrooted_notice is not None:
-        flag, notice = "misrooted", list(misrooted_notice)
+        flag, notice = "misrooted", [redact_text(n) for n in misrooted_notice]
     if flag is None and found and rec.get("env_line"):  # D4: the SPECS_PATH half of the line the run's start printed
         now = env_line(specs)
         if _specs_half(now) != _specs_half(rec["env_line"]):
@@ -5384,6 +5450,8 @@ def main():
     p = sub.add_parser("owner-repo")
     p.add_argument("--repo", required=True)
     p.add_argument("--no-alias", action="store_true")
+    p = sub.add_parser("redact-url")
+    p.add_argument("--env-line", action="store_true")
     p = sub.add_parser("mode")
     p.add_argument("--default", required=True)
     p = sub.add_parser("declined")
@@ -5456,6 +5524,8 @@ def main():
         if a.cmd == "owner-repo":
             print(json.dumps(owner_repo_of(a.repo, not a.no_alias), indent=2, ensure_ascii=False))
             return 0
+        if a.cmd == "redact-url":
+            return redact_url_cli(a.env_line)
         if a.cmd == "declined":
             print(json.dumps(declined(a.command, _declared(a.path, a.paths_from), a.started), indent=2,
                              ensure_ascii=False))

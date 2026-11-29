@@ -58,20 +58,24 @@ A conversation resumed in another container — `claude --resume`, a continuatio
 ```bash
 printf 'Environment: SPECS_PATH=%s (origin %s), REPOS_PATH=%s\n' \
   "$(if [ -n "${SPECS_PATH-}" ]; then realpath -- "$SPECS_PATH" 2>/dev/null || printf '%s' "$SPECS_PATH"; else printf unset; fi)" \
-  "$(if [ -n "${SPECS_PATH-}" ]; then git -C "$SPECS_PATH" remote get-url origin 2>/dev/null || printf none; else printf none; fi)" \
+  "$(if [ -n "${SPECS_PATH-}" ]; then git -C "$SPECS_PATH" remote get-url origin 2>/dev/null | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url || printf none; else printf none; fi)" \
   "${REPOS_PATH-unset}"
 ```
 
 The conversation carries the line, and the conversation is the one thing a resume takes to another container. **Where the run carries `$SPECS_PATH` from an answer** — the *Set SPECS_PATH* question of `workflows-core:escalation-rules`' *Required path environment variable unset* — rather than from its environment, the call runs with that value exported first, `export SPECS_PATH='<the value>';`, here and at every re-run below, so the line records the path the run writes to.
 
+**Origin's URL is printed redacted.** The line's origin is what `redact-url` prints of `git remote get-url origin`'s output: `scripts/specs-git.py`'s one redaction rule, which strips everything after a `<scheme>://` URL's `://` through the last `@` it holds — so neither a token in origin's URL nor one a `url.<base>.insteadOf` setting injects into what `get-url` prints is ever printed — keeps an scp-like `<user>@<host>:<path>`'s user, an SSH login name, and prints nothing, so the line reads `none`, where `get-url` printed nothing. `${CLAUDE_PLUGIN_ROOT}` is `workflows-core`'s root, as in every call this file names; `specs-git.py` sets it to its own where it runs the line. Every place this family prints, writes or records origin's URL takes the same rule, from the same script, so any two of them compare equal.
+
 **`env-check`** — run where its callers say, each time afresh:
 
 1. **Find the last `Environment:` line this run printed** — since this command's invocation, never one an earlier run in the same conversation printed. **Where there is none** — a run started before this release, or one whose preflight did not run — pass: there is nothing to compare.
 2. **Where §6 pinned the run** (*Go on pinned to the recorded environment*), pass: §6 compares it at the same points, against the values it pins, and the `REPOS_PATH` it exports is its command's resolved value rather than the variable this line records.
-3. **Run the line's Bash call again, as a new call** — never answer from the conversation — and compare what it prints with that line, whole.
+3. **Run the line's Bash call again, as a new call** — never answer from the conversation — and compare what it prints with that line, whole. **Where the two differ, compare their redacted forms**: an earlier release printed origin's URL whole, which this one prints redacted, so run the line step 1 found through the same rule in one new Bash call, `printf '%s\n' '<that line, each ' it holds written '\''>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url --env-line`, which prints it with its origin value redacted and every other character kept, and compare what it prints with the line printed now, whole.
 4. **Equal → pass, silently.** **Different → set `specs_git: misrooted` for the rest of the run** and print, once per run however many times this runs:
 
    `Environment changed: started in <the values the line recorded>, now <the values printed now> — nothing more is committed, handed off or recorded here, and what this run already wrote stays where it is. Re-run in the container the run started in.`
+
+   `<the values the line recorded>` is the line step 3 ran through `redact-url --env-line`, as it printed it, without its `Environment: ` label, so the notice names no credential that line held.
 
 **The flag does the rest, everywhere it is read** — `workflows-core:specs-repo-git` §3.1 records this as one of its setters: `handoff-to-main` refuses (`workflows-core:phase-handoff` §2.1, which repeats this notice), every emitter of the tail falls to its report-only tier, no `resume.md` is written, and `commit-artifacts` skips, repeating the notice. A new flag would need every one of those consumers taught it; this one is already honoured by all of them, and the case is one it records: the run is no longer in the environment it started in.
 

@@ -70,10 +70,12 @@ title, with:
 ## Run environment
 
 - specs_path: <realpath -- "$SPECS_PATH", or unset where $SPECS_PATH is unset or empty>
-- specs_origin: <git -C "$SPECS_PATH" remote get-url origin 2>/dev/null, or none where it prints nothing or $SPECS_PATH is unset or empty, since git -C "" reads the current directory's repository>
+- specs_origin: <git -C "$SPECS_PATH" remote get-url origin 2>/dev/null | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url, or none where it prints nothing or $SPECS_PATH is unset or empty, since git -C "" reads the current directory's repository>
 - repos_path: <$REPOS_PATH as the citing command resolved it, verbatim, or unresolved where it resolved none>
 - reference_loader: <the base directory the harness named for the workflows-core:reference skill when it loaded in this run, or unobserved where it named none>
 ```
+
+**`specs_origin` is origin's URL redacted**, since a session file is committed with the run's deliverable: `redact-url` is `scripts/specs-git.py`'s one redaction rule — `${CLAUDE_PLUGIN_ROOT}` being `workflows-core`'s root, as in every call this file names — which strips everything after a `<scheme>://` URL's `://` through the last `@` it holds, so neither a token in origin's URL nor one a `url.<base>.insteadOf` setting injects into what `get-url` prints is ever written there; it keeps an scp-like `<user>@<host>:<path>`'s user, an SSH login name, and prints nothing where `get-url` printed nothing.
 
 A session file that holds no such section when the run resumes it — one an earlier release wrote —
 gets it at that resume, from the values resolved then, and the run says in one line that there was
@@ -89,8 +91,8 @@ specs tree, and `repos_path` always reads `unresolved`, since `/implement` resol
 — so that member is never compared. On a resume, wherever this section reads the
 `## Run environment` section, `/implement` reads that key, off the file as its Phase 0 `peek`
 printed it; a key that is `null` is a file with no section; and wherever this section writes or
-rewrites that section — the record a file without one gets at that resume, or *Go on in the current
-environment* — `/implement` writes the key with `run-state.py set`, once its resume has taken the
+rewrites that section — the record a file without one gets at that resume, *Go on in the current
+environment*, or a recorded `specs_origin` written over in its redacted form (**Compare**) — `/implement` writes the key with `run-state.py set`, once its resume has taken the
 file over (`init --resume`), since until then the file is the earlier session's. In the
 `RESUME_ENVIRONMENT_CHANGED:` stop line, `<address>` is the file's `key`, left out on a direct run,
 and `<session file path>` the run-state file's path. `/implement` compares at point 1 alone.
@@ -122,6 +124,8 @@ equal → go on, silently. At point 2 or 3, a session file that cannot be read a
 mismatch, `session file: unreadable at <path>`, and a readable one with no such section is one
 too, `run environment: not recorded`.
 
+**`specs_origin` compares by its redacted form, before it counts as differing.** A section an earlier release wrote can hold origin's URL whole, credential and all, so where the recorded `specs_origin` differs from the one resolved now, run the recorded value through the same rule in one new Bash call, `printf '%s\n' '<the recorded value, each ' it holds written '\''>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/specs-git.py" redact-url`, and compare what it prints in its place, here and under **On a mismatch**; where that matches the value resolved now, the field compares equal, and the run writes the value resolved now over the recorded one, as this section writes the section, so the file no longer carries the credential. Wherever this section prints a recorded `specs_origin` — a mismatch line, the stop line — it prints what that call printed of it.
+
 **On a mismatch, stop and ask; never go on silently.** Print each field that differs as
 `<field>: recorded <value> — now <value>`, then ask. At point 1 every path the run holds was
 resolved by this invocation in the current environment, so going on there is sound, and it is
@@ -137,8 +141,8 @@ way on is to pin it:
 
 `choices: ["Stop — write nothing more (Recommended)", "Go on pinned to the recorded environment"]`
 
-— offered only where the recorded `specs_path` is an existing directory whose `origin` reads the
-recorded `specs_origin` now, and each recorded `repos_path` entry, where one is recorded, is an
+— offered only where the recorded `specs_path` is an existing directory whose `origin`, resolved as
+**Record** resolves it, reads the recorded `specs_origin`'s redacted form now, and each recorded `repos_path` entry, where one is recorded, is an
 existing directory. Where it is not, there is no way on to offer: print the mismatch and take
 *Stop*, asking nothing. *Go on pinned to the recorded environment* starts every later Bash call of
 the run — a later comparison's included, which then compares equal — with

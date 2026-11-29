@@ -29,9 +29,10 @@ Usage:
 Folders live under ${XDG_STATE_HOME:-$HOME/.local/state}/ai-workflows/runs/<run-key>/ (mode 0700); an
 empty XDG_STATE_HOME counts as unset and a relative one is ignored. The run key is
 <plugin>.<command>-<KEY>-<h> keyed, <plugin>.<command>-<h> keyless, <h> being the first 8 hex digits of a
-SHA-256 over the identity: the specs repository's origin URL (its physical path where it has none), the
-working directory's repository root only where --workdir is passed, and the canonical arguments only for a
-keyless run.
+SHA-256 over the identity: the specs repository's origin URL as redact_url gives it, every credential stripped
+(its physical path where it has none), the working directory's repository root only where --workdir is passed,
+and the canonical arguments only for a keyless run. open takes as its own a folder an earlier release named by
+origin's URL whole, matching the redacted forms, and resume stores its identity redacted.
 
 Every subcommand prints one JSON object on stdout. open reports state "new" (folder made), "unfinished" (an
 earlier run's folder; ownership is not taken) or "unavailable" (the folder cannot be made or written; exit 0,
@@ -215,8 +216,34 @@ def git_value(directory, *args):
     return out if r.returncode == 0 and out else None
 
 
+def redact_url(url):
+    """<url>, a remote's URL, with every credential it can carry stripped: the one redaction rule, which this script's
+    redact-url prints and run-folder.py applies to its identity -- its copy is this function, byte for byte, as the
+    selftest checks. A <scheme>:// URL loses everything after :// through the last @ it holds: its userinfo, and,
+    failing closed as owner-repo does, everything before an @ that follows its first / too, since a userinfo holding a
+    raw / cannot be told from a path by its text (https://host/acme/repo@v2.git keeps https://v2.git, the accepted
+    cost). A file:// URL, and a path -- one opening with /, ./ or ../, one holding no :, or one with a / before its
+    first : -- carries no credential and is kept whole. A <transport>::<address> keeps its transport and redacts its
+    address. An scp-like [<user>@]<host>:<path> keeps its user, an SSH login name, which authenticates nothing, where
+    no @ follows its first :, and otherwise loses everything through its last @. What it returns holds no text before
+    the @ it stripped through, so redacting it again changes nothing: two runs, and two releases, compare equal."""
+    scheme = re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", url)
+    if scheme and not url.startswith("file://"):
+        return url[:scheme.end()] + url[scheme.end():].rpartition("@")[2]
+    transport = re.match(r"[A-Za-z0-9][A-Za-z0-9+.-]*::", url)
+    if transport:
+        return url[:transport.end()] + redact_url(url[transport.end():])
+    head, colon, tail = url.partition(":")
+    if scheme or url.startswith(("/", "./", "../")) or not colon or "/" in head or "@" not in tail:
+        return url
+    return url.rpartition("@")[2]
+
+
 def specs_identity(specs):
-    return git_value(specs, "config", "--get", "remote.origin.url") or os.path.realpath(specs)
+    """The specs repository's identity: remote.origin.url as redact_url gives it, so no credential it holds is written
+    into run.json or keys a folder; the repository's physical path where it has no origin."""
+    url = git_value(specs, "config", "--get", "remote.origin.url")
+    return redact_url(url) if url else os.path.realpath(specs)
 
 
 def workdir_identity(workdir):
@@ -408,6 +435,31 @@ def summarize(run):
 OTHERS_MAX = 3
 
 
+def earlier_folder(root, command, key, identity):
+    """This run's folder as a release before redaction keyed it, on the identity it recorded with origin's URL whole:
+    a direct child of <root> named as make_run_key names one for <command> and <key>, its run.json recording that
+    command and key and an identity equal to <identity> once its specs value is redacted (redact_url), whatever
+    credential either side held; None where there is none, as wherever origin's URL held no credential, its folder
+    then being named by this identity already. A folder whose run.json cannot be read is passed over."""
+    prefix = "%s-%s-" % (command, key) if key else "%s-" % command
+    for name in sorted(os.listdir(root)):
+        path = os.path.join(root, name)
+        if not name.startswith(prefix) or not re.fullmatch(r"[0-9a-f]{8}", name[len(prefix):]) \
+                or os.path.islink(path) or not os.path.isdir(path):
+            continue
+        try:
+            with open(os.path.join(path, "run.json"), encoding="utf-8") as fh:
+                run = json.load(fh)
+            stored = run["identity"]
+            if run.get("command") == command and (run.get("key") or None) == (key or None) \
+                    and isinstance(stored, dict) and isinstance(stored.get("specs"), str) \
+                    and dict(stored, specs=redact_url(stored["specs"])) == identity:
+                return path
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+            continue
+    return None
+
+
 def other_runs(root, command, workdir, own_folder, own_args):
     """Unfinished keyless runs of this command in this working directory (a finished run's folder is gone)
     whose arguments differ, newest first: read from each run.json, which records the identity in clear."""
@@ -459,6 +511,10 @@ def cmd_open(a):
             print("NOTE: removed %d run folder(s) not written for %d days (%d bytes)"
                   % (pruned["count"], STALE_DAYS, pruned["bytes"]), file=sys.stderr)
         folder = os.path.join(root, run_key)
+        if not os.path.lexists(folder):  # a folder an earlier release keyed on origin's URL whole is this run's
+            earlier = earlier_folder(root, a.command, a.key, identity)
+            if earlier is not None:
+                folder, run_key = earlier, os.path.basename(earlier)
         rj = os.path.join(folder, "run.json")
         if keyless and a.workdir:
             try:
@@ -503,6 +559,9 @@ def cmd_open(a):
 def cmd_resume(a):
     run = load_run(a.folder)
     run["owner"] = session_id()
+    ident = run.get("identity")
+    if isinstance(ident, dict) and isinstance(ident.get("specs"), str):  # one an earlier release recorded whole
+        ident["specs"] = redact_url(ident["specs"])
     if a.args is not None:
         run["args"] = a.args
     save_run(a.folder, run)
@@ -1196,6 +1255,45 @@ def selftest():
             _a, o1, _e = op(home, repo("https://example.com/one.git"))
             _a, o2, _e = op(home, repo("https://example.com/two.git"))
             expect(o1["folder"] != o2["folder"], (o1["folder"], o2["folder"]))
+
+        @case("identity-specs-redacted")
+        def _():
+            # origin's URL carries an invented credential: the identity, and run.json, hold it redacted, so the run
+            # is the one a clean URL of the same repository names
+            home = newdir("home")
+            _a, o1, _e = op(home, repo("https://x-access-token:FAKE0000@git.example.com/org/specs.git"))
+            _a, o2, _e = op(home, repo("https://git.example.com/org/specs.git"))
+            text = read(os.path.join(o1["folder"], "run.json"))
+            expect(o1["folder"] == o2["folder"] and "FAKE0000" not in text and "x-access-token" not in text, text)
+            expect(json.loads(text)["identity"]["specs"] == "https://git.example.com/org/specs.git", text)
+
+        @case("identity-earlier-raw")
+        def _():
+            # a folder an earlier release keyed on the URL whole, credential and all, is this run's: matched on the
+            # redacted forms, whatever credential either holds, and resume stores its identity redacted
+            raw = "https://x-access-token:FAKE0000@git.example.com/org/specs.git"
+            home = newdir("home")
+            root = os.path.join(home, ".local/state/ai-workflows/runs")
+            ident = {"specs": raw}
+            key = make_run_key(CMD, "MWC-001-01", ident)
+            old = os.path.join(root, key)
+            os.makedirs(old, mode=0o700)
+            with open(os.path.join(old, "run.json"), "w", encoding="utf-8") as fh:
+                json.dump({"command": CMD, "key": "MWC-001-01", "run_key": key, "identity": ident, "args": "a",
+                           "run_id": "r1", "started": "2026-11-01T00:00:00Z", "updated": "2026-11-01T00:00:00Z",
+                           "owner": "A", "last_phase": None, "facts": {}}, fh)
+            for url in (raw, "https://x-access-token:ROTATED1@git.example.com/org/specs.git",
+                        "https://git.example.com/org/specs.git"):
+                _a, o, _e = op(home, repo(url), session="B")
+                expect(o["state"] == "unfinished" and o["folder"] == old and o["run_key"] == key, (url, o))
+            _a, o, _e = op(home, repo("https://git.example.com/org/other.git"), session="B")
+            expect(o["state"] == "new" and o["folder"] != old, o)
+            rc, _o, err = cli(["resume", old], home, session="B")
+            text = read(os.path.join(old, "run.json"))
+            expect(rc == 0 and json.loads(text)["identity"]["specs"] == "https://git.example.com/org/specs.git"
+                   and "FAKE0000" not in text, (rc, err, text))
+            _a, o, _e = op(home, repo(raw), session="B")
+            expect(o["state"] == "unfinished" and o["folder"] == old, o)
 
         @case("identity-specs-path")
         def _():
