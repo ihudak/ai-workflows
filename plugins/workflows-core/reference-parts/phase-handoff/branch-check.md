@@ -2,7 +2,7 @@
 
 # Phase handoff — Shared Reference — entry point branch-check
 
-This file holds entry point `branch-check` of `phase-handoff`: §1 and §6, and in part §2.2 ("Intended name", "The keyless form", "rule 1", "rule 2", "rule 3", "rule 4", "Where a new branch is cut" and "In session-branch mode") and §3.3 ("Row B′'s remedy"). Any other section is in the whole reference: `Skill(skill: "workflows-core:reference", args: "phase-handoff")`. This file is 106 lines long.
+This file holds entry point `branch-check` of `phase-handoff`: §1 and §6, and in part §2.2 ("Intended name", "The keyless form", "rule 1", "rule 2", "rule 3", "rule 4", "Where a new branch is cut" and "In session-branch mode") and §3.3 ("Row B′'s remedy"). Any other section is in the whole reference: `Skill(skill: "workflows-core:reference", args: "phase-handoff")`. This file is 108 lines long.
 
 `${CLAUDE_PLUGIN_ROOT}` in this file is `workflows-core`'s root, whichever plugin's run reads it.
 
@@ -90,6 +90,8 @@ prints. Where it prints any, the branch holds open work under the root, and the 
     choices: ["Switch to <branch> and continue there (Recommended)", "Stop — merge <branch>'s pull request, or close it and delete <branch>, first"]
 
 Asked here, the operator either continues the open work on its own branch, which is what a re-run of the same producer on the same key usually means, or settles it first; asked at the handoff, the answer would come after the whole run.
+
+**Where the run's preflight could not fetch** — its last `start` JSON says `offline: true` — that merge test read `<default-ref>` as the preflight last fetched it, so a branch merged on origin since then reads as unmerged, as it does at a handoff whose own fetch fails too. Print one line immediately above the question, then ask it unchanged: `Branch check: origin could not be fetched at this run's start, so <branch> may already be merged there — check its pull request before you switch to it.`
 
 **Switch**: `git -C "$SPECS_PATH" switch <branch>`, or, where only `origin/<branch>` exists, `git -C "$SPECS_PATH" switch --no-track -c <branch> origin/<branch>` — `--no-track` for the reason §2.2's cut gives, since git's own guess at a remote branch writes its upstream into `.git/config`, and where that file cannot be written fails after moving the index and the working tree, HEAD left where it was — wrapped in session-branch mode in `specs-repo-git.md` §8.3's `lift` and `put-back`, as §2.2's switch is. Print `Branch check: switched to <branch>, which holds open work under <root>`, then run §6.1 on it, since a branch picked up this way may itself be behind. Where git refuses the switch, stop: `Branch check: stopped — git would not switch to <branch> (<git's first line>), and nothing was moved or removed<: commit or remove what git names yourself, then re-run | ; re-run once the cause is fixed>.`, the clause naming what to commit or remove only where git's refusal names files of the working tree it would overwrite. The run never follows git's advice — to commit or stash a tracked file, to move or remove an untracked one — on its own account (§1 rule 4).
 

@@ -365,9 +365,9 @@ the ancestry test, skipped entirely when there is no remote. On failure (offline
 `<default-ref>` and note `offline — ancestry checked against the
 last-fetched ref`. Never fatal. In session-branch mode a second fetch follows,
 and the mode is resolved here (§8.1).
-The note is carried, not printed — `specs-git.py` returns it as `offline` and `offline_clause` — so a failed fetch leaves the preflight silent as §1 rule 7 says, save for the one cause below; `phase-handoff.md` §3.6 says it where its gate reads against that ref.
+The note is carried, not printed — `specs-git.py` returns it as `offline` and `offline_clause` — so a failed fetch leaves the preflight silent as §1 rule 7 says, save for the one cause below; `phase-handoff.md` §3.6 says it where its gate reads against that ref, and `phase-handoff.md` §2.1's push-target probe fetches again before a handoff's consent choice, the handoff pushing nothing where that fetch fails too.
 
-**One cause of a failed fetch is named: host-key verification.** It does not pass by itself, so a run that met it would otherwise learn of it only at its handoff's push. Where the fetch fails and its stderr holds `Host key verification failed` — ssh's own fixed message, printed where this machine's known_hosts holds no key for origin's host, or one other than the key that host presented, and never translated — the preflight prints, once in the run:
+**One cause of a failed fetch is named: host-key verification.** It does not pass by itself, so a run that met it would otherwise learn of it only at its handoff, after its work. Where the fetch fails and its stderr holds `Host key verification failed` — ssh's own fixed message, printed where this machine's known_hosts holds no key for origin's host, or one other than the key that host presented, and never translated — the preflight prints, once in the run:
 
     Specs preflight: the fetch from origin failed host-key verification — ssh could not match <host>'s key to one this machine's known_hosts holds, so nothing can be fetched from origin or pushed to it here until it can, and this run tests merges against the ref it last fetched. Check the key's fingerprint against the one published for <host> before you trust it, since a key that changed can mean the connection is being intercepted, then run: ssh-keyscan [-p <port> ]<host> >> ~/.ssh/known_hosts
 
