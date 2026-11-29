@@ -459,10 +459,10 @@ def selftest(groups=None):
         check(one_not_run_line(got), "owner-repo: a path that is no repository exits 2 (%r)" % got)
 
         # owner-repo's userinfo: the authority's text through its last @ before the first /, never a fragment of it.
-        # Failing closed, a URL that is no local path gives nulls where the segment after its first /, its scheme
-        # stripped, holds an @ -- whatever the text before that / looks like, and whatever follows -- or where the
-        # text after its last @ holds a / or a : (a host and its path); and so does a host outside the mode's class.
-        # Every credential below is invented.
+        # Failing closed, a URL that is no local path gives nulls wherever the text after its scheme holds an @ after
+        # its first /: a userinfo holding a raw / cannot be told from a path by its text, however many / it holds, so
+        # an @ in a path (https://git.example.com/acme/repo@v2.git) is refused too, the accepted cost. A host outside
+        # the mode's class gives nulls as well. Every credential below is invented.
         nulls = {"host": None, "slug": None, "name": None, "owner_repo": None}
         got = owner_repo("https://usr7:p@ss@git.example.com/team/docs.git", resolve_alias=False)
         check(got == {"host": "git.example.com", "slug": "team/docs", "name": "git.example.com/team/docs",
@@ -470,31 +470,31 @@ def selftest(groups=None):
               "owner-repo: a password holding an @ is stripped through the last @ (%r)" % got)
         for url in ("https://tok/en0123@git.example.com",
                     "https://usr7:1234/ss@git.example.com",
+                    "https://tok/ab/cd0123@git.example.com",
+                    "https://usr7:pa/ab/cd@git.example.com",
                     "https://usr7:pa/ss@git.example.com",
                     "https://x-access-token:ab/cd@git.example.com",
                     "https://tok/en0123@git.example.com/team/docs.git",
+                    "https://tok/ab/cd0123@git.example.com/team/docs.git",
                     "https://usr7:pa/ss@git.example.com/team/docs.git",
                     "https://usr7:1234/ss@git.example.com/team/docs.git",
                     "tok/en0123@git.example.com:team/docs.git",
                     "usr7:pa/ss@git.example.com:team/docs.git",
+                    "https://git.example.com/acme/repo@v2.git",
+                    "https://git.example.com:8443/acme/repo@v2.git",
                     "git@git.example.com:acme/repo@v2.git"):
             for alias in (False, True):
                 got = owner_repo(url, resolve_alias=alias, ssh_config=conf)
-                check(got == nulls, "owner-repo: %s, an @ in the segment after its first /, gives nulls (alias %s, %r)"
+                check(got == nulls, "owner-repo: %s, an @ after its first /, gives nulls (alias %s, %r)"
                       % (url, alias, got))
-        for url in ("https://tok/ab/cd0123@git.example.com/team/docs.git",
-                    "https://usr7:1234/ab/cd@git.example.com:8443/team/docs.git"):
-            got = owner_repo(url, resolve_alias=False)
-            check(got == nulls, "owner-repo: %s, a host and its path after its last @, gives nulls (%r)" % (url, got))
-        # A URL that carries no credential keeps its derivation: a local path or file:// URL, an @ in a later
-        # segment, and, under --no-alias, an unresolved alias holding a _ (a label, not a DNS name).
+        # A local path or file:// URL carries no credential and keeps its derivation, an @ in it included; and so,
+        # under --no-alias, does an unresolved alias holding a _ (a label, not a DNS name).
         for url, name in [("/home/jdoe@corp.example.com/repos/docs.git", "//home/jdoe@corp.example.com/repos/docs"),
                           ("file:///home/jdoe@corp.example.com/repos/docs.git",
                            "//home/jdoe@corp.example.com/repos/docs"),
+                          ("file:///home/jdoe@corp/x.git", "//home/jdoe@corp/x"),
                           ("../jdoe@corp.example.com/docs.git", "../jdoe@corp.example.com/docs"),
                           ("repos/jdoe@corp.example.com/docs.git", "repos/jdoe@corp.example.com/docs"),
-                          ("https://git.example.com/acme/repo@v2.git", "git.example.com/acme/repo@v2"),
-                          ("https://git.example.com:8443/acme/repo@v2.git", "git.example.com/acme/repo@v2"),
                           ("git@gh_work:acme/docs.git", "gh_work/acme/docs")]:
             got = owner_repo(url, resolve_alias=False)
             check(got["name"] == name, "owner-repo: %s, which carries no credential, keeps its name %r (%r)"
@@ -511,13 +511,15 @@ def selftest(groups=None):
               and not any(s in got["_raw"] for s in (b"FAKE0123", b"gh/p", b"x-access-token")),
               "owner-repo: a credential holding a / is never printed, in part or whole (%r)" % got["_raw"])
         for url, frags in [("https://tok/en0123@git.example.com", (b"tok", b"en0123")),
-                           ("https://usr7:1234/ss@git.example.com", (b"usr7", b"1234", b"ss"))]:
+                           ("https://usr7:1234/ss@git.example.com", (b"usr7", b"1234", b"ss")),
+                           ("https://tok/ab/cd0123@git.example.com", (b"tok", b"ab", b"cd0123")),
+                           ("https://usr7:pa/ab/cd@git.example.com", (b"usr7", b"pa", b"ab", b"cd"))]:
             r.git("remote", "set-url", "origin", url)
             for extra in ((), ("--no-alias",)):
                 got = cli("owner-repo", "--repo", r.path, *extra)
                 check(got["_rc"] == 0 and all(got.get(k) is None for k in ("host", "slug", "name", "owner_repo"))
                       and not any(f in got["_raw"] for f in frags),
-                      "owner-repo: %s, a credential in the segment after the first /, is never printed %s (%r)"
+                      "owner-repo: %s, a credential after the first /, is never printed %s (%r)"
                       % (url, " ".join(extra) or "(alias resolved)", got["_raw"]))
 
         # host-key: keyscan_target, specs-repo-git §3.2's host and port for its host-key line -- the authority's text

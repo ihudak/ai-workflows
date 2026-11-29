@@ -459,23 +459,19 @@ def owner_repo(url, resolve_alias=True, ssh_config=None):
     <resolve_alias> is false, as specs-repo-git §2.1's <docs-repo-slug> requires. A slug that is not
     OWNER/REPO gives owner_repo null; name is the same derivation unvalidated, null only where the
     slug is empty — specs-repo-git §2.1's <docs-repo-slug> source, which a gh-only check must not
-    change. Every field is null, so no text of a credential is printed -- failing closed, since a
-    userinfo holding a raw / cannot be told from a path by its shape -- where the URL, its scheme
-    stripped, holds an @ after its first / and either the segment after that / holds an @, whatever
-    the text before the / and whatever follows, or the text after its last @ holds a / or a : -- a
-    host and its path; an @ is kept only in a later segment, as in https://host/acme/repo@v2.git --
-    and where the host, as resolved, is not empty and is outside a class: specs-repo-git §3.2's host
-    class (_KEYSCAN_HOST) where the alias is resolved, a label (_LABEL) where it is not. A local path
-    (_local_url) takes neither refusal. <ssh_config> is passed to ssh as -F (the selftest's)."""
+    change. Every field is null, so no text of a credential is printed, where the URL, its scheme
+    stripped, holds an @ anywhere after its first / -- failing closed, since a userinfo holding a raw
+    /, however many, cannot be told from a path by its text, so an @ in a path, as in
+    https://host/acme/repo@v2.git, is refused too -- and where the host, as resolved, is not empty
+    and is outside a class: specs-repo-git §3.2's host class (_KEYSCAN_HOST) where the alias is
+    resolved, a label (_LABEL) where it is not. A local path (_local_url) takes neither refusal.
+    <ssh_config> is passed to ssh as -F (the selftest's)."""
     nulls = {"host": None, "slug": None, "name": None, "owner_repo": None}
     if not url:
         return nulls
     local = _local_url(url)
     rest = _SCHEME.sub("", url, count=1)
-    path = rest.partition("/")[2]
-    if not local and "@" in path and (
-            "@" in path.partition("/")[0]
-            or re.search(r"[/:]", path.rpartition("@")[2])):
+    if not local and "@" in rest.partition("/")[2]:
         return nulls
     host = re.sub(r"[:/].*$", "", _USER.sub("", rest, count=1), count=1)
     slug = _USER.sub("", rest, count=1)

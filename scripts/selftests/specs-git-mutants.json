@@ -387,17 +387,17 @@
     "id": "owner_repo_first_segment",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "            \"@\" in path.partition(\"/\")[0]",
-    "new": "            False",
-    "fails": "owner-repo: https://tok/en0123@git.example.com, an @ in the segment after its first /"
+    "old": "    if not local and \"@\" in rest.partition(\"/\")[2]:",
+    "new": "    if not local and \"@\" in rest.partition(\"/\")[2].partition(\"/\")[0]:",
+    "fails": "owner-repo: https://tok/ab/cd0123@git.example.com, an @ after its first /"
   },
   {
     "id": "owner_repo_past_authority",
     "group": "owner_repo",
     "file": "plugins/workflows-core/scripts/specs-git.py",
-    "old": "            or re.search(r\"[/:]\", path.rpartition(\"@\")[2])):",
-    "new": "            or False):",
-    "fails": "owner-repo: https://tok/ab/cd0123@git.example.com/team/docs.git, a host and its path after its last @"
+    "old": "    if not local and \"@\" in rest.partition(\"/\")[2]:",
+    "new": "    if False:",
+    "fails": "owner-repo: https://tok/en0123@git.example.com, an @ after its first /"
   },
   {
     "id": "owner_repo_host_class",
