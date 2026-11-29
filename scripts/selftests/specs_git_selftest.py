@@ -458,6 +458,34 @@ def selftest(groups=None):
         got = cli("owner-repo", "--repo", plain)
         check(one_not_run_line(got), "owner-repo: a path that is no repository exits 2 (%r)" % got)
 
+        # host-key: keyscan_target, specs-repo-git §3.2's host and port for its host-key line -- the authority's text
+        # after its last @, a port split off, then ssh -G's hostname; null wherever either is outside the class
+        keyconf = os.path.join(tmp, "ssh_config_keyscan")
+        with open(keyconf, "w", encoding="utf-8") as fh:
+            fh.write("Host specs-alias\n  HostName specs.example.com\n  Port 2222\n"
+                     "Host weird-alias\n  HostName bad_host.example.com\n")
+        cases = [("git@specs.example.com:org/specs.git", {"host": "specs.example.com", "port": None}),
+                 ("ssh://usr7:s3cret@specs.example.com:2222/org/specs.git", {"host": "specs.example.com", "port": 2222}),
+                 ("ssh://a@b:c@specs.example.com/org/specs.git", {"host": "specs.example.com", "port": None}),
+                 ("ssh://git@specs.example.com:22/org/specs.git", {"host": "specs.example.com", "port": None}),
+                 ("https://x-access-token:ghp_FAKE0123@github.com/acme/docs.git", {"host": "github.com", "port": None}),
+                 ("ssh://git@[::1]:22/org/specs.git", {"host": None, "port": None}),
+                 ("ssh://git@specs.example.com:99999/org/specs.git", {"host": None, "port": None}),
+                 ("git@bad_host:org/specs.git", {"host": None, "port": None}),
+                 ("git@-oProxyCommand=x:org/specs.git", {"host": None, "port": None}),
+                 ("/srv/git/specs.git", {"host": None, "port": None}),
+                 ("", {"host": None, "port": None}), (None, {"host": None, "port": None})]
+        if shutil.which("ssh"):
+            cases += [("git@specs-alias:org/specs.git", {"host": "specs.example.com", "port": 2222}),
+                      ("ssh://git@specs-alias:2200/org/specs.git", {"host": "specs.example.com", "port": 2200}),
+                      ("git@weird-alias:org/specs.git", {"host": None, "port": None})]
+        for url, want in cases:
+            try:
+                got = keyscan_target(url, ssh_config=keyconf)
+            except Exception as e:
+                got = "%s: %s" % (type(e).__name__, e)
+            check(got == want, "host-key: keyscan_target(%r) gives %r (%r)" % (url, want, got))
+
     def scenarios_handoff(tmp):
         # phase-handoff §2.2-§2.4's path work, and §4.3's declined record, on declared paths handed over as data:
         # --path arguments and --paths-from files of NUL-terminated paths, never a shell word (FOLDER-NAME-CLASS (3)).
@@ -9238,6 +9266,72 @@ def selftest(groups=None):
               and got.get("print") == [env_line(r.path)] and got.get("default_ref") == "origin/main"
               and got.get("error") is None, "t_offline: carried, not printed (%r)" % got)
 
+        # t_host_key: a fetch that fails host-key verification -- ssh's fixed message on git's stderr -- names that
+        # cause once in the run, with the command that adds the host's key, the host taken from origin's URL as ssh
+        # resolves it, and never the URL's user or password; any other failed fetch stays carried, not printed. The
+        # selftest's ssh, first on PATH, is git's transport and answers ssh -G.
+        fake = os.path.join(tmp, "t-host-key-bin")
+        os.makedirs(fake)
+        with open(os.path.join(fake, "ssh"), "w", encoding="utf-8") as fh:
+            fh.write("#!/bin/sh\n"
+                     "for a in \"$@\"; do\n"
+                     "  if [ \"$a\" = \"-G\" ]; then\n"
+                     "    for h in \"$@\"; do :; done\n"
+                     "    printf 'hostname %s\\nport %s\\n' \"${FAKE_SSH_HOSTNAME:-$h}\" \"${FAKE_SSH_PORT:-22}\"\n"
+                     "    exit 0\n"
+                     "  fi\n"
+                     "done\n"
+                     "printf '%b\\n' \"$FAKE_SSH_STDERR\" >&2\n"
+                     "exit 255\n")
+        os.chmod(os.path.join(fake, "ssh"), 0o755)
+        HOSTKEY = "Host key verification failed."
+        CHANGED = ("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\\n"
+                   "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\\n"
+                   "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\\n"
+                   "Offending ED25519 key in /home/u/.ssh/known_hosts:3\\n" + HOSTKEY)
+
+        def host_key_world(name, url, stderr, hostname=None):
+            r, env = world(tmp, name)
+            r.git("remote", "set-url", "origin", url)
+            env = dict(env, PATH=fake + os.pathsep + os.environ.get("PATH", ""), FAKE_SSH_STDERR=stderr)
+            if hostname:
+                env["FAKE_SSH_HOSTNAME"] = hostname
+            return r, env
+
+        r, env = host_key_world("t-host-key", "git@specs.example.com:org/specs.git", HOSTKEY)
+        want = lines.fill("pre.host-key", {"<host>": "specs.example.com", "<port>": None})
+        got = run_start(env, "/feedback")
+        check(got["_rc"] == 0 and got.get("print") == [env_line(r.path), want] and got.get("offline") is True
+              and got.get("default_ref") == "origin/main" and got.get("error") is None
+              and "run: ssh-keyscan specs.example.com >> ~/.ssh/known_hosts" in want,
+              "t_host_key: the cause named, with the command that adds the host's key (%r)" % got)
+        got = run_start(env, "/feedback", "--rerun")
+        check(got.get("print") == [env_line(r.path)] and got.get("offline") is True,
+              "t_host_key: a --rerun does not print it again (%r)" % got)
+        r, env = host_key_world("t-host-key-changed", "git@specs.example.com:org/specs.git", CHANGED)
+        got = run_start(env, "/feedback")
+        check(got.get("print") == [env_line(r.path), want],
+              "t_host_key: a key that changed is named the same way (%r)" % got)
+        r, env = host_key_world("t-host-key-port", "ssh://usr7:s3cret@specs-alias:2222/org/specs.git", HOSTKEY,
+                                hostname="specs.example.com")
+        got = run_start(env, "/feedback")
+        mine = (got.get("print") or [None, None])[1:]
+        check(mine == [lines.fill("pre.host-key", {"<host>": "specs.example.com", "<port>": "2222"})]
+              and "run: ssh-keyscan -p 2222 specs.example.com >> ~/.ssh/known_hosts" in mine[0]
+              and not any(s in mine[0] for s in ("usr7", "s3cret", "specs-alias")),
+              "t_host_key: the alias's host and the URL's port, never its user, password or alias (%r)" % got)
+        r, env = host_key_world("t-host-key-unnamed", "git@weird-alias:org/specs.git", HOSTKEY,
+                                hostname="bad_host.example.com")
+        got = run_start(env, "/feedback")
+        check(got.get("print") == [env_line(r.path), T["pre.host-key.unnamed"]]
+              and "bad_host" not in T["pre.host-key.unnamed"] and "weird-alias" not in T["pre.host-key.unnamed"],
+              "t_host_key: a host outside the class is not named (%r)" % got)
+        r, env = host_key_world("t-host-key-other", "git@specs.example.com:org/specs.git",
+                                "ssh: Could not resolve hostname specs.example.com: Name or service not known")
+        got = run_start(env, "/feedback")
+        check(got.get("print") == [env_line(r.path)] and got.get("offline") is True,
+              "t_host_key: another failed fetch is carried, not printed (%r)" % got)
+
         # t_g0
         r, env = world(tmp, "t-g0")
         r.git("switch", "-q", "--detach", "HEAD")
@@ -9436,8 +9530,8 @@ def selftest(groups=None):
         h, line = head(r), env_line(r.path)
         real_resolve = g["resolve_default"]
 
-        def then_gone(root, fetch):  # once the fetch has run: the snapshot's read before it fetches nothing
-            out = real_resolve(root, fetch)
+        def then_gone(root, fetch, fetched=None):  # once the fetch has run: the snapshot's read before it fetches nothing
+            out = real_resolve(root, fetch, fetched)
             if fetch:
                 sb.git(root, "remote", "set-url", "origin", os.path.join(tmp, "t-catch-up-failed-gone.git"))
             return out
@@ -9552,8 +9646,8 @@ def selftest(groups=None):
         r.write(RESUME, "r\n")
         line = env_line(r.path)
 
-        def then_gone_too(root, fetch):
-            out = real_resolve(root, fetch)
+        def then_gone_too(root, fetch, fetched=None):
+            out = real_resolve(root, fetch, fetched)
             if fetch:
                 sb.git(root, "remote", "set-url", "origin", os.path.join(tmp, "t-flush-failed-gone.git"))
             return out
@@ -9632,8 +9726,8 @@ def selftest(groups=None):
         r.git("update-ref", "-d", "refs/remotes/origin/" + A)
         r.write(RES_A, "r\n")
 
-        def then_unreachable(root, fetch):
-            out = real_resolve(root, fetch)
+        def then_unreachable(root, fetch, fetched=None):
+            out = real_resolve(root, fetch, fetched)
             if fetch:
                 sb.git(root, "remote", "set-url", "origin", os.path.join(tmp, "t-merged-leave-kept-gone.git"))
             return out

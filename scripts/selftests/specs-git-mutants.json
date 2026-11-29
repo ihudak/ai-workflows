@@ -328,6 +328,30 @@
     "fails": "k_skill_options: every option"
   },
   {
+    "id": "start_t_host_key_stderr",
+    "group": "start",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if rec[\"offline\"] and fetched and HOST_KEY_FAILED in (fetched[0].stderr or b\"\"):",
+    "new": "    if rec[\"offline\"] and fetched and HOST_KEY_FAILED in (fetched[0].stdout or b\"\"):",
+    "fails": "t_host_key: the cause named"
+  },
+  {
+    "id": "start_t_host_key_class",
+    "group": "start",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "    if not _KEYSCAN_HOST.match(host):",
+    "new": "    if not host:",
+    "fails": "t_host_key: a host outside the class is not named"
+  },
+  {
+    "id": "owner_repo_keyscan_last_at",
+    "group": "owner_repo",
+    "file": "plugins/workflows-core/scripts/specs-git.py",
+    "old": "        hostport = _SCHEME.sub(\"\", url, count=1).split(\"/\", 1)[0].rpartition(\"@\")[2]",
+    "new": "        hostport = _SCHEME.sub(\"\", url, count=1).split(\"/\", 1)[0].partition(\"@\")[2]",
+    "fails": "host-key: keyscan_target('ssh://a@b:c@specs.example.com/org/specs.git')"
+  },
+  {
     "id": "selftest_s_group_without_selftest",
     "group": "selftest",
     "file": "plugins/workflows-core/scripts/specs-git.py",

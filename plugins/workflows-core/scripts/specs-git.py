@@ -483,6 +483,57 @@ def owner_repo_of(repo, resolve_alias=True):
     return owner_repo(sb.text(r) if r.returncode == 0 else None, resolve_alias)
 
 
+# ssh's own message where it cannot match a host's key to known_hosts -- a key it holds none of, or one other than the
+# key the host presented -- which ssh, not git, prints, and never translates (specs-repo-git §3.2, the host-key line).
+HOST_KEY_FAILED = b"Host key verification failed"
+# specs-repo-git §3.2's host class: DNS labels of letters, digits and inner hyphens, joined by dots, 253 at most.
+_KEYSCAN_HOST = re.compile(r"(?=.{1,253}\Z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+                           r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\Z", re.ASCII)
+
+
+def keyscan_target(url, ssh_config=None):
+    """specs-repo-git §3.2's host and port for the host-key line, from origin's URL <url>: {host, port}, both null
+    where no host can be named. The host is the authority's text after its last @ -- from a <scheme>:// URL the text
+    between :// and the next /, a :<port> split off; from an scp-like [<user>@]<host>:<path> URL the text before its
+    first : -- then, where it is in the class, the hostname ssh -G prints for it (a Host alias's HostName; ssh -G
+    connects to nothing), which must be in the class too; the port is the URL's, else ssh -G's, null where it is 22.
+    Nothing before the last @ -- a user, a password, a token -- is ever returned. <ssh_config> is passed to ssh as -F
+    (the selftest's)."""
+    none = {"host": None, "port": None}
+    if not url:
+        return none
+    host, port = None, None
+    if _SCHEME.match(url):
+        hostport = _SCHEME.sub("", url, count=1).split("/", 1)[0].rpartition("@")[2]
+        name, colon, digits = hostport.rpartition(":")
+        if not colon:
+            host = hostport
+        elif re.fullmatch(r"[0-9]{1,5}", digits, re.ASCII) and 0 < int(digits) < 65536:
+            host, port = name, int(digits)
+    elif ":" in url and "/" not in url.split(":", 1)[0]:
+        host = url.split(":", 1)[0].rpartition("@")[2]
+    if not host or not _KEYSCAN_HOST.match(host):
+        return none
+    if shutil.which("ssh"):
+        cmd = ["ssh"] + (["-F", ssh_config] if ssh_config else []) + ["-G", host]
+        try:
+            out = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            out = b""
+        conf = {}
+        for line in out.decode("utf-8", "replace").splitlines():
+            words = line.split()
+            if len(words) == 2 and words[0] in ("hostname", "port") and words[0] not in conf:
+                conf[words[0]] = words[1]
+        host = conf.get("hostname", host)
+        if port is None and re.fullmatch(r"[0-9]{1,5}", conf.get("port", ""), re.ASCII) \
+                and 0 < int(conf["port"]) < 65536:
+            port = int(conf["port"])
+    if not _KEYSCAN_HOST.match(host):
+        return none
+    return {"host": host, "port": None if port == 22 else port}
+
+
 # session-hygiene §7's The line., character for character; the selftest fails where they differ.
 SH7_LINE = r'''printf 'Environment: SPECS_PATH=%s (origin %s), REPOS_PATH=%s\n' \
   "$(if [ -n "${SPECS_PATH-}" ]; then realpath -- "$SPECS_PATH" 2>/dev/null || printf '%s' "$SPECS_PATH"; else printf unset; fi)" \
@@ -805,13 +856,14 @@ def _swap(text, old, new):
     return text.replace(old, new)
 
 
-def resolve_default(root, fetch):
+def resolve_default(root, fetch, fetched=None):
     """specs-repo-git §3.2: the default branch's name, the ref that represents it, and whether a fetch freshened it.
     The name is the one origin/HEAD names, where origin/<name> resolves and the name is in the safe class
     (safe_branch); else main, then master, where either is a local or an origin branch; else the branch HEAD stands
     on (None on a detached HEAD, or on a branch outside the class: _head_branch). <default-ref> is
     origin/<default> where `remote get-url origin` prints a URL, else refs/heads/<default>. With <fetch>, where that
-    remote exists, origin's <default> is fetched, capped at 60 s; offline where the fetch fails."""
+    remote exists, origin's <default> is fetched, capped at 60 s; offline where the fetch fails. Where <fetched> is a
+    list, the fetch's CompletedProcess is appended to it, so start can read its stderr (_fetch, the host-key line)."""
     named = _origin_head(root)
     name = named if safe_branch(named) else None
     for candidate in ("main", "master"):
@@ -824,7 +876,10 @@ def resolve_default(root, fetch):
     ref = None if name is None else ("origin/" + name if remote == "origin" else "refs/heads/" + name)
     offline = False
     if fetch and remote == "origin" and name is not None:
-        offline = sb.git_bounded(root, CAP, "fetch", "origin", name).returncode != 0
+        done = sb.git_bounded(root, CAP, "fetch", "origin", name)
+        offline = done.returncode != 0
+        if fetched is not None:
+            fetched.append(done)
     return {"default": name, "default_ref": ref, "remote": remote, "offline": offline}
 
 
@@ -3421,8 +3476,22 @@ def _b4(run, branch):
           + (lines.fill("pre.b4.count", {"<N>": n}) if n else ""))
 
 
+def _host_key_line(run):
+    """specs-repo-git §3.2's host-key line, once in the run: pre.host-key naming origin's host and port as
+    keyscan_target gives them, or pre.host-key.unnamed where it names none."""
+    url = sb.git(run["specs"], "remote", "get-url", "origin", check=False)
+    target = keyscan_target(sb.text(url) if url.returncode == 0 else None)
+    if target["host"]:
+        _once(run, "pre.host-key", "pre.host-key", {"<host>": target["host"],
+                                                     "<port>": None if target["port"] is None else str(target["port"])})
+    else:
+        _once(run, "pre.host-key", "pre.host-key.unnamed", {})
+
+
 def _fetch(run):
-    """Stage fetch, specs-repo-git §3.2: the default branch's name and ref, and the fetch that freshens it; the mode
+    """Stage fetch, specs-repo-git §3.2: the default branch's name and ref, and the fetch that freshens it -- a fetch
+    that fails host-key verification printing pre.host-key once in the run, or pre.host-key.unnamed where
+    keyscan_target names no host; the mode
     (§8.1, never under misrooted), with the session branch where it is on -- null with no identity -- and the second
     fetch, of the session branch alone, best-effort and silent where it fails; and, on a --rerun, §3.5's switch back to
     the branch the earlier start's B4 left, where a key of the new set names it, the commit key among them (_run_keys,
@@ -3437,7 +3506,10 @@ def _fetch(run):
     if rec["gate"] != "pass":
         return _advance(run, "done")
     run["budget"].check(FETCH_COST)
-    rec.update(resolve_default(specs, fetch=True))
+    fetched = []
+    rec.update(resolve_default(specs, fetch=True, fetched=fetched))
+    if rec["offline"] and fetched and HOST_KEY_FAILED in (fetched[0].stderr or b""):
+        _host_key_line(run)
     if rec["default"] and default_refused(specs):
         _once(run, "pre.default-refused", "pre.default-refused", {"<default>": rec["default"]})
     misrooted = rec["specs_git"] == "misrooted"
