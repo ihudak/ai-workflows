@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.47.2] — 2026-11-29
+
+B59b (ORIGIN-CREDENTIAL), this plugin's part: `/docs-init` and `/docs-audit` wrote each code repository's `origin` URL into the committed docs profile as `git remote get-url origin` printed it, credential and all. **What changes for you.** `source_repos[].origin` is now that URL with every credential stripped — a token in its user part, or one a `url.<base>.insteadOf` setting injects — through `workflows-core` 1.108.0's `origin-url` skill, and `/docs-audit` names a recorded `origin` by its slug in the question it asks about an entry it cannot resolve, since a profile an earlier release wrote can hold the URL whole. Entries still resolve by slug, so a profile an earlier release wrote resolves as before. **If a code repository's `origin` URL held a credential, a docs profile `/docs-init` or `/docs-audit` wrote committed it to your documentation repository: rotate that credential, and remove it from the profile and, if it must not stay there, from the repository's history** — this release rewrites no profile and no commit. Update `workflows-core` to 1.108.0 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.108.0 bullet).
+
+### Fixed
+
+- **`commands/docs-init.md` Phase 6** and **`commands/docs-audit.md` Phase 0 step 5**: each `source_repos[]` entry's `origin` is what `Skill(skill: "workflows-core:origin-url", args: "<path>")` prints for the clone, omitted where it prints nothing, where it was `git remote get-url origin`'s output. `/docs-audit`'s question on an entry neither its path nor its origin resolves names the recorded origin by its slug, where it named the value whole.
+- **`references/docs-profiles/docs-profile-schema.md`**: `source_repos[].origin` holds no credential, and a consumer compares it, and names it, by slug.
+- **`docs/reference/environment.md`**: the `Environment:` line's `<url>` is the specs repository's `origin` with every credential stripped.
+- **`docs/reference/session-feedback.md`**: a feedback entry replaces a URL's whole userinfo, a token standing alone in its user part included, as `workflows-core` 1.108.0's `feedback-emission` §1.1 now does, where the page named a password alone.
+
 ## [1.47.1] — 2026-11-29
 
 `workflows-core` 1.107.5's no-remote line, where `/release-notes` places its decline line. **What changes for you.** Nothing a command does: 1.107.5's handoff prints its no-remote line, the one line above the consent choice, wherever its push-target probe finds a notice — no `origin`, an `origin` it cannot reach, one holding no default branch, or one that is no GitHub repository `gh` can open a pull request in — and `/release-notes` puts its decline line above that line wherever it is printed, where its text said the line is printed only where the probe found no `origin`. Its final report's *Phase handoff* section names whichever §4.1 line its handoff printed, where it listed four variants and left out *Push failed*, *Push refused for access*, *Origin unreachable*, *Commit failed* and *Switch refused*. Update `workflows-core` to 1.107.5 with it (`.claude/rules/plugin-updates-coupling.md`, its docs-workflows 1.47.1 bullet).

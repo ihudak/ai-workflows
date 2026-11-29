@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [3.94.6] — 2026-11-29
+
+B59b (ORIGIN-CREDENTIAL), this plugin's part, and a stale line on the `/brd-interview` page. **What changes for you.** Where the specs repository's `origin` URL holds a credential, `/specify` no longer commits it: `_session.md`'s `## Run environment` records `specs_origin` through `workflows-core` 1.108.0's `session-hygiene` §6, which now strips every credential from it, and a resume writes the redacted form over a value an earlier release recorded whole, asking nothing it did not ask before. **If origin's URL held a credential, earlier `_session.md` files committed it to your specs repository: rotate that credential, and remove it from the repository's history if it must not stay there** — this release rewrites no commit. This plugin's copy of `scripts/run-folder.py` takes 1.108.0's bytes, so a run folder is keyed on the redacted URL and a folder an earlier release keyed on the URL whole is still found. Update `workflows-core` to 1.108.0 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.108.0 bullet).
+
+### Fixed
+
+- **`docs/commands/brd-interview.md`**: where `origin` could not be fetched at the run's start and does not answer the probe, the page says the first option commits locally, prints the push and pushes nothing; where `origin` answers though it could not be fetched, that the first option pushes as ever, with the warning that a branch it reuses may already be merged there — as `workflows-core` 1.107.5's `phase-handoff` §2.1 and §4.3 say, where the page said the first option pushed nothing wherever the handoff could not fetch.
+- **`scripts/run-folder.py`**: `workflows-core` 1.108.0's copy, which every plugin ships byte for byte.
+- **`docs/reference/environment.md`**: the `Environment:` line's `<url>` is the specs repository's `origin` with every credential stripped.
+- **`docs/reference/session-feedback.md`**: a feedback entry replaces a URL's whole userinfo, a token standing alone in its user part included, as `workflows-core` 1.108.0's `feedback-emission` §1.1 now does, where the page named a password alone.
+
 ## [3.94.5] — 2026-11-29
 
 `workflows-core` 1.107.5's push-target probe, where `/brd-package` names its values and `/idea` the handoff's outcome rows. **What changes for you.** Nothing a command does: where the run's start could not fetch from `origin` and the probe can neither fetch from it nor reach it, the probe sets `remote: unreachable`, which `/brd-package`'s *Render the delivery note* phase already took as *Any other state*, the archive route; it now names that value beside `remote: none`, and says that a commit stays on this machine with no remote or with one the probe could not reach. `/idea` names the handoff's new *Origin unreachable* outcome among those that committed on a branch, and the `/brd-interview` page says what the line above the handoff's consent choice now says. `/brd-split` names every outcome on which it drops *Ground now*, and `/epics`' final report names a refused push and an `origin` that could not be reached among the reasons a maintenance edit was committed but not pushed. Update `workflows-core` to 1.107.5 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.107.5 bullet).
