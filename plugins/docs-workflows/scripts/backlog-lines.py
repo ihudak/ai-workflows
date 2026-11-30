@@ -100,8 +100,9 @@ never the base or the local <base>. The base, the local <base> where it is read,
 one exits other than 0, does not answer, or answers outside its form -- each entry <mode> SP <type> SP <object id> TAB
 <path> NUL, its mode one of 100644, 100755, 120000, 040000 and 160000, its type blob, tree or commit, its path one asked
 for and given once, and nothing after the last NUL -- or where git printed a ref's object id outside the object-id
-class, moved exits 2: a tree git cannot read, as in a treeless clone whose promisor cannot answer, is never read as no
-record. Without --records the object is what it was before the flag, byte for byte.
+class, moved exits 2: a tree git cannot read locally -- a ref's tree a treeless clone lacks, whether or not its promisor
+could answer, since git here fetches nothing -- is never read as no record. Without --records the object is what it was
+before the flag, byte for byte.
 
 edit writes one unit's move. It refuses, exit 3, the file untouched: a backlog out of shape; an --id no entry or two
 entries hold; where --from is given, an entry whose status: is another -- tested before the refusals after it; where
@@ -280,15 +281,16 @@ no entry names; and ok where both are empty. Where the pairs it compares would c
 pair its recorded step's values joined, times the composed step's values -- it refuses, exit 2, before comparing past
 that. walk-new --record and walk-append --record take --from holding exactly one full step, never a record_step, whose
 string target is not in the digest class, and --answer <file>, required, held as walk-record holds one, and write that
-step with its result in one write, a blocked one in the digest form. walk-new --record refuses a --from whose unit is
-not --id, exit 2, nothing written, since a record's unit is the id that names it; it makes records where it is absent,
-as walk-new makes walkthroughs, and prints {"created": true, "steps": [1]}. walk-append --record refuses a record out of
-its form, exit 3, record-form, with the form's line and reason, then one whose unit is not --id, record-form, line null
-and reason unit, both before step-absent and no-steps, and prints {"appended": [<n>]}; with --after <n>, a step number,
-it writes the step after recorded step <n>, numbered <n> + 1, drops every step after <n>, and prints {"appended": [<n> +
-1], "dropped": [<n>...]}. A record whose steps: holds no step is in its form; walk-append --record refuses it, exit 3,
-no-steps, or step-absent under --after. On walk-check, walk-new and walk-append, --answer, --roles, --covers and --after
-without --record are a usage error, as --record on walk-stamp or walk-record is.
+step with its result in one write, a blocked one in the digest form. walk-new --record, once --from and --answer are
+each in their class, refuses a --from whose unit is not --id, exit 2, nothing written, since a record's unit is the id
+that names it; it makes records where it is absent, as walk-new makes walkthroughs, and prints {"created": true,
+"steps": [1]}. walk-append --record refuses a record out of its form, exit 3, record-form, with the form's line and
+reason, then one whose unit is not --id, record-form, line null and reason unit, both before step-absent and no-steps,
+and prints {"appended": [<n>]}; with --after <n>, a step number, it writes the step after recorded step <n>, numbered
+<n> + 1, drops every step after <n>, and prints {"appended": [<n> + 1], "dropped": [<n>...]}. A record whose steps:
+holds no step is in its form; walk-append --record refuses it, exit 3, no-steps, or step-absent under --after. On
+walk-check, walk-new and walk-append, --answer, --roles, --covers and --after without --record are a usage error, as
+--record on walk-stamp or walk-record is.
 
 A written line takes the file's line ending, its first line's that has one, and a last line with none gains it where
 a line is written after it. walk-stamp, walk-record and walk-append keep every line they do not write -- but the steps
@@ -322,8 +324,8 @@ record_step takes, from the record --id names, its step <n>'s action, target and
 for -- --id with no record_step reads none -- and after the list files are held to their class, --left first; it is
 refused, exit 3, as walk-new refuses one: record-absent, then record-form, with walk-check's or walk-check --record's
 line and reason, or, the record in its form, with line null and reason unit where its unit is not the id that names it,
---left-record's or --id's, its own id held to nothing; then record-step (a record_step naming no recorded step, or one
-whose outcome is not confirmed). Two steps pair where their normalised action and target, the bytes the digest form
+--left-record's or --id's, its own id compared with no name; then record-step (a record_step naming no recorded step, or
+one whose outcome is not confirmed). Two steps pair where their normalised action and target, the bytes the digest form
 hashes, are equal; a record's digest step pairs with a step whose action is the action it states, on a line of its own
 that the digest does not hold, and whose digest is its target. The pairing has the length of a longest common
 subsequence of the two lists, and its pairs are chosen backwards from the last: at each place, of the pairs that can
@@ -1324,7 +1326,8 @@ def _records(top, members, refs, ids):
     ahead, false only where `git merge-base --is-ancestor <oid> HEAD` exits 0. NotRun where a ref's object id is
     outside its class, or where an ls-tree exits other than 0, or answers outside its form: an entry not <mode> SP
     <type> SP <object id> TAB <path> NUL, its mode or type outside its set, its path one not asked for or given twice,
-    or bytes after the last NUL -- so a tree git cannot read, as in a treeless clone, is never "no record"."""
+    or bytes after the last NUL -- so a tree git cannot read locally, as in a treeless clone, is never "no record",
+    whether or not its promisor could answer, since git is run with GIT_NO_LAZY_FETCH and fetches nothing."""
     base_oid = members[0][1]
     read = []
     for oid, name in refs:
@@ -3611,8 +3614,8 @@ def cmd_walk_record(top, wid, n, answer_path):
 
 def _unit_refused(w, unit):
     """record-form, line null and reason unit -- a word no shape or form reason is -- where the record `w`'s unit is
-    not `unit`; None where it is. A record's unit is the unit's id, the id that names it; its own id is held to
-    nothing."""
+    not `unit`; None where it is. A record's unit is the unit's id, the id that names it; its own id is compared with
+    no name, the form holding it to its class alone."""
     return None if w.wt["unit"].value.text == unit else _refuse("record-form", None, "unit")
 
 
@@ -7383,7 +7386,7 @@ def case_record_answer_rules(tmp):
     """Under --record, walk-new and walk-append each refuse, exit 2, nothing written: no --answer; --from holding two
     steps; an answer outside walk-record's class (differs with no observed); a step whose string target is in the
     digest class, which is the digest form's alone (m14). walk-new --record also refuses a --from whose unit is not
-    --id, WHY_RECORD_UNIT, nothing made."""
+    --id, WHY_RECORD_UNIT, nothing made -- after the answer's class: with both wrong, WHY_ANSWER."""
     digest_step = dict(REC_SPEC["steps"][0], target="sha256:" + "0" * 64)
     one = REC_SPEC["steps"][0]
     rec = REC_HEAD + ("  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
@@ -7415,6 +7418,9 @@ def case_record_answer_rules(tmp):
         _refused(code, out, err, WHY_RECORD_UNIT)
         _eq(_IO["writes"], 0, wid + ": nothing written")
         _true(not os.path.lexists(_rdir(top)), wid + ": nothing made")
+    code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, unit="U-001"), "both.json"),
+                            "--answer", _json_file(tmp, {"outcome": "differs"}, "both-a.json"), wid="U-002")
+    _refused(code, out, err, WHY_ANSWER)  # the answer's class is tested before the unit
 
 
 def case_record_shape_refuses_captures_stamp(tmp):
@@ -7682,7 +7688,8 @@ def case_record_append_absent(tmp):
     is absent -- and nothing is made. A record whose steps: holds no step is in its form, steps [], and walk-append
     --record refuses it, exit 3, no-steps, or step-absent under --after, untouched; steps: [] is out of form,
     rewrite. A record in its form whose unit is not --id is refused, exit 3, record-form, line null and reason unit,
-    before step-absent and no-steps, untouched."""
+    before step-absent and no-steps, untouched; one both out of form and another unit's, by the form's line and
+    reason."""
     for name, why in (("no-file", WHY_RECORD_FILE), ("no-dir", WHY_RECORD_DIR)):
         top = os.path.join(tmp, name)
         os.makedirs(_rdir(top) if name == "no-file" else os.path.join(top, BACKLOG_DIR))
@@ -7704,6 +7711,13 @@ def case_record_append_absent(tmp):
     unit = {"refused": "record-form", "line": None, "reason": "unit"}
     one = REC_HEAD + ("  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
                       "    expect: { kind: \"heading\", text: \"New order\" }\n    result: { outcome: confirmed }\n")
+    both = one.replace("    target: \"/orders/new\"\n", "    # by hand\n    target: \"/orders/new\"\n")
+    top = os.path.join(tmp, "unit-form")
+    _rput(top, both.replace("  unit: U-001\n", "  unit: U-002\n"))
+    code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, name="unit-form")
+    _eq((code, err, _obj(out), _IO["writes"]),
+        (3, "", {"refused": "record-form", "line": _line_of(both, "    # by hand"), "reason": "line"}, 0),
+        "out of form and another unit's: the form first")
     for name, data, more in (("unit", one, ()), ("unit-after", one, ("--after", "9")), ("unit-no-step", REC_HEAD, ())):
         top = os.path.join(tmp, name)
         other = data.replace("  unit: U-001\n", "  unit: U-002\n")
@@ -8489,8 +8503,8 @@ def case_align_left_record(tmp):
     record-form with walk-check --record's line and reason; out of its shape, record-form with walk-check's; nothing at
     its path -- records absent, or no entry of that name -- record-absent, line and reason null. Anything else standing
     there is exit 2, the reader's line. The --right file is held to its class first. A record in its form whose unit
-    is not --left-record's id is record-form, line null and reason unit, after the form; its own id is held to
-    nothing. Nothing is written, and the record keeps its bytes."""
+    is not --left-record's id is record-form, line null and reason unit, after the form; its own id is compared with
+    no name. Nothing is written, and the record keeps its bytes."""
     rec = _ec_record()
     right = [_astep("navigate", "/orders/new", {"kind": "heading", "text": "New order"})]
     target1 = "    target: \"/orders/new\"\n"
@@ -8545,7 +8559,7 @@ def case_align_left_record(tmp):
     top = os.path.join(tmp, "id")
     _rput(top, rec.replace("  id: U-001\n", "  id: U-002\n"))
     _eq(_aligned(tmp, top, right, left_record="U-001", name="id"), _alignment_of([(1, 1)], 3, 1),
-        "the record's own id is held to nothing")
+        "the record's own id is compared with no name")
 
 
 def case_align_record_step_left(tmp):
@@ -8885,7 +8899,7 @@ def case_moved_records_unkept_ref_seen(tmp):
 def case_moved_records_any_object(tmp):
     """Any entry at a ref's .dev-workflows/records/<id>.yml counts as a record: a directory, a symbolic link, an
     executable file, a submodule's entry, whose commit the repository lacks. A ref whose records is a file, or which
-    holds nothing at the path, holds none. In a blobless clone whose promisor cannot answer, a record whose blob the
+    holds nothing at the path, holds none. In a blobless clone, its source moved away, a record whose blob the
     clone lacks still counts, its entry being in the tree, and an absent path still holds none."""
     top = _repo(tmp, _units(("U-1", "missing")))
     rdir = os.path.join(top, BACKLOG_DIR, RECORD_DIR)
@@ -8921,10 +8935,10 @@ def case_moved_records_any_object(tmp):
         "a blobless clone: the record counts by its entry; U-9's absent path holds none")
 
 
-def _partial_clone(tmp, name, filter_spec):
+def _partial_clone(tmp, name, filter_spec, keep=False):
     """A clone at <tmp>/<name>, by file:// with --filter=<filter_spec>, of a repository whose main holds U-1 and U-9
     and whose branch docs/x, cut from main, adds U-1's record and leaves the backlog as it was; the repository is then
-    moved away, so its promisor cannot answer. (the clone, the record's blob id)"""
+    moved away, so its promisor cannot answer, unless `keep`. (the clone, the record's blob id)"""
     src = _repo(tmp, _units(("U-1", "missing"), ("U-9", "missing")), name + "-src")
     _fx(src, "switch", "-q", "-c", "docs/x")
     _commit_record(src, "U-1", "docs/x: U-1's record")
@@ -8934,18 +8948,21 @@ def _partial_clone(tmp, name, filter_spec):
     top = os.path.join(tmp, name)
     _fx(tmp, "-c", "protocol.file.allow=always", "clone", "-q", "--filter=" + filter_spec, "file://" + src, top)
     _eq(_fx(top, "config", "--get", "remote.origin.partialclonefilter").strip(), filter_spec, name + "'s filter")
-    os.rename(src, src + "-gone")
+    if not keep:
+        os.rename(src, src + "-gone")
     return top, blob
 
 
 def case_moved_records_one_ls_tree_per_ref(tmp):
     """Each base member and each ref read is asked by one `git ls-tree -z --full-tree <oid> -- <path>...`, every --id's
     record path in it, in --id's order -- the base first, then each ref, newest first -- here three refs and two ids;
-    no cat-file reads a record. An ls-tree that fails, does not answer, or answers outside its form -- bytes after its
-    last NUL, an entry with none, a mode or a type outside its set, a path not asked for -- one that only ends as an
-    asked one does among them -- or given twice, an entry not <mode> SP <type> SP <oid> TAB <path> -- is exit 2 with R11's line, stdout empty; so is a ref whose object id git
-    printed outside the object-id class, which no ls-tree is then asked about; and so is a treeless clone whose
-    promisor cannot answer, a ref's tree absent: never "no record"."""
+    no cat-file reads a record. An ls-tree that fails, does not answer, or answers outside its form is exit 2 with
+    R11's line, stdout empty: bytes after its last NUL, an entry with none, an empty entry, a mode or a type outside its
+    set, an object id of another length, a path not asked for -- one that only ends as an asked one does among them --
+    or given twice, an entry not <mode> SP <type> SP <oid> TAB <path>. So is a ref whose object id git printed outside
+    the object-id class, which no ls-tree is then asked about; and so is a treeless clone, a ref's tree absent locally,
+    whether its promisor is moved away or could still answer, since the script lets git fetch nothing: never "no
+    record"."""
     top = _repo(tmp, _units(("U-1", "missing"), ("U-2", "missing")))
     for k, name in enumerate(("r1", "r2", "r3")):
         _fx(top, "switch", "-q", "-c", name, "main")
@@ -8980,7 +8997,8 @@ def case_moved_records_one_ls_tree_per_ref(tmp):
                                 (0, held.replace(b"\t", b"\tx/")),  # ends as an asked path does, and is none of them
                                 (0, held.replace(b"U-1.yml", b"U-1.yml x")), (0, held.replace(b"100644", b"100664")),
                                 (0, held.replace(b"100644", b"10644")), (0, held.replace(b" blob ", b" blub ")),
-                                (0, held.replace(b"\t", b" ")), (0, held.replace(b"\t", b"x\t")))):
+                                (0, held.replace(b"\t", b" ")), (0, held.replace(b"\t", b"x\t")),
+                                (0, held + b"\0"), (0, held.replace(blob.encode("ascii"), blob[:39].encode("ascii"))))):
         def git(top_, *args, answer=answer):
             return answer if args[:4] == ("ls-tree", "-z", "--full-tree", oids[1]) else real(top_, *args)
         code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
@@ -8999,6 +9017,9 @@ def case_moved_records_one_ls_tree_per_ref(tmp):
     clone, _ = _partial_clone(tmp, "treeless", "tree:0")
     code, out, err = _moved(clone, "U-1", "U-9")
     _eq((code, err, _obj(out)["unreadable"]), (0, "", ["origin/docs/x"]), "the treeless clone: moved alone runs")
+    code, out, err = _moved(clone, "U-1", "U-9", records=True)
+    _refused(code, out, err, WHY_RECORDS)
+    clone, _ = _partial_clone(tmp, "treeless-kept", "tree:0", keep=True)  # its promisor could answer, and is not asked
     code, out, err = _moved(clone, "U-1", "U-9", records=True)
     _refused(code, out, err, WHY_RECORDS)
 
