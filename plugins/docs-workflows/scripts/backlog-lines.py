@@ -7174,7 +7174,8 @@ def case_slot_comment_pinned(tmp):
               "k": (0, "1"), "l": (0, "1"), "m": (0, "1"), "n": (0, "1")},
         "indented, tab-led, CRLF and column-0 comments match; text beside one, or none, prints 0; two of one prints 2;"
         " an image's line after one prints filled, indented and CRLF too; text after the image, or no next line, 1;"
-        " a prose line ending in ), a ! line not opening ![, an image a blank line below, and text before an image, each 1")
+        " a prose line ending in ), a ! line not opening ![, an image a blank line below, and text before an image,"
+        " each 1")
     for path in (DW_PATH, BR_PATH):
         with open(path, encoding="utf-8") as fh:
             _eq(fh.read().count(literal), 0, "%s holds the literal nowhere" % os.path.basename(path))
