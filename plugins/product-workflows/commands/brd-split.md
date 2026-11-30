@@ -1894,7 +1894,7 @@ this section waits for the operator's merge and checks it.
    - **`nothing to commit`, its line saying the deliverable is already on the default branch** —
      nothing of this run's waits on a merge: go to step 2.
    - **`PR opened` or `PR already existed`** — **Test before asking.** Run
-     `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 30 git -C "$SPECS_PATH" fetch --quiet origin` (`workflows-core:bounded-run`) and the merge test
+     `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 30 git -C "$SPECS_PATH" fetch --quiet origin >/dev/null 2>&1` (`workflows-core:bounded-run`), its output discarded (`workflows-core:session-hygiene` §7: where the server refuses a credential that origin's URL carries in its user part, git prints that credential whole, and this plugin ships no redaction of git's text), and the merge test
      below: an operator may already have merged it while this run finished. Merged → step 2.
      Otherwise say that the children's files reach the default branch only when that pull request
      merges, name it by its URL, and say this plugin never merges it. Then ask:

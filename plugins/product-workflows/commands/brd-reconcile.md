@@ -444,7 +444,7 @@ write would re-ask a question already answered.
    the date. That is a lookup in one folder's listing by one fixed name built from a key this run
    already holds — never a pattern widened to whatever looks like a review.
    - **None on `<default-ref>`** → fetch `origin`'s branches, best-effort, its failure ignored
-     (`git -C "$SPECS_PATH" fetch --quiet origin` — the preflight fetched only the default branch),
+     (`git -C "$SPECS_PATH" fetch --quiet origin >/dev/null 2>&1` — the preflight fetched only the default branch — its output discarded (`workflows-core:session-hygiene` §7: where the server refuses a credential that origin's URL carries in its user part, git prints that credential whole, and this plugin ships no redaction of git's text)),
      then look for the same name, in the same folders, on every other branch of `origin`
      (`git -C "$SPECS_PATH" for-each-ref --format='%(refname)' refs/remotes/origin`, leaving out
      `refs/remotes/origin/HEAD` and the default branch's own ref, each listed as above) and in the
@@ -636,8 +636,8 @@ EOF
    choices: ["I've settled it — check again", "Cancel — re-run once the log is settled"]
    ```
    On *I've settled it*, run
-   `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 30 git -C "$SPECS_PATH" fetch --quiet origin`
-   (`workflows-core:bounded-run`) — best-effort, its failure or timeout ignored, as step 6a's is —
+   `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 30 git -C "$SPECS_PATH" fetch --quiet origin >/dev/null 2>&1`
+   (`workflows-core:bounded-run`) — best-effort, its output discarded and its failure or timeout ignored, as step 6a's are —
    then, in contract mode on a run that adopts a pass, the test of that pass's own writes again (*Contract mode*, *What the passes this run adopts wrote is theirs*), on the log as it now stands — a log it takes goes on, ungated —
    and, on any other log, `require-on-main` again: `pass`, `pass_amending` or `unmanaged` → go on; a stopping row or
    `absent` → say so, name what it reported again, and what that test could not take where it ran, and put the same question again — never re-check silently in a
