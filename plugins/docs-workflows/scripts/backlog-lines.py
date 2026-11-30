@@ -7149,7 +7149,8 @@ def case_slot_comment_pinned(tmp):
     # count it prints tells no comment (0) from a comment on more than one line. A comment found once whose next line,
     # set aside so too, is an image's reference -- opening with ![ and ending with ) -- prints filled, still exit 0; a
     # next line holding text after the ), and a comment on the file's last line, print 1. So do a prose line ending in
-    # ), a line opening ! and not ![, and an image a blank line below the comment: the image must open the next line.
+    # ), a line opening ! and not ![, text before an image, and an image a blank line below the comment: the image
+    # must open the next line.
     program = dv[start + len("python3 -I -c '"):end]
     page = os.path.join(tmp, "slots.md")
     with open(page, "w", encoding="utf-8", newline="") as fh:
@@ -7162,17 +7163,18 @@ def case_slot_comment_pinned(tmp):
                  + SLOT_COMMENT + "k -->\nClick **Save** (top right)\n"
                  + SLOT_COMMENT + "l -->\n!note (see below)\n"
                  + SLOT_COMMENT + "m -->\n\n![a](b)\n"
+                 + SLOT_COMMENT + "n -->\nSee ![a](b)\n"
                  + SLOT_COMMENT + "j -->")
     got = {}
-    for slot in ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"):
+    for slot in ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n"):
         ran = subprocess.run([sys.executable, "-I", "-c", program, page, slot], capture_output=True)
         got[slot] = (ran.returncode, ran.stdout.decode("utf-8", "replace").strip())
     _eq(got, {"a": (0, "1"), "b": (0, "1"), "c": (0, "1"), "d": (1, "0"), "e": (1, "2"), "f": (1, "0"),
               "g": (0, "filled"), "h": (0, "filled"), "i": (0, "1"), "j": (0, "1"),
-              "k": (0, "1"), "l": (0, "1"), "m": (0, "1")},
+              "k": (0, "1"), "l": (0, "1"), "m": (0, "1"), "n": (0, "1")},
         "indented, tab-led, CRLF and column-0 comments match; text beside one, or none, prints 0; two of one prints 2;"
         " an image's line after one prints filled, indented and CRLF too; text after the image, or no next line, 1;"
-        " a prose line ending in ), a ! line not opening ![, and an image a blank line below, each 1")
+        " a prose line ending in ), a ! line not opening ![, an image a blank line below, and text before an image, each 1")
     for path in (DW_PATH, BR_PATH):
         with open(path, encoding="utf-8") as fh:
             _eq(fh.read().count(literal), 0, "%s holds the literal nowhere" % os.path.basename(path))
