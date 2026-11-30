@@ -116,6 +116,33 @@ stamp:
 
 The reader names the line and the reason — line `0` where the reason is the whole file: `too-large`, or no `walkthrough:` key — and the remedy is to reformat that line. **A change to this paragraph is a change to the script and its `--selftest`, in the same commit**: the self-test reads this paragraph's reasons, the example above and the stamp from this file, and fails where any disagrees with the script.
 
+**The record.** An interactive capture's account is its **record**, at **`<top>/.dev-workflows/records/<id>.yml`**, the unit's id as its file's name and as its `walkthrough:` block's `id` and `unit`. It is read in a walkthrough's shape, less two keys: a `captures:` or a `stamp:` is out of a record's shape, `top-key`, so a record holds steps as they were answered and nothing placed or stamped. It is written in `walk-new`'s form and no other, line for line — the `walkthrough:` block, `preconditions:` and `steps:` as `walk-new` writes them, each step's `result:` as `walk-record` writes one, and every line ending in the file's own line ending, its first line's, so a record checked out with CRLF line endings stays in its form. `${CLAUDE_PLUGIN_ROOT}/scripts/backlog-lines.py` writes one only by `walk-new --record` and `walk-append --record`, **each step with its result in one write, once the person has answered it**, so no step stands in a record without its answer, and none not yet answered stands in it at all. **A step answered `not done` keeps its action, a digest and its reason alone**: it is written as `blocked` in the digest form — its `action`, a `target` that is `sha256:` and the hexadecimal SHA-256 of its action and target as the script normalises them, no `expect`, and its result, the reason its `note` — and no other step is in that form, so the skeleton's text for a step the person would not take never reaches the record. `walk-check --record` reads a record in that shape, then holds it to the form, naming its first line out of the form — line `0` where the file ends before a line the form needs — and the reason: a line the walk verbs would write otherwise for its values — another indent, quoting or spacing, a trailing comment, a raw bidirectional control, a line ending not the file's (`rewrite`); a line the form has no place for — a comment, a blank line, a key the record does not take, or one out of its place (`line`); a value outside the class of the verb that writes it, or a `target` in the digest class on a step that is not `blocked` and holds an `expect` (`class`); a step with no result, or a result in block form (`result`); a `blocked` step not in the digest form, or a step with no `expect` on any other outcome (`digest`); step numbers not 1 to *k* in file order (`number`). **A record edited by hand is refused, never copied.** No walk reads a record: `/docs-verify` reads `.dev-workflows/walkthroughs/` alone. The self-test reads these reasons and the example below from this file.
+
+```yaml
+walkthrough:
+  id: U-001
+  unit: U-001
+  role: "customer"
+  environment: "staging"
+preconditions:
+  - "catalog seeded"
+steps:
+  - n: 1
+    action: navigate
+    target: "/orders/new"
+    expect: { kind: "heading", text: "New order" }
+    result: { outcome: confirmed }
+  - n: 2
+    action: click
+    target: { label: "Add item" }
+    expect: { kind: "visible", label: "Item details" }
+    result: { outcome: differs, observed: "the panel is titled Line item details" }
+  - n: 3
+    action: navigate
+    target: "sha256:84e4ae5afe9566c4b1d430d1602099807d9d88a746b36f435103de28e64bfb10"
+    result: { outcome: blocked, note: "that screen is not one a customer reaches" }
+```
+
 **Who writes a walkthrough.** `/docs-audit` mints units with `walkthrough: null` (`backlog-format.md` §1), and `/docs-write` reads a walkthrough and never writes one. `/docs-verify` composes one for a user unit that has none, or extends one that misses some of the page's claims: its `walkthrough-composer` proposes the steps, and the command writes them, the stamp and each answer given in its session through the script's walk verbs — a result recorded for a later run being written by hand (§5). `/docs-capture` composes one too, once it ships, and a person may write one by hand. The format is frozen here, ahead of a driver, because it is the expensive thing to change later: a walkthrough written against one shape and a driver built against another is the rewrite D3 exists to avoid.
 
 ---

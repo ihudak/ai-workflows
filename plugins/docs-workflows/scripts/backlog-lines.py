@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""backlog-lines.py — the one line reader of the documentation backlog, <top>/.dev-workflows/docs-backlog.yml, and of a
-walkthrough, <top>/.dev-workflows/walkthroughs/<id>.yml, and the export of a source repository's commit for
-/docs-verify's claim reader.
+r"""backlog-lines.py — the one line reader of the documentation backlog, <top>/.dev-workflows/docs-backlog.yml, of a
+walkthrough, <top>/.dev-workflows/walkthroughs/<id>.yml, and of an interactive capture's record,
+<top>/.dev-workflows/records/<id>.yml, and the export of a source repository's commit for /docs-verify's claim reader.
 
   backlog-lines.py check --repo <top>
   backlog-lines.py moved --repo <top> --base <name> --id <id> [--id <id> ...] [--own-moves]
@@ -9,11 +9,11 @@ walkthrough, <top>/.dev-workflows/walkthroughs/<id>.yml, and the export of a sou
                          [--walkthrough <id>] [--block <token>]
   backlog-lines.py export --repo <clone> --commit <oid> --out <dir> --manifest <file> [--whole]
                          [--path <rel> ...]
-  backlog-lines.py walk-check  --repo <top> --id <id>
+  backlog-lines.py walk-check  --repo <top> --id <id> [--record [--roles <file>] [--covers <file>]]
   backlog-lines.py walk-stamp  --repo <top> --id <id> --page <rel> --blob <oid> --at <stamp>
   backlog-lines.py walk-record --repo <top> --id <id> --n <n> --answer <file>
-  backlog-lines.py walk-new    --repo <top> --id <id> --from <file>
-  backlog-lines.py walk-append --repo <top> --id <id> --from <file>
+  backlog-lines.py walk-new    --repo <top> --id <id> --from <file> [--record --answer <file>]
+  backlog-lines.py walk-append --repo <top> --id <id> --from <file> [--record --answer <file> [--after <n>]]
   backlog-lines.py id-class --id <id>
   backlog-lines.py --selftest
 
@@ -28,7 +28,9 @@ before the next line at its indent opening `- `, or the next column-0 line that 
 walkthrough it reads the same way, in the shape docs-workflows' evidence-contract reference states in section 4, under
 "The shape a walkthrough is read in.": those line rules, at most 1 MiB, and a walkthrough's own structure in place of
 the backlog's units. It is that shape's one implementer too, and --selftest holds the two together as it holds the
-backlog's, reading that paragraph's reasons, section 4's example and its stamp from the reference itself.
+backlog's, reading that paragraph's reasons, section 4's example and its stamp from the reference itself. A record it
+reads in a walkthrough's shape less two keys, then holds to the form section 4's paragraph "The record." states, whose
+reasons and example --selftest reads from the reference too.
 
 check tests the shape. It prints {"shape": "ok", "schema_version": "<digits>"|null, "units": <n>, "duplicates":
 [<id>...], "duplicates_outside_class": <n>, "ids_outside_class": <n>}: schema_version the top-level key's plain
@@ -144,10 +146,11 @@ otherwise, a --path compared as git reads a pathspec (./, // and /./ collapsed, 
 directory alone). On exit 3 it prints {"refused": "<why>", "files": <n>|null, "bytes": <n>|null}, <why> commit-absent,
 blob-absent, over-cap or timeout, the counts those of the files it would write, null for commit-absent and blob-absent.
 
-The walk verbs read and write the walkthrough <top>/.dev-workflows/walkthroughs/<id>.yml and run no git. walkthroughs
-must be a real directory and the walkthrough a regular file, both by lstat, each opened without following a link, the
-file never waited on and read to 1 MiB and one byte, so that a larger one reads as too-large. They take a walkthrough by
---id and never compare it with the file's own walkthrough.id, which walk-check prints.
+The walk verbs read and write the walkthrough <top>/.dev-workflows/walkthroughs/<id>.yml -- or, under --record, the
+record <top>/.dev-workflows/records/<id>.yml (below) -- and run no git. walkthroughs, or records, must be a real
+directory and the walkthrough, or the record, a regular file, both by lstat, each opened without following a link, the
+file never waited on and read to 1 MiB and one byte, so that a larger one reads as too-large. They take a walkthrough,
+or a record, by --id and never compare it with the file's own walkthrough.id, which walk-check prints.
 
 walk-check tests the walkthrough's shape. It prints {"shape": "ok", "id": <id>|null, "unit": <id>|null, "steps":
 [<n>...], "outcomes": {"confirmed": [<n>...], "differs": [<n>...], "blocked": [<n>...], "none": [<n>...]},
@@ -200,18 +203,55 @@ walk-append appends the steps of --from, a JSON object holding steps alone, each
 them after the steps: block's last line that is neither blank nor a comment, numbered from the last step's n + 1, each
 dash at the steps' indent and each key at the last step's key indent. It prints {"appended": [<n>...]}.
 
+--record, a bare flag on walk-check, walk-new and walk-append, has each read or write an interactive capture's record,
+<top>/.dev-workflows/records/<id>.yml, in place of the walkthrough, by the same tests and the same writes, its exit-2
+lines naming the record and records. A record is read in a walkthrough's shape less two keys, captures: and stamp: each
+top-key there, then held to walk-new's form, line for line: each line parsed into its values, each value held to the
+class of the verb that writes it -- walk-new's for the walkthrough: block, the preconditions and a step, walk-record's
+for a result -- and written again as walk-new, walk-append or walk-record would write it, which must give the line's
+bytes, every line ending in the file's line ending, its first line's; a blocked step is in the digest form -- its
+action, a target that is sha256: and the lowercase hexadecimal SHA-256 of its normalised action and target, no expect,
+and its result -- and no other step is in it. The form is out at its first line not so, with one reason: rewrite (a line
+those verbs would write otherwise: another indent, quoting or spacing, a trailing comment, a raw bidirectional control,
+a line ending not the file's, or none), line (a comment, a blank line, a key the record does not take or one out of its
+place -- line 0 where the file ends before a line the form needs), class (a value outside its class, or a target in the
+digest class on a step that is not blocked and holds an expect), result (a step with no result, or a result in block
+form), digest (a blocked step not in the digest form, or a step with no expect on another outcome) and number (step
+numbers not 1 to k in file order). The normalisation is this script's alone: the action as it stands; a string target,
+or each value of a mapping target but its value key, made NFKC, case-folded, NFKC again, and each run of whitespace one
+space with none at either end; the bytes hashed the UTF-8 of the compact JSON list [action, target], keys sorted and
+nothing escaped to ASCII. walk-check --record prints walk-check's object for the record's shape, and where it is in
+shape adds "form": {"state": "written"|"out", "line": <n>|null, "reason": "<word>"|null}; where the form is written,
+--roles <file>, a JSON list of 1 to 64 strings each at most 500 characters on one line, adds "role_in_roles": <bool>,
+whether the record's role is one of them, whole, as text; and --covers <file>, {"steps": [<a step walk-new takes>...],
+at most 200, "coverage": [{"line": <n>, "steps": [<k>...]} | {"line": <n>, "uncoverable": "<why>"}...]}, <k> 1-based
+indexes into steps, at least one, <why> a text of at most 2,000 characters on one line, adds "covers": {"state":
+"ok"|"fail", "entries": [<k>...], "differs_without_entry": [<n>...]}: entries each 1-based coverage entry whose line is
+no differs step's result: line, or one of whose steps holds a target or expect value, kind aside, that stands in none of
+that differs step's own target values, expect values (kind aside) or decoded observed text, each compared whole as its
+own string; differs_without_entry each differs step whose result: line no entry names; and ok where both are empty.
+walk-new --record and walk-append --record take --from holding exactly one step, whose string target is not in the
+digest class, and --answer <file>, required, held as walk-record holds one, and write that step with its result in one
+write, a blocked one in the digest form. walk-new --record makes records where it is absent, as walk-new makes
+walkthroughs, and prints {"created": true, "steps": [1]}. walk-append --record refuses a record out of its form, exit 3,
+record-form, with the form's line and reason, and prints {"appended": [<n>]}; with --after <n>, a step number, it writes
+the step after recorded step <n>, numbered <n> + 1, drops every step after <n>, and prints {"appended": [<n> + 1],
+"dropped": [<n>...]}. --answer, --roles, --covers and --after without --record are a usage error, as --record on
+walk-stamp or walk-record is.
+
 A written line takes the file's line ending, its first line's that has one, and a last line with none gains it where
-a line is written after it. walk-stamp, walk-record and walk-append keep every line they do not write, byte for byte
-and in order, and check that before they write, with that the file they would write reads in shape as the change
-asked; they write as edit does, a new file beside the walkthrough renamed over it, the walkthrough read again
-immediately before the rename and refused, exit 3, changed-while-reading, where it no longer holds the bytes they
-read; and after it they read the walkthrough back and require the bytes they wrote. Where the walkthrough already
-holds them they write nothing. walk-new reads the file it created back the same way. On exit 3 each prints
-{"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, <why> one of shape (the walkthrough out of shape,
-line and reason as walk-check gives them), step-absent (walk-record: no step is --n), no-steps (walk-append: no
-steps: block, or no step in it), too-many-steps (walk-append: above 200 steps, or a step number above 999,999,999, once
-appended), too-large (the file it would write above 1 MiB), changed-while-reading and exists (walk-new: an entry has
-the walkthrough's name).
+a line is written after it. walk-stamp, walk-record and walk-append keep every line they do not write -- but the steps
+walk-append --record --after drops -- byte for byte and in order, and check that before they write, with that the file
+they would write reads in shape as the change asked; they write as edit does, a new file beside the walkthrough renamed
+over it, the walkthrough read again immediately before the rename and refused, exit 3, changed-while-reading, where it
+no longer holds the bytes they read; and after it they read the walkthrough back and require the bytes they wrote. Where
+the walkthrough already holds them they write nothing. walk-new reads the file it created back the same way. On exit 3
+each prints {"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, <why> one of shape (the walkthrough, or the
+record, out of its shape, line and reason as walk-check gives them), record-form (walk-append --record: the record out
+of its form, line and reason as walk-check --record gives them), step-absent (walk-record: no step is --n; walk-append
+--record: none is --after), no-steps (walk-append: no steps: block, or no step in it), too-many-steps (walk-append:
+above 200 steps, or a step number above 999,999,999, once appended), too-large (the file it would write above 1 MiB),
+changed-while-reading and exists (walk-new: an entry has the walkthrough's name, or the record's).
 
 id-class tests --id, reading and running nothing, and prints {"unit_id": <bool>, "walkthrough": <bool>}: whether it is
 in the unit-id class, and in --walkthrough's class below, which edit takes and walk-new holds its --id and its unit to.
@@ -231,24 +271,27 @@ lstat, and not naming one entry -- one base name in one directory, however spell
 relative-path class -- not empty, opening with neither / nor -, holding no .. segment and none of those characters --
 valid UTF-8 and at most 4,096 bytes. A walk verb's --id is in the unit-id class, walk-new's in --walkthrough's, since it
 writes the id plain; --page in the page-path class, as --page-path, and at most 4,096 bytes; --blob in the object-id
-class, as --commit; --at in the stamp-time class; --n a step number; --answer and --from in the absolute-path class, the
-file each names a regular file by lstat, opened without following a link and never waited on, its content held as its
-verb's paragraph says. id-class answers for its --id rather than refusing it. --own-moves and --whole take no value;
-export takes --whole, a --path, or both; a walk verb takes every flag its usage line names. A flag given twice (--id to
-moved and --path to export aside), or as --flag=value, refuses the run. <top>/.dev-workflows must be a real directory
-and the backlog a regular file, both by lstat: a symbolic link to either is refused, never followed, and the backlog is
-opened without following a link and never waited on.
+class, as --commit; --at in the stamp-time class; --n and --after each a step number; --answer, --from, --roles and
+--covers in the absolute-path class, the file each names a regular file by lstat, opened without following a link and
+never waited on, its content held as its verb's paragraph says. id-class answers for its --id rather than refusing it.
+--own-moves, --whole and --record take no value; export takes --whole, a --path, or both; a walk verb takes every flag
+its usage line names outside brackets, and the flags bracketed after --record only with it, --answer then required. A
+flag given twice (--id to moved and --path to export aside), or as --flag=value, refuses the run. <top>/.dev-workflows
+must be a real directory and the backlog a regular file, both by lstat: a symbolic link to either is refused, never
+followed, and the backlog is opened without following a link and never waited on.
 
-What it prints of the backlog, a walkthrough, a ref or an argument is line numbers, counts, fixed words, and values
-that passed a class test: a unit id, a walkthrough's id and unit and a slot in the unit-id class, a branch name in the
-branch class, the schema version's digits, a --path in the relative-path class, a stamp's page and blob in the
-page-path and object-id classes, a step number. A value that fails is counted, never printed, not even in an error;
-an observed text or a note is never printed. Outside --selftest it opens no file but the backlog, a walkthrough under
-.dev-workflows/walkthroughs/, the JSON file a walk verb names and those export makes, and writes nothing but the
-backlog, that walkthrough -- walk-new making walkthroughs where it is absent -- and, for export, the files under --out
-and the file --manifest names; it runs git as an argument list, never a shell, with a 30-second timeout per call --
-export's one cat-file --batch, 300 seconds -- in its own environment less every variable whose name starts with GIT_,
-plus GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0 and GIT_NO_LAZY_FETCH=1. Git's stderr is never printed.
+What it prints of the backlog, a walkthrough, a record, a ref or an argument is line numbers, counts, fixed words, and
+values that passed a class test: a unit id, a walkthrough's or a record's id and unit and a slot in the unit-id class, a
+branch name in the branch class, the schema version's digits, a --path in the relative-path class, a stamp's page and
+blob in the page-path and object-id classes, a step number. A value that fails is counted, never printed, not even in an
+error; an observed text or a note is never printed, nor a record's role, environment, precondition, target or expect,
+nor a --roles or --covers file's text. Outside --selftest it opens no file but the backlog, a walkthrough under
+.dev-workflows/walkthroughs/, a record under .dev-workflows/records/, the JSON files a walk verb names and those export
+makes, and writes nothing but the backlog, that walkthrough or that record -- walk-new making walkthroughs, or under
+--record records, where it is absent -- and, for export, the files under --out and the file --manifest names; it runs
+git as an argument list, never a shell, with a 30-second timeout per call -- export's one cat-file --batch, 300 seconds
+-- in its own environment less every variable whose name starts with GIT_, plus GIT_TERMINAL_PROMPT=0,
+GIT_OPTIONAL_LOCKS=0 and GIT_NO_LAZY_FETCH=1. Git's stderr is never printed.
 
 Exit 0: it ran, and the answer is the one JSON object on stdout -- for check, the shape in or out. Exit 2: it could not
 run -- an argument outside its class, a usage error, --repo no directory or no work tree's top level, .dev-workflows or
@@ -256,18 +299,18 @@ the backlog refused as above or unreadable, git not run or not answering where m
 base, the branch list), the working backlog out of shape or not holding an --id once (moved), a write that failed (the
 backlog unchanged), export's own -- --repo no clone's top level, --out or --manifest refused as above, git not listing
 the commit or not giving a blob as it listed it, or a write of the export that failed, a partial --out then left --,
-a walk verb's own -- walkthroughs or the walkthrough refused as above or unreadable, the file --answer or --from names
-outside its class, a write of the walkthrough that failed, the walkthrough as it was, or one not reading back as
-written -- or an internal error; stdout is empty and stderr holds one line, "backlog-lines: not run (<why>)", <why>
-fixed text. Three
-exits 2 follow edit's write, each with a <why> of its own: a write -- the edit's or its undo's -- not reading back as
-written; an undo not written, since the backlog no longer held the edit's bytes but another writer's; and an undo that
-failed on its own write, the backlog then read again and found to hold the edit's bytes exactly -- where that read finds
-other bytes, the undo counts as blocked, and where it fails, as a write not reading back. Exit 3: edit refused on the
-file's content before writing, the file untouched; export refused the commit -- commit-absent, blob-absent or
-over-cap, nothing created, or timeout or a blob-absent its cat-file --batch met, a partial --out left and no manifest;
-or a walk verb refused on the walkthrough's content, nothing written. Exit 4: edit undone; the file holds the bytes it
-read. A walk verb never exits 4. --selftest exits 0 when every case passes and 1 otherwise.
+a walk verb's own -- walkthroughs or the walkthrough, or under --record records or the record, refused as above or
+unreadable, the file --answer, --from, --roles or --covers names outside its class, a write of the walkthrough or the
+record that failed, the file as it was, or one not reading back as written -- or an internal error; stdout is empty and
+stderr holds one line, "backlog-lines: not run (<why>)", <why> fixed text. Three exits 2 follow edit's write, each with
+a <why> of its own: a write -- the edit's or its undo's -- not reading back as written; an undo not written, since the
+backlog no longer held the edit's bytes but another writer's; and an undo that failed on its own write, the backlog then
+read again and found to hold the edit's bytes exactly -- where that read finds other bytes, the undo counts as blocked,
+and where it fails, as a write not reading back. Exit 3: edit refused on the file's content before writing, the file
+untouched; export refused the commit -- commit-absent, blob-absent or over-cap, nothing created, or timeout or a
+blob-absent its cat-file --batch met, a partial --out left and no manifest; or a walk verb refused on the walkthrough's
+content, or the record's, nothing written. Exit 4: edit undone; the file holds the bytes it read. A walk verb never
+exits 4. --selftest exits 0 when every case passes and 1 otherwise.
 
 The caller's rule, which fails closed. Any exit but 0, 3 and 4 -- a crash's 1, a signal's -- is read as 2, and so is a
 stdout that is not one JSON object. check or moved exiting anything but 0 is a stop, never a skip: never read as in
@@ -282,7 +325,12 @@ read -- leaves the backlog as it is, to be compared with that copy: restoring th
 change, and leaving it is the side that cannot destroy one. A walk verb exiting 4 is read as exiting 2. walk-check and
 id-class exiting anything but 0 is a stop, never a skip: never read as in shape or in class. walk-stamp, walk-record,
 walk-new and walk-append exiting 3 wrote nothing, and exiting anything else but 0 stop the run, the walkthrough's state
-taken as unknown, whatever stderr's line says, since no copy of a walkthrough is taken and no undo is made.
+taken as unknown, whatever stderr's line says, since no copy of a walkthrough is taken and no undo is made. walk-check
+--record's form out, like its shape out, is a record the caller refuses and never copies, and the caller reads
+role_in_roles and covers only where the form is written, the one place they are printed. walk-new --record exiting 3,
+exists, leaves the record that stands as it was, never replaced. walk-append --record exiting 3 wrote nothing --
+record-form being a record to refuse, as walk-check --record's form out is -- and exiting anything else but 0 leaves the
+record's state unknown, as the walkthrough's is.
 
 Python standard library only.
 """
@@ -290,6 +338,7 @@ Python standard library only.
 import argparse
 import contextlib
 import errno
+import hashlib
 import io
 import json
 import os
@@ -301,6 +350,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BACKLOG_DIR = ".dev-workflows"
@@ -317,7 +367,9 @@ EXPORT_BYTES_CAP = 536870912  # bytes: an export that would write more is refuse
 EXPORT_TIMEOUT = 300  # seconds: export's one cat-file --batch
 EXPORT_NAME_CAP = 4096  # bytes: a longer tree name is not exported, counted name; a longer --path is refused
 WALK_DIR = "walkthroughs"  # under .dev-workflows: <id>.yml
-WALK_CAP = 1024 * 1024  # bytes: a larger walkthrough is out of shape, too-large
+RECORD_DIR = "records"  # under .dev-workflows: <id>.yml, an interactive capture's record, read and written by --record
+WALK_CAP = 1024 * 1024  # bytes: a larger walkthrough, or record, is out of shape, too-large
+ROLES_CAP = 64  # roles walk-check --record's --roles file holds at most
 ANSWER_CAP = 64 * 1024  # bytes: walk-record's --answer file at most
 STEPS_FILE_CAP = 1024 * 1024  # bytes: walk-new's and walk-append's --from file at most
 ANSWER_TEXT_CAP = 2000  # characters: an observed text or a note
@@ -345,11 +397,12 @@ PAGE_PATH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*\.md", re.ASCII)
 OBJECT_ID_RE = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?", re.ASCII)
 BRANCH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/@+-]*", re.ASCII)  # read-only-repos section 3's class
 STAMP_AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)  # STAMP_AT: --at
-STEP_N_RE = re.compile(r"[1-9][0-9]{0,8}", re.ASCII)  # a step number: a walkthrough's `- n:`, and --n
+STEP_N_RE = re.compile(r"[1-9][0-9]{0,8}", re.ASCII)  # a step number: a walkthrough's `- n:`, --n and --after
 JSON_KEY_RE = re.compile(r"[a-z_][a-z0-9_]{0,31}", re.ASCII)  # a key of a target or an expect walk-new writes
+DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}", re.ASCII)  # a not-done step's target in a record: _digest's
 SINGLE_FLAGS = ("--repo", "--base", "--status", "--page-path", "--own-moves", "--from", "--walkthrough",
                 "--block", "--commit", "--out", "--manifest", "--whole", "--page", "--blob", "--at", "--n",
-                "--answer")  # each taken once: a second refuses the run
+                "--answer", "--record", "--roles", "--covers", "--after")  # each taken once: a second refuses the run
 # backlog-run.md section 3's X: the characters its relative-path and absolute-path classes, and export's names, refuse.
 X_RE = re.compile(r"[\x00-\x1f\x7f-\x9f  ‪-‮⁦-⁩]")
 
@@ -366,9 +419,13 @@ WALK_REASONS = ("block-scalar", "anchor", "alias", "tag", "tab", "control", "enc
                 "capture")
 # Why walk-check reads a stamp as out of its form; the file stays in shape.
 STAMP_REASONS = ("form", "keys", "page", "blob", "at")
+# Why a record in its shape is out of walk-new's form, evidence-contract section 4's *The record*: --selftest holds
+# this tuple to that paragraph.
+FORM_REASONS = ("rewrite", "line", "class", "result", "digest", "number")
 ACTIONS = ("navigate", "click", "type", "select", "wait")  # evidence-contract section 4's closed vocabulary
 OUTCOMES = ("confirmed", "differs", "blocked")
 TOP_KEYS = ("walkthrough", "stamp", "preconditions", "steps", "captures")
+RECORD_TOP_KEYS = ("walkthrough", "preconditions", "steps")  # a record's: captures: and stamp: are top-key there
 STEP_KEYS = ("n", "action", "target", "expect", "result")
 RESULT_KEYS = ("outcome", "observed", "note")
 CAPTURE_KEYS = ("slot", "after_step", "shows")
@@ -432,6 +489,18 @@ WHY_STEPS_FILE = "the --from file is outside its class"
 WHY_WALK_WRITE = "the walkthrough could not be written; it is as it was"
 WHY_WALK_RACED = ("a write of the walkthrough did not read back as written: another writer's bytes, or a failed "
                   "read; the walkthrough's state is unknown")
+# The record's, under --record: the walkthrough's texts, naming the record.
+WHY_AFTER = "--after is outside the step-number class"
+WHY_ROLES_PATH = "--roles is outside the absolute-path class"
+WHY_COVERS_PATH = "--covers is outside the absolute-path class"
+WHY_RECORD_DIR = "<top>/.dev-workflows/records is not a real directory (absent, or a symbolic link)"
+WHY_RECORD_FILE = "the record is not a regular file (absent, a symbolic link, or another kind of file)"
+WHY_RECORD_READ = "the record could not be read"
+WHY_ROLES = "the --roles file is outside its class"
+WHY_COVERS = "the --covers file is outside its class"
+WHY_RECORD_WRITE = "the record could not be written; it is as it was"
+WHY_RECORD_RACED = ("a write of the record did not read back as written: another writer's bytes, or a failed read; "
+                    "the record's state is unknown")
 
 _IO = {"git": 0, "reads": 0, "writes": 0}  # what a run did, for --selftest's "nothing read or written"
 
@@ -1828,11 +1897,13 @@ class _WFrame:
 
 
 class _WStep:
-    """A step: its number, its first and last line, its dash's and its keys' indent, and its _WResult or None."""
-    __slots__ = ("n", "first", "last", "dash", "col", "result")
+    """A step: its number, its first and last line, its dash's and its keys' indent, its _WResult or None, and its
+    keys, each to its _WItem, once it closes."""
+    __slots__ = ("n", "first", "last", "dash", "col", "result", "keys")
 
     def __init__(self, n, first, dash, col):
         self.n, self.first, self.last, self.dash, self.col, self.result = n, first, first, dash, col, None
+        self.keys = {}
 
 
 class _WResult:
@@ -2035,12 +2106,13 @@ def _scalar_value(value):
 
 class _WalkReader:
     """The structure of one walkthrough, a line at a time, on the backlog's line functions: a stack of open blocks,
-    each with its role, and the steps and captures as they close."""
+    each with its role, and the steps and captures as they close. `top_keys` are the top-level keys it takes: a
+    walkthrough's, or a record's."""
 
-    def __init__(self):
+    def __init__(self, top_keys=TOP_KEYS):
         self.root = _WFrame(0, "map", "root")
         self.stack, self.placed, self.prev_n = [self.root], 0, 0
-        self.steps, self.captures, self.wt = [], [], None
+        self.steps, self.captures, self.wt, self.top_keys = [], [], None, top_keys
 
     def line(self, n, line, i, seq):
         while self.stack[-1].indent > i:
@@ -2081,7 +2153,7 @@ class _WalkReader:
                                   keys["after_step"].value if "after_step" in keys else None))
         elif frame.role == "step":
             step = frame.step
-            step.last = frame.end
+            step.last, step.keys = frame.end, keys
             if "action" not in keys:
                 raise WalkOut(step.first, "action")
             item = keys.get("result")
@@ -2167,7 +2239,7 @@ class _WalkReader:
         role, key, value = frame.role, item.key, item.value
         if role == "root":
             self._top_done()
-            if key not in TOP_KEYS:
+            if key not in self.top_keys:
                 raise WalkOut(n, "top-key")
         elif role == "step" and key not in STEP_KEYS:
             raise WalkOut(n, "step-key")
@@ -2261,6 +2333,15 @@ def read_walk(data):
     """The walkthrough, a _Walk, where `data` is in evidence-contract section 4's shape; Out at the first line out of
     it, its reason one of WALK_REASONS."""
     reader = _WalkReader()
+    texts, last = _read_lines(data, WALK_CAP, reader)
+    reader.end(last)
+    return reader.walk(texts)
+
+
+def read_record(data):
+    """The record, a _Walk, where `data` is in a record's shape: a walkthrough's, less captures: and stamp:, each
+    top-key there, so that holding text alone is a property of the shape; Out at the first line out of it."""
+    reader = _WalkReader(RECORD_TOP_KEYS)
     texts, last = _read_lines(data, WALK_CAP, reader)
     reader.end(last)
     return reader.walk(texts)
@@ -2400,65 +2481,292 @@ def _one_line(value, cap, empty_ok=True):
     return True
 
 
+# ---- the record: the normalisation and the form ----
+
+def _norm(s):
+    """A label as the normalisation compares it: NFKC, case-folded, NFKC again, each run of whitespace one space and
+    none at either end. The expression is the rule."""
+    return " ".join(unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", s).casefold()).split())
+
+
+def _norm_key(action, target):
+    """The bytes a step is compared and digested by -- the one implementation of the normalisation: the action as it
+    stands, and the target normalised, a mapping's keys sorted and its `value` set aside, as one compact JSON list in
+    UTF-8."""
+    t = _norm(target) if isinstance(target, str) else {k: _norm(v) for k, v in target.items() if k != "value"}
+    return json.dumps([action, t], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _digest(action, target):
+    """A not-done step's target in a record: sha256: and the lowercase hexadecimal SHA-256 of its _norm_key."""
+    return "sha256:" + hashlib.sha256(_norm_key(action, target)).hexdigest()
+
+
+class _FormOut(Exception):
+    """A record's line out of walk-new's form: (line, reason), the reason one of FORM_REASONS."""
+
+    def __init__(self, line, reason):
+        assert reason in FORM_REASONS, reason
+        Exception.__init__(self, line, reason)
+        self.line, self.reason = line, reason
+
+
+class _Form:
+    """A record's lines in file order, taken one at a time by the form check."""
+
+    def __init__(self, w):
+        self.texts, self.k = w.texts, 0
+        self.count = len(w.texts) - 1 if w.texts[-1] == "" else len(w.texts)  # a last \n opens no line
+        self.crlf = w.texts[0].endswith("\r")  # the file's line ending, its first line's
+
+    def _text(self, k):
+        """Line k's (0-based) text, its line ending set aside, and whether it ends in the file's line ending -- a
+        line with none never does."""
+        raw = self.texts[k]
+        ended = k < len(self.texts) - 1
+        cr = ended and raw.endswith("\r")
+        return (raw[:-1] if cr else raw), ended and cr == self.crlf
+
+    def take(self, *keys):
+        """The next line, (n, text, key, value), its line ending set aside: key and value its mapping's, or, for a
+        `- ` line, "-" and its value, or "- " and its first key, and that key's value. _FormOut(0, line) at the file's
+        end, and (line) where it is blank, a comment, or none of `keys` -- any `- ` line where `keys` holds "- *" --
+        then (rewrite) where its line ending is not the file's."""
+        if self.k == self.count:
+            raise _FormOut(0, "line")
+        n, (text, ended) = self.k + 1, self._text(self.k)
+        self.k += 1
+        rest = text.lstrip(" ")
+        if not rest or rest[0] == "#":
+            raise _FormOut(n, "line")
+        col, key, value = len(text) - len(rest), None, None
+        try:
+            if rest == "-" or rest.startswith("- "):
+                got = _seq(n, text, col)
+                key, value = ("-", got[1]) if got[0] == "value" else ("- " + got[1], got[2])
+            else:
+                got = _mapping(n, text, col)
+                if got is not None:
+                    key, value = got
+        except Out:  # the shape read this line already, so none raises; a line that would is no key here
+            key = None
+        if key not in keys and not ("- *" in keys and key is not None and key.startswith("-")):
+            raise _FormOut(n, "line")
+        if not ended:
+            raise _FormOut(n, "rewrite")
+        return n, text, key, value
+
+    def item(self):
+        """Whether a next line stands and opens a `- ` item."""
+        if self.k == self.count:
+            return False
+        rest = self._text(self.k)[0].lstrip(" ")
+        return rest == "-" or rest.startswith("- ")
+
+    def end(self):
+        """_FormOut(line) where a line is left after the last step."""
+        if self.k < self.count:
+            raise _FormOut(self.k + 1, "line")
+
+
+def _form_line(n, text, written):
+    """_FormOut(rewrite) unless the line is what the walk verbs would write for its values."""
+    if text != written:
+        raise _FormOut(n, "rewrite")
+
+
+def _form_text(n, value, cap, empty_ok=True):
+    """The text of a one-line string value, held to the class its writing verb holds it to; _FormOut(class) where it
+    is no string -- empty, null or a collection -- or outside that class, and (rewrite) where it is a double-quoted
+    scalar holding an escape YAML does not define."""
+    if value is None or value.kind not in ("plain", "squote", "dquote"):
+        raise _FormOut(n, "class")
+    text = _yaml_text(value.kind, value.text)
+    if text is None:
+        raise _FormOut(n, "rewrite")
+    if not _one_line(text, cap, empty_ok) or not (empty_ok or text.strip()):
+        raise _FormOut(n, "class")
+    return text
+
+
+def _form_map(n, value, item):
+    """A target's or an expect's mapping, {key: text}, in the file's order, held to walk-new's class: _FormOut(rewrite)
+    where it is a block under its key, and (class) where it is null, no mapping walk-new writes, a key outside its
+    class, or a value no string in its class."""
+    if value.kind == "empty":
+        raise _FormOut(n, "rewrite" if item.child is not None else "class")
+    pairs = _flow_pairs(value.text) if value.kind == "flow" else None
+    if pairs is None:
+        raise _FormOut(n, "class")
+    got = {}
+    for key, v in pairs:
+        if not JSON_KEY_RE.fullmatch(key) or key in STATUS_RESERVED:
+            raise _FormOut(n, "class")
+        got[key] = _form_text(n, v, STEP_TEXT_CAP)
+    return got
+
+
+def _record_form(w):
+    """None where the record `w`, in a record's shape, is in walk-new's form, line for line; otherwise (line, reason),
+    its first line out of the form -- line 0 where the file ends before a line the form needs -- and the reason, one
+    of FORM_REASONS. Each line is parsed into its values, each value held to its writing verb's class, and the line
+    written again as walk-new, walk-append or walk-record would write those values, which must give its bytes."""
+    f = _Form(w)
+    try:
+        n, text, _, _ = f.take("walkthrough")
+        _form_line(n, text, "walkthrough:")
+        for name in ("id", "unit"):  # each written plain, so each in --walkthrough's class
+            n, text, _, value = f.take(name)
+            if value.kind != "plain" or not _walkthrough(value.text):
+                raise _FormOut(n, "class")
+            _form_line(n, text, "  %s: %s" % (name, value.text))
+        for name in ("role", "environment"):
+            n, text, _, value = f.take(name)
+            _form_line(n, text, "  %s: %s" % (name, _dq(_form_text(n, value, STEP_TEXT_CAP))))
+        n, text, _, value = f.take("preconditions")
+        if value.kind == "flow" and value.text[0] == "[":  # walk-new writes [] alone in flow
+            _form_line(n, text, "preconditions: []")
+        elif value.kind != "empty":
+            raise _FormOut(n, "class")
+        else:
+            _form_line(n, text, "preconditions:")
+            at = n
+            while f.item():
+                n, text, key, value = f.take("- *")
+                if key != "-":  # a mapping, which no --from's preconditions hold
+                    raise _FormOut(n, "class")
+                _form_line(n, text, "  - " + _dq(_form_text(n, value, STEP_TEXT_CAP)))
+            if n == at:  # no item: null, which no --from holds
+                raise _FormOut(at, "class")
+        n, text, _, _ = f.take("steps")
+        _form_line(n, text, "steps:")
+        for k, s in enumerate(w.steps, 1):
+            _form_step(f, k, s)
+        f.end()
+    except _FormOut as e:
+        return e.line, e.reason
+    return None
+
+
+def _form_step(f, k, s):
+    """The k-th step `s` in walk-new's form, its result as walk-record writes one, a blocked step in the digest form
+    and no other step in it; _FormOut at its first line not so."""
+    n, text, _, _ = f.take("- n")
+    if n != s.first:
+        raise _FormOut(n, "line")
+    _form_line(n, text, "  - n: %d" % s.n)
+    if s.n != k:
+        raise _FormOut(n, "number")
+    if s.result is None:
+        raise _FormOut(n, "result")
+    blocked = s.result.outcome == "blocked"
+    n, text, _, value = f.take("action")
+    _form_line(n, text, "    action: " + _scalar_text(value))
+    n, text, _, value = f.take("target")
+    if value.kind == "empty" or (value.kind == "flow" and value.text[0] == "{"):
+        target = _form_map(n, value, s.keys["target"])
+    else:
+        target = _form_text(n, value, STEP_TEXT_CAP)
+    digest = isinstance(target, str) and DIGEST_RE.fullmatch(target) is not None
+    if blocked and not digest:
+        raise _FormOut(n, "digest")
+    if digest and not blocked:  # the digest form's target is the blocked step's alone (m14)
+        raise _FormOut(n, "class" if "expect" in s.keys else "digest")
+    _form_line(n, text, "    target: " + (_dq(target) if isinstance(target, str) else _flow_map(target)))
+    n, text, key, value = f.take("expect", "result")
+    if blocked == (key == "expect"):  # an expect on a blocked step, or none on another
+        raise _FormOut(n, "digest")
+    if key == "expect":
+        expect = _form_map(n, value, s.keys["expect"])
+        if "kind" not in expect:
+            raise _FormOut(n, "class")
+        _form_line(n, text, "    expect: " + _flow_map(expect))
+        n, text, key, value = f.take("result")
+    if value.kind != "flow":  # a result in block form
+        raise _FormOut(n, "result")
+    answer = {"outcome": s.result.outcome}
+    for name, outcome in (("observed", "differs"), ("note", "blocked")):
+        if s.result.outcome == outcome:  # walk-record's answer class: required there, a text, not whitespace alone
+            answer[name] = _form_text(n, getattr(s.result, name), ANSWER_TEXT_CAP, False)
+    _form_line(n, text, _result_line(4, answer, ""))
+
+
 # ---- the walkthroughs on disk ----
 
-def _walk_dir(dfd, create=False):
-    """A descriptor of walkthroughs in the open .dev-workflows `dfd`: a real directory by lstat, opened without
-    following a link; with `create`, made first where absent, mode 0777 less the umask. NotRun otherwise."""
+class _Place:
+    """Where a walk verb reads and writes, under .dev-workflows: a walkthrough under walkthroughs, or, under --record,
+    a record under records -- its directory, its fixed exit-2 texts, and its shape's reader."""
+    __slots__ = ("dir", "why_dir", "why_file", "why_read", "why_write", "why_raced", "read")
+
+    def __init__(self, *fields):
+        for name, value in zip(self.__slots__, fields):
+            setattr(self, name, value)
+
+
+WALK_PLACE = _Place(WALK_DIR, WHY_WALK_DIR, WHY_WALK_FILE, WHY_WALK_READ, WHY_WALK_WRITE, WHY_WALK_RACED, read_walk)
+RECORD_PLACE = _Place(RECORD_DIR, WHY_RECORD_DIR, WHY_RECORD_FILE, WHY_RECORD_READ, WHY_RECORD_WRITE,
+                      WHY_RECORD_RACED, read_record)
+
+
+def _walk_dir(dfd, create=False, place=WALK_PLACE):
+    """A descriptor of the place's directory -- walkthroughs, or records -- in the open .dev-workflows `dfd`: a real
+    directory by lstat, opened without following a link; with `create`, made first where absent, mode 0777 less the
+    umask. NotRun otherwise."""
     try:
-        st = os.stat(WALK_DIR, dir_fd=dfd, follow_symlinks=False)
+        st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
     except FileNotFoundError:
         if not create:
-            raise NotRun(WHY_WALK_DIR)
+            raise NotRun(place.why_dir)
         try:
-            os.mkdir(WALK_DIR, 0o777, dir_fd=dfd)
+            os.mkdir(place.dir, 0o777, dir_fd=dfd)
         except FileExistsError:  # made meanwhile: tested below as any other
             pass
         except OSError:
-            raise NotRun(WHY_WALK_WRITE)
+            raise NotRun(place.why_write)
         try:
-            st = os.stat(WALK_DIR, dir_fd=dfd, follow_symlinks=False)
+            st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
         except OSError:
-            raise NotRun(WHY_WALK_DIR)
+            raise NotRun(place.why_dir)
     except OSError:
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     if not stat.S_ISDIR(st.st_mode):
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     try:
-        wfd = os.open(WALK_DIR, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+        wfd = os.open(place.dir, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
                       dir_fd=dfd)
     except OSError:
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     fst = os.fstat(wfd)
     if not stat.S_ISDIR(fst.st_mode) or (fst.st_dev, fst.st_ino) != (st.st_dev, st.st_ino):
         os.close(wfd)
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     return wfd
 
 
-def _walk_probe(dfd):
-    """NotRun(WHY_WALK_DIR) where walkthroughs in the open .dev-workflows `dfd` is there and no real directory."""
+def _walk_probe(dfd, place=WALK_PLACE):
+    """NotRun(the place's why_dir) where its directory in the open .dev-workflows `dfd` is there and no real
+    directory."""
     try:
-        st = os.stat(WALK_DIR, dir_fd=dfd, follow_symlinks=False)
+        st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
     except FileNotFoundError:
         return
     except OSError:
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     if not stat.S_ISDIR(st.st_mode):
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
 
 
-def _walk_read_at(wfd, wid):
-    return _read_file_at(wfd, wid + ".yml", WALK_CAP, WHY_WALK_FILE, WHY_WALK_READ)
+def _walk_read_at(wfd, wid, place=WALK_PLACE):
+    return _read_file_at(wfd, wid + ".yml", WALK_CAP, place.why_file, place.why_read)
 
 
-def _walk_read(top, wid):
-    """(bytes, mode) of <top>'s walkthrough <id>, as _read_file_at reads a file, to WALK_CAP."""
+def _walk_read(top, wid, place=WALK_PLACE):
+    """(bytes, mode) of <top>'s walkthrough <id>, or its record, as _read_file_at reads a file, to WALK_CAP."""
     dfd = _open_dir(top)
     try:
-        wfd = _walk_dir(dfd)
+        wfd = _walk_dir(dfd, False, place)
         try:
-            got = _walk_read_at(wfd, wid)
+            got = _walk_read_at(wfd, wid, place)
         finally:
             os.close(wfd)
     finally:
@@ -2467,14 +2775,14 @@ def _walk_read(top, wid):
     return got
 
 
-def _write_walk(top, wid, data, mode, expect):
-    """Replace the walkthrough with `data` by _replace_at, its last look _walk_read_at's. _Changed where the
-    walkthrough no longer holds `expect`; OSError or NotRun where it cannot write."""
+def _write_walk(top, wid, data, mode, expect, place=WALK_PLACE):
+    """Replace the walkthrough, or the record, with `data` by _replace_at, its last look _walk_read_at's. _Changed
+    where the file no longer holds `expect`; OSError or NotRun where it cannot write."""
     dfd = _open_dir(top)
     try:
-        wfd = _walk_dir(dfd)
+        wfd = _walk_dir(dfd, False, place)
         try:
-            _replace_at(wfd, wid + ".yml", data, mode, expect, lambda: _walk_read_at(wfd, wid)[0])
+            _replace_at(wfd, wid + ".yml", data, mode, expect, lambda: _walk_read_at(wfd, wid, place)[0])
         finally:
             with contextlib.suppress(OSError):
                 os.close(wfd)
@@ -2483,14 +2791,14 @@ def _write_walk(top, wid, data, mode, expect):
             os.close(dfd)
 
 
-def _create_walk(top, wid, data):
-    """Create the walkthrough holding `data`, exclusively: a new file beside it, mode 0666 less the umask, written and
-    synced, linked to the walkthrough's name -- which fails where any entry has that name -- then removed. Makes
-    walkthroughs where it is absent. False where the name is taken; NotRun where it cannot write."""
+def _create_walk(top, wid, data, place=WALK_PLACE):
+    """Create the walkthrough, or the record, holding `data`, exclusively: a new file beside it, mode 0666 less the
+    umask, written and synced, linked to its name -- which fails where any entry has that name -- then removed. Makes
+    the place's directory where it is absent. False where the name is taken; NotRun where it cannot write."""
     dfd = _open_dir(top)
     tmpname = wfd = None
     try:
-        wfd = _walk_dir(dfd, create=True)
+        wfd = _walk_dir(dfd, True, place)
         tmpname = ".%s.yml.%d.%s.tmp" % (wid, os.getpid(), os.urandom(4).hex())
         fd = os.open(tmpname, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o666, dir_fd=wfd)
         try:
@@ -2509,7 +2817,7 @@ def _create_walk(top, wid, data):
             os.fsync(wfd)
         return True
     except OSError:
-        raise NotRun(WHY_WALK_WRITE)
+        raise NotRun(place.why_write)
     finally:
         if tmpname is not None:
             with contextlib.suppress(OSError):
@@ -2587,6 +2895,14 @@ def _flow_object(value):
         for k, v in value.items())
 
 
+def _step_class(s):
+    """Whether `s` is a step walk-new writes: action one of the five, target a string or an object, expect an object
+    holding kind, and no other key."""
+    return (isinstance(s, dict) and set(s) == {"action", "target", "expect"} and s["action"] in ACTIONS
+            and (_one_line(s["target"], STEP_TEXT_CAP) or _flow_object(s["target"]))
+            and _flow_object(s["expect"]) and "kind" in s["expect"])
+
+
 def _steps_spec(path, new):
     """walk-new's --from object, `new`, or walk-append's, held to its class; NotRun(WHY_STEPS_FILE) otherwise."""
     spec = _read_json(path, STEPS_FILE_CAP, WHY_STEPS_FILE)
@@ -2594,10 +2910,7 @@ def _steps_spec(path, new):
     if not isinstance(spec, dict) or set(spec) != keys:
         raise NotRun(WHY_STEPS_FILE)
     steps = spec["steps"]
-    ok = isinstance(steps, list) and 1 <= len(steps) <= STEPS_CAP and all(
-        isinstance(s, dict) and set(s) == {"action", "target", "expect"} and s["action"] in ACTIONS
-        and (_one_line(s["target"], STEP_TEXT_CAP) or _flow_object(s["target"]))
-        and _flow_object(s["expect"]) and "kind" in s["expect"] for s in steps)
+    ok = isinstance(steps, list) and 1 <= len(steps) <= STEPS_CAP and all(_step_class(s) for s in steps)
     if ok and new:
         ok = (isinstance(spec["unit"], str) and _walkthrough(spec["unit"])  # written plain, as --id is
               and _one_line(spec["role"], STEP_TEXT_CAP) and _one_line(spec["environment"], STEP_TEXT_CAP)
@@ -2608,6 +2921,53 @@ def _steps_spec(path, new):
     return spec
 
 
+def _record_answer(spec, path):
+    """Under --record, the one step --from holds and the answer --answer gives it: --from holding more than one step,
+    or a step whose string target is in the digest class, which is the digest form's alone (m14), is outside its class,
+    NotRun(WHY_STEPS_FILE); then the answer, held as walk-record holds one."""
+    steps = spec["steps"]
+    if len(steps) != 1 or (isinstance(steps[0]["target"], str) and DIGEST_RE.fullmatch(steps[0]["target"])):
+        raise NotRun(WHY_STEPS_FILE)
+    return _answer(path)
+
+
+def _roles_spec(path):
+    """walk-check --record's --roles: a JSON list of 1 to 64 strings, each one a walk verb writes, at most 500
+    characters on one line; NotRun(WHY_ROLES) otherwise."""
+    roles = _read_json(path, STEPS_FILE_CAP, WHY_ROLES)
+    if not (isinstance(roles, list) and 1 <= len(roles) <= ROLES_CAP
+            and all(_one_line(r, STEP_TEXT_CAP) for r in roles)):
+        raise NotRun(WHY_ROLES)
+    return roles
+
+
+def _line_number(v):
+    """A line or step number in a JSON file: an integer -- never a boolean -- from 1 to 999,999,999."""
+    return type(v) is int and 1 <= v <= 999999999
+
+
+def _cover_entry(e):
+    """Whether `e` is a coverage entry: {"line", "steps"}, the steps 1-based indices, at least one; or {"line",
+    "uncoverable"}, the why a text on one line, at most 2,000 characters, more than whitespace."""
+    if not isinstance(e, dict) or "line" not in e or not _line_number(e["line"]):
+        return False
+    if set(e) == {"line", "steps"}:
+        return isinstance(e["steps"], list) and len(e["steps"]) >= 1 and all(_line_number(k) for k in e["steps"])
+    return (set(e) == {"line", "uncoverable"} and _one_line(e["uncoverable"], ANSWER_TEXT_CAP, False)
+            and bool(e["uncoverable"].strip()))
+
+
+def _covers_spec(path):
+    """walk-check --record's --covers: {"steps": [<a step walk-new writes>...], at most 200, "coverage": [<entry>...]},
+    the held composer return's steps and coverage; NotRun(WHY_COVERS) otherwise."""
+    spec = _read_json(path, STEPS_FILE_CAP, WHY_COVERS)
+    if not (isinstance(spec, dict) and set(spec) == {"steps", "coverage"} and isinstance(spec["steps"], list)
+            and len(spec["steps"]) <= STEPS_CAP and all(_step_class(s) for s in spec["steps"])
+            and isinstance(spec["coverage"], list) and all(_cover_entry(e) for e in spec["coverage"])):
+        raise NotRun(WHY_COVERS)
+    return spec
+
+
 # ---- the walk verbs ----
 
 def _flow_map(obj):
@@ -2615,14 +2975,49 @@ def _flow_map(obj):
     return "{ " + ", ".join("%s: %s" % (k, _dq(v)) for k, v in obj.items()) + " }" if obj else "{}"
 
 
-def _step_lines(n, step, dash, col, eol):
+def _result_line(col, answer, eol):
+    """A step's result as walk-record writes one, at `col`: `result: { outcome: <o> }`, with `, observed: "<e>"` or
+    `, note: "<e>"` before its }."""
+    extra = "".join(", %s: %s" % (k, _dq(answer[k])) for k in ("observed", "note") if k in answer)
+    return " " * col + "result: { outcome: " + answer["outcome"] + extra + " }" + eol
+
+
+def _step_lines(n, step, dash, col, eol, answer=None):
     """A step's lines, its dash at `dash` and its keys at `col`: `- n: <n>`, then action plain, target double-quoted
-    or a flow mapping, and expect a flow mapping."""
+    or a flow mapping, and expect a flow mapping. With an `answer` -- a record's step -- its result follows, and a
+    blocked step is the digest form: action, its _digest as its target, no expect."""
     pad, target = " " * col, step["target"]
-    return [" " * dash + "-" + " " * (col - dash - 1) + "n: %d" % n + eol,
-            pad + "action: " + step["action"] + eol,
-            pad + "target: " + (_dq(target) if isinstance(target, str) else _flow_map(target)) + eol,
-            pad + "expect: " + _flow_map(step["expect"]) + eol]
+    opener = " " * dash + "-" + " " * (col - dash - 1) + "n: %d" % n + eol
+    action = pad + "action: " + step["action"] + eol
+    if answer is None:
+        return [opener, action,
+                pad + "target: " + (_dq(target) if isinstance(target, str) else _flow_map(target)) + eol,
+                pad + "expect: " + _flow_map(step["expect"]) + eol]
+    if answer["outcome"] == "blocked":
+        lines = [opener, action, pad + "target: " + _dq(_digest(step["action"], target)) + eol]
+    else:
+        lines = _step_lines(n, step, dash, col, eol)
+    return lines + [_result_line(col, answer, eol)]
+
+
+def _answered(w, n, step, answer):
+    """Whether the record `w`'s step n holds `step` and `answer` as --record writes them, read back from its lines:
+    the outcome, its observed text or note decoded to the answer's, and a blocked step's target its digest, with no
+    expect, where every other step holds one."""
+    s = next((x for x in w.steps if x.n == n), None)
+    if s is None or s.result is None or s.result.outcome != answer["outcome"]:
+        return False
+    for key in ("observed", "note"):
+        value = getattr(s.result, key)
+        if (value is None) != (key not in answer):
+            return False
+        if value is not None and (value.kind != "dquote" or _dq_text(value.text) != answer[key]):
+            return False
+    if answer["outcome"] != "blocked":
+        return "expect" in s.keys
+    target = s.keys.get("target")
+    return ("expect" not in s.keys and target is not None and target.value.kind == "dquote"
+            and _dq_text(target.value.text) == _digest(step["action"], step["target"]))
 
 
 def _lines_of(texts):
@@ -2664,25 +3059,25 @@ def _kept(old, new, gone, added):
     return [old[k] for k in range(len(old)) if k not in gone] == [new[k] for k in range(len(new)) if k not in added]
 
 
-def _walk_load(top, wid):
-    """(bytes, mode, _Walk) of the walkthrough; (bytes, mode, Out) where it is out of shape."""
-    data, mode = _walk_read(top, wid)
+def _walk_load(top, wid, place=WALK_PLACE):
+    """(bytes, mode, _Walk) of the walkthrough, or the record; (bytes, mode, Out) where it is out of its shape."""
+    data, mode = _walk_read(top, wid, place)
     try:
-        return data, mode, read_walk(data)
+        return data, mode, place.read(data)
     except Out as o:
         return data, mode, o
 
 
-def _walk_write(top, wid, data, mode, lines, edits, check):
-    """Write the walkthrough's edit: the new lines, checked before anything is written -- every line the edit does
-    not write kept, and `check(new _Walk)` true -- then written by _write_walk, and read back. (new data, new _Walk),
-    or the refusal (exit 3) as (code, object)."""
+def _walk_write(top, wid, data, mode, lines, edits, check, place=WALK_PLACE):
+    """Write the walkthrough's edit, or the record's: the new lines, checked before anything is written -- every line
+    the edit does not write kept, and `check(new _Walk)` true -- then written by _write_walk, and read back. (new
+    data, new _Walk), or the refusal (exit 3) as (code, object)."""
     new, gone, added = _splice(lines, edits, _eol(lines))
     new_data = "".join(new).encode("utf-8")
     if len(new_data) > WALK_CAP:
         return _refuse("too-large")
     try:
-        after = read_walk(new_data)
+        after = place.read(new_data)
     except Out:
         raise NotRun(WHY_INTERNAL)
     if not _kept(lines, new, gone, added) or not check(after):
@@ -2690,26 +3085,89 @@ def _walk_write(top, wid, data, mode, lines, edits, check):
     if new_data == data:  # the walkthrough already holds it: nothing is written
         return new_data, after
     try:
-        _write_walk(top, wid, new_data, mode, data)
+        _write_walk(top, wid, new_data, mode, data, place)
     except _Changed:
         return _refuse("changed-while-reading")
     except OSError:
-        raise NotRun(WHY_WALK_WRITE)
+        raise NotRun(place.why_write)
     try:
-        landed = _walk_read(top, wid)[0]
-        back = read_walk(landed)
+        landed = _walk_read(top, wid, place)[0]
+        back = place.read(landed)
     except Exception:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     if landed != new_data:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     return new_data, back
 
 
-def cmd_walk_check(top, wid):
+def cmd_walk_check(top, wid, record=False, roles_path=None, covers_path=None):
+    if record:
+        return _record_check(top, wid, roles_path, covers_path)
     data, _, w = _walk_load(top, wid)
     if isinstance(w, Out):
         return 0, {"shape": "out", "line": w.line, "reason": w.reason}
     return 0, _walk_report(w)
+
+
+def _record_values(target, expect):
+    """A step's string values the covers test compares: its target's -- the string, or each value of the mapping --
+    and its expect's, `kind` aside."""
+    return ([target] if isinstance(target, str) else list(target.values())) + [
+        v for k, v in expect.items() if k != "kind"]
+
+
+def _covers(w, spec):
+    """--covers' answer for the record `w`, in its form: the 1-based coverage entries that fail -- whose line is no
+    differs step's result: line, or one of whose steps holds a value, `kind` aside, that stands in none of that
+    differs step's own target values, expect values (`kind` aside) or decoded observed text, each compared whole as
+    its own string -- and each differs step whose result: line no entry names."""
+    differs = {s.result.line: s for s in w.steps if s.result.outcome == "differs"}
+    joined, memo, failing = {}, {}, []
+    for j, entry in enumerate(spec["coverage"], 1):
+        s = differs.get(entry["line"])
+        ok = s is not None
+        for k in entry.get("steps", ()) if ok else ():
+            if k > len(spec["steps"]):
+                ok = False
+                break
+            if s.n not in joined:  # each value is one line, so \n joins them without a value standing across two
+                target = s.keys["target"].value
+                own = ({key: _dq_text(v.text) for key, v in _flow_pairs(target.text)} if target.kind == "flow"
+                       else _dq_text(target.text))
+                expect = {key: _dq_text(v.text) for key, v in _flow_pairs(s.keys["expect"].value.text)}
+                joined[s.n] = "\n".join(_record_values(own, expect) + [_dq_text(s.result.observed.text)])
+            if (k, s.n) not in memo:
+                step = spec["steps"][k - 1]
+                memo[(k, s.n)] = all(v in joined[s.n] for v in _record_values(step["target"], step["expect"]))
+            if not memo[(k, s.n)]:
+                ok = False
+                break
+        if not ok:
+            failing.append(j)
+    named = {entry["line"] for entry in spec["coverage"]}
+    without = [s.n for s in differs.values() if s.result.line not in named]
+    return {"state": "ok" if not failing and not without else "fail", "entries": failing,
+            "differs_without_entry": without}
+
+
+def _record_check(top, wid, roles_path, covers_path):
+    """walk-check --record: the record's shape, as walk-check prints a walkthrough's; then, in shape, its form, and,
+    where that is written, role_in_roles and covers as asked."""
+    data, _, w = _walk_load(top, wid, RECORD_PLACE)
+    roles = None if roles_path is None else _roles_spec(roles_path)
+    covers = None if covers_path is None else _covers_spec(covers_path)
+    if isinstance(w, Out):
+        return 0, {"shape": "out", "line": w.line, "reason": w.reason}
+    report, form = _walk_report(w), _record_form(w)
+    report["form"] = ({"state": "written", "line": None, "reason": None} if form is None
+                      else {"state": "out", "line": form[0], "reason": form[1]})
+    if form is not None:
+        return 0, report
+    if roles is not None:  # the role whole, as text, never printed
+        report["role_in_roles"] = _dq_text(w.wt["role"].value.text) in roles
+    if covers is not None:
+        report["covers"] = _covers(w, covers)
+    return 0, report
 
 
 def cmd_walk_stamp(top, wid, page, blob, at):
@@ -2747,8 +3205,7 @@ def cmd_walk_record(top, wid, n, answer_path):
         return _refuse("step-absent")
     lines = _lines_of(w.texts)
     outcome = answer["outcome"]
-    extra = "".join(", %s: %s" % (k, _dq(answer[k])) for k in ("observed", "note") if k in answer)
-    line = " " * step.col + "result: { outcome: " + outcome + extra + " }" + _eol(lines)
+    line = _result_line(step.col, answer, _eol(lines))
     if step.result is not None:
         edit = (step.result.line - 1, step.result.last, [line])
     else:
@@ -2774,13 +3231,15 @@ def cmd_walk_record(top, wid, n, answer_path):
     return 0, {"n": n, "line": next(x for x in got[1].steps if x.n == n).result.line}
 
 
-def cmd_walk_new(top, wid, from_path):
+def cmd_walk_new(top, wid, from_path, record=False, answer_path=None):
+    place = RECORD_PLACE if record else WALK_PLACE
     dfd = _open_dir(top)
     try:
-        _walk_probe(dfd)
+        _walk_probe(dfd, place)
     finally:
         os.close(dfd)
     spec = _steps_spec(from_path, True)
+    answer = _record_answer(spec, answer_path) if record else None
     lines = ["walkthrough:\n", "  id: %s\n" % wid, "  unit: %s\n" % spec["unit"],
              "  role: %s\n" % _dq(spec["role"]), "  environment: %s\n" % _dq(spec["environment"])]
     if spec["preconditions"]:
@@ -2789,51 +3248,69 @@ def cmd_walk_new(top, wid, from_path):
         lines.append("preconditions: []\n")
     lines.append("steps:\n")
     for k, step in enumerate(spec["steps"], 1):
-        lines += _step_lines(k, step, 2, 4, "\n")
+        lines += _step_lines(k, step, 2, 4, "\n", answer)
     data = "".join(lines).encode("utf-8")
     numbers = list(range(1, len(spec["steps"]) + 1))
     if len(data) > WALK_CAP:
         return _refuse("too-large")
     try:
-        w = read_walk(data)
+        w = place.read(data)
     except Out:
         raise NotRun(WHY_INTERNAL)
     if ([s.n for s in w.steps] != numbers or w.wt["id"].value.text != wid
             or w.wt["unit"].value.text != spec["unit"] or w.captures or "stamp" in w.top):
         raise NotRun(WHY_INTERNAL)
-    if not _create_walk(top, wid, data):
+    if record and (_record_form(w) is not None or not _answered(w, 1, spec["steps"][0], answer)):
+        raise NotRun(WHY_INTERNAL)
+    if not _create_walk(top, wid, data, place):
         return _refuse("exists")
     try:
-        landed = _walk_read(top, wid)[0]
+        landed = _walk_read(top, wid, place)[0]
     except Exception:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     if landed != data:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     return 0, {"created": True, "steps": numbers}
 
 
-def cmd_walk_append(top, wid, from_path):
-    data, mode, w = _walk_load(top, wid)
+def cmd_walk_append(top, wid, from_path, record=False, answer_path=None, after=None):
+    place = RECORD_PLACE if record else WALK_PLACE
+    data, mode, w = _walk_load(top, wid, place)
     spec = _steps_spec(from_path, False)
+    answer = _record_answer(spec, answer_path) if record else None
     if isinstance(w, Out):
         return _refuse("shape", w.line, w.reason)
-    if not w.steps:
+    if record:
+        form = _record_form(w)
+        if form is not None:  # a record edited by hand is refused, never appended to
+            return _refuse("record-form", form[0], form[1])
+    kept = w.steps
+    if after is not None:  # --record's alone: the steps after recorded step <after> are dropped
+        at = next((k for k, s in enumerate(w.steps) if s.n == after), None)
+        if at is None:
+            return _refuse("step-absent")
+        kept = w.steps[:at + 1]
+    elif not w.steps:
         return _refuse("no-steps")
-    last, add = w.steps[-1], spec["steps"]
+    last, add, dropped = kept[-1], spec["steps"], [s.n for s in w.steps[len(kept):]]
     numbers = list(range(last.n + 1, last.n + 1 + len(add)))
-    if len(w.steps) + len(add) > STEPS_CAP or not STEP_N_RE.fullmatch(str(numbers[-1])):
+    if len(kept) + len(add) > STEPS_CAP or not STEP_N_RE.fullmatch(str(numbers[-1])):
         return _refuse("too-many-steps")
     lines = _lines_of(w.texts)
     eol = _eol(lines)
-    new = [line for k, step in zip(numbers, add) for line in _step_lines(k, step, last.dash, last.col, eol)]
+    new = [line for k, step in zip(numbers, add) for line in _step_lines(k, step, last.dash, last.col, eol, answer)]
     at_k = w.top["steps"].last
+    start = last.last if dropped else at_k  # in form, the dropped steps run from there to the steps block's end
 
-    def check(after):
-        return [s.n for s in after.steps] == [s.n for s in w.steps] + numbers
-    got = _walk_write(top, wid, data, mode, lines, [(at_k, at_k, new)], check)
+    def check(after_w):
+        return [s.n for s in after_w.steps] == [s.n for s in kept] + numbers and (answer is None or (
+            _record_form(after_w) is None and _answered(after_w, numbers[0], add[0], answer)))
+    got = _walk_write(top, wid, data, mode, lines, [(start, at_k, new)], check, place)
     if isinstance(got[0], int):
         return got
-    return 0, {"appended": numbers}
+    if answer is not None and not check(got[1]):  # the read-back, decoded
+        raise NotRun(place.why_raced)
+    return 0, {"appended": numbers} if after is None else {"appended": numbers, "dropped": dropped}
 
 
 def cmd_id_class(value):
@@ -2911,6 +3388,10 @@ def _args(argv):
         wp.add_argument("--id", action="append")
         for flag in flags:
             wp.add_argument(flag, dest=flag[2:] + "_arg")
+        if verb in RECORD_FLAGS:
+            wp.add_argument("--record", action="store_true")
+            for flag in RECORD_FLAGS[verb]:
+                wp.add_argument(flag, dest=flag[2:] + "_arg")
     ip = sub.add_parser("id-class", add_help=False, allow_abbrev=False)
     ip.add_argument("--id", action="append")
     a = ap.parse_args(argv)
@@ -2966,12 +3447,20 @@ def _args(argv):
 # Each walk verb's flags besides --repo and --id, every one required.
 WALK_FLAGS = {"walk-check": (), "walk-stamp": ("--page", "--blob", "--at"), "walk-record": ("--n", "--answer"),
               "walk-new": ("--from",), "walk-append": ("--from",)}
+# The verbs that take the bare --record, and the flags each takes only with it: --answer required under it.
+RECORD_FLAGS = {"walk-check": ("--roles", "--covers"), "walk-new": ("--answer",),
+                "walk-append": ("--answer", "--after")}
 
 
 def _walk_args(a):
     """A walk verb's (function, arguments), every flag checked before anything is read."""
     got = {flag: getattr(a, flag[2:] + "_arg") for flag in WALK_FLAGS[a.verb]}
     if not a.id or len(a.id) != 1 or any(v is None for v in got.values()):
+        raise NotRun(WHY_USAGE)
+    record = getattr(a, "record", False)
+    opt = {flag: getattr(a, flag[2:] + "_arg") for flag in RECORD_FLAGS.get(a.verb, ())}
+    if (not record and any(v is not None for v in opt.values())) or (
+            record and "--answer" in opt and opt["--answer"] is None):
         raise NotRun(WHY_USAGE)
     wid = a.id[0]
     # walk-new writes the id plain, as edit writes --walkthrough, so it takes that class.
@@ -2984,6 +3473,10 @@ def _walk_args(a):
         checks += [(STEP_N_RE.fullmatch(got["--n"]) is not None, WHY_N), (_abs_path(got["--answer"]), WHY_ANSWER_PATH)]
     elif a.verb in ("walk-new", "walk-append"):
         checks.append((_abs_path(got["--from"]), WHY_STEPS_PATH))
+    for flag, test, why in (("--answer", _abs_path, WHY_ANSWER_PATH), ("--after", STEP_N_RE.fullmatch, WHY_AFTER),
+                            ("--roles", _abs_path, WHY_ROLES_PATH), ("--covers", _abs_path, WHY_COVERS_PATH)):
+        if opt.get(flag) is not None:
+            checks.append((bool(test(opt[flag])), why))
     for ok, why in checks:
         if not ok:
             raise NotRun(why)
@@ -2993,6 +3486,8 @@ def _walk_args(a):
             "walk-new": cmd_walk_new, "walk-append": cmd_walk_append}[a.verb]
     rest = {"walk-stamp": lambda: (got["--page"], got["--blob"], got["--at"]),
             "walk-record": lambda: (int(got["--n"]), got["--answer"])}.get(a.verb, lambda: tuple(got.values()))()
+    if record:  # --record, then the verb's record flags in its RECORD_FLAGS order, --after a number
+        rest += (True,) + tuple(int(v) if f == "--after" and v is not None else v for f, v in opt.items())
     return verb, (a.repo, wid) + rest
 
 
@@ -6129,6 +6624,499 @@ def case_shape_paragraph_pinned(tmp):
     _eq(sorted(words), sorted(REASONS), "the paragraph's reasons")
 
 
+# ---- the record ----
+
+RECORD_LEAD = "**The record.**"
+WRITTEN = {"state": "written", "line": None, "reason": None}
+REC_SPEC = {"unit": "U-001", "role": "customer", "environment": "staging", "preconditions": ["catalog seeded"],
+            "steps": [{"action": "navigate", "target": "/orders/new",
+                       "expect": {"kind": "heading", "text": "New order"}}]}
+REC_HEAD = ("walkthrough:\n"
+            "  id: U-001\n"
+            "  unit: U-001\n"
+            "  role: \"customer\"\n"
+            "  environment: \"staging\"\n"
+            "preconditions:\n"
+            "  - \"catalog seeded\"\n"
+            "steps:\n")
+REC_STEP2 = {"action": "click", "target": {"label": "Add item"}, "expect": {"kind": "visible", "label": "Item details"}}
+
+
+def _ec_record():
+    """EC section 4's record example, verbatim: the section's first ```yaml block after *The record*'s lead."""
+    sec = _ec_section(4)
+    return _yaml_blocks(sec[sec.index(RECORD_LEAD):])[0]
+
+
+def _rdir(top):
+    return os.path.join(top, BACKLOG_DIR, RECORD_DIR)
+
+
+def _rpath(top, wid="U-001"):
+    return os.path.join(_rdir(top), wid + ".yml")
+
+
+def _rput(top, data, wid="U-001"):
+    os.makedirs(_rdir(top), exist_ok=True)
+    with open(_rpath(top, wid), "wb") as fh:
+        fh.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+
+
+def _rget(top, wid="U-001"):
+    with open(_rpath(top, wid), "rb") as fh:
+        return fh.read()
+
+
+def _rstat(top, wid="U-001"):
+    st = os.stat(_rpath(top, wid))
+    return st.st_ino, st.st_mtime_ns
+
+
+def _rcall(verb, top, *args, wid="U-001"):
+    return _call([verb, "--repo", top, "--id", wid, "--record", *args])
+
+
+def _rcheck(top, *args, wid="U-001"):
+    code, out, err = _rcall("walk-check", top, *args, wid=wid)
+    _eq((code, err), (0, ""), "walk-check --record's exit and stderr")
+    return _obj(out)
+
+
+def _rok(steps, confirmed=(), differs=(), blocked=(), form=None):
+    """walk-check --record's object for U-001's record in its shape: today's, and form."""
+    return dict(_wok(steps, confirmed, differs, blocked, wid="U-001"), form=form or WRITTEN)
+
+
+def _rnew(top, tmp, spec, answer, name="new"):
+    return _rcall("walk-new", top, "--from", _json_file(tmp, spec, name + "-from.json"),
+                  "--answer", _json_file(tmp, answer, name + "-answer.json"))
+
+
+def _rappend(top, tmp, step, answer, *more, name="append"):
+    return _rcall("walk-append", top, "--from", _json_file(tmp, {"steps": [step]}, name + "-from.json"),
+                  "--answer", _json_file(tmp, answer, name + "-answer.json"), *more)
+
+
+def case_record_new_written(tmp):
+    """walk-new --record writes the record, records made where absent, from --from's one step and --answer's result in
+    one write: the walkthrough: block, the preconditions, step 1 and its result line, nothing else made; walk-check
+    --record reads it in shape and in form, step 1 confirmed."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _rnew(top, tmp, REC_SPEC, {"outcome": "confirmed"})
+    _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1]}))
+    _eq(_rget(top).decode("utf-8"),
+        "walkthrough:\n"
+        "  id: U-001\n"
+        "  unit: U-001\n"
+        "  role: \"customer\"\n"
+        "  environment: \"staging\"\n"
+        "preconditions:\n"
+        "  - \"catalog seeded\"\n"
+        "steps:\n"
+        "  - n: 1\n"
+        "    action: navigate\n"
+        "    target: \"/orders/new\"\n"
+        "    expect: { kind: \"heading\", text: \"New order\" }\n"
+        "    result: { outcome: confirmed }\n", "the record")
+    _eq(sorted(os.listdir(_rdir(top))), ["U-001.yml"], "no file left beside it")
+    _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), "no walkthroughs made")
+    _eq(_rcheck(top), _rok([1], confirmed=[1]))
+
+
+def case_record_append_differs_escaped(tmp):
+    """walk-append --record writes step 2 and its differs result in one write, the observed text on one line with
+    \\", \\\\ and \\u202E escaped and nothing raw; the record stays in form."""
+    top = os.path.join(tmp, "top")
+    _rput(top, REC_HEAD + "  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
+          "    expect: { kind: \"heading\", text: \"New order\" }\n    result: { outcome: confirmed }\n")
+    before = _rget(top).decode("utf-8")
+    code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "differs", "observed": "a \"b\" \\ c \u202e"})
+    _eq((code, err, _obj(out)), (0, "", {"appended": [2]}))
+    line = "    result: { outcome: differs, observed: \"a \\\"b\\\" \\\\ c \\u202E\" }\n"
+    _eq(_rget(top).decode("utf-8"), before + "  - n: 2\n    action: click\n    target: { label: \"Add item\" }\n"
+        "    expect: { kind: \"visible\", label: \"Item details\" }\n" + line, "step 2 and its result")
+    _true("\u202e" not in _rget(top).decode("utf-8"), "nothing raw")
+    _eq(_rcheck(top), _rok([1, 2], confirmed=[1], differs=[2]))
+
+
+def case_record_not_done_digest(tmp):
+    """A step answered not done is written in the digest form, by walk-new --record and by walk-append --record alike:
+    its action, the digest of its normalised action and target as its target, no expect, and its result; none of
+    its skeleton text -- the target's label and value, the expect -- is in the file."""
+    step = {"action": "click", "target": {"label": "  Add\u00a0  ITEM ", "value": "x"},
+            "expect": {"kind": "visible", "label": "Item"}}
+    blocked = {"outcome": "blocked", "note": "not mine"}
+    lines = ("    action: click\n"
+             "    target: \"sha256:ab5008a6aff32ec7f0bc5d5ad148fe6be30d12e133e2d2901f111e4e091a0966\"\n"
+             "    result: { outcome: blocked, note: \"not mine\" }\n")
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _rnew(top, tmp, dict(REC_SPEC, steps=[step]), blocked)
+    _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1]}), "walk-new")
+    _eq(_rget(top).decode("utf-8"), REC_HEAD + "  - n: 1\n" + lines, "walk-new: the digest form")
+    code, out, err = _rappend(top, tmp, step, blocked)
+    _eq((code, err, _obj(out)), (0, "", {"appended": [2]}), "walk-append")
+    _eq(_rget(top).decode("utf-8"), REC_HEAD + "  - n: 1\n" + lines + "  - n: 2\n" + lines, "walk-append")
+    data = _rget(top)
+    _true(b"ITEM" not in data and b"Item" not in data and b"expect" not in data, "no skeleton text")
+    _eq(_rcheck(top), _rok([1, 2], blocked=[1, 2]))
+
+
+DIGEST_VECTORS = (  # the plan's seven, each checked with sha256sum at plan time
+    ("click", {"value": "x", "label": "  Add\u00a0  ITEM "}, "[\"click\",{\"label\":\"add item\"}]",
+     "ab5008a6aff32ec7f0bc5d5ad148fe6be30d12e133e2d2901f111e4e091a0966"),
+    ("navigate", "/Orders/New", "[\"navigate\",\"/orders/new\"]",
+     "9c58b25488d2d62f6e1f00e17c567922971fdcd17f595a18ff280ac00dc85164"),
+    ("type", {"label": "Stra\u00dfe", "value": "Main St"}, "[\"type\",{\"label\":\"strasse\"}]",
+     "865bbf925944f61dfdec8cb73da035d5ccba5f6384c7699bbfd2fb1c90552e33"),
+    ("click", {"label": "\ufb01le"}, "[\"click\",{\"label\":\"file\"}]",
+     "dc24458f99e8ea24ab7ed2bb8b526e2281bec702693c1887ba0cfc71388d79f3"),
+    ("navigate", "/admin/orders", "[\"navigate\",\"/admin/orders\"]",
+     "84e4ae5afe9566c4b1d430d1602099807d9d88a746b36f435103de28e64bfb10"),
+    ("select", {"role": "Combo Box", "label": "Gr\u00f6\u00dfe\u00a0 \u00c4ndern", "value": "L"},
+     "[\"select\",{\"label\":\"gr\u00f6sse \u00e4ndern\",\"role\":\"combo box\"}]",
+     "2e4fff3a3841e8fddd644cb24bfa9b850765ebc24f98f27f0b6ffa9fdbff9d03"),
+    ("click", {"label": "\u01f0"}, "[\"click\",{\"label\":\"\u01f0\"}]",
+     "43c37b45de0056a8f84bb8a8fe1694c1272b1f7ddd649ae1f7e9a9948ae58efb"))
+
+
+def case_record_digest_vectors(tmp):
+    """The normalisation's seven vectors: the bytes hashed, and the digest. Vector 6 pins ensure_ascii=False, UTF-8,
+    the key sort, two keys and a no-break space; vector 7 the second NFKC pass."""
+    for k, (action, target, hashed, hexd) in enumerate(DIGEST_VECTORS, 1):
+        _eq(_norm_key(action, target), hashed.encode("utf-8"), "vector %d: the bytes" % k)
+        _eq(_digest(action, target), "sha256:" + hexd, "vector %d: the digest" % k)
+        _true(DIGEST_RE.fullmatch(_digest(action, target)) is not None, "vector %d: the digest class" % k)
+
+
+def case_record_answer_rules(tmp):
+    """Under --record, walk-new and walk-append each refuse, exit 2, nothing written: no --answer; --from holding two
+    steps; an answer outside walk-record's class (differs with no observed); a step whose string target is in the
+    digest class, which is the digest form's alone (m14)."""
+    digest_step = dict(REC_SPEC["steps"][0], target="sha256:" + "0" * 64)
+    one = REC_SPEC["steps"][0]
+    rec = REC_HEAD + ("  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
+                      "    expect: { kind: \"heading\", text: \"New order\" }\n    result: { outcome: confirmed }\n")
+    for name, steps, answer, why in (("no-answer", [one], None, WHY_USAGE),
+                                     ("two-steps", [one, REC_STEP2], {"outcome": "confirmed"}, WHY_STEPS_FILE),
+                                     ("no-observed", [one], {"outcome": "differs"}, WHY_ANSWER),
+                                     ("digest-target", [digest_step], {"outcome": "confirmed"}, WHY_STEPS_FILE)):
+        more = [] if answer is None else ["--answer", _json_file(tmp, answer, name + "-a.json")]
+        top = os.path.join(tmp, name + "-new")
+        os.makedirs(os.path.join(top, BACKLOG_DIR))
+        code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, steps=steps),
+                                                                      name + "-new.json"), *more)
+        _refused(code, out, err, why)
+        _eq(_IO["writes"], 0, name + ": walk-new wrote nothing")
+        _true(not os.path.lexists(_rdir(top)), name + ": walk-new made nothing")
+        top = os.path.join(tmp, name + "-append")
+        _rput(top, rec)
+        before = _rstat(top)
+        code, out, err = _rcall("walk-append", top, "--from", _json_file(tmp, {"steps": steps}, name + "-app.json"),
+                                *more)
+        _refused(code, out, err, why)
+        _eq((_rget(top), _rstat(top), _IO["writes"]), (rec.encode("utf-8"), before, 0), name + ": walk-append")
+
+
+def case_record_shape_refuses_captures_stamp(tmp):
+    """A record's shape is a walkthrough's less two keys: a captures: or a stamp: is out of it, top-key, at its line
+    -- though the same file is a walkthrough in shape -- and walk-append --record refuses it, shape, untouched."""
+    stamp = "stamp:\n  page: docs/a.md\n  blob: %s\n  at: \"%s\"\n" % (OID_A, AT_1)
+    for name, extra in (("captures", "captures: []\n"), ("stamp", stamp)):
+        data = _ec_record() + extra
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        out_of = {"shape": "out", "line": _line_of(data, extra.split("\n")[0]), "reason": "top-key"}
+        _eq(_rcheck(top), out_of, name)
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"})
+        _eq((code, err, _obj(out)), (3, "", {"refused": "shape", "line": out_of["line"], "reason": "top-key"}),
+            name + ": walk-append")
+        _eq(_rget(top), data.encode("utf-8"), name + ": untouched")
+        _wput(top, data, "U-001")
+        _eq(_wcheck(top, "U-001")["shape"], "ok", name + ": a walkthrough in shape")
+
+
+def case_record_form_reasons(tmp):
+    """One hand-edited record per form reason, each in a record's shape: walk-check --record prints the form out, at
+    the first line out of it, with its reason; walk-append --record refuses it, exit 3, record-form, the line and the
+    reason, the file untouched."""
+    rec = _ec_record()
+    head, tail = rec.split("steps:\n", 1)
+    target1 = "    target: \"/orders/new\""
+    long_target = "    target: \"/" + "x" * 500 + "\""
+    digest_target = "    target: \"sha256:" + "0" * 64 + "\""
+    for name, data, at, reason in (
+            ("six-spaces", head + "steps:\n" + "".join("  " + ln + "\n" for ln in tail.split("\n")[:-1]),
+             "    - n: 1", "rewrite"),
+            ("comment", rec.replace(target1 + "\n", "    # by hand\n" + target1 + "\n"), "    # by hand", "line"),
+            ("raw-bidi", rec.replace("/orders/new", "/orders/\u202enew"), "    target: \"/orders/\u202enew\"",
+             "rewrite"),
+            ("block-result", rec.replace("    result: { outcome: confirmed }\n",
+                                         "    result:\n      outcome: confirmed\n"), "    result:", "result"),
+            ("no-result", rec.replace("    result: { outcome: confirmed }\n", ""), "  - n: 1", "result"),
+            ("blocked-expect", rec.replace("    result: { outcome: blocked", "    expect: { kind: \"visible\" }\n"
+                                           "    result: { outcome: blocked"), "    expect: { kind: \"visible\" }",
+             "digest"),
+            ("numbers", rec[:rec.index("  - n: 2\n")] + rec[rec.index("  - n: 3\n"):], "  - n: 3", "number"),
+            ("long-target", rec.replace(target1, long_target), long_target, "class"),
+            ("digest-confirmed", rec.replace(target1, digest_target), digest_target, "class")):
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        got = _rcheck(top)
+        line = _line_of(data, at)
+        _eq((got["shape"], got["form"]), ("ok", {"state": "out", "line": line, "reason": reason}), name)
+        before = _rstat(top)
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, name=name)
+        _eq((code, err, _obj(out)), (3, "", {"refused": "record-form", "line": line, "reason": reason}), name)
+        _eq((_rget(top), _rstat(top), _IO["writes"]), (data.encode("utf-8"), before, 0), name + ": untouched")
+
+
+def case_record_roles(tmp):
+    """walk-check --record --roles prints whether the record's role is one of the roles, whole, as text, and never
+    the role; a roles file outside its class -- no list, none, 65, one above 500 characters or on two lines, no
+    string -- is exit 2; a record out of form prints no role_in_roles."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    roles = _json_file(tmp, ["customer", "admin"], "roles.json")
+    _eq(_rcheck(top, "--roles", roles)["role_in_roles"], True, "customer")
+    _rput(top, _ec_record().replace("  role: \"customer\"", "  role: \"Customer\""))
+    code, out, err = _rcall("walk-check", top, "--roles", roles)
+    _eq((code, err, _obj(out)["role_in_roles"]), (0, "", False), "Customer")
+    _true("ustomer" not in out, "the role is never printed")
+    for k, bad in enumerate(("customer", [], ["a"] * 65, ["x" * 501], ["a\nb"], [1], {"roles": ["a"]})):
+        code, out, err = _rcall("walk-check", top, "--roles", _json_file(tmp, bad, "bad-%d.json" % k))
+        _refused(code, out, err, WHY_ROLES)
+    _eq(_rcheck(top, "--roles", _json_file(tmp, ["a"] * 64, "max.json"))["role_in_roles"], False, "64 roles")
+    _rput(top, _ec_record().replace("  unit: U-001\n", "  unit: U-001  # by hand\n"))
+    got = _rcheck(top, "--roles", roles)
+    _eq((got["form"]["state"], "role_in_roles" in got), ("out", False), "out of form")
+
+
+def case_record_covers(tmp):
+    """walk-check --record --covers holds each coverage entry to the one differs step whose result: line it names:
+    every value of each step it names, kind aside, standing in that step's own target and expect values or its
+    observed text; and names each differs step no entry names. It prints none of the record's text."""
+    rec = _ec_record()
+    top = os.path.join(tmp, "top")
+    _rput(top, rec)
+    line2 = _line_of(rec, "    result: { outcome: differs, observed: \"the panel is titled Line item details\" }")
+    line1 = _line_of(rec, "    result: { outcome: confirmed }")
+    ok_step = {"action": "click", "target": {"label": "Line item details"}, "expect": {"kind": "visible"}}
+    new_step = {"action": "click", "target": {"label": "Line item details"},
+                "expect": {"kind": "heading", "text": "New order"}}
+    ok = {"state": "ok", "entries": [], "differs_without_entry": []}
+    for name, cover, want in (
+            ("ok", {"steps": [ok_step], "coverage": [{"line": line2, "steps": [1]}]}, ok),
+            ("another-steps-value", {"steps": [new_step], "coverage": [{"line": line2, "steps": [1]}]},
+             {"state": "fail", "entries": [1], "differs_without_entry": []}),
+            ("confirmed-line", {"steps": [ok_step], "coverage": [{"line": line1, "steps": [1]}]},
+             {"state": "fail", "entries": [1], "differs_without_entry": [2]}),
+            ("no-entry", {"steps": [ok_step], "coverage": []},
+             {"state": "fail", "entries": [], "differs_without_entry": [2]}),
+            ("no-such-step", {"steps": [ok_step], "coverage": [{"line": line2, "steps": [2]}]},
+             {"state": "fail", "entries": [1], "differs_without_entry": []}),
+            ("uncoverable", {"steps": [], "coverage": [{"line": line2, "uncoverable": "no verb says it"}]}, ok)):
+        code, out, err = _rcall("walk-check", top, "--covers", _json_file(tmp, cover, name + ".json"))
+        _eq((code, err), (0, ""), name)
+        _eq(_obj(out)["covers"], want, name)
+        _true("Line item" not in out and "New order" not in out, name + ": no text printed")
+    for k, bad in enumerate(({"steps": [], "coverage": [{"line": 0, "steps": [1]}]},
+                             {"steps": [], "coverage": [{"line": line2, "steps": []}]},
+                             {"steps": [], "coverage": [{"line": True, "steps": [1]}]},
+                             {"steps": [], "coverage": [{"line": line2}]},
+                             {"steps": [dict(ok_step, action="hover")], "coverage": []}, {"steps": []})):
+        code, out, err = _rcall("walk-check", top, "--covers", _json_file(tmp, bad, "bad-%d.json" % k))
+        _refused(code, out, err, WHY_COVERS)
+
+
+def case_record_after_drops(tmp):
+    """walk-append --record --after <n> writes the new step after recorded step <n>, numbered <n> + 1, dropping every
+    step after <n>, and prints them; --after the last drops none; --after a step the record lacks is refused, exit 3,
+    step-absent, untouched."""
+    def step(k):
+        return ("  - n: %d\n    action: wait\n    target: \"s%d\"\n    expect: { kind: \"visible\" }\n"
+                "    result: { outcome: confirmed }\n" % (k, k))
+    save = {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "visible"}}
+    new3 = ("  - n: 3\n    action: click\n    target: { label: \"Save\" }\n    expect: { kind: \"visible\" }\n"
+            "    result: { outcome: confirmed }\n")
+    top = os.path.join(tmp, "top")
+    data = REC_HEAD + step(1) + step(2) + step(3) + step(4)
+    _rput(top, data)
+    _eq(_rcheck(top)["form"], WRITTEN, "four steps in form")
+    code, out, err = _rappend(top, tmp, save, {"outcome": "confirmed"}, "--after", "9")
+    _eq((code, err, _obj(out)), (3, "", {"refused": "step-absent", "line": None, "reason": None}), "--after 9")
+    _eq(_rget(top), data.encode("utf-8"), "--after 9: untouched")
+    code, out, err = _rappend(top, tmp, save, {"outcome": "confirmed"}, "--after", "2")
+    _eq((code, err, _obj(out)), (0, "", {"appended": [3], "dropped": [3, 4]}), "--after 2")
+    _eq(_rget(top).decode("utf-8"), REC_HEAD + step(1) + step(2) + new3, "steps 1 to 3")
+    _eq(_rcheck(top), _rok([1, 2, 3], confirmed=[1, 2, 3]))
+    code, out, err = _rappend(top, tmp, save, {"outcome": "confirmed"}, "--after", "3")
+    _eq((code, err, _obj(out)), (0, "", {"appended": [4], "dropped": []}), "--after the last")
+
+
+def case_record_crlf_in_form(tmp):
+    """A record checked out with CRLF line endings under core.autocrlf is in shape and in form, the form taking the
+    file's line ending; walk-append --record writes CRLF lines into it; one line ending LF in a CRLF file is out of
+    form, rewrite."""
+    rec = _ec_record()
+    top = _repo(tmp, MINI)
+    _rput(top, rec)
+    _fx(top, "add", "-A")
+    _fx(top, "commit", "-qm", "record")
+    os.remove(_rpath(top))
+    _fx(top, "-c", "core.autocrlf=true", "checkout", "--", ".dev-workflows/records/U-001.yml")
+    _eq(_rget(top), rec.replace("\n", "\r\n").encode("utf-8"), "checked out with CRLF")
+    _eq(_rcheck(top), _rok([1, 2, 3], confirmed=[1], differs=[2], blocked=[3]))
+    code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"})
+    _eq((code, err, _obj(out)), (0, "", {"appended": [4]}))
+    added = ("  - n: 4\n    action: click\n    target: { label: \"Add item\" }\n"
+             "    expect: { kind: \"visible\", label: \"Item details\" }\n    result: { outcome: confirmed }\n")
+    _eq(_rget(top), (rec + added).replace("\n", "\r\n").encode("utf-8"), "CRLF lines written")
+    mixed = rec.replace("\n", "\r\n").replace("  unit: U-001\r\n", "  unit: U-001\n")
+    _rput(top, mixed)
+    _eq(_rcheck(top)["form"], {"state": "out", "line": 3, "reason": "rewrite"}, "one LF line")
+
+
+def case_record_symlink_refused(tmp):
+    """A symbolic link at records, or at the record, is refused, never followed: exit 2, nothing read or written,
+    the link's target untouched."""
+    elsewhere = os.path.join(tmp, "elsewhere")
+    _rput(elsewhere, _ec_record())
+    answer = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    steps = _json_file(tmp, {"steps": [REC_STEP2]}, "steps.json")
+    new = _json_file(tmp, REC_SPEC, "new.json")
+    for name, why in (("file", WHY_RECORD_FILE), ("dir", WHY_RECORD_DIR)):
+        top = os.path.join(tmp, name)
+        os.makedirs(_rdir(top))
+        if name == "file":
+            os.symlink(_rpath(elsewhere), _rpath(top))
+        else:
+            os.rmdir(_rdir(top))
+            os.symlink(_rdir(elsewhere), _rdir(top))
+        argvs = [["walk-check"], ["walk-check", "--roles", answer],
+                 ["walk-append", "--from", steps, "--answer", answer]]
+        if name == "dir":
+            argvs.append(["walk-new", "--from", new, "--answer", answer])
+        for argv in argvs:
+            code, out, err = _rcall(argv[0], top, *argv[1:])
+            _refused(code, out, err, why)
+            _eq((_IO["reads"], _IO["writes"]), (0, 0), "%s %s: nothing read or written" % (name, argv[0]))
+    _eq(_rget(elsewhere), _ec_record().encode("utf-8"), "the link's target")
+    _eq(os.listdir(_rdir(elsewhere)), ["U-001.yml"], "nothing made there")
+
+
+def case_record_new_exists(tmp):
+    """walk-new --record where a record stands is refused, exit 3, exists, the record's bytes and inode unchanged."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    before = _rstat(top)
+    code, out, err = _rnew(top, tmp, REC_SPEC, {"outcome": "confirmed"})
+    _eq((code, err, _obj(out)), (3, "", {"refused": "exists", "line": None, "reason": None}))
+    _eq((_rget(top), _rstat(top)), (_ec_record().encode("utf-8"), before), "the record stands")
+    _eq(os.listdir(_rdir(top)), ["U-001.yml"], "no file left beside it")
+
+
+def case_record_append_absent(tmp):
+    """walk-append --record where no record stands is exit 2, its line naming the record -- or records, where that
+    is absent -- and nothing is made."""
+    for name, why in (("no-file", WHY_RECORD_FILE), ("no-dir", WHY_RECORD_DIR)):
+        top = os.path.join(tmp, name)
+        os.makedirs(_rdir(top) if name == "no-file" else os.path.join(top, BACKLOG_DIR))
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, name=name)
+        _refused(code, out, err, why)
+        _eq(_IO["writes"], 0, name + ": nothing written")
+        _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR))), ["records"] if name == "no-file" else [], name)
+        if name == "no-file":
+            _eq(os.listdir(_rdir(top)), [], name + ": nothing made")
+
+
+def case_record_bad_args(tmp):
+    """--answer, --roles, --covers or --after without --record, --after outside the step-number class, --record twice
+    or with a value, --record on walk-record or walk-stamp, a record flag on a verb that does not take it, and a file
+    flag outside the absolute-path class: exit 2, the flag named, nothing read, run or written."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    before = _rstat(top)
+    a = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    f = _json_file(tmp, {"steps": [REC_STEP2]}, "from.json")
+
+    def argv(verb, *rest):
+        return [verb, "--repo", top, "--id", "U-001"] + list(rest)
+    for args, why in (
+            (argv("walk-new", "--from", f, "--answer", a), WHY_USAGE),
+            (argv("walk-append", "--from", f, "--answer", a), WHY_USAGE),
+            (argv("walk-append", "--from", f, "--after", "1"), WHY_USAGE),
+            (argv("walk-check", "--roles", a), WHY_USAGE),
+            (argv("walk-check", "--covers", a), WHY_USAGE),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--after", "0"), WHY_AFTER),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--after", "01"), WHY_AFTER),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--after", "x"), WHY_AFTER),
+            (argv("walk-check", "--record", "--record"), WHY_USAGE),
+            (argv("walk-check", "--record=1"), WHY_USAGE),
+            (argv("walk-check", "--record", "--roles", a, "--roles", a), WHY_USAGE),
+            (argv("walk-record", "--record", "--n", "1", "--answer", a), WHY_USAGE),
+            (argv("walk-stamp", "--record", "--page", "docs/a.md", "--blob", OID_A, "--at", AT_1), WHY_USAGE),
+            (argv("walk-new", "--record", "--from", f, "--answer", a, "--after", "1"), WHY_USAGE),
+            (argv("walk-new", "--record", "--from", f, "--answer", a, "--roles", a), WHY_USAGE),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--covers", a), WHY_USAGE),
+            (argv("walk-new", "--record", "--from", f, "--answer", "relative.json"), WHY_ANSWER_PATH),
+            (argv("walk-check", "--record", "--roles", "relative.json"), WHY_ROLES_PATH),
+            (argv("walk-check", "--record", "--covers", "relative.json"), WHY_COVERS_PATH)):
+        code, out, err = _call(args)
+        _refused(code, out, err, why)
+        _eq(dict(_IO), {"git": 0, "reads": 0, "writes": 0}, "%r: nothing read, run or written" % (args[5:],))
+    _eq((_rget(top), _rstat(top)), (_ec_record().encode("utf-8"), before), "untouched")
+
+
+def case_record_ec_example_in_shape(tmp):
+    """EC section 4's record example, read from the reference itself, is in a record's shape and in form: three
+    steps, confirmed, differs and blocked."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    _eq(_rcheck(top), _rok([1, 2, 3], confirmed=[1], differs=[2], blocked=[3]))
+
+
+def case_record_form_paragraph_pinned(tmp):
+    """EC section 4's *The record* paragraph names, in its parenthesised reasons, exactly the form reasons the record
+    reader gives, each once."""
+    sec = _ec_section(4)
+    _eq(sec.count(RECORD_LEAD), 1, "the paragraph's lead, once")
+    para = sec[sec.index(RECORD_LEAD):].split("\n\n", 1)[0]
+    words = [w for group in re.findall(r"\((`[a-z][a-z-]*`(?:, `[a-z][a-z-]*`)*)\)", para)
+             for w in re.findall(r"`([a-z][a-z-]*)`", group)]
+    _eq(sorted(words), sorted(FORM_REASONS), "the paragraph's form reasons")
+    _eq(len(set(words)), len(words), "no reason twice")
+
+
+def case_walk_unchanged_without_record(tmp):
+    """Without --record, walk-new, walk-append and walk-check print and write what they did before the record: each
+    stdout and the file's bytes equal literals taken from the script before it."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _wcall("walk-new", top, "--from", _json_file(tmp, NEW_SPEC, "new.json"), wid="U-001")
+    _eq((code, out, err), (0, '{\n  "created": true,\n  "steps": [\n    1,\n    2,\n    3\n  ]\n}\n', ""), "walk-new")
+    add = {"steps": [{"action": "type", "target": {"label": "Qty"}, "expect": {"kind": "value", "text": "2"}}]}
+    code, out, err = _wcall("walk-append", top, "--from", _json_file(tmp, add, "add.json"), wid="U-001")
+    _eq((code, out, err), (0, '{\n  "appended": [\n    4\n  ]\n}\n', ""), "walk-append")
+    code, out, err = _wcall("walk-check", top, wid="U-001")
+    _eq((code, out, err), (0, '{\n  "shape": "ok",\n  "id": "U-001",\n  "unit": "U-001",\n  "steps": [\n    1,\n'
+                              '    2,\n    3,\n    4\n  ],\n  "outcomes": {\n    "confirmed": [],\n    "differs": [],\n'
+                              '    "blocked": [],\n    "none": [\n      1,\n      2,\n      3,\n      4\n    ]\n  },\n'
+                              '  "differs_no_observed": [],\n  "blocked_no_note": [],\n  "stamp": {\n    "state": '
+                              '"none",\n    "page": null,\n    "blob": null,\n    "reason": null\n  },\n  "slots": '
+                              '[],\n  "slots_outside_class": 0\n}\n', ""), "walk-check")
+    _eq(_wget(top, "U-001"),
+        b'walkthrough:\n  id: U-001\n  unit: U-001\n  role: "customer \\"admin\\""\n  environment: "staging \\u202E"\n'
+        b'preconditions:\n  - "catalog seeded"\n  - "signed in as \\"customer\\""\nsteps:\n  - n: 1\n'
+        b'    action: navigate\n    target: "/orders/new"\n    expect: { kind: "heading", text: "New order" }\n'
+        b'  - n: 2\n    action: click\n    target: { label: "Add \\"item\\"" }\n'
+        b'    expect: { kind: "visible", label: "Item details" }\n  - n: 3\n    action: wait\n    target: ""\n'
+        b'    expect: { kind: "visible" }\n  - n: 4\n    action: type\n    target: { label: "Qty" }\n'
+        b'    expect: { kind: "value", text: "2" }\n', "the walkthrough's bytes")
+    _true(not os.path.lexists(_rdir(top)), "no records made")
+
+
 CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_block_scalar_out,
          case_quoted_multiline_out, case_flow_question_out,
          case_flow_multiline_out, case_continuation_out, case_nested_continuation_out,
@@ -6177,7 +7165,13 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_export_blob_line_pinned, case_walk_many_keys_read_in_time, case_walk_shape_paragraph_pinned,
          case_slot_comment_pinned, case_states_definition_pinned,
          case_visibility_marker_pinned,
-         case_shape_paragraph_pinned, case_marker_phrase_pinned)
+         case_shape_paragraph_pinned, case_marker_phrase_pinned,
+         case_record_new_written, case_record_append_differs_escaped, case_record_not_done_digest,
+         case_record_digest_vectors, case_record_answer_rules, case_record_shape_refuses_captures_stamp,
+         case_record_form_reasons, case_record_roles, case_record_covers, case_record_after_drops,
+         case_record_crlf_in_form, case_record_symlink_refused, case_record_new_exists, case_record_append_absent,
+         case_record_bad_args, case_record_ec_example_in_shape, case_record_form_paragraph_pinned,
+         case_walk_unchanged_without_record)
 
 
 def selftest():
