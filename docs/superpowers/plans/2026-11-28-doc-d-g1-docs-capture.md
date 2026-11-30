@@ -1303,7 +1303,7 @@ No open PR touches the coupling files, `plugin-updates.md`, or the three `CLAUDE
 - **`walk-new --repo <top> --id <id> --from <file> --record --answer <file>`** → `{"created": true, "steps": [1]}`. It makes `records/` where absent, as `walk-new` makes `walkthroughs/`.
 - **`walk-append --repo <top> --id <id> --from <file> --record --answer <file> [--after <n>]`** → `{"appended": [<n>]}`, with `"dropped": [<n>...]` under `--after`.
 - **`--answer`** is `walk-record`'s answer class (BL:175-181). `blocked` writes the digest form (*Exact copy*).
-- **Exit 3 reasons** under `--record`: `shape`, `record-form`, `step-absent` (`--after`), `too-large`, `too-many-steps`, `changed-while-reading`, `exists`.
+- **Exit 3 reasons** under `--record`: `shape`, `record-form`, `step-absent` (`--after`), `no-steps` (`walk-append --record` without `--after` on a record that holds no step, which stays in form; the Task 1.3 review's M3), `too-large`, `too-many-steps`, `changed-while-reading`, `exists`.
 - Produces `_norm_key(action, target) -> bytes` and `_digest(action, target) -> str`, which Tasks 1.4 and 1.5 use.
 
 - [ ] **Step 1: The failing cases.** Each name then its assertion. Fixtures are built in the case, and EC's example is read from EC itself.
