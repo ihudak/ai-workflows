@@ -133,12 +133,13 @@
         }
       ],
       "notes": [
-        "^##\\s+Engineering review\\b"
+        "^##\\s+Engineering review\\b",
+        "^## Answered when sent back\\s*$"
       ],
       "ignore_lines": [
         "^\\s*[-*]\\s+\\[[ xX]\\]"
       ],
-      "_source": "workflows-core/references/threat-model-format.md §3-§4 (### [TH#N]: headings; ## Inherited threats bullets are no items); notes and ignore_lines as the ard row, though no command writes a note into the model (/dev-workflows:conformance writes nothing into it): they keep a hand-written note from reading as a revision"
+      "_source": "workflows-core/references/threat-model-format.md §3-§4 (### [TH#N]: headings; ## Inherited threats bullets are no items); ## Engineering review under notes, and ignore_lines, as the ard row, though no command writes an engineering review into the model (/dev-workflows:conformance writes nothing into it): they keep a hand-written note from reading as a revision; ## Answered when sent back under notes too, the section format §11 has /product-workflows:create-ard alone write, whose bullets record the architect's answers to threats sent back and are no revision, so writing one reads no design that recorded the model stale"
     },
     "grounding": {
       "match": [

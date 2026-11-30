@@ -29,9 +29,14 @@ Usage:
 Folders live under ${XDG_STATE_HOME:-$HOME/.local/state}/ai-workflows/runs/<run-key>/ (mode 0700); an
 empty XDG_STATE_HOME counts as unset and a relative one is ignored. The run key is
 <plugin>.<command>-<KEY>-<h> keyed, <plugin>.<command>-<h> keyless, <h> being the first 8 hex digits of a
-SHA-256 over the identity: the specs repository's origin URL (its physical path where it has none), the
-working directory's repository root only where --workdir is passed, and the canonical arguments only for a
-keyless run.
+SHA-256 over the identity: the specs repository's origin URL as redact_url gives it, every credential stripped
+(its physical path where it has none), the working directory's repository root only where --workdir is passed,
+and the canonical arguments only for a keyless run. open takes as its own a folder an earlier release named by
+origin's URL whole, matching the redacted forms -- of several, the one updated last -- and, while that folder's
+run.json still records the URL with its user part, names it in credential_line (CREDENTIAL_LINE), null otherwise;
+resume stores its identity redacted. A redacted form can stand for two repositories: two origins whose paths end in
+the same text after an @ (the accepted cost redact_url names) share a folder where command, key and working directory
+match too.
 
 Every subcommand prints one JSON object on stdout. open reports state "new" (folder made), "unfinished" (an
 earlier run's folder; ownership is not taken) or "unavailable" (the folder cannot be made or written; exit 0,
@@ -215,8 +220,53 @@ def git_value(directory, *args):
     return out if r.returncode == 0 and out else None
 
 
+def redact_url(url):
+    """<url>, a remote's URL, with every credential it can carry stripped: the one redaction rule. specs-git.py's
+    redact-url prints it; run-folder.py applies it to its identity and dev-workflows' run-state.py to what it keeps and
+    prints of origin's URL, each script holding this function byte for byte, as their selftests check. A <scheme>://
+    URL loses everything after :// through the last @ it holds: its userinfo, and, failing closed as owner-repo does,
+    everything before an @ that follows its first / too, since a userinfo holding a raw / cannot be told from a path by
+    its text (https://host/acme/repo@v2.git keeps https://v2.git, and so two repositories whose paths end in the same
+    text after an @ give one value, the accepted cost) -- save an ssh:// URL (ASCII case aside) whose one @ follows a
+    plain login name, letters, digits, ., _ and -, which keeps it, as an scp-like URL keeps its user, and a file:///
+    URL, whose authority is empty, kept whole. A path -- one opening with /, ./ or ../, one holding no :, or one with a
+    / before its first : -- carries no credential and is kept whole. A <transport>::<address> keeps its transport and
+    redacts its address. An scp-like [<user>@]<host>:<path> keeps its user, an SSH login name, which authenticates
+    nothing, where that is a plain login name and no @ follows its first :, and otherwise loses everything through its
+    last @. What it returns holds no text before the @ it stripped through, so redacting it again changes nothing: two
+    runs, and two releases, compare equal."""
+    scheme = re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", url)
+    if scheme and url[:8].lower() != "file:///":
+        rest = url[scheme.end():]
+        user, at, after = rest.partition("@")
+        if url[:6].lower() == "ssh://" and at and "@" not in after and re.fullmatch(r"[A-Za-z0-9._-]+", user):
+            return url
+        return url[:scheme.end()] + rest.rpartition("@")[2]
+    transport = re.match(r"[A-Za-z0-9][A-Za-z0-9+.-]*::", url)
+    if transport:
+        return url[:transport.end()] + redact_url(url[transport.end():])
+    head, colon, tail = url.partition(":")
+    if scheme or url.startswith(("/", "./", "../")) or not colon or "/" in head:
+        return url
+    user, at, _host = head.rpartition("@")
+    if "@" not in tail and (not at or re.fullmatch(r"[A-Za-z0-9._-]+", user)):
+        return url
+    return url.rpartition("@")[2]
+
+
+# The line a run prints where it finds origin's URL as an earlier release recorded it, user part and all
+# (session-hygiene §6's credential line; specs-git.py's selftest fails where this differs from its own): <file> is the
+# file it was found in. specs-git.py and dev-workflows' run-state.py hold the same text.
+CREDENTIAL_LINE = ("Credential warning: an earlier release recorded origin's URL with its user part, which can be a "
+                   "credential, in <file>, and it may have been printed, committed and pushed: where it is a credential, "
+                   "rotate it, and remove it from the history of every repository it was pushed to.")
+
+
 def specs_identity(specs):
-    return git_value(specs, "config", "--get", "remote.origin.url") or os.path.realpath(specs)
+    """The specs repository's identity: remote.origin.url as redact_url gives it, so no credential it holds is written
+    into run.json or keys a folder; the repository's physical path where it has no origin."""
+    url = git_value(specs, "config", "--get", "remote.origin.url")
+    return redact_url(url) if url else os.path.realpath(specs)
 
 
 def workdir_identity(workdir):
@@ -408,6 +458,35 @@ def summarize(run):
 OTHERS_MAX = 3
 
 
+def earlier_folder(root, command, key, identity):
+    """This run's folder as a release before redaction keyed it, on the identity it recorded with origin's URL whole:
+    (path, held) for a direct child of <root> named as make_run_key names one for <command> and <key>, its run.json
+    recording that command and key and an identity equal to <identity> once its specs value is redacted (redact_url),
+    whatever credential either side held -- of several, one per credential the URL held, the one whose run.json records
+    the latest updated -- held true while that run.json still records the URL with its user part, before a resume
+    writes it redacted; None where there is none, as wherever origin's URL held no credential, its folder then being
+    named by this identity already. A folder whose run.json cannot be read is passed over."""
+    prefix = "%s-%s-" % (command, key) if key else "%s-" % command
+    found = []
+    for name in sorted(os.listdir(root)):
+        path = os.path.join(root, name)
+        if not name.startswith(prefix) or not re.fullmatch(r"[0-9a-f]{8}", name[len(prefix):]) \
+                or os.path.islink(path) or not os.path.isdir(path):
+            continue
+        try:
+            with open(os.path.join(path, "run.json"), encoding="utf-8") as fh:
+                run = json.load(fh)
+            stored = run["identity"]
+            if run.get("command") == command and (run.get("key") or None) == (key or None) \
+                    and isinstance(stored, dict) and isinstance(stored.get("specs"), str) \
+                    and dict(stored, specs=redact_url(stored["specs"])) == identity:
+                updated = run.get("updated") if isinstance(run.get("updated"), str) else ""
+                found.append((updated, name, path, redact_url(stored["specs"]) != stored["specs"]))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+            continue
+    return max(found)[2:] if found else None
+
+
 def other_runs(root, command, workdir, own_folder, own_args):
     """Unfinished keyless runs of this command in this working directory (a finished run's folder is gone)
     whose arguments differ, newest first: read from each run.json, which records the identity in clear."""
@@ -451,6 +530,7 @@ def cmd_open(a):
     run_key = make_run_key(a.command, a.key, identity)
     pruned = {"count": 0, "bytes": 0}
     others = []
+    credential = None
     try:
         root = runs_root()
         os.makedirs(root, mode=0o700, exist_ok=True)
@@ -459,6 +539,12 @@ def cmd_open(a):
             print("NOTE: removed %d run folder(s) not written for %d days (%d bytes)"
                   % (pruned["count"], STALE_DAYS, pruned["bytes"]), file=sys.stderr)
         folder = os.path.join(root, run_key)
+        if not os.path.lexists(folder):  # a folder an earlier release keyed on origin's URL whole is this run's
+            earlier = earlier_folder(root, a.command, a.key, identity)
+            if earlier is not None:
+                folder, run_key = earlier[0], os.path.basename(earlier[0])
+                if earlier[1]:  # its run.json still records the URL with its user part, which can be a credential
+                    credential = CREDENTIAL_LINE.replace("<file>", os.path.join(folder, "run.json"))
         rj = os.path.join(folder, "run.json")
         if keyless and a.workdir:
             try:
@@ -477,7 +563,7 @@ def cmd_open(a):
                     os.unlink(rj)
             if run is not None:
                 emit({"state": "unfinished", "folder": folder, "run_key": run_key, "reason": "",
-                      "pruned": pruned, "others": others, "summary": summarize(run)})
+                      "pruned": pruned, "others": others, "summary": summarize(run), "credential_line": credential})
                 return 0
             os.makedirs(folder, mode=0o700, exist_ok=True)
             os.chmod(folder, 0o700)
@@ -488,7 +574,7 @@ def cmd_open(a):
             if create_json_exclusive(rj, run):
                 append_progress(folder, "opened %s" % run_key)
                 emit({"state": "new", "folder": folder, "run_key": run_key, "reason": "",
-                      "pruned": pruned, "others": others, "summary": summarize(run)})
+                      "pruned": pruned, "others": others, "summary": summarize(run), "credential_line": credential})
                 return 0
             # another open made this run's run.json first: read theirs on the next pass
         raise OSError("run.json could not be created: " + rj)
@@ -496,13 +582,16 @@ def cmd_open(a):
         reason = "%s: %s" % (type(e).__name__, e)
         print("NOTE: no run folder (%s); continuing without one" % reason, file=sys.stderr)
         emit({"state": "unavailable", "folder": None, "run_key": run_key, "reason": reason,
-              "pruned": pruned, "others": [], "summary": None})
+              "pruned": pruned, "others": [], "summary": None, "credential_line": None})
     return 0
 
 
 def cmd_resume(a):
     run = load_run(a.folder)
     run["owner"] = session_id()
+    ident = run.get("identity")
+    if isinstance(ident, dict) and isinstance(ident.get("specs"), str):  # one an earlier release recorded whole
+        ident["specs"] = redact_url(ident["specs"])
     if a.args is not None:
         run["args"] = a.args
     save_run(a.folder, run)
@@ -1197,6 +1286,75 @@ def selftest():
             _a, o2, _e = op(home, repo("https://example.com/two.git"))
             expect(o1["folder"] != o2["folder"], (o1["folder"], o2["folder"]))
 
+        @case("identity-specs-redacted")
+        def _():
+            # origin's URL carries an invented credential: the identity, and run.json, hold it redacted, so the run
+            # is the one a clean URL of the same repository names
+            home = newdir("home")
+            _a, o1, _e = op(home, repo("https://x-access-token:FAKE0000@git.example.com/org/specs.git"))
+            _a, o2, _e = op(home, repo("https://git.example.com/org/specs.git"))
+            text = read(os.path.join(o1["folder"], "run.json"))
+            expect(o1["folder"] == o2["folder"] and "FAKE0000" not in text and "x-access-token" not in text, text)
+            expect(json.loads(text)["identity"]["specs"] == "https://git.example.com/org/specs.git", text)
+
+        @case("identity-earlier-raw")
+        def _():
+            # a folder an earlier release keyed on the URL whole, credential and all, is this run's: matched on the
+            # redacted forms, whatever credential either holds, and resume stores its identity redacted
+            raw = "https://x-access-token:FAKE0000@git.example.com/org/specs.git"
+            home = newdir("home")
+            root = os.path.join(home, ".local/state/ai-workflows/runs")
+            ident = {"specs": raw}
+            key = make_run_key(CMD, "MWC-001-01", ident)
+            old = os.path.join(root, key)
+            os.makedirs(old, mode=0o700)
+            with open(os.path.join(old, "run.json"), "w", encoding="utf-8") as fh:
+                json.dump({"command": CMD, "key": "MWC-001-01", "run_key": key, "identity": ident, "args": "a",
+                           "run_id": "r1", "started": "2026-11-01T00:00:00Z", "updated": "2026-11-01T00:00:00Z",
+                           "owner": "A", "last_phase": None, "facts": {}}, fh)
+            # while its run.json holds the URL with its user part, open says so in credential_line, naming that file
+            # and never the credential; a folder that holds none, and every other open, carry null
+            warn = CREDENTIAL_LINE.replace("<file>", os.path.join(old, "run.json"))
+            for url in (raw, "https://x-access-token:ROTATED1@git.example.com/org/specs.git",
+                        "https://git.example.com/org/specs.git"):
+                _a, o, _e = op(home, repo(url), session="B")
+                expect(o["state"] == "unfinished" and o["folder"] == old and o["run_key"] == key
+                       and o["credential_line"] == warn and "FAKE0000" not in json.dumps(o), (url, o))
+            _a, o, _e = op(home, repo("https://git.example.com/org/other.git"), session="B")
+            expect(o["state"] == "new" and o["folder"] != old and o["credential_line"] is None, o)
+            rc, _o, err = cli(["resume", old], home, session="B")
+            text = read(os.path.join(old, "run.json"))
+            expect(rc == 0 and json.loads(text)["identity"]["specs"] == "https://git.example.com/org/specs.git"
+                   and "FAKE0000" not in text, (rc, err, text))
+            _a, o, _e = op(home, repo(raw), session="B")
+            expect(o["state"] == "unfinished" and o["folder"] == old and o["credential_line"] is None, o)
+
+        @case("identity-earlier-newest")
+        def _():
+            # where several folders an earlier release keyed on the URL whole match -- one per credential it held --
+            # open takes the one updated last, whichever name sorts first
+            for newest_first in (False, True):
+                home = newdir("home")
+                root = os.path.join(home, ".local/state/ai-workflows/runs")
+                folders = []
+                for token in ("FAKE0000", "ROTATED1"):
+                    ident = {"specs": "https://x-access-token:%s@git.example.com/org/specs.git" % token}
+                    key = make_run_key(CMD, "MWC-001-01", ident)
+                    os.makedirs(os.path.join(root, key), mode=0o700)
+                    folders.append((key, ident))
+                folders.sort()
+                stamps = ["2026-11-20T00:00:00Z", "2026-11-01T00:00:00Z"]
+                if not newest_first:
+                    stamps.reverse()
+                for (key, ident), stamp in zip(folders, stamps):
+                    with open(os.path.join(root, key, "run.json"), "w", encoding="utf-8") as fh:
+                        json.dump({"command": CMD, "key": "MWC-001-01", "run_key": key, "identity": ident, "args": "a",
+                                   "run_id": key, "started": "2026-11-01T00:00:00Z", "updated": stamp, "owner": "A",
+                                   "last_phase": None, "facts": {}}, fh)
+                want = folders[0][0] if newest_first else folders[1][0]
+                _a, o, _e = op(home, repo("https://git.example.com/org/specs.git"), session="B")
+                expect(o["state"] == "unfinished" and o["run_key"] == want, (newest_first, o))
+
         @case("identity-specs-path")
         def _():
             home, specs = newdir("home"), repo()
@@ -1586,16 +1744,46 @@ def selftest():
             vf, gf = mkfile("agent v"), mkfile("agent g")
             full(home, f, "v1", inp, vf)
             full(home, f, "v2", inp, vf)
+            # v3 to v5 are kept, then dispatched again: v3 with a changed input, v4 with a changed attachment,
+            # v5 with --redo. Each dispatch is made, and each leaves the list `kept` reads.
+            full(home, f, "v3", inp, vf)
+            os.makedirs(os.path.join(f, "scratch"))
+            att = os.path.join(f, "scratch", "v4.txt")
+            with open(att, "w") as fh:
+                fh.write("one")
+            rc, o, err = disp(home, f, "v4", inp, afile=vf, attach=["scratch/v4.txt"])
+            expect(rc == 0 and o["action"] == "dispatch", (rc, o, err))
+            rc, d, err = cli(["done", f, "v4", "--from", "-"], home, stdin=b"result")
+            expect(rc == 0 and d == {"recorded": True}, (rc, d, err))
+            full(home, f, "v5", inp, vf)
             with open(vf, "w") as fh:
                 fh.write("agent v, edited")
             rc, out, _e = cli(["stale", f, *stale_args(vf, gf)], home)
-            expect(out["total"] == 2, out)
-            rc, out, err = cli(["keep", f, "--ids", "v1", *stale_args(vf, gf)], home)
-            expect(rc == 0 and out == {"kept": ["v1"]}, (rc, out, err))
+            expect(out["total"] == 5, out)
+            rc, out, err = cli(["keep", f, "--ids", "v1", "v3", "v4", "v5", *stale_args(vf, gf)], home)
+            expect(rc == 0 and out == {"kept": ["v1", "v3", "v4", "v5"]}, (rc, out, err))
             _rc, o, _e = disp(home, f, "v1", inp, afile=vf)
             expect(o["action"] == "reuse", o)
             _rc, o, _e = disp(home, f, "v2", inp, afile=vf)
             expect(o["action"] == "dispatch", o)
+            _rc, o, _e = disp(home, f, "v5", inp, afile=vf)
+            expect(o["action"] == "reuse", ("v5 kept, before its --redo", o))
+            with open(att, "w") as fh:
+                fh.write("two")
+            redone = (
+                ("v3", lambda: disp(home, f, "v3", mkfile("hello, changed"), afile=vf)),
+                ("v4", lambda: disp(home, f, "v4", inp, afile=vf, attach=["scratch/v4.txt"])),
+                ("v5", lambda: cli(["dispatch", f, "v5", "--area", "main", "--agent", "v", "--agent-file", vf,
+                                    "--model", "m1", "--input", inp, "--redo"], home)))
+            still_kept = {}
+            for did, call in redone:
+                rc, o, err = call()
+                expect(rc == 0 and o["action"] == "dispatch", (did, rc, o, err))
+                rc, out, err = cli(["kept", f], home)
+                expect(rc == 0, (did, rc, err))
+                still_kept[did] = did in out["kept"]
+            expect(still_kept == {"v3": False, "v4": False, "v5": False},
+                   ("a kept id dispatched again is still listed by kept", still_kept))
             rc, out, _e = cli(["kept", f], home)
             expect(out == {"kept": ["v1"]}, out)
             rc, out, _e = cli(["stale", f, *stale_args(vf, gf)], home)

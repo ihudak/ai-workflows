@@ -1634,7 +1634,8 @@ run's pull request has merged (*Ground now — the operator-elected continuation
 report). **It is offered only where Phase 6's §4.1 outcome reaches the default branch by the
 operator's merge alone** — `PR opened` or `PR already existed` — or is there already — `nothing to
 commit` where its line says the deliverable is already on the default branch; on any other
-outcome (a declined handoff, no remote, a failed push, a pull request not opened, or `nothing to
+outcome (a declined handoff, a failed gate, a refused switch, a failed commit, no remote, an origin
+that could not be reached, a push that failed or was refused, a pull request not opened, or `nothing to
 commit` where its line says the deliverable sits on a branch, unmerged, or changed on the default
 branch after that branch was cut or beyond a local default branch that is behind) the children's files are not known to be on their way to main, so
 it is dropped from the array and the run says what must happen first — that outcome line's own
@@ -1677,7 +1678,8 @@ On *Ground now*, record the commit Phase 6's handoff pushed — `git -C "$SPECS_
    through *Specify a different absolute path for this repo* is carried as that absolute path, which
    `--repos` takes as it takes a slug. Then print that phase's cost
    statement once per chosen child — its N that child's inventory claims, its M that child's
-   findings on file, K the count just named.
+   findings on file, K the count just named, and its F, and whether its frame-set clause stands,
+   from that child's `design/`, read as that phase reads its folder's.
 3. **Confirm.**
    ```
    choices: ["Ground now — <S> slice(s) against <K> repositories (Recommended)", "Stop here — ground later by hand"]

@@ -819,7 +819,7 @@ package:
   words only, never a `Reopened`, `Reverted`, `Withdrawn` or `Superseded` paragraph among them, which is the
   plugin's (`references/decision-register-format.md` §4) — and its `chosen` where that quotes an
   answer outside the options put — the answer only, not the fixed marker before it
-  (`references/decision-register-format.md` §1).
+  (`references/decision-register-format.md` §1) — and, on a `[CD#n]` taken `contract`, the first two members of its `contract_source`: the document's title as the customer's document gives it, or its file's name as the specs tree holds it, and its version or date, each quoted, never worded. Its third member, the place, is the operator's words and no such span: a hit there is the package's own, as anywhere else in the register, which is why the run that records the answer refuses a place carrying a token of §1.2's classes or a bracketed identifier (`references/decision-register-format.md` §1, §10).
 
 Each table span is read **decoded** (`references/brd-format.md` §2.3): a `\|` or a `<br>` in the
 file is the table's encoding, not the customer's words, so a token is sought, and a span's extent

@@ -111,7 +111,7 @@ Run the resolved command via Bash, in the foreground (this mode waits for it, un
 
 ## Phase 1 — Read `dev_servers` and select the server
 
-Read `<repo-root>/.dev-workflows/docs-profile.yml` (`${CLAUDE_PLUGIN_ROOT}/references/docs-profiles/docs-profile-schema.md`). The file absent, or present but carrying no `dev_servers` block, stops the run:
+Where it exists, first redact `<repo-root>/.dev-workflows/docs-profile.yml` as `${CLAUDE_PLUGIN_ROOT}/references/docs-profiles/docs-profile-schema.md`'s *Redact before reading* says, whose stop is this run's; then read it (`${CLAUDE_PLUGIN_ROOT}/references/docs-profiles/docs-profile-schema.md`). The file absent, or present but carrying no `dev_servers` block, stops the run:
 
 `DOCS_SERVE_NO_DEV_SERVER: <repo> has no dev_servers block recorded. Run /docs-workflows:docs-profile <repo> first — it detects a repo's *:start scripts and writes this block.`
 

@@ -136,7 +136,7 @@ There is **no `--no-docs` flag**, because this command does no documentation gro
 |---|---|---|
 | `[G]` | Answerable from code or design grounding | **Nobody.** The command answers it from the findings |
 | `[V]` | A delivery-side design decision | The **operator**, with recorded argumentation. Never the customer |
-| `[C]` | A genuine business decision | The **customer**, and only via a review package |
+| `[C]` | A genuine business decision | The **customer**, via a review package — or in a contract document of theirs, which [`--contract`](brd-reconcile.md#an-answer-already-given-in-a-contract-document) records |
 
 The two "never"s are rules, not tendencies, and the reasons are these. A `[G]` put to a person
 returns their belief about the system rather than the system, and that belief then becomes a
@@ -351,11 +351,11 @@ Under the resolved BRD folder — `$SPECS_PATH/specifications/BRD-<BRD-KEY>-<slu
 BRD, and the `PRD-<SLICE-KEY>-<slug>/` slice folder inside it for a slice:
 
 - `decisions.md` — the decision register: one block per `[VD#n]` delivery-team decision and per
-  `[AS#n]` assumption. A decision carries fifteen fields — `id`, `statement`,
+  `[AS#n]` assumption. A decision carries sixteen fields — `id`, `statement`,
   `options_considered`, `chosen`, `argumentation`, `evidence`, `defects`, `settles`, `altitude`,
-  `conditional_on`, `status`, `consumed_by`, `round`, `taken` and `applied_from`. `taken` says how
+  `conditional_on`, `status`, `consumed_by`, `round`, `taken`, `applied_from` and `contract_source`. `taken` says how
   the decision was taken — `asked`, `applied` from another decision without being asked, or
-  confirmed in a `table` — and reads `asked` where a record written before it existed carries none;
+  confirmed in a `table`, or, on a customer decision [`/brd-reconcile`](brd-reconcile.md) recorded from a contract document, `contract`, with `contract_source` naming the document, its version or date and the place the answer was quoted from — and reads `asked` where a record written before it existed carries none;
   `applied_from` names the decision an applied one follows — this slice's by its id, a sibling
   slice's or a `depends-on:` BRD's as `<BRD-KEY>/[VD#n]`, which the package's citation check reads
   as a reference to another BRD — and that decision being reopened, superseded or withdrawn reopens
@@ -365,7 +365,7 @@ BRD, and the `PRD-<SLICE-KEY>-<slug>/` slice folder inside it for a slice:
   `decided` again, with a `Reopened` paragraph dated that day or later. An applied decision rests on that decision alone, so it
   carries no findings; a decision confirmed in a table carries its question's findings, and the
   reason the table gave for its answer as its argumentation. An assumption carries every one that applies to it
-  and omits the five that do not — `options_considered`, `chosen`, `settles`, `taken` and `applied_from` — rather than writing them empty, and its
+  and omits the six that do not — `options_considered`, `chosen`, `settles`, `taken`, `applied_from` and `contract_source` — rather than writing them empty, and its
   `argumentation` and `evidence` mean something different there: why the package proceeds without
   establishing the assumption, and why no evidence exists. Ids are contiguous within their
   own prefix, assigned once, never renumbered, and never reused after a terminal status, a removed
@@ -529,9 +529,7 @@ next answer to re-decide.
 
 Behind the handoff phase's consent choice, these are committed, pushed, and a pull request opened
 against the specs repo's default branch under the shared `brd/<BRD-KEY>-<slug>` branch prefix. That
-choice is preceded by a read-only probe for an `origin` remote, and where the specs repo has none
-the run says so in a line above the choice: the first option still branches and commits locally,
-but the push and the pull request cannot run. On a run that found a detached HEAD in the specs repository, or a branch there whose name it will not write into a command, a misplaced `$SPECS_PATH` or its environment changed since its preflight, the line above
+choice is preceded by a probe for an `origin` remote, which fetches from it again where the run's start could not. Where the specs repo has no `origin`, the run says so in a line above the choice: the first option still branches and commits locally, but the push and the pull request cannot run. Where `origin` could not be fetched at the run's start and does not answer the probe either, the line says the first option commits locally and prints the push to run, pushing nothing and opening no pull request, and that a branch it reuses may already be merged on `origin`; where `origin` answers though it could not be fetched, the line says the first option pushes as ever, with the same warning about a branch it reuses. Where `origin` holds no default branch yet, or is no GitHub repository `gh` can open a pull request in, the line says the first option pushes and that the pull request is opened by hand — save, for the first, once the default branch is pushed there, a push the line names, and, on a host other than `github.com`, where `gh` is logged in to it. On a run that found a detached HEAD in the specs repository, or a branch there whose name it will not write into a command, a misplaced `$SPECS_PATH` or its environment changed since its preflight, the line above
 the choice says instead that the first option will be refused, and nothing is committed whichever
 option is picked.
 
@@ -773,7 +771,7 @@ A run that stops — on a refusal under *What it needs*, a gate above, a `Cancel
   [`/brd-package`](brd-package.md) is the separate, consented run that carries them out, and
   [`/brd-reconcile`](brd-reconcile.md) is what records the answer once it comes back. A round holding
   a `[C]` stays open across both — until the answer is recorded, or `/brd-reconcile` finds its
-  question has stopped applying — because holding a question is not the customer answering it and the
+  question has stopped applying, or records, with `--contract`, an answer the customer already gave in a contract document, no package needed — because holding a question is not the customer answering it and the
   customer answering it is not the register recording an answer. The one other way out is this
   command's own re-tag, before any package carries the question, where one of your answers shows it
   was yours to decide all along: it then closes as a `[V]`, which corrects a mis-tag and never closes
@@ -831,13 +829,13 @@ Re-opening a closed round later, with its cause recorded:
 
 Phase 11 offers what the state this run leaves allows, and runs nothing itself. The deciding question is whether [`/brd-package`](brd-package.md) would accept this BRD now. Only the `--round 1` re-open carries a recommendation; an offer marked *after the merge* says what has to reach the specs repo's default branch first, worded for how this run's handoff ended.
 
-- **Ready to package** → `/brd-package <BRD-KEY>`, after the merge; or another round of this command, only if something changed (findings, a requirement defect, a re-grounding, a flagged code defect, or a decision reopened elsewhere — the last two only once every round is closed); or interview another BRD or slice.
+- **Ready to package** → `/brd-package <BRD-KEY>`, after the merge; where a question is held for the customer, [`/brd-reconcile <BRD-KEY> --contract`](brd-reconcile.md#an-answer-already-given-in-a-contract-document), after the merge, to record first any answer the customer already gave in a contract document, so the package leaves that question out; or another round of this command, only if something changed (findings, a requirement defect, a re-grounding, a flagged code defect, or a decision reopened elsewhere — the last two only once every round is closed); or interview another BRD or slice — listed in prose only where the contract route is offered, since the question has room for four; type it to take it.
 - **A question still in a state packaging refuses** (deferred — save one deferred only on questions held for the customer — needs grounding, untagged) → another round of this command, or [`/prd-ground <BRD-KEY>`](prd-ground.md) for a question no finding bears on yet; `/brd-package` is left out.
 - **Requirement defects that belong to a closed round 1 and nobody has asked yet** → `/brd-interview <BRD-KEY> --round 1` (recommended), which re-opens round 1 to ask them; `/brd-package` is left out.
 - **Nothing left for the customer** → the slice is decided and needs no reconciliation: where it is PRD-eligible and its `prd.md`, if one is written, is on the default branch, wherever the specs tree is a git repository, [`/create-prd <BRD-KEY>`](create-prd.md) (PM), [`/create-ard <BRD-KEY>`](create-ard.md) (PA, optional) and [`/specify <BRD-KEY>`](specify.md) (PE) — each after the merge, `/create-prd` only where no `prd.md` is written: beside one already on the default branch, or in the folder of a specs tree that is no git repository, the run names [`/update-prd <BRD-KEY>`](update-prd.md) in prose in its place, and the question then has room for the `--rebaseline` pass; where a `prd.md` is written and not on the default branch of a specs tree that is a git repository, none of the three, the run printing that file's landing in their place and saying why. Then `/prd-ground <BRD-KEY> --rebaseline`, the one thing this run can offer that could make a new round askable, and interviewing another BRD or slice. Where the slice is not PRD-eligible none of the three is offered, and the run says why — where it claims rows, what each resolved to and that no command makes it eligible. The question has room for only some of these: interviewing another BRD or slice is listed in prose only, and so is the `--rebaseline` pass where all three authoring commands are offered; type either to take it. Where the slice's `coverage-ledger.md` is missing or unreadable while it claims rows, the run offers neither the three nor the `--rebaseline` pass, reports the ledger's path and names [`/prd-ground <BRD-KEY>`](prd-ground.md) in prose — a run that stops on that slice by design and names the repair — and puts no question. Where the slice claims no row, it offers neither either, since `/prd-ground` stops on a slice that claims nothing: it names [`/brd-split <PARENT-KEY>`](brd-split.md), the run that keeps or removes the slice, in the form the parent's ledger decides — or, where that ledger cannot be read, neither form, reporting that file by path — and puts no question. Neither packaging nor another round is offered.
 - **Nothing left for the customer, but a decision reopened elsewhere waits on this round** → another round of this command, which puts its question; the BRD is not decided.
 
-Beside every list the run names each requirement defect left waiting on an open round, and each reopened decision waiting on this round. It also names each requirement defect it withheld as undecidable, with what decides it: where a row the defect joins is still `unallocated`, that row and the BRD whose [`/brd-split`](brd-split.md) run allocates it; otherwise the sibling whose ledger or question set could not be read. [`/brd-reconcile`](brd-reconcile.md) is never offered here: no review has been asked for yet.
+Beside every list the run names each requirement defect left waiting on an open round, and each reopened decision waiting on this round. It also names each requirement defect it withheld as undecidable, with what decides it: where a row the defect joins is still `unallocated`, that row and the BRD whose [`/brd-split`](brd-split.md) run allocates it; otherwise the sibling whose ledger or question set could not be read. [`/brd-reconcile`](brd-reconcile.md) is never offered here to reconcile a review — no review has been asked for yet — only in its contract mode, which reads none; and the run says, wherever a question is held for the customer, that a contract document the customer issued or signed may already answer it, which `--contract` records with no package.
 
 ## See also
 

@@ -544,9 +544,9 @@ cannot review, and they will not tell you that — they will review it anyway, b
    precondition for this command is that the interview's open rounds are closed, and read literally
    that is a deadlock: a round holding a `[C]` stays open **until the answer comes back through the
    package**, or its question stops applying (`${CLAUDE_PLUGIN_ROOT}/references/interview-tagging.md` §5), and the package is what
-   this command builds. The one other way out, `/brd-interview`'s re-tag of a held `[C]` an answer
-   shows was the delivery team's to decide all along, corrects a mis-tag before any package carries
-   it; it never closes a genuine customer question, so it opens no way around the deadlock. So the only reading under which the route can run at all is the one taken
+   this command builds. Two other ways out open none around it. `/brd-interview`'s re-tag of a held `[C]` an answer
+   shows was the delivery team's to decide all along corrects a mis-tag before any package carries
+   it, and never closes a genuine customer question; and `/product-workflows:brd-reconcile --contract` closes only a question the customer has already answered in a contract document (`${CLAUDE_PLUGIN_ROOT}/references/decision-register-format.md` §10), so a question no such document answers still waits on the package. So the only reading under which the route can run at all is the one taken
    here — everything the delivery team can settle is settled, and what remains is exactly the set
    this package is being built to carry. **A `[V]` deferred only on questions held for the customer
    is the same case from the delivery team's side**: what it still owes waits on exactly the answers
@@ -682,7 +682,7 @@ cannot review, and they will not tell you that — they will review it anyway, b
    and never the ledger line, for the reason that section gives.
 10. **Read the inputs the rest of the run works from**, all from the gated folder:
     `decisions.md` (every `[VD#n]`, `[CD#n]` and `[AS#n]` with its `status`, `evidence`, `argumentation`,
-    `conditional_on`, `altitude`, `round`, `taken` and `applied_from` **where it carries one**); every verified
+    `conditional_on`, `altitude`, `round`, `taken`, `applied_from` and `contract_source` **where it carries one**); every verified
     `[CG#n]`/`[DG#n]` with its `verdict`, `evidence`, `control` where it carries one, `horizon` and
     verifier `outcome`; `grounding/baselines.md`; `brd/brd-inventory.md`'s
     `[BR#n]` rows; `coverage-ledger.md`; every `[CDF#n]` in `code-defect-log.md` with its
@@ -827,10 +827,10 @@ For every declared prerequisite (this run's plus any already on file):
    could still move* as a prerequisite whose state is unknown, and do not stop: a prerequisite the
    delivery team cannot resolve is exactly the kind of thing the customer should be told about.
 2. Found → determine **whether its decisions have been customer-reviewed**. They have been if and
-   only if that folder's `decisions.md` holds at least one `[CD#n]` — a customer decision enters the
+   only if that folder's `decisions.md` holds at least one `[CD#n]` not taken `contract` — a customer decision enters the
    register only once the customer answered and an operator confirmed it (D14,
-   `${CLAUDE_PLUGIN_ROOT}/references/decision-register-format.md` §1), so a `[CD#n]` on file is the
-   only evidence a review actually came back. Anything less — an open round, a package that was sent
+   `${CLAUDE_PLUGIN_ROOT}/references/decision-register-format.md` §1), so such a `[CD#n]` on file is the
+   only evidence a review actually came back. One taken `contract` records an answer the customer gave in a contract document before any package (§10 there), which reviewed none of that folder's positions, so a register whose only `[CD#n]` records are taken `contract` is not customer-reviewed. Anything less — an open round, a package that was sent
    and not answered, a folder with `[VD#n]` records only — is **not** customer-reviewed.
 3. Found → look for its own most recent `bundle-<YYYYMMDD>/`. Present → its own files are copied
    into this bundle by the *Assemble the bundle* phase (rule 5) and marked **not for re-review**. Absent → record
@@ -840,7 +840,7 @@ For every declared prerequisite (this run's plus any already on file):
 
 **Step 2's test is written against the register, never against a run's history.** `/brd-reconcile`
 is the one command that writes a `[CD#n]`, and it writes one only once an operator has confirmed a
-returned answer (D14, `decision-register-format.md` §1) — so a `[CD#n]` on file is evidence that a
+returned answer (D14, `decision-register-format.md` §1) — or, taken `contract`, an answer quoted from a contract document, which step 2 does not count — so a `[CD#n]` not taken `contract` on file is evidence that a
 review actually came back *and* was confirmed, which is exactly the question step 2 asks. A
 prerequisite that was packaged and sent, or whose review is sitting unreconciled in somebody's
 inbox, reads *not customer-reviewed* here, correctly: nothing about it is frozen yet, and every
@@ -1694,7 +1694,7 @@ scan. Every group is read by its `span`:
   words and a stop;
 - `none` — a stop, save where the hit sits in a span §6.3 names that position alone cannot place: a
   figures section's *Text*, *Says* or *Flow*, or its heading or *Linked from* line; a manifest map
-  line; a `[CD#n]`'s quoted `argumentation`, or its `chosen` where that quotes an answer; for a model
+  line; a `[CD#n]`'s quoted `argumentation`, its `chosen` where that quotes an answer, or the first two members of its `contract_source`, never its place, which is the operator's words; for a model
   id alone, a grounding block's `claim` or a value one of its fields quotes; or a part of the prompt
   rendered from one of these or from an inventory or ledger `text` cell. Read the line to tell.
 
@@ -1812,10 +1812,10 @@ Take all three here, step 1 loading the handoff contract that states them:
 
      The recommendation stands because a bundle whose pull request has merged is where a customer
      with repository access can reach it, and the archive is then a copy of a thing they have.
-   - **Any other state — the handoff declined, a gate condition unmet, or `remote: none`** → do
+   - **Any other state — the handoff declined, a gate condition unmet, or a `remote` other than `origin`: `none`, or `unreachable`, where the probe could not reach origin** → do
      not ask. Take the archive route and say why in the delivery-route item (*Next steps*): nothing
      this run does will put the bundle where a customer can pull it — a declined handoff and a
-     failed gate commit nothing, and with no remote a commit stays on this machine.
+     failed gate commit nothing, and with no remote, or one the probe could not reach, a commit stays on this machine.
 
 **What this phase cannot hold is the handoff's outcome** — the branch it pushes to, which §2.2 may
 suffix, and whether that branch's pull request merges — because both come after the note is
@@ -1982,7 +1982,7 @@ or a copy that failed, among its causes.
    document by what it is — *the inventory*, *the decision register* — names it by its bundled
    filename too, so no such sentence is left to judgement. The customer's own files (rule 2), a
    prerequisite's copied files (rule 5), and every span rule 2 keeps exactly as written — an
-   inventory or ledger `text` cell, a `[CD#n]`'s quoted `argumentation` or `chosen`, an `[SR#n]`'s
+   inventory or ledger `text` cell, a `[CD#n]`'s quoted `argumentation`, `chosen` or `contract_source` title and version or date, an `[SR#n]`'s
    `target`, `attack` or `what_would_settle_it` — are outside it, as they are outside every rewrite. **Every file the bundle carries
    takes the prefix, images included** — an image copied in is named `<BRD-KEY>-` followed by its
    own basename. **Where two of this package's own images share a basename** — frames in different
@@ -2035,7 +2035,7 @@ or a copy that failed, among its causes.
    by rule; and they are the customer's own writing going back to them. Anything in them a plain
    reader cannot open is named **in the manifest**, never fixed in the file. For every *other*
    document: rewrite wikilinks to plain filename references — save a `[[…]]` or a link quoted in an
-   inventory or ledger `text` cell, in a `[CD#n]`'s quoted `argumentation` or `chosen`, or inside
+   inventory or ledger `text` cell, in a `[CD#n]`'s quoted `argumentation`, `chosen` or `contract_source` title and version or date, or inside
    an `[SR#n]`'s `target`, `attack` or `what_would_settle_it` as parts 7 and 9 render them, which is
    somebody else's words — the customer's, or the reviewer's, which *Where to attack us hardest*
    says are not this command's to change — and stays exactly as written (`bundle-packaging.md`
@@ -2186,8 +2186,8 @@ or a copy that failed, among its causes.
    - `customer` → a hit inside the customer's own words or naming, put to the operator's ruling as
      the paragraph below on that says, grouped by `groups`; its `span` says where — `captured-file`,
      `locator`, `locator-tail`, `anchor`, `inventory-text` or `ledger-text` as rule 7 reads them, and
-     `quoted` for the figures file's *Text*, *Says* or *Flow* or a `[CD#n]`'s quoted `argumentation`
-     or `chosen`.
+     `quoted` for the figures file's *Text*, *Says* or *Flow* or a `[CD#n]`'s quoted `argumentation`,
+     `chosen` or `contract_source` title and version or date.
    - `ambiguous` → a class-4 `[DG#n]` whose claim names no requirement, or more than one;
      `unqualified` → a `prerequisite` value carrying no known BRD's key, a bare `resolved-by` value,
      or a slash form outside a structured field; `unknown_key` → a key-shaped word before an id that
@@ -2516,7 +2516,7 @@ orchestrator would then have to evaluate.
 Say plainly what remains, per `workflows-core:next-phase-offer`'s *PM — the BRD-to-PRD route* lane, loaded at the top of this phase — names only,
 never behaviour a command of its own owns: the round holding each `[C]` stays open until the
 customer's answer comes back and `/product-workflows:brd-reconcile` records it, or finds its question
-has stopped applying, and what happens between
+has stopped applying — or until `/product-workflows:brd-reconcile <BRD-KEY> --contract` records an answer the customer already gave in a contract document — and what happens between
 this run and that one is not the plugin's to do — the package has to reach a customer and the
 customer has to answer.
 

@@ -18,7 +18,7 @@ $SPECS_PATH/security/<repo-slug>/
   dev-workflows/feedback/<date>.md   a keyless run's session feedback: beside the register, never part of it
 ```
 
-- **`<repo-slug>`** is the last path segment of the code repository's `origin` URL, a trailing `.git` stripped. A repository with no `origin` has no slug, and so no register: the run stops.
+- **`<repo-slug>`** is the last path segment of the code repository's `origin` URL, a trailing `.git` stripped: what follows its last `/`, `:` or `@`, so an origin with no path names its host, never a credential before it. A repository with no `origin`, or whose `origin` URL holds a line break, has no slug, and so no register: the run stops.
 - **A scan folder** is named after the revision stamp's `generated_at` in UTC, compacted to `YYYYMMDDTHHMMSSZ`, then the scanned commit's first seven characters. Its files are Claude Security's, copied unchanged, and a folder a record names is never rewritten.
 - **A run record** is named by its four-digit `<seq>`, the run's UTC time, and `<hash8>`, the start of the record's own sha256, so two records never share a name. A record is written once and never edited.
 - **`$SPECS_PATH/security/` belongs to the registers** and the cost and feedback entries beside them. A run's terminal commit stages only a register's own paths as bookkeeping — `runs/`, `scans/`, `dev-workflows/`, `register.json` and `register.md` in each `security/<repo-slug>/` — so a team's own security document kept under `security/` is never committed by a run. Keep such documents elsewhere in the specs tree all the same: a directory under `security/` named as a code repository's slug is that repository's register.

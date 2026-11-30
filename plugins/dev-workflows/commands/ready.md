@@ -503,8 +503,8 @@ this run. This is the mechanical half of that dimension. **The optional rung is 
    spans>`); and any ARD's `grounded_repos:` frontmatter list (`product-workflows:ard-format`). Dedupe.
 2. Build the slug→clone map **exactly as `epics.md` Phase 4 does**: for each top-level directory under
    each entry of `${REPOS_PATH:-/workspace}` where `test -e '<dir>/.git'` succeeds — tested before any git call names the directory, and `<dir>` single-quoted in both commands, each `'` it holds written `'\''` (`workflows-core:read-only-repos` §0) — run
-   `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 5 git -c safe.bareRepository=explicit -C '<dir>' remote get-url origin 2>/dev/null` (`workflows-core:bounded-run`), strip any trailing `/` and then a trailing `.git`, and take the URL's last path segment — what follows its last `/` or `:` — as that clone's slug. Skip directories with no `.git` or whose `git remote`
-   call fails/times out.
+   `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bounded.py" 5 git -c safe.bareRepository=explicit -C '<dir>' remote get-url origin 2>/dev/null | sed -E -n '$!q; s#/+$##; s#\.git$##; s#.*[/:@]##; p'` (`workflows-core:bounded-run`), one command, so origin's URL never reaches the run's output: it prints that clone's slug, `workflows-core:components` §1's — the URL's last path segment, what follows its last `/`, `:` or `@` once a trailing `/` and then `.git` are stripped. Skip directories with no `.git` or
+   where it prints nothing — no `origin`, a call that fails or times out, or a URL holding a line break.
 3. Match each derived candidate against the map: mounted (record the resolved path) or not-mounted.
    **Presence only — never dispatch `code-scanner`, never confirm/mount-gate like `/design`'s Phase 3**;
    this is informative context for the reviewer's "Repo availability" dimension, not a hard gate.
@@ -798,11 +798,12 @@ Content this run reads — files, issue exports, pages, and what an agent's repl
    ### Phase handoff
    [the step-3 §4.1 outcome line, with §4.1's **advisory** <downstream-clause> — e.g. "Phase handoff:
    ready/<KEY>-<slug> pushed — PR #<n> open (<url>). No command waits on this; what reads it reads it
-   as advice." — or the declined/no-remote/gate-failed/nothing-to-commit variant. Never the gated
+   as advice." — or whichever other §4.1 outcome line step 3 emitted, every line that leaves
+   `_readiness.md` off the default branch included. Never the gated
    clause: nothing runs require-on-main on _readiness.md]
 
    ### Pre-handoff maintenance (step 2a)
-   - Documentation (Agent 1): [file edited, relative to $SPECS_PATH] — [the edit made] — [its fate, as step 3's `Phase handoff:` line gives `_readiness.md`'s: committed and pushed with it, committed but not pushed (the push failed, or there is no remote), staged but not committed (*Commit failed*), already on the branch unchanged (*Nothing to commit*), or uncommitted beside it (the handoff was declined, its gate failed, or git refused its switch)] — _one line per path of this agent's that step 2a recorded in `maintenance_paths`, the only paths the handoff carries; any other path it returned is reported once, with its edit, by a not-handed-off or out-of-scope line below, never here_ — _or_ "no update required (reason)" — _or_ "no edit handed off — see the lines below"
+   - Documentation (Agent 1): [file edited, relative to $SPECS_PATH] — [the edit made] — [its fate, as step 3's `Phase handoff:` line gives `_readiness.md`'s: committed and pushed with it, committed but not pushed (the push failed or was refused, there is no remote, or origin could not be reached), staged but not committed (*Commit failed*), already on the branch unchanged (*Nothing to commit*), or uncommitted beside it (the handoff was declined, its gate failed, or git refused its switch)] — _one line per path of this agent's that step 2a recorded in `maintenance_paths`, the only paths the handoff carries; any other path it returned is reported once, with its edit, by a not-handed-off or out-of-scope line below, never here_ — _or_ "no update required (reason)" — _or_ "no edit handed off — see the lines below"
    - Instructions (Agent 3): [<unit_folder>/CLAUDE.md, relative to $SPECS_PATH] — [summary of change and why] — [its fate, as above] — _only where step 2a recorded it in `maintenance_paths`; any other path this agent returned is reported once, with its edit, by a not-handed-off or out-of-scope line below, never here_ — _or_ "no update required" — _or_ "no edit handed off — see the lines below"
    - Proposed, not written: [the specs repository's CLAUDE.md | ~/.claude/CLAUDE.md] — [the edit and why] — _one per proposal; omit where none_
    - Out-of-scope write, not handed off: [absolute path] — [Agent 1 | Agent 3] — [the edit it made] — _a path step 2a's agents returned outside the set each may edit, left as written and uncommitted; omit where none_

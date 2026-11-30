@@ -16,7 +16,7 @@ once in `workflows-core:grounding-format` §3 — cited here, not restated; requ
 test to a question already routed, and by `commands/brd-package.md`, which routes the `[C]` questions
 into the customer review prompt and reads §5's round vocabulary at its gate, and by
 `commands/brd-reconcile.md`, which writes §5's terminal disposition *answered by the customer* when
-an operator confirms a returned answer, or where the question has stopped applying — a record it put again since withdrawn, or every requirement defect it carries withdrawn with its requirement while it has no record of its own — no answer frozen against it and no `Re-puts:` line — the only command that closes a held `[C]` while it is a `[C]`; the one other way a round holding a `[C]` closes is `commands/brd-interview.md` re-tagging that `[C]` `[V]` under §3, before any package has carried it, where a delivery-team answer shows it was the delivery team's to decide all along.
+an operator confirms a returned answer, or an answer the customer already gave in a contract document (`references/decision-register-format.md` §10), or where the question has stopped applying — a record it put again since withdrawn, or every requirement defect it carries withdrawn with its requirement while it has no record of its own — no answer frozen against it and no `Re-puts:` line — the only command that closes a held `[C]` while it is a `[C]`; the one other way a round holding a `[C]` closes is `commands/brd-interview.md` re-tagging that `[C]` `[V]` under §3, before any package has carried it, where a delivery-team answer shows it was the delivery team's to decide all along.
 `commands/create-prd.md` applies §2's test outside any round, to triage a gap its grill could not
 close by who could settle it, and `agents/customer-review-reader.md` cites §2 for why an escalated
 `[SR#n]` reaches the customer under its own id rather than as a `[C]`.
@@ -32,7 +32,7 @@ and the tag decides **who may answer it**. There are exactly three.
 |---|---|---|
 | `[G]` | Answerable from code or design grounding | **Nobody.** The command answers it from the findings (D8) |
 | `[V]` | A delivery-side design decision | The **delivery team**, with recorded argumentation. Never routed to the customer (D9) |
-| `[C]` | A genuine business decision | The **customer**, and only via the review package |
+| `[C]` | A genuine business decision | The **customer**, via the review package — or in a contract document they issued or signed, recorded by `commands/brd-reconcile.md`'s contract mode, `--contract` (`references/decision-register-format.md` §10) |
 
 The two "never"s in that table are rules, not tendencies.
 
@@ -48,7 +48,11 @@ recorded argumentation is for — but it is never handed over as a question for 
 the customer's answer becomes a recorded decision only when an operator confirms it (D14). The
 customer answering and the decision register recording an answer are two separate acts
 (`references/decision-register-format.md` §1), and this file fixes only the first: who may be
-asked.
+asked. **An answer the customer already gave in a contract document reaches the register without the
+question reaching them**: nobody is asked, the passage is the customer's own
+words in a document they issued or signed, and an operator confirms the reading before anything is
+recorded (`references/decision-register-format.md` §10) — so a question that is put is still put to
+the customer alone, through the package alone.
 
 **A question raised by a requirement defect is always `[C]`.** The slice that owns an open `[DEF#n]`
 of a class grounding cannot settle (`references/brd-format.md` §3) raises one for it, once across
@@ -208,7 +212,7 @@ The interview runs in numbered rounds, and rounds are **resumable**.
 **A round closes only when every question in it has a disposition.** A disposition is what happened
 to the question, not merely that someone looked at it: answered from findings (`[G]`), decided by
 the delivery team with argumentation (`[V]`), answered by the customer through the review package
-(`[C]`), re-tagged under §3, or split under §4 — or, for a question a person would otherwise be
+(`[C]`) — or, where the customer already answered it in a contract document, quoted from that document and confirmed with no package (`references/decision-register-format.md` §10) — re-tagged under §3, or split under §4 — or, for a question a person would otherwise be
 asked, closed without asking it, by the rules of `workflows-core:question-budget`: *applied*, a
 `[V]` an earlier answer or a decision on file determines, recorded as a `[VD#n]` naming the
 decision it follows (§8 there); *merged* into another question of its tag that asks the same
@@ -223,7 +227,7 @@ them, and the round holding a part is not necessarily the round that held the or
 **A round does not close early because the interesting questions are answered.** The remaining
 questions are typically the tedious ones, and the rule exists to resist exactly the pressure to
 leave them. A round with an outstanding `[C]` stays open until that answer comes back through the
-package, or until its question stops applying — the record it put again withdrawn, or every
+package, or until `commands/brd-reconcile.md`'s contract mode records an answer the customer already gave in a contract document (`references/decision-register-format.md` §10), or until its question stops applying — the record it put again withdrawn, or every
 requirement defect it carries withdrawn with its requirement while it has no record of its own —
 no answer frozen against it and no `Re-puts:` line — or until, before any package has carried it, a
 delivery-team answer shows it was the delivery team's to decide all along and it is re-tagged `[V]`
