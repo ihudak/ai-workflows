@@ -2,7 +2,7 @@
 name: docs-frontmatter
 description: Apply documentation-page frontmatter conventions — changelog entries and page owners — when creating or editing a docs page under any content root declared by the applicable docs profile (an in-repo .dev-workflows/docs-profile.yml, else the built-in default). Use whenever you change a documentation page's content or frontmatter in a docs repository, or when the user mentions a page changelog, page owners, or docs frontmatter.
 user-invocable: true
-allowed-tools: Read, Edit, Glob, Grep, Bash
+allowed-tools: Read, Edit, Glob, Grep, Bash, Skill
 ---
 
 # Documentation frontmatter conventions
@@ -11,6 +11,10 @@ Apply when creating or editing `.md` pages under any `spaces[].content_root` dec
 the applicable docs profile. Three conventions, all in the
 page's YAML frontmatter, applied in the same pass: changelog entries, self-hosted-docs
 owners, and the core metadata fields.
+
+## 0. Read the profile redacted
+
+An in-repo profile, `<top>/.dev-workflows/docs-profile.yml` (`<top>` the docs repository's work-tree top level), is read for its `spaces[].content_root` and `frontmatter.owners_spaces`. A profile an earlier release wrote can record a `source_repos[].origin` with a credential in its user part, and a read of the profile prints it. So before every read of an in-repo profile — with the Read tool or any other — redact it as `${CLAUDE_PLUGIN_ROOT}/references/docs-profiles/docs-profile-schema.md`'s *Redact before reading* says: one call, `Skill(skill: "workflows-core:origin-url", args: "--profile '<top>/.dev-workflows/docs-profile.yml'")`, the path single-quoted, each `'` it holds written `'\''`, never typing a recorded value into any command, and print the credential line it prints, as it stands. **Where the call exits non-zero, or the skill cannot run, never read the profile:** print the call's line, or that the profile could not be checked for a credential, naming the profile, which the operator rids of the user part by hand, and apply none of these conventions to that repository's pages until it has been. Where the call rewrote the profile — it printed that line — the rewrite stays in the working tree: say that the profile was rewritten without the user part, for the operator to commit. The built-in default profile records no `origin` and is read as it stands.
 
 ## 1. Changelog (changed existing pages only)
 
