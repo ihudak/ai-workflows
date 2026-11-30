@@ -140,7 +140,7 @@ A `how-to` or a `tutorial` needs the sequence of screens it describes, and **tha
 
 **Walk the flow in a real environment** and screenshot each step the page describes. Where the unit names a `walkthrough`, follow it; before step 6 a unit has one only where somebody wrote it, or an earlier `/docs-verify` run composed it and committed it. Where there is none, walk the flow yourself and consider writing the file as you go — `/docs-verify` composes one at step 6 where the unit has none, but proposes no captures, so a slot comes only from a file somebody wrote. The format is frozen now so that a browser driver can execute the very same file later, without anybody rewriting it.
 
-A walkthrough lives at **`<top>/.dev-workflows/walkthroughs/<id>.yml`**, where `<top>` is the git top level of the documentation repository — the same home as the backlog and the profile, and not the content root, which matters where the site sits in a `site/` or `website/` directory below it. The unit records the **id** and never the path. This is the whole shape:
+A walkthrough lives at **`<top>/.dev-workflows/walkthroughs/<id>.yml`**, where `<top>` is the git top level of the documentation repository — the same home as the backlog and the profile, and not the content root, which matters where the site sits in a `site/` or `website/` directory below it. The unit records the **id** and never the path. This is a walkthrough's shape, save what a walk adds — each step's answer and the stamp — and a capture's optional image, which [Evidence and walkthroughs](reference/docs-evidence.md) describes:
 
 ```yaml
 walkthrough:

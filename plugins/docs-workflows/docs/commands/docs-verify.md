@@ -93,8 +93,8 @@ flowchart TD
 | 2 — Evidence | A user page: its walkthrough, and whether the answers it records count. An engineering page: each entry of its `evidence:`, resolved to a code repository or a decision record. |
 | 3 — Consent | Ask once, showing what the run will read, write and execute, and the branch. |
 | 4 — Branch | Continue on your branch or cut a new one, told how far it is behind, and where the run could not tell whether the default branch moved the unit; re-read the unit, page, walkthrough and profile. |
-| 5 — Walk or read | A user page: the walkthrough composed or extended, then walked with you, step by step, its slots filled. An engineering page: each repository read at today's commit, then the readings question. |
-| 5 — with `--prepare` | A user page's walkthrough composed or extended, stamped and committed, and its checklist printed; no step is asked, and the run goes on to Phase 11. |
+| 5 — Walk or read | A user page: new steps composed, written once you agree, then walked with you, any screenshots asked for. An engineering page: each repository read at today's commit, then the readings question. |
+| 5 — with `--prepare` | A user page's walkthrough composed or extended, its new steps written once you agree, stamped and committed, and its checklist printed; no step is asked, and the run goes on to Phase 11. |
 | 6 — Apply | Place the images; `doc-writer` applies the answers; the frontmatter is held; the not-yet-verified marker is removed. |
 | 7 — Style | Run the style check over the page, fix its violations once, and re-run it. |
 | 8 — Build | Run every build the consent showed. |
