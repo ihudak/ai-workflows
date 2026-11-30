@@ -59,9 +59,9 @@ commit with no parent is read against the empty tree, or, in a shallow clone, wh
 the clone's boundary, comes back unresolved.
 
 When `repo_url_slug` is provided, before summarising run
-`git -c safe.bareRepository=explicit -C "<repo_path>" remote get-url origin`, strip any trailing `/` and then a trailing `.git`, and compare
-the URL's last path segment — what follows its last `/`, `:` or `@` — to `repo_url_slug`. On mismatch, return
-`status: REPO_MISSING` with a note naming both slugs — do NOT summarise the wrong
+`git -c safe.bareRepository=explicit -C "<repo_path>" remote get-url origin 2>/dev/null | sed -E -n '$!q; s#/+$##; s#\.git$##; s#.*[/:@]##; p'` as one command, never `get-url` on its own, since origin's URL can carry a credential and the pipe keeps it out of your output, and compare
+what it prints — the URL's last path segment, what follows its last `/`, `:` or `@` once a trailing `/` and then `.git` are stripped — to `repo_url_slug`. On mismatch, or where it prints nothing, return
+`status: REPO_MISSING` with a note naming both slugs, or saying the clone has no `origin` a slug can be read from — do NOT summarise the wrong
 repository. When `repo_url_slug` is absent, trust `repo_path` as given.
 
 ## Output

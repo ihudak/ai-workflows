@@ -90,12 +90,12 @@ Two commands start from text that often comes from outside your team. `/brd-inta
 ```bash
 export SPECS_PATH="$HOME/specs"
 git -C "$SPECS_PATH" rev-parse --git-dir
-git -C "$SPECS_PATH" remote get-url origin
+git -C "$SPECS_PATH" remote get-url origin > /dev/null && echo "origin is set"
 ```
 
 - The `export` line sets `SPECS_PATH` to the repository root that holds `specifications/`.
 - `rev-parse --git-dir` succeeds only in a git repository.
-- `remote get-url origin` prints where pull requests go; an error means there is no origin.
+- The last line prints `origin is set` where there is an `origin` for the pull requests to go to, and an error where there is none. It never prints the URL itself, which can carry a credential, such as a token in its user part.
 
 Put the `export` line in your shell profile, so every Claude Code session starts with it. The block holds commands only, so it pastes into zsh, where a `#` comment would be passed to the command as arguments.
 

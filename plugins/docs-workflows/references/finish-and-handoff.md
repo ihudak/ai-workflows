@@ -89,7 +89,7 @@ Never force-push. Never call a REST API over HTTPS from this flow. (The `gh` CLI
 
 ## 4. Host detection
 
-Classify the docs repo's `git -C <docs_repo_path> remote get-url origin`, its host first resolved through an SSH alias as `workflows-core:phase-handoff` §2.6.1's `owner-repo` resolves it — `git@github-ig.com:…`, where `github-ig.com` is a `~/.ssh/config` alias whose `HostName` is `github.com`, is GitHub:
+Classify the docs repo's `origin` by its host and path, read with one command that prints those and none of the URL, since that URL can carry a credential — `git -C '<docs_repo_path>' remote get-url origin 2>/dev/null | sed -E -n '$!q; s#^[A-Za-z][A-Za-z0-9+.-]*://##; s#^.*@##; s#^([^/:]+)[:/]#\1 #p'`, `<docs_repo_path>` single-quoted, each `'` it holds written `'\''`, which prints `<host> <path>`, everything through the URL's last `@` stripped first, and nothing where there is no `origin`, no path, or a URL holding a line break, which is *other* — never `git remote get-url origin` on its own; the host first resolved through an SSH alias as `workflows-core:phase-handoff` §2.6.1's `owner-repo` resolves it — `git@github-ig.com:…`, where `github-ig.com` is a `~/.ssh/config` alias whose `HostName` is `github.com`, is GitHub:
 - host `bitbucket.org` → Bitbucket Cloud;
 - a self-hosted host with `/scm/` in the path or a bitbucket-style hostname →
   Bitbucket Server;
