@@ -7126,8 +7126,8 @@ def case_slot_comment_pinned(tmp):
     that file's own bytes on a fixture page, the program counts the lines that are the comment once the spaces, tabs
     and CR around it are set aside, so a slot inside an indented list item is found; it prints the count and exits 0
     only where the count is one -- printing `filled` in place of 1 where the line after the comment, set aside so
-    too, opens with `![` and ends with `)`, an image already placed, and 1 where it holds more after the `)`, or no
-    line follows. No other command or reference
+    too, opens with `![` and ends with `)`, an image already placed, and 1 where it holds more after the `)`, opens
+    otherwise, is blank, or no line follows. No other command or reference
     holds a program that matches it: docs-write.md and backlog-run.md hold the literal nowhere."""
     with open(UB_PATH, encoding="utf-8") as fh:
         ub = fh.read()
@@ -7148,7 +7148,8 @@ def case_slot_comment_pinned(tmp):
     # and CR around it are set aside -- a slot inside a list item is indented -- and exactly one line must match; the
     # count it prints tells no comment (0) from a comment on more than one line. A comment found once whose next line,
     # set aside so too, is an image's reference -- opening with ![ and ending with ) -- prints filled, still exit 0; a
-    # next line holding text after the ), and a comment on the file's last line, print 1.
+    # next line holding text after the ), and a comment on the file's last line, print 1. So do a prose line ending in
+    # ), a line opening ! and not ![, and an image a blank line below the comment: the image must open the next line.
     program = dv[start + len("python3 -I -c '"):end]
     page = os.path.join(tmp, "slots.md")
     with open(page, "w", encoding="utf-8", newline="") as fh:
@@ -7158,15 +7159,20 @@ def case_slot_comment_pinned(tmp):
                  + SLOT_COMMENT + "g -->\n![alt](../assets/x.png)\n"
                  + "  " + SLOT_COMMENT + "h -->\n  ![a](b)  \r\n"
                  + SLOT_COMMENT + "i -->\n![a](b) trailing\n"
+                 + SLOT_COMMENT + "k -->\nClick **Save** (top right)\n"
+                 + SLOT_COMMENT + "l -->\n!note (see below)\n"
+                 + SLOT_COMMENT + "m -->\n\n![a](b)\n"
                  + SLOT_COMMENT + "j -->")
     got = {}
-    for slot in ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j"):
+    for slot in ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"):
         ran = subprocess.run([sys.executable, "-I", "-c", program, page, slot], capture_output=True)
         got[slot] = (ran.returncode, ran.stdout.decode("utf-8", "replace").strip())
     _eq(got, {"a": (0, "1"), "b": (0, "1"), "c": (0, "1"), "d": (1, "0"), "e": (1, "2"), "f": (1, "0"),
-              "g": (0, "filled"), "h": (0, "filled"), "i": (0, "1"), "j": (0, "1")},
+              "g": (0, "filled"), "h": (0, "filled"), "i": (0, "1"), "j": (0, "1"),
+              "k": (0, "1"), "l": (0, "1"), "m": (0, "1")},
         "indented, tab-led, CRLF and column-0 comments match; text beside one, or none, prints 0; two of one prints 2;"
-        " an image's line after one prints filled, indented and CRLF too; text after the image, or no next line, 1")
+        " an image's line after one prints filled, indented and CRLF too; text after the image, or no next line, 1;"
+        " a prose line ending in ), a ! line not opening ![, and an image a blank line below, each 1")
     for path in (DW_PATH, BR_PATH):
         with open(path, encoding="utf-8") as fh:
             _eq(fh.read().count(literal), 0, "%s holds the literal nowhere" % os.path.basename(path))
