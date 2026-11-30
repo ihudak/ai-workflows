@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [3.94.7] — 2026-11-30
+
+B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** A resumed `/specify` that stops before any new decision no longer leaves `_session.md` modified behind it, which held back every later run's preflight. `/brd-split`'s and `/brd-reconcile`'s fetches no longer show git's output, which can print a credential origin's URL carries.
+
+### Fixed
+
+- **`commands/specify.md`** *Ending early* and Phase 8: the session file is put back after Phase 8's opening comparison, never before it, whose own redaction call wrote the file over again.
+- **`commands/brd-split.md`** *Ground now*'s merge gate and **`commands/brd-reconcile.md`** step 6a and step 6c's *I've settled it — check again* answer: each fetch discards git's output, this plugin shipping no redaction of git's text.
+
 ## [3.94.6] — 2026-11-29
 
 B59b (ORIGIN-CREDENTIAL), this plugin's part, and a stale line on the `/brd-interview` page. **What changes for you.** Where the specs repository's `origin` URL holds a credential, `/specify` no longer commits it: `_session.md`'s `## Run environment` records `specs_origin` through `workflows-core` 1.108.0's `session-hygiene` §6, which now strips every credential from it, and a resume writes the redacted form over a value an earlier release recorded whole before it reads the file back, printing one `Credential warning:` line naming the file, whatever the comparison then answers, and asking nothing it did not ask before; where the run then stops having written nothing into the file, it puts the file back as committed, so no modified file holds back the next run's preflight. A slug→clone map reads each clone's slug with one command that never shows the clone's URL. Every `https://<user>@` origin, credential or not, reads without its user part from 1.108.0 on, so a teammate on an older `workflows-core` resuming a `_session.md` written here is asked as for another specs repository. **If origin's URL held a credential, earlier `_session.md` files committed it to your specs repository: rotate that credential, and remove it from the repository's history if it must not stay there** — this release rewrites no commit. This plugin's copy of `scripts/run-folder.py` takes 1.108.0's bytes, so a run folder is keyed on the redacted URL and a folder an earlier release keyed on the URL whole is still found. Update `workflows-core` to 1.108.0 with it (`.claude/rules/plugin-updates-coupling.md`, its 1.108.0 bullet).

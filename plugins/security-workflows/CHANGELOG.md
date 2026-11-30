@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [0.13.9] — 2026-11-30
+
+B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** `/security-workflows:scan`'s fetches no longer show git's output, which can print a credential origin's URL carries: a failed fetch is reported as `git exited <n>`, or as timed out.
+
+### Fixed
+
+- **`commands/scan.md`** Phase 0 steps 5 and 6 and Phase 7.1: every fetch discards git's output, this plugin shipping no redaction of git's text, and prints its exit status alone; the Epic branch's fetch reads git's output with a `case` test alone, printing `origin has no such branch` for its `couldn't find remote ref`. The `--verify-fixes` message quotes `git exited <n>` where it quoted git's error.
+
 ## [0.13.8] — 2026-11-29
 
 B59b (ORIGIN-CREDENTIAL), this plugin's part. **What changes for you.** The register's directory, `security/<repo-slug>/`, which this command commits, takes what follows the code repository's `origin` URL's last `/`, `:` or `@`, so an origin with no path, `https://<user>:<token>@host`, names `security/host/` where it named `security/<token>@host/`: **if a code repository's `origin` had no path and held a credential, a register an earlier release committed holds it in its directory's name — rotate that credential, and remove it from the specs repository's history if it must not stay there.** Its copy of `scripts/run-folder.py` takes `workflows-core` 1.108.0's bytes, as CI requires, so a run folder is keyed, and its `run.json` records the specs repository, by `origin`'s URL with every credential stripped, and a folder an earlier release keyed on the URL whole is still found, with the credential line printed while its `run.json` still records that URL. The slug is now what one command prints, so the URL never reaches the run's output, and a repository whose `origin` URL holds a line break has no slug, and so no register.
