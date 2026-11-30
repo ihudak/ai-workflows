@@ -147,10 +147,11 @@ directory alone). On exit 3 it prints {"refused": "<why>", "files": <n>|null, "b
 blob-absent, over-cap or timeout, the counts those of the files it would write, null for commit-absent and blob-absent.
 
 The walk verbs read and write the walkthrough <top>/.dev-workflows/walkthroughs/<id>.yml -- or, under --record, the
-record <top>/.dev-workflows/records/<id>.yml (below) -- and run no git. walkthroughs, or records, must be a real
-directory and the walkthrough, or the record, a regular file, both by lstat, each opened without following a link, the
-file never waited on and read to 1 MiB and one byte, so that a larger one reads as too-large. They take a walkthrough,
-or a record, by --id and never compare it with the file's own walkthrough.id, which walk-check prints.
+record <top>/.dev-workflows/records/<id>.yml (below), which walk-new also reads, and never writes, where its --from
+takes from the record -- and run no git. walkthroughs, or records, must be a real directory and the walkthrough, or the
+record, a regular file, both by lstat, each opened without following a link, the file never waited on and read to 1 MiB
+and one byte, so that a larger one reads as too-large. They take a walkthrough, or a record, by --id and never compare
+it with the file's own walkthrough.id, which walk-check prints.
 
 walk-check tests the walkthrough's shape. It prints {"shape": "ok", "id": <id>|null, "unit": <id>|null, "steps":
 [<n>...], "outcomes": {"confirmed": [<n>...], "differs": [<n>...], "blocked": [<n>...], "none": [<n>...]},
@@ -167,8 +168,16 @@ under it not page, blob and at, each once, in that order), page (page no plain s
 above 4,096 bytes), blob (blob no plain scalar in the object-id class) and at (at no double-quoted value in the
 stamp-time class, ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$); slots each captures entry whose slot is in
 the unit-id class, in file order, its after_step where that is a step number and otherwise null; slots_outside_class the
-number of the others, an entry with no slot among them. Or it prints {"shape": "out", "line": <n>, "reason": "<word>"},
-as check does, line 0 for too-large and for a file with no walkthrough: key. A step number is ^[1-9][0-9]{0,8}$.
+number of the others, an entry with no slot among them. Where any capture holds image, the entry of each capture that
+holds one gains "image_kind": "path"|"url"|"none", after "image": <path> where that is path -- path where the image, its
+scalar as YAML reads it, is in the image-path class, ^[A-Za-z0-9_][A-Za-z0-9._/-]*\.(png|jpg|jpeg|gif|webp|svg)$, with
+no empty, . or .. segment, at most 4,096 bytes; url, never printed, where it is a URL by shape, one line opening
+https://, at most 2,048 characters, holding no whitespace, no lone surrogate and no character backlog-run.md section 3's
+class test's X names; and none otherwise, an empty value among them -- and the object gains "images_outside_class": <n>
+after slots_outside_class, the captures whose image is none, one whose slot is outside its class among them. Where no
+capture holds image, neither key is printed, and the object is what it was before the key. Or it prints {"shape": "out",
+"line": <n>, "reason": "<word>"}, as check does, line 0 for too-large and for a file with no walkthrough: key. A step
+number is ^[1-9][0-9]{0,8}$.
 
 walk-stamp stamps the walkthrough for a walk. It removes the stamp: block, where there is one, and every step's
 result: with the lines under it, and writes the stamp directly after the walkthrough: block's last line that is
@@ -190,14 +199,27 @@ walk-new creates the walkthrough from --from, a JSON object the caller wrote, at
 objects, each holding action -- one of navigate, click, type, select and wait --, target -- a string or an object -- and
 expect -- an object holding kind --, and no other key. A target's or an expect's keys are in ^[a-z_][a-z0-9_]{0,31}$,
 less the words YAML reads as no string (null, true, false, yes, no, on, off, y, n), and every other string -- a value,
-or a list's item -- is at most 500 characters and holds no \n, \r, U+0085, U+2028 or U+2029. The file is walkthrough:
-with id (--id) and unit plain and role and environment double-quoted at a two-space indent; preconditions:, each item
-double-quoted at a two-space indent, or [] where there is none; steps:, each `  - n: <k>` from 1, then action plain,
-target double-quoted or a one-line flow mapping of double-quoted values, and expect a flow mapping of double-quoted
-values, at a four-space indent; no captures:; each string written as walk-record writes one, and each line ending in \n.
-It makes walkthroughs where it is absent, mode 0777 less the umask, and creates the file exclusively: a new file beside
-it, mode 0666 less the umask, written and synced, then linked to the walkthrough's name -- which fails where any entry
-has that name -- and removed. It prints {"created": true, "steps": [<n>...]}.
+or a list's item -- is at most 500 characters and holds no \n, \r, U+0085, U+2028 or U+2029. Without --record, --from
+may also hold captures, a list -- [] the same as none -- each entry holding slot, in the unit-id class and no slot
+twice, after_step, a JSON integer, never a boolean, from 1 to the number of steps, shows, a string as above that is not
+blank, and image, in the image-path class or a URL by shape (walk-check, above), and no other key; "from_record": true,
+in place of role, environment and preconditions; and, as a step, {"record_step": <n>}, that key alone, <n> a JSON
+integer, never a boolean, in the step-number class. from_record and a record_step take from the record
+<top>/.dev-workflows/records/<id>.yml, --id's, which walk-new reads as walk-check --record does and never writes:
+from_record its role, environment and preconditions, and a record_step its step <n>'s action, target and expect, its
+result dropped, <n> a confirmed step -- each value decoded from the record's lines by the form's own read (--record,
+below), held to walk-new's class as though --from had held it, and written by walk-new itself, no line of the record
+copied. The file is walkthrough: with id (--id) and unit plain and role and environment double-quoted at a two-space
+indent; preconditions:, each item double-quoted at a two-space indent, or [] where there is none; steps:, each
+`  - n: <k>` from 1, then action plain, target double-quoted or a one-line flow mapping of double-quoted values, and
+expect a flow mapping of double-quoted values, at a four-space indent; captures: only where --from holds them, after the
+last step, each `  - { slot: "<slot>", after_step: <n>, shows: "<shows>", image: "<image>" }` in --from's order,
+after_step plain digits; each string written as walk-record writes one, and each line ending in \n. It holds --from to
+its class first, then, where --from takes from the record, the record -- exit 3, record-absent, record-form and
+record-step, tested in that order (below) -- and the walkthrough's name last. It makes walkthroughs where it is absent,
+mode 0777 less the umask, and creates the file exclusively: a new file beside it, mode 0666 less the umask, written and
+synced, then linked to the walkthrough's name -- which fails where any entry has that name -- and removed. It prints
+{"created": true, "steps": [<n>...]}.
 
 walk-append appends the steps of --from, a JSON object holding steps alone, each held as walk-new holds one. It writes
 them after the steps: block's last line that is neither blank nor a comment, numbered from the last step's n + 1, each
@@ -254,11 +276,15 @@ no longer holds the bytes they read; and after it they read the walkthrough back
 the walkthrough already holds them they write nothing. walk-new reads the file it created back the same way. On exit 3
 each prints {"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, <why> one of shape (the walkthrough, or the
 record, out of its shape, line and reason as walk-check gives them), record-form (walk-append --record: the record out
-of its form, line and reason as walk-check --record gives them), step-absent (walk-record: no step is --n; walk-append
---record: none is --after), no-steps (walk-append, under --record too where --after is not given: no steps: block, or no
-step in it), too-many-steps (walk-append: above 200 steps, or a step number above 999,999,999, once appended), too-large
-(the file it would write above 1 MiB), changed-while-reading and exists (walk-new: an entry has the walkthrough's name,
-or the record's).
+of its form, line and reason as walk-check --record gives them; walk-new taking from the record: the record out of its
+shape or its form, line and reason as walk-check or walk-check --record gives them, or holding a unit not --from's, line
+null and reason unit, which no shape or form reason is), record-absent (walk-new taking from the record: nothing at the
+record's path by lstat, records absent or no entry of that name in it -- anything else standing there is exit 2, as the
+record's reader refuses it), record-step (walk-new: a record_step naming no recorded step, or one whose outcome is not
+confirmed), step-absent (walk-record: no step is --n; walk-append --record: none is --after), no-steps (walk-append,
+under --record too where --after is not given: no steps: block, or no step in it), too-many-steps (walk-append: above
+200 steps, or a step number above 999,999,999, once appended), too-large (the file it would write above 1 MiB),
+changed-while-reading and exists (walk-new: an entry has the walkthrough's name, or the record's).
 
 id-class tests --id, reading and running nothing, and prints {"unit_id": <bool>, "walkthrough": <bool>}: whether it is
 in the unit-id class, and in --walkthrough's class below, which edit takes and walk-new holds its --id and its unit to.
@@ -290,15 +316,16 @@ followed, and the backlog is opened without following a link and never waited on
 What it prints of the backlog, a walkthrough, a record, a ref or an argument is line numbers, counts, fixed words, and
 values that passed a class test: a unit id, a walkthrough's or a record's id and unit and a slot in the unit-id class, a
 branch name in the branch class, the schema version's digits, a --path in the relative-path class, a stamp's page and
-blob in the page-path and object-id classes, a step number. A value that fails is counted, never printed, not even in an
-error; an observed text or a note is never printed, nor a record's role, environment, precondition, target or expect,
-nor a --roles or --covers file's text. Outside --selftest it opens no file but the backlog, a walkthrough under
-.dev-workflows/walkthroughs/, a record under .dev-workflows/records/, the JSON files a walk verb names and those export
-makes, and writes nothing but the backlog, that walkthrough or that record -- walk-new making walkthroughs, or under
---record records, where it is absent -- and, for export, the files under --out and the file --manifest names; it runs
-git as an argument list, never a shell, with a 30-second timeout per call -- export's one cat-file --batch, 300 seconds
--- in its own environment less every variable whose name starts with GIT_, plus GIT_TERMINAL_PROMPT=0,
-GIT_OPTIONAL_LOCKS=0 and GIT_NO_LAZY_FETCH=1. Git's stderr is never printed.
+blob in the page-path and object-id classes, a step number, a capture's image in the image-path class. A value that
+fails is counted, never printed, not even in an error; an observed text or a note is never printed, nor a record's role,
+environment, precondition, target or expect, nor a --roles or --covers file's text, nor a capture's shows, nor an image
+that is a URL. Outside --selftest it opens no file but the backlog, a walkthrough under .dev-workflows/walkthroughs/, a
+record under .dev-workflows/records/, the JSON files a walk verb names and those export makes, and writes nothing but
+the backlog, that walkthrough or that record -- walk-new making walkthroughs, or under --record records, where it is
+absent -- and, for export, the files under --out and the file --manifest names; it runs git as an argument list, never a
+shell, with a 30-second timeout per call -- export's one cat-file --batch, 300 seconds -- in its own environment less
+every variable whose name starts with GIT_, plus GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0 and GIT_NO_LAZY_FETCH=1.
+Git's stderr is never printed.
 
 Exit 0: it ran, and the answer is the one JSON object on stdout -- for check, the shape in or out. Exit 2: it could not
 run -- an argument outside its class, a usage error, --repo no directory or no work tree's top level, .dev-workflows or
@@ -306,18 +333,19 @@ the backlog refused as above or unreadable, git not run or not answering where m
 base, the branch list), the working backlog out of shape or not holding an --id once (moved), a write that failed (the
 backlog unchanged), export's own -- --repo no clone's top level, --out or --manifest refused as above, git not listing
 the commit or not giving a blob as it listed it, or a write of the export that failed, a partial --out then left --,
-a walk verb's own -- walkthroughs or the walkthrough, or under --record records or the record, refused as above or
-unreadable, the file --answer, --from, --roles or --covers names outside its class, the --covers test past its work cap,
-a write of the walkthrough or the record that failed, the file as it was, or one not reading back as written -- or an
-internal error; stdout is empty and stderr holds one line, "backlog-lines: not run (<why>)", <why> fixed text. Three
-exits 2 follow edit's write, each with a <why> of its own: a write -- the edit's or its undo's -- not reading back as
-written; an undo not written, since the backlog no longer held the edit's bytes but another writer's; and an undo that
-failed on its own write, the backlog then read again and found to hold the edit's bytes exactly -- where that read finds
-other bytes, the undo counts as blocked, and where it fails, as a write not reading back. Exit 3: edit refused on the
-file's content before writing, the file untouched; export refused the commit -- commit-absent, blob-absent or over-cap,
-nothing created, or timeout or a blob-absent its cat-file --batch met, a partial --out left and no manifest; or a walk
-verb refused on the walkthrough's content, or the record's, nothing written. Exit 4: edit undone; the file holds the
-bytes it read. A walk verb never exits 4. --selftest exits 0 when every case passes and 1 otherwise.
+a walk verb's own -- walkthroughs or the walkthrough, or under --record, or where walk-new takes from it, records or the
+record, refused as above or unreadable, the file --answer, --from, --roles or --covers names outside its class, the
+--covers test past its work cap, a write of the walkthrough or the record that failed, the file as it was, or one not
+reading back as written -- or an internal error; stdout is empty and stderr holds one line, "backlog-lines: not run
+(<why>)", <why> fixed text. Three exits 2 follow edit's write, each with a <why> of its own: a write -- the edit's or
+its undo's -- not reading back as written; an undo not written, since the backlog no longer held the edit's bytes but
+another writer's; and an undo that failed on its own write, the backlog then read again and found to hold the edit's
+bytes exactly -- where that read finds other bytes, the undo counts as blocked, and where it fails, as a write not
+reading back. Exit 3: edit refused on the file's content before writing, the file untouched; export refused the commit
+-- commit-absent, blob-absent or over-cap, nothing created, or timeout or a blob-absent its cat-file --batch met, a
+partial --out left and no manifest; or a walk verb refused on the walkthrough's content, or the record's, nothing
+written. Exit 4: edit undone; the file holds the bytes it read. A walk verb never exits 4. --selftest exits 0 when every
+case passes and 1 otherwise.
 
 The caller's rule, which fails closed. Any exit but 0, 3 and 4 -- a crash's 1, a signal's -- is read as 2, and so is a
 stdout that is not one JSON object. check or moved exiting anything but 0 is a stop, never a skip: never read as in
@@ -335,10 +363,13 @@ walk-new and walk-append exiting 3 wrote nothing, and exiting anything else but 
 taken as unknown, whatever stderr's line says, since no copy of a walkthrough is taken and no undo is made. walk-check
 --record's form out, like its shape out, is a record the caller refuses and never copies, and the caller reads
 role_in_roles and covers only where the form is written, the one place they are printed. walk-new --record exiting 3,
-exists, leaves the record that stands as it was, never replaced. walk-append --record exiting 3 wrote nothing --
-record-form being a record to refuse, as walk-check --record's form out is -- and exiting anything else but 0 leaves the
-record's state unknown, as the walkthrough's is. A caller that passed --roles or --covers and finds no form, or its key
-absent, reads the record as refused: never as written, as a role among the roles, or as covered.
+exists, leaves the record that stands as it was, never replaced. walk-new exiting 3, record-absent, record-form or
+record-step, wrote nothing and left the record as it was, its record-form a record to refuse, as walk-append --record's
+is. walk-append --record exiting 3 wrote nothing -- record-form being a record to refuse, as walk-check --record's form
+out is -- and exiting anything else but 0 leaves the record's state unknown, as the walkthrough's is. A caller that
+passed --roles or --covers and finds no form, or its key absent, reads the record as refused: never as written, as a
+role among the roles, or as covered. A capture whose entry reads image_kind none, or whose slot is outside its class,
+holds no image a caller uses.
 
 Python standard library only.
 """
@@ -387,6 +418,8 @@ ANSWER_TEXT_CAP = 2000  # characters: an observed text or a note
 STEP_TEXT_CAP = 500  # characters: each string walk-new or walk-append writes
 STEPS_CAP = 200  # steps a walkthrough holds once walk-new or walk-append has written
 STAMP_PAGE_CAP = 4096  # bytes: a stamp's page, and walk-stamp's --page, at most -- EXPORT_NAME_CAP's figure
+IMAGE_PATH_CAP = 4096  # bytes: a capture's image in the image-path class at most
+URL_CAP = 2048  # characters: a capture's image that is a URL by shape at most
 
 # Every pattern that tests a whole value is used with fullmatch and is ASCII; digits are [0-9].
 UNIT_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", re.ASCII)
@@ -411,6 +444,8 @@ STAMP_AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}
 STEP_N_RE = re.compile(r"[1-9][0-9]{0,8}", re.ASCII)  # a step number: a walkthrough's `- n:`, --n and --after
 JSON_KEY_RE = re.compile(r"[a-z_][a-z0-9_]{0,31}", re.ASCII)  # a key of a target or an expect walk-new writes
 DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}", re.ASCII)  # a not-done step's target in a record: _digest's
+# IMAGE_PATH: a capture's image as a path, with no empty, . or .. segment and at most IMAGE_PATH_CAP bytes besides.
+IMAGE_PATH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*\.(png|jpg|jpeg|gif|webp|svg)", re.ASCII)
 SINGLE_FLAGS = ("--repo", "--base", "--status", "--page-path", "--own-moves", "--from", "--walkthrough",
                 "--block", "--commit", "--out", "--manifest", "--whole", "--page", "--blob", "--at", "--n",
                 "--answer", "--record", "--roles", "--covers", "--after")  # each taken once: a second refuses the run
@@ -439,7 +474,7 @@ TOP_KEYS = ("walkthrough", "stamp", "preconditions", "steps", "captures")
 RECORD_TOP_KEYS = ("walkthrough", "preconditions", "steps")  # a record's: captures: and stamp: are top-key there
 STEP_KEYS = ("n", "action", "target", "expect", "result")
 RESULT_KEYS = ("outcome", "observed", "note")
-CAPTURE_KEYS = ("slot", "after_step", "shows")
+CAPTURE_KEYS = ("slot", "after_step", "shows", "image")
 
 # The fixed <why> of every exit 2; none carries a value from the command line, the backlog or a ref.
 WHY_USAGE = "usage: an unknown subcommand or flag, a flag without its value, or a flag given twice"
@@ -1925,7 +1960,7 @@ class _WResult:
 
 class _Walk:
     """A walkthrough in shape: its lines' texts, its top-level items, its walkthrough: block's keys, its steps, and
-    its captures as (slot value, after_step value) pairs, None where absent."""
+    its captures, each its keys to their values, block or flow."""
     __slots__ = ("texts", "top", "wt", "steps", "captures")
 
 
@@ -2161,8 +2196,7 @@ class _WalkReader:
         elif frame.role == "result":
             _result_check({k: (it.line, it.value) for k, it in keys.items()}, frame.owner.line)
         elif frame.role == "capture":
-            self.captures.append((keys["slot"].value if "slot" in keys else None,
-                                  keys["after_step"].value if "after_step" in keys else None))
+            self.captures.append({k: it.value for k, it in keys.items()})
         elif frame.role == "step":
             step = frame.step
             step.last, step.keys = frame.end, keys
@@ -2323,7 +2357,7 @@ class _WalkReader:
                     if key in seen:
                         raise WalkOut(n, "duplicate-key")
                     seen[key] = v
-                self.captures.append((seen.get("slot"), seen.get("after_step")))
+                self.captures.append(seen)
             elif got[1] not in CAPTURE_KEYS or not _scalar_value(got[2]):
                 raise WalkOut(n, "capture")
         if got[0] == "value":
@@ -2404,8 +2438,36 @@ def _stamp_state(w):
     return {"state": "ok", "page": page.text, "blob": blob.text, "reason": None}
 
 
+def _image_class(s):
+    """The class a capture's image is in, walk-new's test of one and walk-check's alike: "path" where it is in
+    IMAGE_PATH -- ASCII, its extension lowercase, with no empty, . or .. segment, at most IMAGE_PATH_CAP bytes; "url"
+    where it is a URL by shape -- one line opening https://, at most URL_CAP characters, holding no whitespace, no
+    character X_RE names and no lone surrogate (_one_line's test); None where it is in neither, or is no string.
+    backlog-run.md section 11's URL stays the one test of a URL a page may reference: this is not it."""
+    if not isinstance(s, str):
+        return None
+    if (IMAGE_PATH_RE.fullmatch(s) and len(s) <= IMAGE_PATH_CAP
+            and all(seg not in ("", ".", "..") for seg in s.split("/"))):
+        return "path"
+    if (s.startswith("https://") and _one_line(s, URL_CAP) and X_RE.search(s) is None
+            and not any(ch.isspace() for ch in s)):
+        return "url"
+    return None
+
+
+def _image_kind(value):
+    """(kind, text) of a capture's image value on read: its text as YAML reads the scalar, and the kind _image_class
+    gives it -- "none" where it is in neither class, empty, or a double-quoted scalar holding an escape YAML does not
+    define."""
+    text = _yaml_text(value.kind, value.text) if value.kind in ("plain", "squote", "dquote") else None
+    return (_image_class(text) or "none"), text
+
+
 def _walk_report(w):
-    """walk-check's object for a walkthrough in shape: counts, step numbers and values in their classes only."""
+    """walk-check's object for a walkthrough in shape: counts, step numbers and values in their classes only. Where a
+    capture holds image, its slot's entry gains image_kind -- and image, printed, where that is path -- and the
+    object images_outside_class, the captures whose image is none, one whose slot is outside its class among them;
+    where none holds image, neither key is printed, so the object is what it was before the key."""
     outcomes = {o: [] for o in OUTCOMES + ("none",)}
     no_observed, no_note = [], []
     for s in w.steps:
@@ -2415,18 +2477,32 @@ def _walk_report(w):
             no_observed.append(s.n)
         if r is not None and r.outcome == "blocked" and _no_text(r.note):
             no_note.append(s.n)
-    slots, outside = [], 0
-    for slot, after in w.captures:
+    slots, outside, images, images_outside = [], 0, False, 0
+    for c in w.captures:
+        slot, after, image = c.get("slot"), c.get("after_step"), c.get("image")
+        kind = path = None
+        if image is not None:  # R12: the image keys, where a capture holds image
+            images = True
+            kind, path = _image_kind(image)
+            images_outside += kind == "none"
         text = _scalar_text(slot) if slot is not None and slot.kind != "empty" else None
         if text is None or not _unit_id(text):
             outside += 1
             continue
         step = _scalar_text(after) if after is not None and after.kind != "empty" else None
-        slots.append({"slot": text, "after_step": int(step) if step and STEP_N_RE.fullmatch(step) else None})
+        entry = {"slot": text, "after_step": int(step) if step and STEP_N_RE.fullmatch(step) else None}
+        if kind == "path":  # in IMAGE_PATH, so printed; a URL never is
+            entry["image"] = path
+        if kind is not None:
+            entry["image_kind"] = kind
+        slots.append(entry)
     wid, unit = w.wt["id"].value.text, w.wt["unit"].value.text
-    return {"shape": "ok", "id": wid if _unit_id(wid) else None, "unit": unit if _unit_id(unit) else None,
-            "steps": [s.n for s in w.steps], "outcomes": outcomes, "differs_no_observed": no_observed,
-            "blocked_no_note": no_note, "stamp": _stamp_state(w), "slots": slots, "slots_outside_class": outside}
+    report = {"shape": "ok", "id": wid if _unit_id(wid) else None, "unit": unit if _unit_id(unit) else None,
+              "steps": [s.n for s in w.steps], "outcomes": outcomes, "differs_no_observed": no_observed,
+              "blocked_no_note": no_note, "stamp": _stamp_state(w), "slots": slots, "slots_outside_class": outside}
+    if images:
+        report["images_outside_class"] = images_outside
+    return report
 
 
 # ---- the walkthroughs: the escape ----
@@ -2680,12 +2756,15 @@ def _form_map(n, value, item):
     return got
 
 
-def _record_form(w):
+def _record_form(w, values=None):
     """None where the record `w`, in a record's shape, is in walk-new's form, line for line; otherwise (line, reason),
     its first line out of the form -- line 0 where the file ends before a line the form needs -- and the reason, one
     of FORM_REASONS. Each line is parsed into its values, each value held to its writing verb's class, and the line
-    written again as walk-new, walk-append or walk-record would write those values, which must give its bytes."""
-    f = _Form(w)
+    written again as walk-new, walk-append or walk-record would write those values, which must give its bytes. A dict
+    `values` is given what those lines hold, decoded, for walk-new to write again, and is read only where the form is
+    written: role, environment and preconditions, and steps, each recorded step's n to (its outcome, its action,
+    target and expect -- None for a blocked step, which holds no expect)."""
+    f, got = _Form(w), {} if values is None else values
     try:
         n, text, _, _ = f.take("walkthrough")
         _form_line(n, text, "walkthrough:")
@@ -2696,8 +2775,10 @@ def _record_form(w):
             _form_line(n, text, "  %s: %s" % (name, value.text))
         for name in ("role", "environment"):
             n, text, _, value = f.take(name)
-            _form_line(n, text, "  %s: %s" % (name, _dq(_form_text(n, value, STEP_TEXT_CAP))))
+            got[name] = _form_text(n, value, STEP_TEXT_CAP)
+            _form_line(n, text, "  %s: %s" % (name, _dq(got[name])))
         n, text, _, value = f.take("preconditions")
+        got["preconditions"] = []
         if value.kind == "flow" and value.text[0] == "[":  # walk-new writes [] alone in flow
             _form_line(n, text, "preconditions: []")
         elif value.kind != "empty":
@@ -2709,22 +2790,25 @@ def _record_form(w):
                 n, text, key, value = f.take("- *")
                 if key != "-":  # a mapping, which no --from's preconditions hold
                     raise _FormOut(n, "class")
-                _form_line(n, text, "  - " + _dq(_form_text(n, value, STEP_TEXT_CAP)))
+                got["preconditions"].append(_form_text(n, value, STEP_TEXT_CAP))
+                _form_line(n, text, "  - " + _dq(got["preconditions"][-1]))
             if n == at:  # no item: null, which no --from holds
                 raise _FormOut(at, "class")
         n, text, _, _ = f.take("steps")
         _form_line(n, text, "steps:")
+        got["steps"] = {}
         for k, s in enumerate(w.steps, 1):
-            _form_step(f, k, s)
+            _form_step(f, k, s, got["steps"])
         f.end()
     except _FormOut as e:
         return e.line, e.reason
     return None
 
 
-def _form_step(f, k, s):
+def _form_step(f, k, s, steps):
     """The k-th step `s` in walk-new's form, its result as walk-record writes one, a blocked step in the digest form
-    and no other step in it; _FormOut at its first line not so."""
+    and no other step in it; _FormOut at its first line not so. `steps` is given s.n's (outcome, step) once the step
+    is in its form: its action, target and expect, decoded, or None for a blocked step."""
     n, text, _, _ = f.take("- n")
     if n != s.first:
         raise _FormOut(n, "line")
@@ -2735,7 +2819,8 @@ def _form_step(f, k, s):
         raise _FormOut(n, "result")
     blocked = s.result.outcome == "blocked"
     n, text, _, value = f.take("action")
-    _form_line(n, text, "    action: " + _scalar_text(value))
+    action = _scalar_text(value)
+    _form_line(n, text, "    action: " + action)
     n, text, _, value = f.take("target")
     if value.kind == "empty" or (value.kind == "flow" and value.text[0] == "{"):
         target = _form_map(n, value, s.keys["target"])
@@ -2750,6 +2835,7 @@ def _form_step(f, k, s):
     n, text, key, value = f.take("expect", "result")
     if blocked == (key == "expect"):  # an expect on a blocked step, or none on another
         raise _FormOut(n, "digest")
+    expect = None
     if key == "expect":
         expect = _form_map(n, value, s.keys["expect"])
         if "kind" not in expect:
@@ -2763,6 +2849,7 @@ def _form_step(f, k, s):
         if s.result.outcome == outcome:  # walk-record's answer class: required there, a text, not whitespace alone
             answer[name] = _form_text(n, getattr(s.result, name), ANSWER_TEXT_CAP, False)
     _form_line(n, text, _result_line(4, answer, ""))
+    steps[s.n] = (s.result.outcome, None if blocked else {"action": action, "target": target, "expect": expect})
 
 
 # ---- the walkthroughs on disk ----
@@ -2828,6 +2915,34 @@ def _walk_probe(dfd, place=WALK_PLACE):
         raise NotRun(place.why_dir)
     if not stat.S_ISDIR(st.st_mode):
         raise NotRun(place.why_dir)
+
+
+def _nothing_at(top, wid, place):
+    """Whether nothing stands at the place's file <id>.yml, by lstat: its directory absent, or, that a real directory,
+    no entry of that name in it. Anything else that stands there -- a link, one to nothing among them, a FIFO, a
+    directory, or the directory itself a link or a file -- is the reader's to refuse, with its own line."""
+    dfd = _open_dir(top)
+    try:
+        try:
+            st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+        if not stat.S_ISDIR(st.st_mode):
+            return False
+        wfd = _walk_dir(dfd, False, place)
+        try:
+            os.stat(wid + ".yml", dir_fd=wfd, follow_symlinks=False)
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+        finally:
+            os.close(wfd)
+        return False
+    finally:
+        os.close(dfd)
 
 
 def _walk_read_at(wfd, wid, place=WALK_PLACE):
@@ -2977,19 +3092,62 @@ def _step_class(s):
             and _flow_object(s["expect"]) and "kind" in s["expect"])
 
 
-def _steps_spec(path, new):
-    """walk-new's --from object, `new`, or walk-append's, held to its class; NotRun(WHY_STEPS_FILE) otherwise."""
+def _record_step(s):
+    """Whether `s` is a step a recorded step stands for: {"record_step": <n>}, that key alone, n a JSON integer --
+    never a boolean -- in the step-number class. Which step it names, and whether that one may be written, is the
+    record's to say (_from_record)."""
+    return (isinstance(s, dict) and set(s) == {"record_step"} and type(s["record_step"]) is int
+            and STEP_N_RE.fullmatch(str(s["record_step"])) is not None)
+
+
+def _head_class(head):
+    """Whether walk-new's role, environment and preconditions are in its class: two strings it writes and a list of
+    them."""
+    return (_one_line(head["role"], STEP_TEXT_CAP) and _one_line(head["environment"], STEP_TEXT_CAP)
+            and isinstance(head["preconditions"], list)
+            and all(_one_line(p, STEP_TEXT_CAP) for p in head["preconditions"]))
+
+
+def _captures_class(captures, count):
+    """Whether --from's captures are in walk-new's class: a list, each entry an object holding CAPTURE_KEYS alone --
+    slot in the unit-id class, each slot once; after_step a JSON integer, never a boolean, from 1 to `count`, the
+    steps the file will hold; shows a string walk-new writes that is not blank; image in one of _image_class's
+    classes."""
+    if not isinstance(captures, list):
+        return False
+    slots = set()
+    for c in captures:
+        if not (isinstance(c, dict) and set(c) == set(CAPTURE_KEYS)
+                and isinstance(c["slot"], str) and _unit_id(c["slot"]) and c["slot"] not in slots
+                and type(c["after_step"]) is int and 1 <= c["after_step"] <= count
+                and _one_line(c["shows"], STEP_TEXT_CAP, False) and c["shows"].strip()
+                and _image_class(c["image"]) is not None):
+            return False
+        slots.add(c["slot"])
+    return True
+
+
+def _steps_spec(path, new, capture=False):
+    """walk-new's --from object, `new`, or walk-append's, held to its class; NotRun(WHY_STEPS_FILE) otherwise. With
+    `capture` -- walk-new's without --record, and no other verb's -- it also takes captures, [] the same as none; a
+    step {"record_step": <n>}; and "from_record": true in place of role, environment and preconditions. Every test
+    here is of --from alone: the record those name is read after it, by _from_record."""
     spec = _read_json(path, STEPS_FILE_CAP, WHY_STEPS_FILE)
-    keys = {"unit", "role", "environment", "preconditions", "steps"} if new else {"steps"}
-    if not isinstance(spec, dict) or set(spec) != keys:
+    from_record = capture and isinstance(spec, dict) and "from_record" in spec
+    keys = ({"unit", "from_record", "steps"} if from_record
+            else {"unit", "role", "environment", "preconditions", "steps"} if new else {"steps"})
+    if capture and isinstance(spec, dict) and "captures" in spec:
+        keys = keys | {"captures"}
+    if not isinstance(spec, dict) or set(spec) != keys or (from_record and spec["from_record"] is not True):
         raise NotRun(WHY_STEPS_FILE)
     steps = spec["steps"]
-    ok = isinstance(steps, list) and 1 <= len(steps) <= STEPS_CAP and all(_step_class(s) for s in steps)
+    ok = isinstance(steps, list) and 1 <= len(steps) <= STEPS_CAP and all(
+        _step_class(s) or (capture and _record_step(s)) for s in steps)
     if ok and new:
         ok = (isinstance(spec["unit"], str) and _walkthrough(spec["unit"])  # written plain, as --id is
-              and _one_line(spec["role"], STEP_TEXT_CAP) and _one_line(spec["environment"], STEP_TEXT_CAP)
-              and isinstance(spec["preconditions"], list)
-              and all(_one_line(p, STEP_TEXT_CAP) for p in spec["preconditions"]))
+              and (from_record or _head_class(spec)))
+    if ok and "captures" in keys:
+        ok = _captures_class(spec["captures"], len(steps))
     if not ok:
         raise NotRun(WHY_STEPS_FILE)
     return spec
@@ -3311,6 +3469,66 @@ def cmd_walk_record(top, wid, n, answer_path):
     return 0, {"n": n, "line": next(x for x in got[1].steps if x.n == n).result.line}
 
 
+def _from_record(top, wid, spec):
+    """walk-new's --from, `spec`, with each record_step and from_record taken from the record <id>: (None, the spec
+    resolved), or the refusal (exit 3) as (code, object) -- record-absent, nothing at the record's path; record-form,
+    the record out of its shape (walk-check's line and reason) or its form (walk-check --record's), or holding a unit
+    not --from's (line null, reason unit, a word no shape or form reason is); record-step, a record_step naming no
+    recorded step, or one whose outcome is not confirmed -- in that order. Each value is the form's own read of the
+    record's lines, decoded, never a line copied: from_record's role, environment and preconditions, and a
+    record_step's action, target and expect, its result dropped; and each is held to walk-new's class, as though it
+    had come in --from, before walk-new's own writer writes it."""
+    if _nothing_at(top, wid, RECORD_PLACE):
+        return _refuse("record-absent")
+    _, _, w = _walk_load(top, wid, RECORD_PLACE)  # anything else standing there is refused, exit 2, by the reader
+    if isinstance(w, Out):
+        return _refuse("record-form", w.line, w.reason)
+    values = {}
+    form = _record_form(w, values)
+    if form is not None:
+        return _refuse("record-form", form[0], form[1])
+    if w.wt["unit"].value.text != spec["unit"]:  # another unit's record
+        return _refuse("record-form", None, "unit")
+    steps = []
+    for s in spec["steps"]:
+        if "record_step" in s:
+            outcome, s = values["steps"].get(s["record_step"], (None, None))
+            if outcome != "confirmed":  # no recorded step, or one differs or blocked
+                return _refuse("record-step")
+        steps.append(s)
+    head = values if spec.get("from_record") else spec
+    resolved = {"unit": spec["unit"], "role": head["role"], "environment": head["environment"],
+                "preconditions": head["preconditions"], "steps": steps}
+    if "captures" in spec:
+        resolved["captures"] = spec["captures"]
+    if not (_head_class(resolved) and all(_step_class(s) for s in steps)):  # the form's class is walk-new's
+        raise NotRun(WHY_INTERNAL)
+    return None, resolved
+
+
+def _capture_line(c):
+    """A capture as walk-new writes one: `  - { slot: "<slot>", after_step: <n>, shows: "<shows>", image: "<image>" }`,
+    each text as walk-record writes one and after_step plain digits."""
+    return "  - { slot: %s, after_step: %d, shows: %s, image: %s }\n" % (
+        _dq(c["slot"]), c["after_step"], _dq(c["shows"]), _dq(c["image"]))
+
+
+def _captured(w, captures):
+    """Whether the walkthrough `w` holds exactly `captures`, read back from its lines: each capture's keys
+    CAPTURE_KEYS, its slot, shows and image decoded to the ones asked, its after_step their number; and walk-check
+    counting no slot and no image outside its class."""
+    if len(w.captures) != len(captures):
+        return False
+    for got, want in zip(w.captures, captures):
+        if set(got) != set(CAPTURE_KEYS) or got["after_step"].kind != "plain" or (
+                got["after_step"].text != str(want["after_step"])):
+            return False
+        if any(got[k].kind != "dquote" or _dq_text(got[k].text) != want[k] for k in ("slot", "shows", "image")):
+            return False
+    report = _walk_report(w)
+    return report["slots_outside_class"] == 0 and report.get("images_outside_class", 0) == 0
+
+
 def cmd_walk_new(top, wid, from_path, record=False, answer_path=None):
     place = RECORD_PLACE if record else WALK_PLACE
     dfd = _open_dir(top)
@@ -3318,8 +3536,14 @@ def cmd_walk_new(top, wid, from_path, record=False, answer_path=None):
         _walk_probe(dfd, place)
     finally:
         os.close(dfd)
-    spec = _steps_spec(from_path, True)
+    spec = _steps_spec(from_path, True, not record)  # captures, record_step and from_record: not under --record
     answer = _record_answer(spec, answer_path) if record else None
+    if "from_record" in spec or any("record_step" in s for s in spec["steps"]):  # --from's class held first
+        code, got = _from_record(top, wid, spec)
+        if code is not None:
+            return code, got
+        spec = got
+    captures = spec.get("captures", [])
     lines = ["walkthrough:\n", "  id: %s\n" % wid, "  unit: %s\n" % spec["unit"],
              "  role: %s\n" % _dq(spec["role"]), "  environment: %s\n" % _dq(spec["environment"])]
     if spec["preconditions"]:
@@ -3329,6 +3553,8 @@ def cmd_walk_new(top, wid, from_path, record=False, answer_path=None):
     lines.append("steps:\n")
     for k, step in enumerate(spec["steps"], 1):
         lines += _step_lines(k, step, 2, 4, "\n", answer)
+    if captures:  # after the last step, under one captures:, in --from's order; [] writes none
+        lines += ["captures:\n"] + [_capture_line(c) for c in captures]
     data = "".join(lines).encode("utf-8")
     numbers = list(range(1, len(spec["steps"]) + 1))
     if len(data) > WALK_CAP:
@@ -3338,7 +3564,8 @@ def cmd_walk_new(top, wid, from_path, record=False, answer_path=None):
     except Out:
         raise NotRun(WHY_INTERNAL)
     if ([s.n for s in w.steps] != numbers or w.wt["id"].value.text != wid
-            or w.wt["unit"].value.text != spec["unit"] or w.captures or "stamp" in w.top):
+            or w.wt["unit"].value.text != spec["unit"] or not _captured(w, captures) or "stamp" in w.top
+            or (answer is None and any(s.result is not None for s in w.steps))):
         raise NotRun(WHY_INTERNAL)
     if record and (_record_form(w) is not None or not _answered(w, 1, spec["steps"][0], answer)):
         raise NotRun(WHY_INTERNAL)
@@ -7270,6 +7497,492 @@ def case_walk_unchanged_without_record(tmp):
     _true(not os.path.lexists(_rdir(top)), "no records made")
 
 
+# ---- a capture's image, and a recorded walk's steps ----
+
+IMAGE_LEAD = "**A capture's image.**"
+CAPTURE_KEYS_PHRASE = "its entries' keys among "
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight")
+# walk-check's stdout on EC section 4's first example as the script printed it before a capture could hold an image
+# (base 9bf68569d): where no capture holds image, the output is this, byte for byte.
+EC_CHECK_OUT = ('{\n  "shape": "ok",\n  "id": "W-001",\n  "unit": "U-001",\n  "steps": [\n    1,\n    2\n  ],\n'
+                '  "outcomes": {\n    "confirmed": [],\n    "differs": [],\n    "blocked": [],\n    "none": [\n'
+                '      1,\n      2\n    ]\n  },\n  "differs_no_observed": [],\n  "blocked_no_note": [],\n'
+                '  "stamp": {\n    "state": "none",\n    "page": null,\n    "blob": null,\n    "reason": null\n'
+                '  },\n  "slots": [\n    {\n      "slot": "img-order-form",\n      "after_step": 2\n    }\n  ],\n'
+                '  "slots_outside_class": 0\n}\n')
+CAP = {"slot": "step-2", "after_step": 2, "shows": "the item panel, \"open\"", "image": "docs/assets/U-1/step-2.png"}
+CAP_SPEC = dict(REC_SPEC, unit="U-1", steps=[REC_SPEC["steps"][0], REC_STEP2],
+                captures=[CAP, {"slot": "step-2-2", "after_step": 2, "shows": "the panel's footer",
+                                "image": "https://cdn.example/a.png"}])
+CAP_TEXT = ("walkthrough:\n"
+            "  id: U-1\n"
+            "  unit: U-1\n"
+            "  role: \"customer\"\n"
+            "  environment: \"staging\"\n"
+            "preconditions:\n"
+            "  - \"catalog seeded\"\n"
+            "steps:\n"
+            "  - n: 1\n"
+            "    action: navigate\n"
+            "    target: \"/orders/new\"\n"
+            "    expect: { kind: \"heading\", text: \"New order\" }\n"
+            "  - n: 2\n"
+            "    action: click\n"
+            "    target: { label: \"Add item\" }\n"
+            "    expect: { kind: \"visible\", label: \"Item details\" }\n"
+            "captures:\n"
+            "  - { slot: \"step-2\", after_step: 2, shows: \"the item panel, \\\"open\\\"\", "
+            "image: \"docs/assets/U-1/step-2.png\" }\n"
+            "  - { slot: \"step-2-2\", after_step: 2, shows: \"the panel's footer\", "
+            "image: \"https://cdn.example/a.png\" }\n")
+CAP_SLOTS = [{"slot": "step-2", "after_step": 2, "image": "docs/assets/U-1/step-2.png", "image_kind": "path"},
+             {"slot": "step-2-2", "after_step": 2, "image_kind": "url"}]
+FROM_STEP2 = {"action": "click", "target": {"label": "Line item details"},
+              "expect": {"kind": "visible", "label": "Line item details"}}
+FROM_SPEC = {"unit": "U-001", "from_record": True, "steps": [{"record_step": 1}, FROM_STEP2]}
+# The walkthrough walk-new writes from FROM_SPEC and EC section 4's record example, and from the equivalent full JSON.
+FROM_TEXT = REC_HEAD + ("  - n: 1\n"
+                        "    action: navigate\n"
+                        "    target: \"/orders/new\"\n"
+                        "    expect: { kind: \"heading\", text: \"New order\" }\n"
+                        "  - n: 2\n"
+                        "    action: click\n"
+                        "    target: { label: \"Line item details\" }\n"
+                        "    expect: { kind: \"visible\", label: \"Line item details\" }\n")
+
+
+def _ec_captured():
+    """EC section 4's captured example, verbatim: the section's first ```yaml block after *A capture's image*'s
+    lead."""
+    sec = _ec_section(4)
+    return _yaml_blocks(sec[sec.index(IMAGE_LEAD):])[0]
+
+
+def _wnew(top, tmp, spec, name, wid="U-001"):
+    return _wcall("walk-new", top, "--from", _json_file(tmp, spec, name + ".json"), wid=wid)
+
+
+def case_walk_new_captures(tmp):
+    """walk-new writes --from's captures after steps:'s last step, under one captures:, in --from's order, each in its
+    one form, its texts as walk-record writes one; walk-check names each image's kind -- path, printed, and url,
+    never printed -- after the slot's own keys, and images_outside_class 0 after slots_outside_class. A URL holding a
+    quote and a bidirectional control is written escaped and reads back a URL; a URL of 2,048 characters and a path of
+    4,096 bytes are in their classes."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _wnew(top, tmp, CAP_SPEC, "cap", wid="U-1")
+    _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1, 2]}), "walk-new")
+    _eq(_wget(top, "U-1").decode("utf-8"), CAP_TEXT, "the walkthrough and its captures")
+    code, out, err = _wcall("walk-check", top, wid="U-1")
+    _eq((code, err), (0, ""), "walk-check")
+    got = _obj(out)
+    _eq(got, dict(_wok([1, 2], slots=CAP_SLOTS, wid="U-1", unit="U-1"), images_outside_class=0), "walk-check")
+    _eq([list(e) for e in got["slots"]], [["slot", "after_step", "image", "image_kind"],
+                                           ["slot", "after_step", "image_kind"]], "a slot's keys, in order")
+    _eq(list(got)[-2:], ["slots_outside_class", "images_outside_class"], "images_outside_class last")
+    _true("cdn.example" not in out, "a URL is never printed")
+    prefix = "https://cdn.example/"
+    url, long_url, long_path = prefix + "a\"b\u200e.png", prefix + "a" * (URL_CAP - len(prefix)), "a/" * 2045 + "bc.png"
+    _eq((len(long_url), len(long_path)), (2048, 4096), "the bounds' fixtures")
+    spec = dict(CAP_SPEC, captures=[dict(CAP, slot="q", image=url), dict(CAP, slot="l", image=long_url),
+                                    dict(CAP, slot="p", image=long_path)])
+    code, out, err = _wnew(top, tmp, spec, "bounds", wid="U-2")
+    _eq((code, err), (0, ""), "the bounds: walk-new")
+    _true("image: \"https://cdn.example/a\\\"b\\u200E.png\" }\n" in _wget(top, "U-2").decode("utf-8"),
+          "a quote and a bidirectional control escaped")
+    code, out, err = _wcall("walk-check", top, wid="U-2")
+    got = _obj(out)
+    _eq(([e["image_kind"] for e in got["slots"]], got["slots"][2]["image"], got["images_outside_class"]),
+        (["url", "url", "path"], long_path, 0), "the bounds: walk-check")
+    _true("cdn.example" not in out, "the bounds: no URL printed")
+
+
+def case_walk_new_captures_refused(tmp):
+    """--from's captures outside their class are exit 2, the --from file's line, and nothing is made: a slot outside
+    the unit-id class, or given twice; an after_step past the steps written, 0, a boolean, a string or a float; an
+    image outside both classes -- a .. or . or empty segment, an uppercase or another extension, http, a space, a
+    no-break space, a line separator, a bidirectional control, a lone surrogate, 2,049 characters, 4,097 bytes, a
+    number; shows blank, empty, on two lines or above 500 characters; a key missing or extra; an entry or the list no
+    list or object. walk-new --record, walk-append and walk-append --record refuse a captures key alike, the file as
+    it was."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+
+    def caps(*c):
+        return dict(CAP_SPEC, captures=list(c))
+    for name, spec in (
+            ("slot", caps(dict(CAP, slot="../x"))), ("after-9", caps(dict(CAP, after_step=9))),
+            ("slot-twice", caps(CAP, dict(CAP, image="docs/b.png"))),
+            ("image-dotdot", caps(dict(CAP, image="../x.png"))), ("image-upper", caps(dict(CAP, image="docs/a.PNG"))),
+            ("image-http", caps(dict(CAP, image="http://x/a.png"))),
+            ("url-space", caps(dict(CAP, image="https://x/a b.png"))),
+            ("url-2049", caps(dict(CAP, image="https://x/" + "a" * (URL_CAP + 1 - len("https://x/"))))),
+            ("shows-blank", caps(dict(CAP, shows=" \u00a0 "))),
+            ("shows-empty", caps(dict(CAP, shows=""))), ("shows-501", caps(dict(CAP, shows="x" * 501))),
+            ("shows-two-lines", caps(dict(CAP, shows="a\nb"))), ("after-0", caps(dict(CAP, after_step=0))),
+            ("after-3", caps(dict(CAP, after_step=3))), ("after-bool", caps(dict(CAP, after_step=True))),
+            ("after-string", caps(dict(CAP, after_step="2"))), ("after-float", caps(dict(CAP, after_step=2.0))),
+            ("slot-65", caps(dict(CAP, slot="a" * 65))), ("slot-number", caps(dict(CAP, slot=1))),
+            ("image-dot", caps(dict(CAP, image="docs/./a.png"))), ("image-empty", caps(dict(CAP, image="docs//a.png"))),
+            ("image-absolute", caps(dict(CAP, image="/etc/x.png"))),
+            ("image-4097", caps(dict(CAP, image="a/" * 2045 + "bcd.png"))),
+            ("image-bmp", caps(dict(CAP, image="docs/a.bmp"))), ("image-number", caps(dict(CAP, image=1))),
+            ("url-bidi", caps(dict(CAP, image="https://x/\u202ea.png"))),
+            ("url-nbsp", caps(dict(CAP, image="https://x/\u00a0a.png"))),
+            ("url-line", caps(dict(CAP, image="https://x/a\u2028.png"))),
+            ("url-surrogate", caps(dict(CAP, image="https://x/\ud800.png"))),
+            ("url-upper", caps(dict(CAP, image="HTTPS://x/a.png"))),
+            ("no-image", caps({k: v for k, v in CAP.items() if k != "image"})), ("extra", caps(dict(CAP, note="x"))),
+            ("entry-list", caps(["step-2"])), ("not-list", dict(CAP_SPEC, captures={"slot": "x"})),
+            ("null", dict(CAP_SPEC, captures=None))):
+        code, out, err = _wnew(top, tmp, spec, name, wid="U-1")
+        _refused(code, out, err, WHY_STEPS_FILE)
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": nothing made")
+    answer = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, captures=[CAP]), "rn.json"),
+                            "--answer", answer)
+    _refused(code, out, err, WHY_STEPS_FILE)
+    _true(not os.path.lexists(_rdir(top)), "walk-new --record: nothing made")
+    _wput(top, _ec_example())
+    _rput(top, _ec_record())
+    before = (_wstat(top), _rstat(top))
+    for name, verb, more in (("walk-append", _wcall, []), ("walk-append --record", _rcall, ["--answer", answer])):
+        for k, add in enumerate(({"steps": [REC_STEP2], "captures": [CAP]}, {"steps": [REC_STEP2], "captures": []})):
+            code, out, err = verb("walk-append", top, "--from", _json_file(tmp, add, "wa-%d.json" % k), *more,
+                                  wid="W-001" if verb is _wcall else "U-001")
+            _refused(code, out, err, WHY_STEPS_FILE)
+            _eq(_IO["writes"], 0, name + ": nothing written")
+    _eq((_wget(top), _rget(top), (_wstat(top), _rstat(top))),
+        (_ec_example().encode("utf-8"), _ec_record().encode("utf-8"), before), "the walkthrough and the record")
+
+
+def case_walk_check_image_outside_class(tmp):
+    """A hand-written capture's image outside both classes, /etc/x.png, is in shape, named none, counted in
+    images_outside_class and never printed. On read image is optional, a capture without one gaining no key; it is
+    read as YAML reads its scalar -- plain, single-quoted, or with an escape YAML defines -- and one empty, null, or
+    holding an escape YAML does not define is none; a capture whose slot is outside its class has no entry, its slot
+    counted as before, and its image, where none, counted in images_outside_class all the same. A CRLF file reads
+    alike."""
+    line = "  - { slot: img-order-form, after_step: 2, shows: \"the empty order form with the item panel open\" }\n"
+    _eq(_ec_example().count(line), 1, "EC section 4's capture line")
+    data = _ec_example().replace(line, line[:-3] + ", image: \"/etc/x.png\" }\n")
+    top = os.path.join(tmp, "one")
+    _wput(top, data)
+    code, out, err = _wcall("walk-check", top)
+    _eq((code, err, _obj(out)), (0, "", dict(_wok([1, 2], slots=[dict(EC_SLOTS[0], image_kind="none")]),
+                                            images_outside_class=1)), "/etc/x.png")
+    _true("/etc" not in out, "an image outside its class is never printed")
+    caps = ("  - { slot: s-1, after_step: 1, shows: \"x\", image: \"/etc/x.png\" }\n"
+            "  - slot: s-2\n    after_step: 2\n    image: docs/a.png\n"
+            "  - { slot: s-3, image: 'https://cdn.example/x.png' }\n"
+            "  - { slot: s-4, image: \"docs/a\\x2epng\" }\n"
+            "  - { slot: s-5, image: \"docs/a\\q.png\" }\n"
+            "  - { slot: s-6, image: null }\n"
+            "  - slot: s-7\n    image:\n"
+            "  - { slot: ../x, image: \"/etc/y.png\" }\n"
+            "  - { slot: ../y, image: docs/b.png }\n")
+    want = dict(_wok([1, 2], outside=2, slots=EC_SLOTS + [
+        {"slot": "s-1", "after_step": 1, "image_kind": "none"},
+        {"slot": "s-2", "after_step": 2, "image": "docs/a.png", "image_kind": "path"},
+        {"slot": "s-3", "after_step": None, "image_kind": "url"},
+        {"slot": "s-4", "after_step": None, "image": "docs/a.png", "image_kind": "path"},
+        {"slot": "s-5", "after_step": None, "image_kind": "none"},
+        {"slot": "s-6", "after_step": None, "image_kind": "none"},
+        {"slot": "s-7", "after_step": None, "image_kind": "none"}]), images_outside_class=5)
+    for name, text in (("lf", _ec_example() + caps), ("crlf", (_ec_example() + caps).replace("\n", "\r\n"))):
+        top = os.path.join(tmp, name)
+        _wput(top, text)
+        code, out, err = _wcall("walk-check", top)
+        _eq((code, err, _obj(out)), (0, "", want), name)
+        _true("/etc" not in out and "cdn.example" not in out and "\\q" not in out, name + ": nothing out printed")
+
+
+def case_walk_check_no_image_unchanged(tmp):
+    """Where no capture holds image, walk-check prints what it printed before the key: on EC section 4's first
+    example, a literal taken from the script before it, byte for byte; on captures: [], a block capture, and one
+    whose slot is outside its class, no image key at all."""
+    top = os.path.join(tmp, "top")
+    _wput(top, _ec_example())
+    _eq(_wcall("walk-check", top), (0, EC_CHECK_OUT, ""), "EC section 4's example")
+    head = "walkthrough:\n  id: W-001\n  unit: U-001\n"
+    for name, data in (("empty", head + "captures: []\n"), ("block", head + "captures:\n  - slot: a\n    shows: x\n"),
+                       ("outside", head + "captures:\n  - { slot: ../x, after_step: 1 }\n")):
+        _wput(top, data)
+        code, out, err = _wcall("walk-check", top)
+        _eq((code, err, _obj(out)["shape"]), (0, "", "ok"), name)
+        _true("image" not in out, name + ": no image key")
+
+
+def case_walk_new_from_record(tmp):
+    """walk-new --from holding from_record and a record_step takes, from EC section 4's record example, the record's
+    role, environment and preconditions and its confirmed step 1 -- action, target and expect, decoded from its lines,
+    its result dropped -- and writes the bytes walk-new writes from the equivalent full --from, no result: among them;
+    the record keeps its bytes and inode. A CRLF record reads as the same record and gives the same bytes. Escaped
+    texts come back as their texts; record_step without from_record, twice, and from_record with no record_step and
+    with captures, each take what they name and no more."""
+    full = dict(REC_SPEC, steps=[REC_SPEC["steps"][0], FROM_STEP2])
+    for name, data in (("lf", _ec_record()), ("crlf", _ec_record().replace("\n", "\r\n")), ("full", None)):
+        top = os.path.join(tmp, name)
+        os.makedirs(os.path.join(top, BACKLOG_DIR))
+        if data is not None:
+            _rput(top, data)
+        before = _rstat(top) if data is not None else None
+        code, out, err = _wnew(top, tmp, FROM_SPEC if data is not None else full, name)
+        _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1, 2]}), name)
+        _eq(_wget(top, "U-001").decode("utf-8"), FROM_TEXT, name)
+        _true(b"result:" not in _wget(top, "U-001"), name + ": no result")
+        if data is not None:
+            _eq((_rget(top), _rstat(top)), (data.encode("utf-8"), before), name + ": the record untouched")
+            _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR, WALK_DIR))), ["U-001.yml"], name + ": one file")
+    escaped = REC_HEAD.replace("  role: \"customer\"", "  role: \"customer \\\"admin\\\" \\u202E\"").replace(
+        "  - \"catalog seeded\"", "  - \"a \\\\ b\"") + (
+        "  - n: 1\n    action: click\n    target: { label: \"Add \\\"item\\\"\", value: \"x\" }\n"
+        "    expect: { kind: \"visible\", text: \"\\u2066y\" }\n    result: { outcome: confirmed }\n")
+    step1 = {"action": "click", "target": {"label": "Add \"item\"", "value": "x"},
+             "expect": {"kind": "visible", "text": "\u2066y"}}
+    head = {"role": "r", "environment": "e", "preconditions": []}
+    capture = {"slot": "s", "after_step": 1, "shows": "x", "image": "docs/s.png"}
+    for name, record, spec, equal in (
+            ("escaped", escaped, {"unit": "U-001", "from_record": True, "steps": [{"record_step": 1}]},
+             dict(REC_SPEC, role="customer \"admin\" \u202e", preconditions=["a \\ b"], steps=[step1])),
+            ("step-twice", _ec_record(), dict(head, unit="U-001", steps=[{"record_step": 1}, {"record_step": 1}]),
+             dict(head, unit="U-001", steps=[REC_SPEC["steps"][0]] * 2)),
+            ("head-alone", _ec_record(), {"unit": "U-001", "from_record": True, "steps": [FROM_STEP2],
+                                          "captures": [capture]},
+             dict(REC_SPEC, steps=[FROM_STEP2], captures=[capture]))):
+        texts = []
+        for k, (got_spec, rec) in enumerate(((spec, record), (equal, None))):
+            top = os.path.join(tmp, "%s-%d" % (name, k))
+            os.makedirs(os.path.join(top, BACKLOG_DIR))
+            if rec is not None:
+                _rput(top, rec)
+                _eq(_rcheck(top)["form"], WRITTEN, name + ": the record in form")
+            code, out, err = _wnew(top, tmp, got_spec, "%s-%d" % (name, k))
+            _eq((code, err), (0, ""), "%s %d" % (name, k))
+            texts.append(_wget(top, "U-001"))
+        _eq(texts[0], texts[1], name + ": the bytes of the equivalent full --from")
+        _true(b"result:" not in texts[0], name + ": no result")
+
+
+def case_walk_new_record_step_refused(tmp):
+    """A record_step naming a differs step (2), a blocked one (3) or none (9) is exit 3, record-step, line and reason
+    null, nothing written, with from_record or without it. A record_step or a from_record outside its class -- 0, -1,
+    a boolean, a string, a float, ten digits, a second key, null; from_record false, 1, a string or null, or beside
+    role, environment or preconditions; record_step with no head -- is exit 2, --from read and the record not. walk-new
+    --record, walk-append and walk-append --record refuse record_step and from_record alike."""
+    one = REC_SPEC["steps"][0]
+    head = {k: REC_SPEC[k] for k in ("role", "environment", "preconditions")}
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    before = _rstat(top)
+    step = {"refused": "record-step", "line": None, "reason": None}
+    for n in (2, 3, 9):
+        for k, spec in enumerate(({"unit": "U-001", "from_record": True, "steps": [{"record_step": n}]},
+                                  dict(head, unit="U-001", steps=[one, {"record_step": n}]))):
+            code, out, err = _wnew(top, tmp, spec, "step-%d-%d" % (n, k))
+            _eq((code, err, _obj(out), _IO["writes"]), (3, "", step, 0), "record_step %d (%d)" % (n, k))
+            _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), "%d: nothing made" % n)
+    for name, spec in (
+            ("step-0", {"record_step": 0}), ("step-negative", {"record_step": -1}),
+            ("step-bool", {"record_step": True}),
+            ("step-string", {"record_step": "1"}), ("step-float", {"record_step": 1.0}),
+            ("step-ten-digits", {"record_step": 1000000000}), ("step-null", {"record_step": None}),
+            ("step-two-keys", {"record_step": 1, "action": "click"})):
+        code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [spec]}, name)
+        _refused(code, out, err, WHY_STEPS_FILE)
+        _eq(_IO["reads"], 1, name + ": the record not read")
+    for name, spec in (
+            ("from-false", {"unit": "U-001", "from_record": False, "steps": [one]}),
+            ("from-one", {"unit": "U-001", "from_record": 1, "steps": [one]}),
+            ("from-string", {"unit": "U-001", "from_record": "true", "steps": [one]}),
+            ("from-null", {"unit": "U-001", "from_record": None, "steps": [one]}),
+            ("from-role", {"unit": "U-001", "from_record": True, "role": "customer", "steps": [one]}),
+            ("from-environment", {"unit": "U-001", "from_record": True, "environment": "staging", "steps": [one]}),
+            ("from-preconditions", {"unit": "U-001", "from_record": True, "preconditions": [], "steps": [one]}),
+            ("from-all", dict(REC_SPEC, from_record=True)),
+            ("no-head", {"unit": "U-001", "steps": [{"record_step": 1}]}),
+            ("no-unit", {"from_record": True, "steps": [one]})):
+        code, out, err = _wnew(top, tmp, spec, name)
+        _refused(code, out, err, WHY_STEPS_FILE)
+        _eq(_IO["reads"], 1, name + ": the record not read")
+    _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), "nothing made")
+    answer = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    other = os.path.join(tmp, "other")
+    os.makedirs(os.path.join(other, BACKLOG_DIR))
+    for k, spec in enumerate((dict(REC_SPEC, steps=[{"record_step": 1}]),
+                              {"unit": "U-001", "from_record": True, "steps": [one]})):
+        code, out, err = _rcall("walk-new", other, "--from", _json_file(tmp, spec, "rn-%d.json" % k),
+                                "--answer", answer)
+        _refused(code, out, err, WHY_STEPS_FILE)
+    _true(not os.path.lexists(_rdir(other)), "walk-new --record: nothing made")
+    _wput(top, _ec_example())
+    walk = _wstat(top)
+    for k, add in enumerate(({"steps": [{"record_step": 1}]}, {"steps": [one], "from_record": True})):
+        for verb, more, wid in ((_wcall, [], "W-001"), (_rcall, ["--answer", answer], "U-001")):
+            code, out, err = verb("walk-append", top, "--from", _json_file(tmp, add, "wa-%d.json" % k), *more, wid=wid)
+            _refused(code, out, err, WHY_STEPS_FILE)
+            _eq(_IO["writes"], 0, "walk-append: nothing written")
+    _eq((_wget(top), _rget(top), _wstat(top), _rstat(top)),
+        (_ec_example().encode("utf-8"), _ec_record().encode("utf-8"), walk, before), "the walkthrough and the record")
+
+
+def case_walk_new_record_absent(tmp):
+    """walk-new taking from the record where nothing stands at its path -- records absent, or no entry of that name in
+    it -- is exit 3, record-absent, line and reason null, nothing made, by from_record or a record_step alike. Anything
+    else standing there is the reader's to refuse, exit 2, with its own line, nothing read or written: a link, one to
+    nothing among them, a FIFO, a directory; records a link, one to nothing, or a file. --from's own class is tested
+    first: outside it, exit 2, where no record stands."""
+    absent = {"refused": "record-absent", "line": None, "reason": None}
+    head = {k: REC_SPEC[k] for k in ("role", "environment", "preconditions")}
+    one = REC_SPEC["steps"][0]
+    for name, spec in (("no-records", {"unit": "U-001", "from_record": True, "steps": [one]}),
+                       ("no-record", {"unit": "U-001", "from_record": True, "steps": [one]}),
+                       ("step-alone", dict(head, unit="U-001", steps=[{"record_step": 1}]))):
+        top = os.path.join(tmp, name)
+        os.makedirs(os.path.join(top, BACKLOG_DIR) if name == "no-records" else _rdir(top))
+        code, out, err = _wnew(top, tmp, spec, name)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", absent, 0), name)
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": no walkthroughs made")
+        _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR))), [] if name == "no-records" else [RECORD_DIR], name)
+        bad = dict(spec, captures=[dict(CAP, after_step=9)])
+        code, out, err = _wnew(top, tmp, bad, name + "-bad")
+        _refused(code, out, err, WHY_STEPS_FILE)
+    elsewhere = os.path.join(tmp, "elsewhere")
+    _rput(elsewhere, _ec_record())
+    nothing = os.path.join(tmp, "nothing")
+
+    def records_as(make):
+        def put(top):
+            os.rmdir(_rdir(top))
+            make(_rdir(top))
+        return put
+    for name, why, put in (
+            ("link", WHY_RECORD_FILE, lambda top: os.symlink(_rpath(elsewhere), _rpath(top))),
+            ("dangling", WHY_RECORD_FILE, lambda top: os.symlink(nothing, _rpath(top))),
+            ("fifo", WHY_RECORD_FILE, lambda top: os.mkfifo(_rpath(top))),
+            ("dir", WHY_RECORD_FILE, lambda top: os.mkdir(_rpath(top))),
+            ("records-link", WHY_RECORD_DIR, records_as(lambda p: os.symlink(_rdir(elsewhere), p))),
+            ("records-dangling", WHY_RECORD_DIR, records_as(lambda p: os.symlink(nothing, p))),
+            ("records-file", WHY_RECORD_DIR, records_as(lambda p: open(p, "wb").close()))):
+        top = os.path.join(tmp, name)
+        os.makedirs(_rdir(top))
+        put(top)
+        code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [one]}, name)
+        _refused(code, out, err, why)
+        _eq((_IO["reads"], _IO["writes"]), (1, 0), name + ": the record not read, nothing written")
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": nothing made")
+    _eq(_rget(elsewhere), _ec_record().encode("utf-8"), "the link's target")
+    _eq(os.listdir(_rdir(elsewhere)), ["U-001.yml"], "nothing made there")
+    # records readable and not searchable: whether a record stands there cannot be told, so it is no record-absent but
+    # the reader's refusal. Where the mode binds nobody (a superuser), the row has nothing to test.
+    top = os.path.join(tmp, "unsearchable")
+    _rput(top, _ec_record())
+    os.chmod(_rdir(top), 0o400)
+    try:
+        try:
+            os.stat(_rpath(top))
+            binds = False
+        except PermissionError:
+            binds = True
+        if binds:
+            code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [one]}, "unsearchable")
+            _refused(code, out, err, WHY_RECORD_FILE)
+    finally:
+        os.chmod(_rdir(top), 0o700)
+
+
+def case_walk_new_record_out_of_form(tmp):
+    """walk-new taking from a record out of its form is exit 3, record-form, with walk-check --record's line and
+    reason -- a comment line, line -- and from one out of its shape, with walk-check's -- a captures:, top-key; from a
+    record whose unit is not --from's, U-002, record-form with line null and reason unit, a word no shape or form
+    reason is. record-form comes before record-step; nothing is written and the record keeps its bytes."""
+    rec = _ec_record()
+    target1 = "    target: \"/orders/new\"\n"
+    comment = rec.replace(target1, "    # by hand\n" + target1)
+    shape = rec + "captures: []\n"
+    unit2 = rec.replace("  unit: U-001\n", "  unit: U-002\n")
+    head = {k: REC_SPEC[k] for k in ("role", "environment", "preconditions")}
+    for name, data, line, reason in (("comment", comment, _line_of(comment, "    # by hand"), "line"),
+                                     ("shape", shape, _line_of(shape, "captures: []"), "top-key"),
+                                     ("unit", unit2, None, "unit")):
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        before = _rstat(top)
+        for k, spec in enumerate(({"unit": "U-001", "from_record": True, "steps": [{"record_step": 1}]},
+                                  {"unit": "U-001", "from_record": True, "steps": [{"record_step": 9}]},
+                                  dict(head, unit="U-001", steps=[{"record_step": 9}]))):
+            code, out, err = _wnew(top, tmp, spec, "%s-%d" % (name, k))
+            _eq((code, err, _obj(out), _IO["writes"]),
+                (3, "", {"refused": "record-form", "line": line, "reason": reason}, 0), "%s %d" % (name, k))
+        _eq((_rget(top), _rstat(top)), (data.encode("utf-8"), before), name + ": the record untouched")
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": nothing made")
+    _eq(_rcheck(os.path.join(tmp, "unit"))["form"], WRITTEN, "U-002's record is in its form")
+    _true("unit" not in WALK_REASONS + FORM_REASONS, "unit is no shape or form reason")
+
+
+def case_walk_new_unchanged_without_new_keys(tmp):
+    """Without captures, record_step and from_record -- or with captures [] -- walk-new prints and writes what it did
+    before them: stdout and the file's bytes equal literals taken from the script before it (base 9bf68569d)."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    one = ('{\n  "created": true,\n  "steps": [\n    1\n  ]\n}\n',
+           b'walkthrough:\n  id: U-002\n  unit: U-001\n  role: "customer"\n  environment: "staging"\n'
+           b'preconditions:\n  - "catalog seeded"\nsteps:\n  - n: 1\n    action: navigate\n'
+           b'    target: "/orders/new"\n    expect: { kind: "heading", text: "New order" }\n')
+    three = ('{\n  "created": true,\n  "steps": [\n    1,\n    2,\n    3\n  ]\n}\n',
+             b'walkthrough:\n  id: U-003\n  unit: U-001\n  role: "customer \\"admin\\""\n'
+             b'  environment: "staging \\u202E"\npreconditions: []\nsteps:\n  - n: 1\n    action: navigate\n'
+             b'    target: "/orders/new"\n    expect: { kind: "heading", text: "New order" }\n  - n: 2\n'
+             b'    action: click\n    target: { label: "Add \\"item\\"" }\n'
+             b'    expect: { kind: "visible", label: "Item details" }\n  - n: 3\n    action: wait\n'
+             b'    target: ""\n    expect: { kind: "visible" }\n')
+    empty = dict(NEW_SPEC, preconditions=[])
+    for wid, spec, (stdout, data) in (("U-002", REC_SPEC, one), ("U-003", empty, three),
+                                      ("U-002", dict(REC_SPEC, captures=[]), one),
+                                      ("U-003", dict(empty, captures=[]), three)):
+        if os.path.lexists(_wpath(top, wid)):
+            os.remove(_wpath(top, wid))
+        code, out, err = _wnew(top, tmp, spec, wid + str(len(spec)), wid=wid)
+        _eq((code, out, err), (0, stdout, ""), wid + " stdout")
+        _eq(_wget(top, wid), data, wid + " bytes")
+    _true(not os.path.lexists(_rdir(top)), "no records made")
+
+
+def case_walk_ec_captured_example_in_shape(tmp):
+    """EC section 4's captured example, read from the reference itself, is in shape, its one slot's image a path,
+    printed; and walk-new writes it byte for byte from the --from holding its values."""
+    _eq(_ec_text().count(IMAGE_LEAD), 1, "the paragraph's lead, once")
+    example = _ec_captured()
+    top = os.path.join(tmp, "top")
+    _wput(top, example, "U-002")
+    slot = {"slot": "step-1", "after_step": 1, "image": "docs/assets/U-002/step-1.png", "image_kind": "path"}
+    _eq(_wcheck(top, "U-002"), dict(_wok([1], slots=[slot], wid="U-002", unit="U-002"), images_outside_class=0))
+    spec = {"unit": "U-002", "role": "customer", "environment": "staging", "preconditions": [],
+            "steps": [{"action": "navigate", "target": "/orders/new",
+                       "expect": {"kind": "heading", "text": "New order"}}],
+            "captures": [{"slot": "step-1", "after_step": 1, "shows": "the empty order form",
+                          "image": "docs/assets/U-002/step-1.png"}]}
+    top = os.path.join(tmp, "new")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _wnew(top, tmp, spec, "captured", wid="U-002")
+    _eq((code, err), (0, ""), "walk-new")
+    _eq(_wget(top, "U-002"), example.encode("utf-8"), "walk-new writes the captured example")
+
+
+def case_walk_capture_keys_pinned(tmp):
+    """EC section 4's *In shape* bullet names a capture's keys, exactly CAPTURE_KEYS, in order; its *Out of shape*
+    bullet counts them in words."""
+    sec = _ec_section(4)
+    lines = sec[sec.index(WALK_LEAD):].split("\n")
+    bullet = next(ln for ln in lines if ln.startswith("- **In shape:**"))
+    _eq(bullet.count(CAPTURE_KEYS_PHRASE), 1, "the In shape bullet names the keys once")
+    span = bullet.split(CAPTURE_KEYS_PHRASE, 1)[1].split(";", 1)[0]
+    _eq(tuple(re.findall(r"`([a-z_]+)`", span)), CAPTURE_KEYS, "the In shape bullet's capture keys")
+    out = next(ln for ln in lines if ln.startswith("- **Out of shape**"))
+    _eq(out.count("with its keys among the %s (`capture`)" % NUMBER_WORDS[len(CAPTURE_KEYS)]), 1,
+        "the Out of shape bullet counts them")
+
+
 CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_block_scalar_out,
          case_quoted_multiline_out, case_flow_question_out,
          case_flow_multiline_out, case_continuation_out, case_nested_continuation_out,
@@ -7324,7 +8037,11 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_record_form_reasons, case_record_roles, case_record_covers, case_record_after_drops,
          case_record_crlf_in_form, case_record_symlink_refused, case_record_new_exists, case_record_append_absent,
          case_record_bad_args, case_record_ec_example_in_shape, case_record_form_paragraph_pinned,
-         case_walk_unchanged_without_record)
+         case_walk_unchanged_without_record,
+         case_walk_new_captures, case_walk_new_captures_refused, case_walk_check_image_outside_class,
+         case_walk_check_no_image_unchanged, case_walk_new_from_record, case_walk_new_record_step_refused,
+         case_walk_new_record_absent, case_walk_new_record_out_of_form, case_walk_new_unchanged_without_new_keys,
+         case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned)
 
 
 def selftest():
