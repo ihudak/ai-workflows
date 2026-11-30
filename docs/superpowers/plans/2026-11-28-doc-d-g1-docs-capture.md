@@ -867,6 +867,13 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   - `claim-reader` → *the reader*.
 
   **Two literals stay as they are**: the image program's temporary name `.dv-image-` and the canary token's `dv-canary-`. Each is fixed text, not a run's prefix, and changing either would break condition 1. Prose may re-point a cross-reference as sub-project 2's Task 1.2 did (`<walk dir>` → "the command's scratch directory", "*The walk* step 7" → "its command's"), each re-pointing listed in the task report.
+- **R3a — generalising a moved block for its second caller** (the controller's ruling on Task 1.2's concern 1, Fable's recommendation, 2026-11-30). Task 1.2 moves §11–§13 with `/docs-verify`'s names in place (`<walk dir>/img-<k>`, `<walk dir>/v<k>.json`, `walk-check --repo '<top>' --id '<wid>'`, the export's argument set, `doc-reviewer`, "the operator"); BR §1 makes each such name the citing command's, so the sections read true while DV is their one caller. Citing one "with `/docs-capture`'s own arguments" against BR's literal text would be two live contradictory instructions, so:
+  1. **The first task that needs a name generalises it, in the same commit as its citation**: Task 2.4 for `take`'s copy path (`<image dir>/img-<k>`, plan :1654) and the value files (`u<j>.json`, `w<k>.json`, plan :1655 and :1763); Task 2.5 for the export's argument set (plan :1735), `doc-reviewer` (BR:344) and "the operator"; the task that first reads the record in batch 3 for the read call's `walk-check` arguments (`--record --roles`, plan :2314–2319), in the write call's existing `<the verb and its arguments>` form.
+  2. **The change is a placeholder or a BR §1 parameter, never a second copy of a call**, and BR's prose re-points by name, never "the command's scratch directory" (which would collide with BR §9's `<scratch>`).
+  3. **DV's citation sets DV's value in the same commit**, so `/docs-verify` runs the same bytes.
+  4. **The proof is Task 1.2's**: BR rendered with DV's values equals DV's bytes at `d8e7e2ecb`, and T-X1 to T-X8 are re-run.
+  5. **No program body changes** beyond the placeholder.
+  6. **The batch's pull request names the change** as one to text `/docs-verify` executes.
 - **R4 — BR §11 splits a test from its consequence**, as sub-project 2's R1 did.
   - **From DV:771:** the `ref` test, `state`, the tracked test, the five-other-extensions test and `check-ignore`, each with what it finds. DV keeps "each failure leaving the slot unfilled, with nothing more asked".
   - **From DV:893:** the placement path rule and the `state`–tracked–copy–`place` sequence with each exit's meaning. DV keeps "is a unit-level end, the report naming the path"; `/docs-capture` names its own (S3-D11 ends 1, 2).
