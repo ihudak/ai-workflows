@@ -7042,23 +7042,27 @@ def case_record_covers(tmp):
         _true("Line item" not in out and "New order" not in out, name + ": no text printed")
     # The work cap: one differs step whose target holds 140 values of 500 characters, about 70,000 characters
     # joined; a composed step of 900 values is under 64 MiB and compared, one of 1,000 is over and refused, exit 2,
-    # before any comparing, so quickly.
+    # before any comparing, so quickly. The cap holds the pairs' running total, not each pair's: one composed step of
+    # 600 values is under it, two of 600 against the same recorded step are over it together.
     big = REC_HEAD + ("  - n: 1\n    action: click\n    target: { " + ", ".join("k%d: \"%s\"" % (i, "x" * 500)
                                                                          for i in range(140))
                       + " }\n    expect: { kind: \"v\" }\n    result: { outcome: differs, observed: \"y\" }\n")
     top = os.path.join(tmp, "cost")
     _rput(top, big)
-    for values, want in ((900, 0), (1000, 2)):
+    for values, count, want in ((900, 1, 0), (1000, 1, 2), (600, 1, 0), (600, 2, 2)):
+        name = "%d steps of %d values" % (count, values)
         step = {"action": "click", "target": {"k%d" % i: "x" for i in range(values)}, "expect": {"kind": "v"}}
-        cover = {"steps": [step], "coverage": [{"line": _line_of(big, "    result: { outcome: differs, observed: "
-                                                                      "\"y\" }"), "steps": [1]}]}
+        cover = {"steps": [step] * count,
+                 "coverage": [{"line": _line_of(big, "    result: { outcome: differs, observed: \"y\" }"),
+                               "steps": list(range(1, count + 1))}]}
         started = time.monotonic()
-        code, out, err = _rcall("walk-check", top, "--covers", _json_file(tmp, cover, "cost-%d.json" % values))
-        _true(time.monotonic() - started < 10, "%d values: answered within 10 seconds" % values)
+        code, out, err = _rcall("walk-check", top, "--covers",
+                                _json_file(tmp, cover, "cost-%d-%d.json" % (count, values)))
+        _true(time.monotonic() - started < 10, name + ": answered within 10 seconds")
         if want:
             _refused(code, out, err, WHY_COVERS_COST)
         else:
-            _eq((code, err, _obj(out)["covers"]), (0, "", ok), "%d values: under the cap" % values)
+            _eq((code, err, _obj(out)["covers"]), (0, "", ok), name + ": under the cap")
     for k, bad in enumerate(({"steps": [], "coverage": [{"line": 0, "steps": [1]}]},
                              {"steps": [], "coverage": [{"line": line2, "steps": []}]},
                              {"steps": [], "coverage": [{"line": True, "steps": [1]}]},
