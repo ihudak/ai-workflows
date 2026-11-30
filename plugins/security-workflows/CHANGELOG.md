@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [0.13.8] — 2026-11-29
+
+B59b (ORIGIN-CREDENTIAL), this plugin's part. **What changes for you.** The register's directory, `security/<repo-slug>/`, which this command commits, takes what follows the code repository's `origin` URL's last `/`, `:` or `@`, so an origin with no path, `https://<user>:<token>@host`, names `security/host/` where it named `security/<token>@host/`: **if a code repository's `origin` had no path and held a credential, a register an earlier release committed holds it in its directory's name — rotate that credential, and remove it from the specs repository's history if it must not stay there.** Its copy of `scripts/run-folder.py` takes `workflows-core` 1.108.0's bytes, as CI requires, so a run folder is keyed, and its `run.json` records the specs repository, by `origin`'s URL with every credential stripped, and a folder an earlier release keyed on the URL whole is still found, with the credential line printed while its `run.json` still records that URL. The slug is now what one command prints, so the URL never reaches the run's output, and a repository whose `origin` URL holds a line break has no slug, and so no register.
+
+### Fixed
+
+- **`commands/scan.md` Phase 0**: `<repo-slug>` is what follows the origin URL's last `/`, `:` or `@`, so the committed directory never holds text from before its last `@`, and is what one command prints, `get-url` piped into `workflows-core:components` §1's `sed`, where the run read the URL first; its stop names a repository with no `origin` a slug can be read from. **The session branches' fetch** tests for an `origin` with a `test -n` that prints nothing, where it ran `get-url` and read the URL.
+- **`scripts/run-folder.py`**: `workflows-core` 1.108.0's copy, which every plugin ships byte for byte.
+- **`docs/reference/environment.md`**: the `Environment:` line's `<url>` is the specs repository's `origin` with every credential stripped, or `unknown` where the helper that strips it cannot run.
+- **`docs/reference/security-register.md`**: `<repo-slug>` is what follows the origin URL's last `/`, `:` or `@`, and a repository whose `origin` URL holds a line break has none.
+
 ## [0.13.7] — 2026-11-29
 
 Fix batch B56b (KEEP-STALE-PROMPT). **What changes for you.** Nothing in how `/security-workflows:scan` runs: `/scan` does not offer to keep a changed agent's results. Its copy of `scripts/run-folder.py` takes `workflows-core` 1.107.2's bytes, as CI requires.

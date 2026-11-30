@@ -1015,6 +1015,24 @@ def case_docs_second_clone_by_slug(tmp):
     assert out["repos"][0]["docs_rule"] is True and out["excluded"] == [], out
 
 
+def case_remote_slug_holds_no_credential(tmp):
+    # the slug is the URL's last path segment, what follows its last /, : or @ -- so an origin with no path gives its
+    # host, never the token before it; every credential here is invented
+    for remote, want in (("https://usr:FAKETOKEN@git.example.com", "git.example.com"),
+                         ("https://usr:FAKETOKEN@git.example.com/", "git.example.com"),
+                         ("https://x-access-token:FAKETOKEN@git.example.com:8443", "8443"),
+                         ("https://usr:FAKETOKEN@git.example.com/acme/product.git", "product"),
+                         ("ssh://git@bitbucket.example.com/acme/product.git", "product"),
+                         ("git@github.com:acme/product.git", "product"),
+                         ("git@server:product.git", "product"),
+                         # a URL holding a line break gives no slug, as the slug->clone maps' one-line sed gives none
+                         ("https://usr:FAKE\nTOKEN@git.example.com/acme/product.git", None),
+                         ("https://git.example.com/acme/pro\rduct.git", None)):
+        r = _repo(tmp, "slug-%d" % len(os.listdir(tmp)), remote)
+        got = remote_slug(r)
+        assert got == want and "FAKETOKEN" not in (got or ""), (remote, want, got)
+
+
 def case_docs_top_level_markdown(tmp):
     mono = _mono(tmp)
     readme = _commit(mono, "ACME-7 README", "README.md")
@@ -1698,12 +1716,17 @@ def real_host(host, is_ssh):
 
 
 def remote_slug(clone):
-    """The slug the commands' slug->clone map gives a clone: its origin URL's last path segment."""
+    """The slug the commands' slug->clone map gives a clone (workflows-core:components §1): its origin URL's last
+    path segment, what follows its last /, : or @ -- so an origin with no path gives its host, never a credential
+    before it -- and None for a URL holding a line break, as that map's one-line sed gives none, a credential split
+    by one being out of the rule's reach."""
     rc, out, _ = _git_in(clone, "remote", "get-url", "origin")
     url = out.strip().rstrip("/") if rc == 0 else ""
+    if "\n" in url or "\r" in url:
+        return None
     if url.endswith(".git"):
         url = url[:-4]
-    slug = re.split(r"[/:]", url)[-1] if url else ""
+    slug = re.split(r"[/:@]", url)[-1] if url else ""
     return slug or None
 
 

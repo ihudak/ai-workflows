@@ -65,9 +65,23 @@ plain `init` and `init --resume` are not guarded. `session`, `started`, `updated
                                      and writes `session`.
   run-state.py peek                  print the file, changing, moving and locking nothing: exit 1 with
                                      no file, 5 where it does not parse, 8 where its format is not 2,
-                                     printing nothing.
+                                     printing nothing. Where the file holds
+                                     `run_environment.specs_origin` with a part redact_url strips --
+                                     an earlier release's record of origin's URL, user part and all
+                                     -- it also prints CREDENTIAL_LINE, naming the file, on stderr.
   run-state.py open <phase>          set `phase`, reset `step` to null, and print the file.
   run-state.py read [<key>]          print the file, or one key, changing nothing.
+
+  What peek, open and read print is redacted: `run_environment.specs_origin`, origin's URL, through
+  redact_url, and every other string through strip_userinfo, which strips the userinfo of a URL's
+  authority -- through the last @ before the first / after its :// -- and keeps an @ in a URL's
+  path. Every write stores `run_environment.specs_origin` as redact_url gives it.
+  run-state.py redact-text           stdin, as one text, printed through redact_text -- git's output,
+                                     which can quote origin's URL with a credential in it -- bytes
+                                     that are no UTF-8 coming back as they came; it reads no file and
+                                     needs no repository. dev-workflows:code-handoff runs a push
+                                     through it, since this plugin cannot reach workflows-core's
+                                     specs-git.py redact-url.
   run-state.py set <key> <json> [<key> <json> ...]
                                      set each key to the JSON value after it, the key written again
                                      before each value; with no pairs, a JSON object of key: value on
@@ -259,6 +273,229 @@ KEYS_LINE = " ".join(k + ("{%s}" % " ".join(d) if isinstance(d, dict) else "") f
 FILLED = ("fable_escalation", "address")
 
 
+# The one redaction rule, and the credential line, as workflows-core's scripts/specs-git.py holds them: this
+# plugin cannot reach that script, so it carries the text byte for byte, as its selftest checks in a checkout of the
+# repository. CREDENTIAL_LINE is workflows-core:session-hygiene §6's credential line; <file> is the file it was found in.
+CREDENTIAL_LINE = ("Credential warning: an earlier release recorded origin's URL with its user part, which can be a "
+                   "credential, in <file>, and it may have been printed, committed and pushed: where it is a credential, "
+                   "rotate it, and remove it from the history of every repository it was pushed to.")
+
+
+def redact_url(url):
+    """<url>, a remote's URL, with every credential it can carry stripped: the one redaction rule. specs-git.py's
+    redact-url prints it; run-folder.py applies it to its identity and dev-workflows' run-state.py to what it keeps and
+    prints of origin's URL, each script holding this function byte for byte, as their selftests check. A <scheme>://
+    URL loses everything after :// through the last @ it holds: its userinfo, and, failing closed as owner-repo does,
+    everything before an @ that follows its first / too, since a userinfo holding a raw / cannot be told from a path by
+    its text (https://host/acme/repo@v2.git keeps https://v2.git, and so two repositories whose paths end in the same
+    text after an @ give one value, the accepted cost) -- save an ssh:// URL (ASCII case aside) whose one @ follows a
+    plain login name, letters, digits, ., _ and -, which keeps it, as an scp-like URL keeps its user, and a file:///
+    URL, whose authority is empty, kept whole. A path -- one opening with /, ./ or ../, one holding no :, or one with a
+    / before its first : -- carries no credential and is kept whole. A <transport>::<address> keeps its transport and
+    redacts its address. An scp-like [<user>@]<host>:<path> keeps its user, an SSH login name, which authenticates
+    nothing, where that is a plain login name and no @ follows its first :, and otherwise loses everything through its
+    last @. What it returns holds no text before the @ it stripped through, so redacting it again changes nothing: two
+    runs, and two releases, compare equal."""
+    scheme = re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", url)
+    if scheme and url[:8].lower() != "file:///":
+        rest = url[scheme.end():]
+        user, at, after = rest.partition("@")
+        if url[:6].lower() == "ssh://" and at and "@" not in after and re.fullmatch(r"[A-Za-z0-9._-]+", user):
+            return url
+        return url[:scheme.end()] + rest.rpartition("@")[2]
+    transport = re.match(r"[A-Za-z0-9][A-Za-z0-9+.-]*::", url)
+    if transport:
+        return url[:transport.end()] + redact_url(url[transport.end():])
+    head, colon, tail = url.partition(":")
+    if scheme or url.startswith(("/", "./", "../")) or not colon or "/" in head:
+        return url
+    user, at, _host = head.rpartition("@")
+    if "@" not in tail and (not at or re.fullmatch(r"[A-Za-z0-9._-]+", user)):
+        return url
+    return url.rpartition("@")[2]
+
+
+def redact_text(text):
+    """<text> -- git's output, which an older git, a transport helper or git's own message about a URL it cannot
+    parse can print with origin's URL whole, or a notice handed on -- with every credential a URL in it can carry
+    stripped, failing closed wherever its text cannot tell where a userinfo ends, since one can hold a quote, a
+    bracket, a /, whitespace, a control character, a line break or a :// of its own. A run, below, is a stretch of
+    characters other than a space: control characters and line breaks belong to it. Linear in the text's length.
+
+    A URL is found by its ://, whatever comes before it: a scheme of letters, digits, +, . and -, or none. Each ://,
+    from the first, loses everything after it through the last @ before the next run holding a :// -- or the text's
+    end -- whatever lies between, line breaks included; where the run's text before the :// is no such scheme, from
+    its first character that is no quote or opening bracket. An ssh:// URL (ASCII case aside) whose user is a plain
+    login name -- letters, digits, ., _ and - -- with no @ after it before the next ://, or the text's end, keeps it,
+    as redact_url does. So a line naming an https URL and then an scp-like one loses the text between, and a
+    userinfo holding a space and, after it, a run holding a :// keeps what lies before that run -- the costs of
+    reading each URL apart from the next.
+
+    Before the first :// that rule acts on, and in the text before the :// of every run holding one, each @ is a
+    user part's: everything from its run's first character that is no quote or opening bracket through the run's
+    last @ goes, unless what lies between is a plain login name, an scp-like URL's SSH login name, which authenticates
+    nothing and which redact_url keeps. A plain login name is kept unless the run before it holds a :, a / or an @,
+    or -- past runs that are plain words alone -- a run holding a / or an @, or a : before its last character, comes
+    before any other run: then everything from that run's first character that is no quote or opening bracket, and
+    from the plain words alone just before it, through the @ goes. So a password that opens with a space and holds
+    another, or that holds a space and, after it, a run of other characters holding none of :, / and @, keeps what
+    lies before its last space -- the cost of keeping an SSH login name readable, since git prints an scp-like URL
+    only as transport_anonymize_url gives it, stripped through its first @, and such a text reaches here only from a
+    remote helper or a notice.
+
+    A text above 65536 characters is read up to the length that leaves room for a fixed note, which stands for the
+    rest and quotes none of it; where that head holds a :// the rule acts on, it ends with the last one -- or before
+    its run, where the rule strips from the run's start -- and otherwise before the run its last run would be
+    stripped back to were an @ to follow, so no text past the cut decides what of the head is kept.
+
+    The rules are applied again to what they return until that changes nothing, at most four times in all, and
+    where it still would, everything through the last @ goes, so what this returns, redacted again, is unchanged."""
+    cap, note = 65536, "\n[the rest of this output, past 65536 characters, is not shown]\n"
+    cut = len(text) > cap
+    if cut:
+        text = text[:cap - len(note)]
+    plain = re.compile(r"[A-Za-z0-9._-]+\Z")
+    login = re.compile(r"[A-Za-z0-9._-]+@")
+    scheme_word = re.compile(r"[A-Za-z0-9+.-]*\Z")
+
+    def lead(t):
+        return len(t) - len(t.lstrip("'\"`<([{"))
+
+    def once(text, cut):
+        def scheme(i, name):
+            s = i - len(name)
+            return s >= 0 and text[s:i].lower() == name and (
+                s == 0 or not (text[s - 1].isascii() and (text[s - 1].isalnum() or text[s - 1] in "+.-")))
+
+        runs, s = [], 0
+        while s < len(text):
+            e = text.find(" ", s)
+            e = len(text) if e < 0 else e
+            if e > s:
+                runs.append((s, text[s:e]))
+            s = e + 1
+        occ, of_run, r = [], [], 0
+        i = text.find("://")
+        while i >= 0:
+            while runs[r][0] + len(runs[r][1]) <= i:
+                r += 1
+            occ.append(i)
+            of_run.append(r)
+            i = text.find("://", i + 3)
+        nxt = [len(occ)] * len(occ)
+        for k in range(len(occ) - 2, -1, -1):
+            nxt[k] = nxt[k + 1] if of_run[k + 1] == of_run[k] else k + 1
+        strips, first, keep_end, done = [], None, None, 0
+        at_from, at_next = -1, -1
+        k = 0
+        while k < len(occ):
+            i = occ[k]
+            if i < done:
+                k += 1
+                continue
+            m = login.match(text, i + 3) if scheme(i, "ssh") else None
+            if m:
+                if at_from < 0 or at_from > m.end() or 0 <= at_next < m.end():
+                    at_from, at_next = m.end(), text.find("@", m.end())
+                more = text.find("://", m.end())
+                if (more >= 0 and (at_next < 0 or more < at_next)) or (at_next < 0 and more < 0 and not cut):
+                    k += 1
+                    continue
+            if first is None:
+                first = i
+            start, run = runs[of_run[k]]
+            s0 = start + lead(run[:i - start])
+            begin = i + 3 if scheme_word.match(text, s0, i) else s0
+            if cut and nxt[k] >= len(occ):
+                keep_end = begin
+                break
+            horizon = runs[of_run[nxt[k]]][0] if nxt[k] < len(occ) else len(text)
+            last = text.rfind("@", begin, horizon)
+            if last >= 0:
+                strips.append((begin, last + 1))
+                done = last + 1
+            k = nxt[k]
+
+        def reach(k):
+            """Where the strip of a plain login name in run <k> starts, or None where it is kept."""
+            j, first_step = k - 1, True
+            while j >= 0:
+                pt = runs[j][1]
+                if plain.match(pt):
+                    j, first_step = j - 1, False
+                    continue
+                colon = ":" in pt if first_step else ":" in pt[:-1]
+                if not (colon or "/" in pt or "@" in pt):
+                    return None
+                while not lead(runs[j][1]) and j and plain.match(runs[j - 1][1][lead(runs[j - 1][1]):]):
+                    j -= 1
+                return runs[j][0] + lead(runs[j][1])
+            return None
+
+        end_p = len(text) if first is None else first
+        for k, (start, run) in enumerate(runs):
+            if start >= end_p and "://" not in run:
+                continue
+            seg = run.split("://", 1)[0]
+            at = seg.rfind("@")
+            if at < 0:
+                continue
+            ld = lead(seg[:at])
+            if not plain.match(seg[ld:at]):
+                strips.append((start + ld, start + at + 1))
+                continue
+            back = reach(k)
+            if back is not None:
+                strips.append((back, start + at + 1))
+
+        if cut and first is None:
+            if text.endswith(" ") or not runs:
+                keep_end = len(text)
+            else:
+                back = reach(len(runs) - 1)
+                keep_end = runs[-1][0] if back is None else min(back, runs[-1][0])
+        out, pos = [], 0
+        for a, b in sorted(strips):
+            if keep_end is not None and a >= keep_end:
+                break
+            if a > pos:
+                out.append(text[pos:a])
+            pos = max(pos, b)
+        stop = len(text) if keep_end is None else keep_end
+        if pos < stop:
+            out.append(text[pos:stop])
+        return "".join(out)
+
+    out = once(text, cut)
+    for _ in range(3):
+        again = once(out, False)
+        if again == out:
+            break
+        out = again
+    else:
+        out = out[out.rfind("@") + 1:]
+    return out + (note if cut else "")
+
+
+def strip_userinfo(text):
+    """<text> with the userinfo of every URL's authority stripped -- the text after a :// through the last @ before
+    the first / after it, or before the text's end where no / follows -- as git reads a URL's authority, so an @ in a
+    URL's path, as in https://www.npmjs.com/package/@angular/core, is kept. What can carry a credential, by git's
+    reading of a URL, goes: a userinfo holding a raw / reads as a host and a path there, and is kept with them."""
+    out, pos = [], 0
+    i = text.find("://")
+    while i >= 0:
+        slash = text.find("/", i + 3)
+        end = len(text) if slash < 0 else slash
+        at = text.rfind("@", i + 3, end)
+        if at >= 0:
+            out.append(text[pos:i + 3])
+            pos = at + 1
+        i = text.find("://", i + 3)
+    out.append(text[pos:])
+    return "".join(out)
+
+
 class Fail(Exception):
     def __init__(self, code, msg):
         Exception.__init__(self, msg)
@@ -379,7 +616,37 @@ def load(f):
     return d
 
 
+def held_origin(d):
+    """Whether d's run_environment.specs_origin is origin's URL with a part redact_url strips -- a user part, which can
+    be a credential -- as a release before workflows-core 1.108.0's origin-url skill recorded it."""
+    env = d.get("run_environment") if isinstance(d, dict) else None
+    v = env.get("specs_origin") if isinstance(env, dict) else None
+    return isinstance(v, str) and redact_url(v) != v
+
+
+def shown(d):
+    """What a call prints of the file, or of a value in it: run_environment.specs_origin, the one key that holds
+    origin's URL, through redact_url, and every other string through strip_userinfo, so no userinfo of a URL's
+    authority is printed and an @ in a URL's path is."""
+    def each(v):
+        if isinstance(v, str):
+            return strip_userinfo(v)
+        if isinstance(v, list):
+            return [each(x) for x in v]
+        if isinstance(v, dict):
+            return dict((k, each(x)) for k, x in v.items())
+        return v
+    out = each(d)
+    env = d.get("run_environment") if isinstance(d, dict) else None
+    if isinstance(env, dict) and isinstance(env.get("specs_origin"), str):
+        out["run_environment"]["specs_origin"] = redact_url(env["specs_origin"])
+    return out
+
+
 def save(f, d):
+    env = d.get("run_environment")
+    if isinstance(env, dict) and isinstance(env.get("specs_origin"), str):  # every write stores it redacted
+        env["specs_origin"] = redact_url(env["specs_origin"])
     fd, t = tempfile.mkstemp(dir=os.path.dirname(f), prefix=".implement-run.")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as w:
@@ -721,7 +988,10 @@ def cmd_resume(f, stdin, out, session):
 def cmd_peek(f, args, out):
     if args:
         raise Fail(2, "peek takes no argument")
-    emit(out, resumable(f))
+    d = resumable(f)
+    emit(out, shown(d))
+    if held_origin(d):  # beside the file, never in it: step 9's chained peek reads its stdout as JSON
+        sys.stderr.write(CREDENTIAL_LINE.replace("<file>", f) + "\n")
 
 
 def cmd_open(f, args, out, session):
@@ -735,11 +1005,11 @@ def cmd_open(f, args, out, session):
         d["step"] = None
         d["updated"] = now()
         save(f, d)
-    emit(out, d)
+    emit(out, shown(d))
 
 
 def cmd_read(f, args, out):
-    d = load(f)
+    d = shown(load(f))
     if not args:
         emit(out, d)
     elif len(args) == 1:
@@ -1062,7 +1332,7 @@ def rescue(keep, f, dd, out):
             out.write(("kept: %s\n" % moved).encode("utf-8"))
 
 
-VERBS = ("init", "open", "read", "peek", "set", "append", "persist", "remove")
+VERBS = ("init", "open", "read", "peek", "set", "append", "persist", "remove", "redact-text")
 
 
 def run(argv, stdin, out, repo=".", session=None):
@@ -1076,6 +1346,12 @@ def run(argv, stdin, out, repo=".", session=None):
     verb, args = argv[0], argv[1:]
     if verb not in VERBS:
         raise Fail(2, "unknown subcommand %s" % verb)
+    if verb == "redact-text":
+        if args:
+            raise Fail(2, "usage: redact-text takes no argument")
+        data = stdin.buffer.read().decode("utf-8", "surrogateescape") if hasattr(stdin, "buffer") else stdin.read()
+        out.write(redact_text(data).encode("utf-8", "surrogateescape"))
+        return
     f = state_path(repo)
     try:
         if verb == "init":
@@ -2243,6 +2519,103 @@ def selftest():
                         and ccode == choice_exit and open(gf, "rb").read() == raw)
         check("the fill overwrites no stored fable_escalation: null, a partial object and a string read as stored",
               kept == [True, True, True])
+
+        # origin's URL as an earlier release kept it, user part and all: peek, open and read print it redacted -- every
+        # string through strip_userinfo, run_environment.specs_origin through redact_url -- writing nothing; init --resume
+        # and every other write store it redacted, init --resume printing the credential line; every credential here is
+        # invented
+        cred = "https://x-access-token:FAKE0000@git.example.com/o/s.git"
+        env0 = {"specs_path": "/specs", "specs_origin": cred, "repos_path": "unresolved",
+                "reference_loader": "unobserved"}
+        call(["init"], json.dumps(fresh()), g, session="H")
+        held = json.load(open(gf, encoding="utf-8"))
+        held["run_environment"] = dict(env0)
+        held["report"]["commands_run"] = ["git push https://usr7:FAKE1111@git.example.com/o/c.git main"]
+        held["assumptions"].append("ran from git@github.com:acme/app.git")
+        held["assumptions"].append("read https://www.npmjs.com/package/@angular/core and https://medium.com/@a/p")
+        held["assumptions"].append("cloned https://usr7:FAKE2222@git.example.com and ssh://usr7:FAKE3333@h.example/x")
+        with open(gf, "w", encoding="utf-8") as fh:
+            json.dump(held, fh)
+        raw = open(gf, "rb").read()
+        held_err, sys.stderr = sys.stderr, io.StringIO()
+        try:
+            pcode, pout = call(["peek"], repo=g, session="H")
+            perr = sys.stderr.getvalue()
+        finally:
+            sys.stderr = held_err
+        check("peek prints the credential line on stderr, naming the file, never the credential",
+              perr == CREDENTIAL_LINE.replace("<file>", gf) + "\n")
+        rcode, rout = call(["read", "run_environment.specs_origin"], repo=g, session="H")
+        acode, aout = call(["read"], repo=g, session="H")
+        check("peek and read print origin's URL redacted, every other URL's credential stripped, writing nothing",
+              pcode == 0 and rcode == 0 and acode == 0 and "FAKE" not in pout + rout + aout
+              and json.loads(pout)["run_environment"]["specs_origin"] == "https://git.example.com/o/s.git"
+              and json.loads(rout) == "https://git.example.com/o/s.git"
+              and json.loads(pout)["report"]["commands_run"] == ["git push https://git.example.com/o/c.git main"]
+              and json.loads(aout)["assumptions"][-3] == "ran from git@github.com:acme/app.git"
+              and open(gf, "rb").read() == raw)
+        check("read keeps an @ in a URL's path, and strips a userinfo from a URL's authority alone",
+              json.loads(aout)["assumptions"][-2]
+              == "read https://www.npmjs.com/package/@angular/core and https://medium.com/@a/p"
+              and json.loads(aout)["assumptions"][-1] == "cloned https://git.example.com and ssh://h.example/x")
+        code, out = call(["init", "--resume"], "{}", g, session="H2")
+        stored = json.load(open(gf, encoding="utf-8"))
+        check("init --resume stores specs_origin redacted, printing no credential",
+              code == 0 and stored["run_environment"]["specs_origin"] == "https://git.example.com/o/s.git"
+              and "FAKE" not in out)
+        held_err, sys.stderr = sys.stderr, io.StringIO()
+        try:
+            call(["peek"], repo=g, session="H3")
+            perr = sys.stderr.getvalue()
+        finally:
+            sys.stderr = held_err
+        check("peek over a redacted specs_origin prints no credential line", perr == "")
+        code, out = call(["set", "run_environment", json.dumps(dict(env0, specs_origin="usr7:FAKE0000@h.example:o/s.git"))],
+                         repo=g, session="H2")
+        check("set stores run_environment.specs_origin redacted",
+              code == 0 and json.load(open(gf, encoding="utf-8"))["run_environment"]["specs_origin"] == "h.example:o/s.git")
+        code, out = call(["open", "Phase 2A"], repo=g, session="H2")
+        check("open prints the file redacted", code == 0 and "FAKE" not in out)
+        # specs_origin is printed by the rule origin-url records by, so a resume compares equal values: an scp-like
+        # user that is no plain login name goes, as redact_url takes it, where strip_userinfo would keep it
+        held = json.load(open(gf, encoding="utf-8"))
+        held["run_environment"]["specs_origin"] = "us%72@git.example.com:o/s.git"
+        with open(gf, "w", encoding="utf-8") as fh:
+            json.dump(held, fh)
+        code, out = call(["read", "run_environment.specs_origin"], repo=g, session="H2")
+        check("read prints specs_origin by redact_url", code == 0 and json.loads(out) == "git.example.com:o/s.git")
+        # redact-text: stdin, git's output, through redact_text -- needing no repository and no file, bytes coming back
+        # as they came -- for dev-workflows:code-handoff's push, which no script of workflows-core's can reach from here
+        pushed = ("To https://usr7:pa ss@git.example.com/o/c.git\n ! [rejected] main -> main (fetch first)\n"
+                  "error: failed to push some refs to 'https://usr7:pa ss@git.example.com/o/c.git'\npush exit 1\n")
+        code, out = call(["redact-text"], pushed, repo=os.path.join(tmp, "no-such-repo"))
+        check("redact-text prints git's output redacted, with no repository or file",
+              code == 0 and out == ("To https://git.example.com/o/c.git\n ! [rejected] main -> main (fetch first)\n"
+                                    "error: failed to push some refs to 'https://git.example.com/o/c.git'\n"
+                                    "push exit 1\n"))
+        r = subprocess.run([sys.executable, me, "redact-text"], input=b"x https://u:FAKE\xff0@h/x \xfe\n",
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=tmp, env=clean_env())
+        check("redact-text gives back a byte that is no UTF-8 as it came",
+              r.returncode == 0 and r.stdout == b"x https://h/x \xfe\n" and r.stderr == b"")
+        code, out = call(["redact-text", "extra"], "")
+        check("redact-text takes no argument", code == 2 and out == "")
+        sg = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(me))), "workflows-core", "scripts",
+                          "specs-git.py")
+        if os.path.isfile(sg):  # a checkout of the repository: specs-git.py holds the rule this script copies
+            mine, theirs = open(me, encoding="utf-8").read(), open(sg, encoding="utf-8").read()
+
+            def text_of(source, name):
+                at = source.find("\ndef %s(" % name)
+                return source[at:source.index("\n\n\n", at)] if at >= 0 else None
+
+            def line_of(source):
+                at = source.find("\nCREDENTIAL_LINE = (")
+                return source[at:source.index(")\n", at)] if at >= 0 else None
+
+            check("redact_url, redact_text and CREDENTIAL_LINE are specs-git.py's, byte for byte",
+                  all(text_of(mine, n) is not None and text_of(mine, n) == text_of(theirs, n)
+                      for n in ("redact_url", "redact_text")) and line_of(mine) is not None
+                  and line_of(mine) == line_of(theirs))
 
     if failures:
         for n in failures:

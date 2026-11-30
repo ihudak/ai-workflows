@@ -46,10 +46,10 @@ Refuse to run without `repo_path`, at least one entry in `capability_themes`, an
 1. **Verify repo exists, and is a clone.** If `repo_path` is not a directory, or holds no `.git` of its own — `test -e "<repo_path>/.git"` fails, tested before any git call names the path (`${CLAUDE_PLUGIN_ROOT}/references/read-only-repos.md` §0) — return `status: REPO_MISSING`, with a note saying which. A directory laid out as a git directory and committed into a repository holds none, and git run in it would read its committed `config`.
 
    **Then, when `repo_url_slug` is provided, verify it is the expected repository.** Run
-   `git -c safe.bareRepository=explicit -C "<repo_path>" remote get-url origin`, strip any trailing `/` and then a trailing `.git`, and compare
-   the URL's last path segment — what follows its last `/` or `:` — to `repo_url_slug`. On mismatch, return
-   `status: REPO_MISSING` with a note naming both slugs; where the clone has no `origin`, return it with a note
-   saying the clone has no `origin` to compare. Either way the directory exists, and the note says so, since
+   `git -c safe.bareRepository=explicit -C "<repo_path>" remote get-url origin 2>/dev/null | sed -E -n '$!q; s#/+$##; s#\.git$##; s#.*[/:@]##; p'` as one command, never `get-url` on its own, since origin's URL can carry a credential and the pipe keeps it out of your output, and compare
+   what it prints — the URL's last path segment, what follows its last `/`, `:` or `@` once a trailing `/` and then `.git` are stripped — to `repo_url_slug`. On mismatch, return
+   `status: REPO_MISSING` with a note naming both slugs; where it prints nothing — the clone has no `origin`, or its URL holds a line break — return it with a note
+   saying the clone has no `origin` a slug can be read from. Either way the directory exists, and the note says so, since
    `REPO_MISSING` here means "not the repository asked for", not "not there". When `repo_url_slug` is
    absent, trust `repo_path` as given.
 
