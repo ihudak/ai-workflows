@@ -78,28 +78,30 @@ the unit, is a status that differs; and a ref sharing no merge base with the bas
 Without it a merge base's backlog is compared with the ref's by tree entry alone, never read. The flag does not change
 how the base or the local <base> is read. It prints {"moved": {<id>: [<ref>...]}, "unreadable": [<ref>...], "base":
 {"moved": {<id>: [<ref>...]}, "unreadable": [<ref>...]}, "read": <n>, "more": <n>, "names_outside_class": <n>}:
-moved names only the ids the base or some ref moved, the base first, by the name it
-resolved as -- origin/<base> or <base> -- then the local <base>, as <base>, where it is read, then each ref by its
-short name, newest first; unreadable lists the base first where it is unreadable, then the local <base> where it is
-read and unreadable, then each unreadable ref; base holds the part of moved and unreadable that the base and the
-local <base> give, so that a caller reads a base off it and never off a printed name, which a ref can share -- a local
-branch named origin/<base>, where no remote-tracking ref shadows it, is printed as origin/<base>; read counts the refs
-kept, each either compared or unreadable, and never counts the base or the local <base>; more counts every ref past
-the point it stopped. With --records the object also holds, after those keys, "records": {"base": {<id>: [<name>...]},
-"refs": {<id>: [{"ref": <ref>, "ahead": <bool>}...]}, "examined": <n>}, which says what holds each --id's
-interactive-capture record, .dev-workflows/records/<id>.yml, any object at that path in a commit's tree counting -- a
-file, a directory, a symbolic link or a submodule's entry -- and only an id something holds appearing. base names the
-base that holds it, by the name it resolved as, then the local <base>, as <base>, where moved reads it. refs names,
-newest first, each ref that holds it among the first 60 refs past the drops -- the 60 moved examines at most, read
-whether or not the 20-kept cap stopped the status read, kept or not -- less each that `git merge-base --is-ancestor
-<oid> <base oid>` finds merged into the base (exit 0; any other exit, or none, leaves it in), the base's own read
-covering what that one holds; ahead is false only where `git merge-base --is-ancestor <oid> HEAD` exits 0, HEAD then
-holding every commit the ref does, and true on any other exit or none. examined counts the refs read, never the base or
-the local <base>. One `git cat-file --batch-check` answers every <oid>:.dev-workflows/records/<id>.yml -- the base's,
-then the local <base>'s, then each ref's, each for every --id -- its stdin built only from object ids git printed and
-ids in the unit-id class; where it fails, or does not answer each question with a line of its own -- the question and
-missing, or an object id with its type and size, or with submodule -- or git printed a ref's object id outside the
-object-id class, moved exits 2. Without --records the object is what it was before the flag, byte for byte.
+moved names only the ids the base or some ref moved, the base first, by the name it resolved as -- origin/<base> or
+<base> -- then the local <base>, as <base>, where it is read, then each ref by its short name, newest first; unreadable
+lists the base first where it is unreadable, then the local <base> where it is read and unreadable, then each unreadable
+ref; base holds the part of moved and unreadable that the base and the local <base> give, so that a caller reads a base
+off it and never off a printed name, which a ref can share -- a local branch named origin/<base>, where no
+remote-tracking ref shadows it, is printed as origin/<base>; read counts the refs kept, each either compared or
+unreadable, and never counts the base or the local <base>; more counts every ref past the point it stopped. With
+--records the object also holds, after those keys, "records": {"base": {<id>: [<name>...]}, "refs": {<id>: [{"ref":
+<ref>, "ahead": <bool>}...]}, "examined": <n>}, which says what holds each --id's interactive-capture record,
+.dev-workflows/records/<id>.yml: any entry a commit's tree holds at that path -- a file, a symbolic link, a directory or
+a submodule's entry -- its object never read, so a record whose blob a blobless clone lacks counts; only an id something
+holds appears. base names the base that holds it, by the name it resolved as, then the local <base>, as <base>, where
+moved reads it. refs names, newest first, each ref that holds it among the first 60 refs past the drops -- the 60 moved
+examines at most, read whether or not the 20-kept cap stopped the status read, kept or not -- less each that `git
+merge-base --is-ancestor <oid> <base oid>` finds merged into the base (exit 0; any other exit, or none, leaves it in),
+the base's own read covering what that one holds; ahead is false only where `git merge-base --is-ancestor <oid> HEAD`
+exits 0, HEAD then holding every commit the ref does, and true on any other exit or none. examined counts the refs read,
+never the base or the local <base>. The base, the local <base> where it is read, and each ref read are each asked by one
+`git ls-tree -z --full-tree <oid> -- <path>...`, every --id's path in that one call, each id in the unit-id class. Where
+one exits other than 0, does not answer, or answers outside its form -- each entry <mode> SP <type> SP <object id> TAB
+<path> NUL, its mode one of 100644, 100755, 120000, 040000 and 160000, its type blob, tree or commit, its path one asked
+for and given once, and nothing after the last NUL -- or where git printed a ref's object id outside the object-id
+class, moved exits 2: a tree git cannot read, as in a treeless clone whose promisor cannot answer, is never read as no
+record. Without --records the object is what it was before the flag, byte for byte.
 
 edit writes one unit's move. It refuses, exit 3, the file untouched: a backlog out of shape; an --id no entry or two
 entries hold; where --from is given, an entry whose status: is another -- tested before the refusals after it; where
@@ -278,13 +280,15 @@ no entry names; and ok where both are empty. Where the pairs it compares would c
 pair its recorded step's values joined, times the composed step's values -- it refuses, exit 2, before comparing past
 that. walk-new --record and walk-append --record take --from holding exactly one full step, never a record_step, whose
 string target is not in the digest class, and --answer <file>, required, held as walk-record holds one, and write that
-step with its result in one write, a blocked one in the digest form. walk-new --record makes records where it is absent,
+step with its result in one write, a blocked one in the digest form. walk-new --record refuses a --from whose unit is
+not --id, exit 2, nothing written, since a record's unit is the id that names it; it makes records where it is absent,
 as walk-new makes walkthroughs, and prints {"created": true, "steps": [1]}. walk-append --record refuses a record out of
-its form, exit 3, record-form, with the form's line and reason, and prints {"appended": [<n>]}; with --after <n>, a step
-number, it writes the step after recorded step <n>, numbered <n> + 1, drops every step after <n>, and prints
-{"appended": [<n> + 1], "dropped": [<n>...]}. A record whose steps: holds no step is in its form; walk-append --record
-refuses it, exit 3, no-steps, or step-absent under --after. On walk-check, walk-new and walk-append, --answer, --roles,
---covers and --after without --record are a usage error, as --record on walk-stamp or walk-record is.
+its form, exit 3, record-form, with the form's line and reason, then one whose unit is not --id, record-form, line null
+and reason unit, both before step-absent and no-steps, and prints {"appended": [<n>]}; with --after <n>, a step number,
+it writes the step after recorded step <n>, numbered <n> + 1, drops every step after <n>, and prints {"appended": [<n> +
+1], "dropped": [<n>...]}. A record whose steps: holds no step is in its form; walk-append --record refuses it, exit 3,
+no-steps, or step-absent under --after. On walk-check, walk-new and walk-append, --answer, --roles, --covers and --after
+without --record are a usage error, as --record on walk-stamp or walk-record is.
 
 A written line takes the file's line ending, its first line's that has one, and a last line with none gains it where
 a line is written after it. walk-stamp, walk-record and walk-append keep every line they do not write -- but the steps
@@ -295,16 +299,16 @@ no longer holds the bytes they read; and after it they read the walkthrough back
 the walkthrough already holds them they write nothing. walk-new reads the file it created back the same way. On exit 3
 each prints {"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, <why> one of shape (the walkthrough, or,
 under --record, the record, out of its shape, line and reason as walk-check gives them), record-form (walk-append
---record: the record out of its form, line and reason as walk-check --record gives them; walk-new taking from the
-record: the record out of its shape or its form, line and reason as walk-check or walk-check --record gives them, or
-holding a unit not --from's, line null and reason unit, which no shape or form reason is), record-absent (walk-new
-taking from the record: nothing at the record's path by lstat, records absent or no entry of that name in it -- anything
-else standing there is exit 2, as the record's reader refuses it), record-step (walk-new: a record_step naming no
-recorded step, or one whose outcome is not confirmed), step-absent (walk-record: no step is --n; walk-append --record:
-none is --after), no-steps (walk-append, under --record too where --after is not given: no steps: block, or no step in
-it), too-many-steps (walk-append: above 200 steps, or a step number above 999,999,999, once appended), too-large (the
-file it would write above 1 MiB), changed-while-reading and exists (walk-new: an entry has the walkthrough's name, or
-the record's).
+--record: the record out of its form, line and reason as walk-check --record gives them, or holding a unit not --id,
+line null and reason unit, which no shape or form reason is; walk-new taking from the record: the record out of its
+shape or its form, line and reason as walk-check or walk-check --record gives them, or holding a unit not --from's, line
+null and reason unit), record-absent (walk-new taking from the record: nothing at the record's path by lstat, records
+absent or no entry of that name in it -- anything else standing there is exit 2, as the record's reader refuses it),
+record-step (walk-new: a record_step naming no recorded step, or one whose outcome is not confirmed), step-absent
+(walk-record: no step is --n; walk-append --record: none is --after), no-steps (walk-append, under --record too where
+--after is not given: no steps: block, or no step in it), too-many-steps (walk-append: above 200 steps, or a step number
+above 999,999,999, once appended), too-large (the file it would write above 1 MiB), changed-while-reading and exists
+(walk-new: an entry has the walkthrough's name, or the record's).
 
 align pairs two lists of walkthrough steps by the normalisation (--record, above) and prints indices alone; it runs no
 git and writes nothing. --right names the skeleton's list. The left list is --left's, or the record --left-record names,
@@ -317,20 +321,21 @@ record_step takes, from the record --id names, its step <n>'s action, target and
 <n> a confirmed step; one with no --id is exit 2. The record, --left-record's or --id's, is read only where one is asked
 for -- --id with no record_step reads none -- and after the list files are held to their class, --left first; it is
 refused, exit 3, as walk-new refuses one: record-absent, then record-form, with walk-check's or walk-check --record's
-line and reason -- no unit compared -- then record-step (a record_step naming no recorded step, or one whose outcome is
-not confirmed). Two steps pair where their normalised action and target, the bytes the digest form hashes, are equal; a
-record's digest step pairs with a step whose action is its action and whose digest is its target. The pairing has the
-length of a longest common subsequence of the two lists, and its pairs are chosen backwards from the last: at each
-place, of the pairs that can stand there in a longest pairing, the one with the earliest right-hand index, then the
-latest left-hand index -- so a tie leaves more of the skeleton after the last pair, to be asked, never less, and the
-answer is one. Two paired steps' expects differ where the mappings of every key, kind included, each value normalised as
-a target's value is, are unequal; a digest step holds no expect and is never compared. It prints {"pairs": [[<l>,
-<r>]...], "expect_differs": [[<l>, <r>]...], "digest_pairs": [[<l>, <r>]...], "left_unpaired": [<l>...],
-"right_unpaired": [<r>...], "last_pair": [<l>, <r>]|null, "left": <n>, "right": <n>}: each index 1-based and each list
-ascending; pairs the pairing; expect_differs the pairs whose expects differ, and digest_pairs those a digest step stands
-in; left_unpaired and right_unpaired each list's steps no pair holds; last_pair the last pair, null where there is none;
-left and right each list's count. On exit 3 it prints {"refused": "<why>", "line": <n>|null, "reason": "<word>"|null},
-as walk-new does.
+line and reason, or, the record in its form, with line null and reason unit where its unit is not the id that names it,
+--left-record's or --id's, its own id held to nothing; then record-step (a record_step naming no recorded step, or one
+whose outcome is not confirmed). Two steps pair where their normalised action and target, the bytes the digest form
+hashes, are equal; a record's digest step pairs with a step whose action is the action it states, on a line of its own
+that the digest does not hold, and whose digest is its target. The pairing has the length of a longest common
+subsequence of the two lists, and its pairs are chosen backwards from the last: at each place, of the pairs that can
+stand there in a longest pairing, the one with the earliest right-hand index, then the latest left-hand index -- so a
+tie leaves more of the skeleton after the last pair, to be asked, never less, and the answer is one. Two paired steps'
+expects differ where the mappings of every key, kind included, each value normalised as a target's value is, are
+unequal; a digest step holds no expect and is never compared. It prints {"pairs": [[<l>, <r>]...], "expect_differs":
+[[<l>, <r>]...], "digest_pairs": [[<l>, <r>]...], "left_unpaired": [<l>...], "right_unpaired": [<r>...], "last_pair":
+[<l>, <r>]|null, "left": <n>, "right": <n>}: each index 1-based and each list ascending; pairs the pairing;
+expect_differs the pairs whose expects differ, and digest_pairs those a digest step stands in; left_unpaired and
+right_unpaired each list's steps no pair holds; last_pair the last pair, null where there is none; left and right each
+list's count. On exit 3 it prints {"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, as walk-new does.
 
 id-class tests --id, reading and running nothing, and prints {"unit_id": <bool>, "walkthrough": <bool>}: whether it is
 in the unit-id class, and in --walkthrough's class below, which edit takes and walk-new holds its --id and its unit to.
@@ -378,24 +383,25 @@ stderr is never printed.
 Exit 0: it ran, and the answer is the one JSON object on stdout -- for check, the shape in or out. Exit 2: it could not
 run -- an argument outside its class, a usage error, --repo no directory or no work tree's top level, .dev-workflows or
 the backlog refused as above or unreadable, git not run or not answering where moved must have an answer (HEAD, the
-base, the branch list, and under --records the batch-check, or a ref's object id outside its class), the working backlog
-out of shape or not holding an --id once (moved), a write that failed (the backlog unchanged), export's own -- --repo no
-clone's top level, --out or --manifest refused as above, git not listing the commit or not giving a blob as it listed
-it, or a write of the export that failed, a partial --out then left --, a walk verb's own -- walkthroughs or the
-walkthrough, or under --record, or where walk-new takes from it, records or the record, refused as above or unreadable,
-the file --answer, --from, --roles or --covers names outside its class, the --covers test past its work cap, a write of
-the walkthrough or the record that failed, the file as it was, or one not reading back as written --, align's own -- the
-file --left or --right names outside its class, a --left record_step with no --id, records or the record refused as
-above or unreadable -- or an internal error; stdout is empty and stderr holds one line, "backlog-lines: not run
-(<why>)", <why> fixed text. Three exits 2 follow edit's write, each with a <why> of its own: a write -- the edit's or
-its undo's -- not reading back as written; an undo not written, since the backlog no longer held the edit's bytes but
-another writer's; and an undo that failed on its own write, the backlog then read again and found to hold the edit's
-bytes exactly -- where that read finds other bytes, the undo counts as blocked, and where it fails, as a write not
-reading back. Exit 3: edit refused on the file's content before writing, the file untouched; export refused the commit
--- commit-absent, blob-absent or over-cap, nothing created, or timeout or a blob-absent its cat-file --batch met, a
-partial --out left and no manifest; or a walk verb refused on the walkthrough's content, or the record's, nothing
-written; or align refused on the record's content -- record-absent, record-form or record-step. Exit 4: edit undone; the
-file holds the bytes it read. A walk verb never exits 4. --selftest exits 0 when every case passes and 1 otherwise.
+base, the branch list, and under --records an ls-tree of the base or a ref, or a ref's object id outside its class), the
+working backlog out of shape or not holding an --id once (moved), a write that failed (the backlog unchanged), export's
+own -- --repo no clone's top level, --out or --manifest refused as above, git not listing the commit or not giving a
+blob as it listed it, or a write of the export that failed, a partial --out then left --, a walk verb's own --
+walkthroughs or the walkthrough, or under --record, or where walk-new takes from it, records or the record, refused as
+above or unreadable, the file --answer, --from, --roles or --covers names outside its class, walk-new --record's --from
+holding a unit not --id, the --covers test past its work cap, a write of the walkthrough or the record that failed, the
+file as it was, or one not reading back as written --, align's own -- the file --left or --right names outside its
+class, a --left record_step with no --id, records or the record refused as above or unreadable -- or an internal error;
+stdout is empty and stderr holds one line, "backlog-lines: not run (<why>)", <why> fixed text. Three exits 2 follow
+edit's write, each with a <why> of its own: a write -- the edit's or its undo's -- not reading back as written; an undo
+not written, since the backlog no longer held the edit's bytes but another writer's; and an undo that failed on its own
+write, the backlog then read again and found to hold the edit's bytes exactly -- where that read finds other bytes, the
+undo counts as blocked, and where it fails, as a write not reading back. Exit 3: edit refused on the file's content
+before writing, the file untouched; export refused the commit -- commit-absent, blob-absent or over-cap, nothing
+created, or timeout or a blob-absent its cat-file --batch met, a partial --out left and no manifest; or a walk verb
+refused on the walkthrough's content, or the record's, nothing written; or align refused on the record's content --
+record-absent, record-form or record-step. Exit 4: edit undone; the file holds the bytes it read. A walk verb never
+exits 4. --selftest exits 0 when every case passes and 1 otherwise.
 
 The caller's rule, which fails closed. Any exit but 0, 3 and 4 -- a crash's 1, a signal's -- is read as 2, and so is a
 stdout that is not one JSON object. check or moved exiting anything but 0 is a stop, never a skip: never read as in
@@ -494,9 +500,11 @@ NON_STRING_RE = re.compile(
     r"|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}", re.ASCII)
 PAGE_PATH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*\.md", re.ASCII)
 OBJECT_ID_RE = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?", re.ASCII)
-# A cat-file --batch-check answer naming an object: its id, its type and its size -- or, for a submodule's entry,
-# whose commit the repository need not hold, its id and the word submodule.
-BATCH_OBJECT_RE = re.compile(rb"[0-9a-f]{40}([0-9a-f]{24})? ([a-z]+ [0-9]+|submodule)", re.ASCII)
+# One entry of `git ls-tree -z`, its NUL set aside: <mode> SP <type> SP <object id> TAB <path>. moved --records holds
+# the mode and the type to the sets below, and the path to the ones it asked for.
+LS_TREE_RE = re.compile(rb"([0-9]{6}) ([a-z]+) ([0-9a-f]{40}(?:[0-9a-f]{24})?)\t([^\0]*)", re.ASCII)
+LS_TREE_MODES = (b"100644", b"100755", b"120000", b"040000", b"160000")  # a file, a link, a tree, a submodule
+LS_TREE_TYPES = (b"blob", b"tree", b"commit")
 BRANCH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/@+-]*", re.ASCII)  # read-only-repos section 3's class
 STAMP_AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)  # STAMP_AT: --at
 STEP_N_RE = re.compile(r"[1-9][0-9]{0,8}", re.ASCII)  # a step number: a walkthrough's `- n:`, --n and --after
@@ -607,14 +615,15 @@ WHY_COVERS_COST = "the --covers test would compare more than 64 MiB of text, so 
 WHY_RECORD_WRITE = "the record could not be written; it is as it was"
 WHY_RECORD_RACED = ("a write of the record did not read back as written: another writer's bytes, or a failed read; "
                     "the record's state is unknown")
-WHY_RECORDS = ("git could not tell which refs hold a record: its cat-file --batch-check failed or did not answer "
-               "each question, or it printed a ref's object id outside the object-id class")
+WHY_RECORDS = ("git could not tell which refs hold a record: its ls-tree of the base or a ref failed or answered "
+               "outside its form, or it printed a ref's object id outside the object-id class")
 WHY_LEFT_PATH = "--left is outside the absolute-path class"
 WHY_RIGHT_PATH = "--right is outside the absolute-path class"
 WHY_LEFT_RECORD = "--left-record is outside the unit-id class"
 WHY_LEFT = "the --left file is outside its class"
 WHY_RIGHT = "the --right file is outside its class"
 WHY_LEFT_ID = "the --left file holds a record_step, and no --id names the record it is taken from"
+WHY_RECORD_UNIT = "under --record, the --from file's unit is not --id: a record's unit is the id that names it"
 
 _IO = {"git": 0, "reads": 0, "writes": 0}  # what a run did, for --selftest's "nothing read or written"
 
@@ -1130,15 +1139,13 @@ def _git_env():
     return env
 
 
-def _git(top, *args, stdin=None):
+def _git(top, *args):
     """(git's exit code, its stdout) for `git -C <top> <args>`, an argument list and no shell, within GIT_TIMEOUT
-    seconds; None where git cannot be started or does not finish. Its stdin is the bytes `stdin`, or nothing where
-    none are given. Its stderr is discarded, never printed."""
+    seconds; None where git cannot be started or does not finish. Its stderr is discarded, never printed."""
     _IO["git"] += 1
-    feed = {"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}
     try:
-        r = subprocess.run(["git", "-C", top, *args], stdout=subprocess.PIPE,
-                           stderr=subprocess.DEVNULL, env=_git_env(), timeout=GIT_TIMEOUT, **feed)
+        r = subprocess.run(["git", "-C", top, *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, env=_git_env(), timeout=GIT_TIMEOUT)
     except (OSError, subprocess.SubprocessError):
         return None
     return r.returncode, r.stdout
@@ -1309,13 +1316,15 @@ def _base_moves(top, base_oid, own, ids):
 def _records(top, members, refs, ids):
     """moved --records' member: which of `members` -- the base, and the local <base> where moved reads it, each a
     (name, object id) -- and which of `refs` -- the first EXAMINE_CAP refs moved lists past its drops, each an (object
-    id, short name), newest first -- hold each id's record, .dev-workflows/records/<id>.yml, any object there counting,
-    a submodule's entry among them. A ref `git merge-base --is-ancestor <oid> <base>` finds merged into the base (exit
-    0) is left out, the base's own read covering what it holds; examined counts the refs left. One `git cat-file
-    --batch-check` answers every <oid>:<path>, its stdin built only from object ids in the object-id class and ids in
-    the unit-id class; a ref holding a record carries ahead, false only where `git merge-base --is-ancestor <oid> HEAD`
-    exits 0. NotRun where the batch-check fails or does not answer each question with a line of its own, or a ref's
-    object id is outside its class."""
+    id, short name), newest first -- hold each id's record, .dev-workflows/records/<id>.yml: any entry the tree holds
+    at that path, a file, a link, a tree or a submodule's entry, its object never read. A ref `git merge-base
+    --is-ancestor <oid> <base>` finds merged into the base (exit 0) is left out, the base's own read covering what it
+    holds; examined counts the refs left. Each member and each ref left is read by one `git ls-tree -z --full-tree
+    <oid> -- <path>...`, every id's path in that one call, each id in the unit-id class; a ref holding a record carries
+    ahead, false only where `git merge-base --is-ancestor <oid> HEAD` exits 0. NotRun where a ref's object id is
+    outside its class, or where an ls-tree exits other than 0, or answers outside its form: an entry not <mode> SP
+    <type> SP <object id> TAB <path> NUL, its mode or type outside its set, its path one not asked for or given twice,
+    or bytes after the last NUL -- so a tree git cannot read, as in a treeless clone, is never "no record"."""
     base_oid = members[0][1]
     read = []
     for oid, name in refs:
@@ -1325,24 +1334,23 @@ def _records(top, members, refs, ids):
         if merged is not None and merged[0] == 0:
             continue
         read.append((name, oid))
-    asked = ["%s:%s/%s.yml" % (oid, RECORD_TREE, uid) for _, oid in members + read for uid in ids]
-    r = _git(top, "cat-file", "--batch-check", stdin="".join(q + "\n" for q in asked).encode("ascii"))
-    if r is None or r[0] != 0:
-        raise NotRun(WHY_RECORDS)
-    answers = r[1].split(b"\n")
-    if len(answers) != len(asked) + 1 or answers[-1] != b"":
-        raise NotRun(WHY_RECORDS)
-    held = []
-    for q, answer in zip(asked, answers):
-        if answer == q.encode("ascii") + b" missing":
-            held.append(False)
-        elif BATCH_OBJECT_RE.fullmatch(answer):
-            held.append(True)
-        else:
-            raise NotRun(WHY_RECORDS)
+    paths = {("%s/%s.yml" % (RECORD_TREE, uid)).encode("ascii"): uid for uid in ids}
     by_base, by_ref = {}, {}
     for k, (name, oid) in enumerate(members + read):
-        holds = [uid for j, uid in enumerate(ids) if held[k * len(ids) + j]]
+        r = _git(top, "ls-tree", "-z", "--full-tree", oid, "--", *(p.decode("ascii") for p in paths))
+        if r is None or r[0] != 0:
+            raise NotRun(WHY_RECORDS)
+        entries = r[1].split(b"\0")
+        if entries[-1] != b"":  # bytes after the last NUL, or an entry with none
+            raise NotRun(WHY_RECORDS)
+        held = set()
+        for entry in entries[:-1]:
+            m = LS_TREE_RE.fullmatch(entry)
+            if (m is None or m.group(1) not in LS_TREE_MODES or m.group(2) not in LS_TREE_TYPES
+                    or m.group(4) not in paths or paths[m.group(4)] in held):
+                raise NotRun(WHY_RECORDS)
+            held.add(paths[m.group(4)])  # the path resolved against the set asked for, never an id parsed out of it
+        holds = [uid for uid in ids if uid in held]
         if not holds:
             continue
         if k < len(members):
@@ -3601,11 +3609,19 @@ def cmd_walk_record(top, wid, n, answer_path):
     return 0, {"n": n, "line": next(x for x in got[1].steps if x.n == n).result.line}
 
 
-def _record_in_form(top, wid):
-    """The record <id> read as walk-check --record reads it and held to its form: (None, its _Walk, the values
-    _record_form read from it), or the refusal (exit 3) as (code, object, None) -- record-absent, nothing at the
-    record's path by lstat; record-form, the record out of its shape (walk-check's line and reason) or its form
-    (walk-check --record's) -- in that order. Anything else standing at the path is refused, exit 2, by the reader."""
+def _unit_refused(w, unit):
+    """record-form, line null and reason unit -- a word no shape or form reason is -- where the record `w`'s unit is
+    not `unit`; None where it is. A record's unit is the unit's id, the id that names it; its own id is held to
+    nothing."""
+    return None if w.wt["unit"].value.text == unit else _refuse("record-form", None, "unit")
+
+
+def _record_in_form(top, wid, unit):
+    """The record <id> read as walk-check --record reads it, held to its form and its unit to `unit`: (None, its
+    _Walk, the values _record_form read from it), or the refusal (exit 3) as (code, object, None) -- record-absent,
+    nothing at the record's path by lstat; record-form, the record out of its shape (walk-check's line and reason) or
+    its form (walk-check --record's), or holding another unit (_unit_refused) -- in that order. Anything else standing
+    at the path is refused, exit 2, by the reader."""
     if _nothing_at(top, wid, RECORD_PLACE):
         return _refuse("record-absent") + (None,)
     _, _, w = _walk_load(top, wid, RECORD_PLACE)  # anything else standing there is refused, exit 2, by the reader
@@ -3615,6 +3631,9 @@ def _record_in_form(top, wid):
     form = _record_form(w, values)
     if form is not None:
         return _refuse("record-form", form[0], form[1]) + (None,)
+    other = _unit_refused(w, unit)
+    if other is not None:
+        return other + (None,)
     return None, w, values
 
 
@@ -3641,11 +3660,9 @@ def _from_record(top, wid, spec):
     record's lines, decoded, never a line copied: from_record's role, environment and preconditions, and a
     record_step's action, target and expect, its result dropped; and each is held to walk-new's class, as though it
     had come in --from, before walk-new's own writer writes it."""
-    code, w, values = _record_in_form(top, wid)
+    code, w, values = _record_in_form(top, wid, spec["unit"])  # another unit's record: record-form, unit
     if code is not None:
         return code, w
-    if w.wt["unit"].value.text != spec["unit"]:  # another unit's record
-        return _refuse("record-form", None, "unit")
     code, steps = _taken_steps(spec["steps"], values)
     if code is not None:
         return code, steps
@@ -3691,6 +3708,8 @@ def cmd_walk_new(top, wid, from_path, record=False, answer_path=None):
         os.close(dfd)
     spec = _steps_spec(from_path, True, not record)  # captures, record_step and from_record: not under --record
     answer = _record_answer(spec, answer_path) if record else None
+    if record and spec["unit"] != wid:  # a record's unit is the id that names it: none written otherwise
+        raise NotRun(WHY_RECORD_UNIT)
     if "from_record" in spec or any("record_step" in s for s in spec["steps"]):  # --from's class held first
         code, got = _from_record(top, wid, spec)
         if code is not None:
@@ -3744,6 +3763,9 @@ def cmd_walk_append(top, wid, from_path, record=False, answer_path=None, after=N
         form = _record_form(w)
         if form is not None:  # a record out of its form is refused, never appended to
             return _refuse("record-form", form[0], form[1])
+        other = _unit_refused(w, wid)  # another unit's record: its answers are never dropped or added to
+        if other is not None:
+            return other
     kept = w.steps
     if after is not None:  # --record's alone: the steps after recorded step <after> are dropped
         at = next((k for k, s in enumerate(w.steps) if s.n == after), None)
@@ -3789,15 +3811,15 @@ def _align_steps(path, why, record_step=False):
 def _alignment(left, right):
     """R6's one answer for two lists of steps, left and right, each step {action, target, expect}: a left step whose
     expect is None is a record's digest step. Two steps pair where their _norm_key bytes are equal; a digest step pairs
-    with a right step whose action is its action and whose _digest is its target. The pairing has the length of a
-    longest common subsequence, d[i][j] for the first i left steps and the first j right ones. Its pairs are chosen
-    backwards from the last: at each place, of the pairs that can stand there in a longest pairing -- two steps that
-    pair, both before the pair already chosen for the place after it, with room before them for a pair at every
-    earlier place -- the one with the earliest right-hand index, then the latest left-hand index. No two of those
-    candidates lie one after the other, or the pairing would be longer, so the second rule decides only between
-    candidates sharing a right-hand index. Two paired steps' expects differ where the mappings of
-    every key, kind included, each value _norm'd, are unequal; a digest pair is never compared. Indices are 1-based,
-    and the object holds them and counts alone."""
+    with a right step whose action is its stated action -- a line of its own, which its digest does not hold -- and
+    whose _digest is its target. The pairing has the length of a longest common subsequence, d[i][j] for the first i
+    left steps and the first j right ones. Its pairs are chosen backwards from the last: at each place, of the pairs
+    that can stand there in a longest pairing -- two steps that pair, both before the pair already chosen for the place
+    after it, with room before them for a pair at every earlier place -- the one with the earliest right-hand index,
+    then the latest left-hand index. No two of those candidates lie one after the other, or the pairing would be
+    longer, so the second rule decides only between candidates sharing a right-hand index. Two paired steps' expects
+    differ where the mappings of every key, kind included, each value _norm'd, are unequal; a digest pair is never
+    compared. Indices are 1-based, and the object holds them and counts alone."""
     m, n = len(left), len(right)
     lkeys = [None if s["expect"] is None else _norm_key(s["action"], s["target"]) for s in left]
     rkeys = [_norm_key(s["action"], s["target"]) for s in right]
@@ -3840,18 +3862,19 @@ def _alignment(left, right):
 def cmd_align(top, right_path, left_path=None, wid=None, left_record=None):
     """align: --left's list, or the record --left-record names, against --right's, by _alignment. --left is held to
     its class, then --right; then, where --left holds a record_step, --id must be given and the record it names is
-    read, or the record --left-record names: record-absent, record-form, then record-step, as walk-new reads one."""
+    read, or the record --left-record names, its unit held to that id: record-absent, record-form, then record-step,
+    as walk-new reads one."""
     left = None if left_path is None else _align_steps(left_path, WHY_LEFT, True)
     right = _align_steps(right_path, WHY_RIGHT)
     if left_record is not None:
-        code, got, values = _record_in_form(top, left_record)
+        code, got, values = _record_in_form(top, left_record, left_record)
         if code is not None:
             return code, got
         left = [step for _, step in values["steps"].values()]  # by its form, its step numbers run 1 to k in order
     elif any("record_step" in s for s in left):
         if wid is None:
             raise NotRun(WHY_LEFT_ID)
-        code, got, values = _record_in_form(top, wid)
+        code, got, values = _record_in_form(top, wid, wid)
         if code is not None:
             return code, got
         code, left = _taken_steps(left, values)
@@ -7359,7 +7382,8 @@ def case_record_digest_vectors(tmp):
 def case_record_answer_rules(tmp):
     """Under --record, walk-new and walk-append each refuse, exit 2, nothing written: no --answer; --from holding two
     steps; an answer outside walk-record's class (differs with no observed); a step whose string target is in the
-    digest class, which is the digest form's alone (m14)."""
+    digest class, which is the digest form's alone (m14). walk-new --record also refuses a --from whose unit is not
+    --id, WHY_RECORD_UNIT, nothing made."""
     digest_step = dict(REC_SPEC["steps"][0], target="sha256:" + "0" * 64)
     one = REC_SPEC["steps"][0]
     rec = REC_HEAD + ("  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
@@ -7383,6 +7407,14 @@ def case_record_answer_rules(tmp):
                                 *more)
         _refused(code, out, err, why)
         _eq((_rget(top), _rstat(top), _IO["writes"]), (rec.encode("utf-8"), before, 0), name + ": walk-append")
+    for wid, unit in (("U-001", "U-002"), ("U-002", "U-001")):  # a record's unit is the id that names it
+        top = os.path.join(tmp, "unit-" + wid)
+        os.makedirs(os.path.join(top, BACKLOG_DIR))
+        code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, unit=unit), wid + ".json"),
+                                "--answer", _json_file(tmp, {"outcome": "confirmed"}, wid + "-a.json"), wid=wid)
+        _refused(code, out, err, WHY_RECORD_UNIT)
+        _eq(_IO["writes"], 0, wid + ": nothing written")
+        _true(not os.path.lexists(_rdir(top)), wid + ": nothing made")
 
 
 def case_record_shape_refuses_captures_stamp(tmp):
@@ -7649,7 +7681,8 @@ def case_record_append_absent(tmp):
     """walk-append --record where no record stands is exit 2, its line naming the record -- or records, where that
     is absent -- and nothing is made. A record whose steps: holds no step is in its form, steps [], and walk-append
     --record refuses it, exit 3, no-steps, or step-absent under --after, untouched; steps: [] is out of form,
-    rewrite."""
+    rewrite. A record in its form whose unit is not --id is refused, exit 3, record-form, line null and reason unit,
+    before step-absent and no-steps, untouched."""
     for name, why in (("no-file", WHY_RECORD_FILE), ("no-dir", WHY_RECORD_DIR)):
         top = os.path.join(tmp, name)
         os.makedirs(_rdir(top) if name == "no-file" else os.path.join(top, BACKLOG_DIR))
@@ -7668,6 +7701,18 @@ def case_record_append_absent(tmp):
         _eq(_rget(top), REC_HEAD.encode("utf-8"), why + ": untouched")
     _rput(top, REC_HEAD.replace("steps:\n", "steps: []\n"))
     _eq(_rcheck(top)["form"], {"state": "out", "line": 8, "reason": "rewrite"}, "steps: []")
+    unit = {"refused": "record-form", "line": None, "reason": "unit"}
+    one = REC_HEAD + ("  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
+                      "    expect: { kind: \"heading\", text: \"New order\" }\n    result: { outcome: confirmed }\n")
+    for name, data, more in (("unit", one, ()), ("unit-after", one, ("--after", "9")), ("unit-no-step", REC_HEAD, ())):
+        top = os.path.join(tmp, name)
+        other = data.replace("  unit: U-001\n", "  unit: U-002\n")
+        _rput(top, other)
+        _eq(_rcheck(top)["form"], WRITTEN, name + ": in form")
+        before = _rstat(top)
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, *more, name=name)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", unit, 0), name + ": record-form, unit")
+        _eq((_rget(top), _rstat(top)), (other.encode("utf-8"), before), name + ": untouched")
 
 
 def case_record_bad_args(tmp):
@@ -8381,7 +8426,7 @@ def case_align_normalisation_and_expect(tmp):
     normalised does not differ."""
     top = _bare_top(tmp)
     left = _astep("click", {"label": "add  item"}, {"kind": "visible", "label": "Item"})
-    right = _astep("click", {"label": " Add Item", "value": "3"}, {"kind": "visible", "label": "Items"})
+    right = _astep("click", {"label": " Add\u00a0Item", "value": "3"}, {"kind": "visible", "label": "Items"})
     _eq(_aligned(tmp, top, [right], left=[left]), _alignment_of([(1, 1)], 1, 1, differs=[(1, 1)]), "the brief's pair")
     click = {"label": "Add"}
     for k, (name, lstep, rstep, pairs, differs) in enumerate((
@@ -8397,7 +8442,7 @@ def case_align_normalisation_and_expect(tmp):
              _astep("click", click), [], []),
             ("the action", _astep("click", click), _astep("type", click), [], []),
             ("a string and a mapping", _astep("navigate", "x"), _astep("navigate", {"label": "x"}), [], []),
-            ("NFKC", _astep("click", {"label": "ﬁle"}), _astep("click", {"label": "FILE"}), [(1, 1)], []),
+            ("NFKC", _astep("click", {"label": "\ufb01le"}), _astep("click", {"label": "FILE"}), [(1, 1)], []),
             ("a string target", _astep("navigate", " /Orders/New"), _astep("navigate", "/orders/new"), [(1, 1)],
              []))):
         _eq(_aligned(tmp, top, [rstep], left=[lstep], name="n%d" % k), _alignment_of(pairs, 1, 1, differs), name)
@@ -8407,7 +8452,9 @@ def case_align_digest_pairs(tmp):
     """--left-record on EC section 4's record example, LF and CRLF alike: its blocked step 3, in the digest form, pairs
     with a skeleton step whose action is its action and whose digest is its target, and its expect is never compared;
     its differs step 2 pairs as any step does, its expect compared. A skeleton step 3 that digests otherwise, takes
-    another action, or holds the digest's own text as its target pairs with nothing. The record keeps its bytes."""
+    another action, or holds the digest's own text as its target pairs with nothing; nor does the skeleton's own step 3
+    where the record's blocked step states action click over that navigate step's digest, a record in its form. The
+    record keeps its bytes."""
     right = [_astep("navigate", "/orders/new", {"kind": "heading", "text": "New order"}),
              _astep("click", {"label": "Add item"}, {"kind": "visible", "label": "Line item details"}),
              _astep("navigate", "/Admin/Orders")]
@@ -8422,6 +8469,14 @@ def case_align_digest_pairs(tmp):
             name + ": the record untouched, no git run")
         _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR))), [RECORD_DIR], name + ": nothing made")
     top = os.path.join(tmp, "lf")
+    click3 = _ec_record().replace("    action: navigate\n    target: \"" + EC_DIGEST3,
+                                  "    action: click\n    target: \"" + EC_DIGEST3)
+    _true(click3 != _ec_record(), "step 3's action rewritten")
+    clicked = os.path.join(tmp, "click3")
+    _rput(clicked, click3)
+    _eq(_rcheck(clicked)["form"], WRITTEN, "a blocked step's stated action is not held to its digest: in form")
+    _eq(_aligned(tmp, clicked, right, left_record="U-001", name="click3"),
+        _alignment_of([(1, 1), (2, 2)], 3, 3, differs=[(2, 2)]), "its digest, but another stated action: no pair")
     for k, (name, step3) in enumerate((("another path", _astep("navigate", "/admin/other")),
                                        ("another action", _astep("click", "/admin/orders")),
                                        ("the digest's text", _astep("navigate", EC_DIGEST3)))):
@@ -8433,8 +8488,9 @@ def case_align_left_record(tmp):
     """--left-record reads the record as walk-check --record does and holds it to its form: out of its form, exit 3,
     record-form with walk-check --record's line and reason; out of its shape, record-form with walk-check's; nothing at
     its path -- records absent, or no entry of that name -- record-absent, line and reason null. Anything else standing
-    there is exit 2, the reader's line. The --right file is held to its class first. align compares no unit, so a
-    record holding another unit is read as any other. Nothing is written, and the record keeps its bytes."""
+    there is exit 2, the reader's line. The --right file is held to its class first. A record in its form whose unit
+    is not --left-record's id is record-form, line null and reason unit, after the form; its own id is held to
+    nothing. Nothing is written, and the record keeps its bytes."""
     rec = _ec_record()
     right = [_astep("navigate", "/orders/new", {"kind": "heading", "text": "New order"})]
     target1 = "    target: \"/orders/new\"\n"
@@ -8476,17 +8532,28 @@ def case_align_left_record(tmp):
         _refused(code, out, err, why)
         _eq(_IO["writes"], 0, name + ": nothing written")
     _eq(_rget(elsewhere), rec.encode("utf-8"), "the link's target untouched")
+    unit = {"refused": "record-form", "line": None, "reason": "unit"}
     top = os.path.join(tmp, "unit")
     _rput(top, rec.replace("  unit: U-001\n", "  unit: U-002\n"))
-    _eq(_aligned(tmp, top, right, left_record="U-001", name="unit"), _alignment_of([(1, 1)], 3, 1),
-        "another unit's record, read as any other")
+    before = _rstat(top)
+    code, out, err = _align(tmp, top, right, left_record="U-001", name="unit")
+    _eq((code, err, _obj(out), _IO["writes"]), (3, "", unit, 0), "another unit's record: record-form, unit")
+    _rput(top, comment.replace("  unit: U-001\n", "  unit: U-002\n"))
+    code, out, err = _align(tmp, top, right, left_record="U-001", name="unit-form")
+    form = {"refused": "record-form", "line": _line_of(comment, "    # by hand"), "reason": "line"}
+    _eq((code, _obj(out)), (3, form), "the form before the unit")
+    top = os.path.join(tmp, "id")
+    _rput(top, rec.replace("  id: U-001\n", "  id: U-002\n"))
+    _eq(_aligned(tmp, top, right, left_record="U-001", name="id"), _alignment_of([(1, 1)], 3, 1),
+        "the record's own id is held to nothing")
 
 
 def case_align_record_step_left(tmp):
     """--left's {"record_step": <n>}, with --id, takes the record's step n -- its action, target and expect, decoded --
     where n is a confirmed step, and otherwise is exit 3, record-step, line and reason null: 9, no step; 2, differs; 3,
     blocked. The record is read only where a record_step stands, as --left-record reads it: record-absent, then
-    record-form; --id with no record_step reads none. walk-new's --from, with from_record, captures, unit and the rest,
+    record-form -- its shape, its form, then its unit, which must be --id -- then record-step; --id with no record_step
+    reads none. walk-new's --from, with from_record, captures, unit and the rest,
     serves as a left list unchanged, read for its steps alone."""
     top = os.path.join(tmp, "top")
     _rput(top, _ec_record())
@@ -8512,6 +8579,10 @@ def case_align_record_step_left(tmp):
     _eq(_aligned(tmp, other, [old_order], left=[add], wid="U-001", name="none"), _alignment_of([], 1, 1),
         "--id with no record_step: no record read")
     _eq(_IO["reads"], 2, "the two lists alone")
+    _rput(other, _ec_record().replace("  unit: U-001\n", "  unit: U-002\n"))
+    code, out, err = _align(tmp, other, [old_order], left=[{"record_step": 9}], wid="U-001", name="unit")
+    _eq((code, err, _obj(out), _IO["writes"]), (3, "", {"refused": "record-form", "line": None, "reason": "unit"}, 0),
+        "another unit's record: record-form, unit, before record-step")
     comment = _ec_record().replace("    target: \"/orders/new\"\n", "    # by hand\n    target: \"/orders/new\"\n")
     _rput(other, comment)
     code, out, err = _align(tmp, other, [old_order], left=[{"record_step": 9}], wid="U-001", name="form")
@@ -8568,7 +8639,8 @@ def case_align_bad_args(tmp):
     on align, a path outside the absolute-path class, --left-record or --id outside the unit-id class, --repo no
     directory. Then each list held to its class: 201 steps or none, a step out of walk-new's -- a list value among
     them --, a record_step on the right or one outside its class, no steps, a file above 1 MiB or not a regular file;
-    and a record_step with no --id, the record not read. --left is held to its class before --right."""
+    and a record_step with no --id, the record not read. --left is held to its class before --right. A list file of
+    exactly 1 MiB is in; one byte more is out."""
     top = os.path.join(tmp, "top")
     _rput(top, _ec_record())
     step = _astep("click", {"label": "A"})
@@ -8618,6 +8690,18 @@ def case_align_bad_args(tmp):
             _refused(code, out, err, why)
             _eq((_IO["git"], _IO["writes"]), (0, 0), "%s %s: no git run, nothing written" % (side, name))
             _true(_IO["reads"] <= 2, "%s %s: the record not read" % (side, name))
+    for side, why in (("--left", WHY_LEFT), ("--right", WHY_RIGHT)):  # 1 MiB, 1,048,576 bytes, in; one byte more out
+        for size, ok in ((1048576, True), (1048577, False)):
+            head = json.dumps({"steps": [step], "pad": ""})
+            path = _json_file(tmp, json.dumps({"steps": [step], "pad": "x" * (size - len(head))}), "edge.json")
+            _eq(os.path.getsize(path), size, "the file's size")
+            argv = ["align", "--repo", top, "--right", path if side == "--right" else good,
+                    "--left", path if side == "--left" else good]
+            code, out, err = _call(argv)
+            if ok:
+                _eq((code, err, _obj(out)["pairs"]), (0, "", [[1, 1]]), "%s of %d bytes, in" % (side, size))
+            else:
+                _refused(code, out, err, why)
     many = _json_file(tmp, {"steps": [step] * 201}, "many.json")
     code, out, err = _call(["align", "--repo", top, "--right", many, "--left", many])
     _refused(code, out, err, WHY_LEFT)
@@ -8672,8 +8756,8 @@ def _commit_record(top, uid, message, date=None):
 def case_moved_records_base_and_refs(tmp):
     """main, the base, holds U-1's record; docs/a, whose commit HEAD lacks, holds U-2's. With origin, the base is
     origin/main, and the local main is a base member where moved reads it -- holding commits origin/main lacks, HEAD
-    not on it -- so a record either holds is named by it, origin/main first; a local main that is an ancestor of
-    origin/main, or that HEAD is on, is not read."""
+    not on it, or one git cannot place -- so a record either holds is named by it, origin/main first; a local main that
+    is an ancestor of origin/main, or that HEAD is on, is not read."""
     top = _records_repo(tmp)
     _eq(_moved_records(top, "U-1", "U-2"),
         {"base": {"U-1": ["main"]}, "refs": {"U-2": [{"ref": "docs/a", "ahead": True}]}, "examined": 1})
@@ -8692,6 +8776,14 @@ def case_moved_records_base_and_refs(tmp):
     _eq(_moved_records(top, "U-1", "U-2", "U-3", "U-4"),
         {"base": {"U-1": ["main"], "U-2": ["origin/main"], "U-3": ["origin/main", "main"]}, "refs": {},
          "examined": 0}, "a local main holding commits origin/main lacks")
+    local, remote = (_fx(top, "rev-parse", ref).strip() for ref in ("main", "origin/main"))
+    real = _git
+    for k, answer in enumerate(((128, b""), None)):  # one git cannot place is read, as moved reads it
+        def git(top_, *args, answer=answer):
+            return answer if args == ("merge-base", "--is-ancestor", local, remote) else real(top_, *args)
+        _eq(_with("_git", git, lambda: _moved_records(top, "U-1", "U-2", "U-3")),
+            {"base": {"U-1": ["main"], "U-2": ["origin/main"], "U-3": ["origin/main", "main"]}, "refs": {},
+             "examined": 0}, "a local main git cannot place, %d" % k)
     _fx(top, "switch", "-q", "main")
     _eq(_moved_records(top, "U-1", "U-2", "U-3"),
         {"base": {"U-2": ["origin/main"], "U-3": ["origin/main"]}, "refs": {}, "examined": 0}, "HEAD on the local main")
@@ -8791,9 +8883,10 @@ def case_moved_records_unkept_ref_seen(tmp):
 
 
 def case_moved_records_any_object(tmp):
-    """Any object at a ref's .dev-workflows/records/<id>.yml counts as a record: a directory, a symbolic link, an
+    """Any entry at a ref's .dev-workflows/records/<id>.yml counts as a record: a directory, a symbolic link, an
     executable file, a submodule's entry, whose commit the repository lacks. A ref whose records is a file, or which
-    holds nothing at the path, holds none."""
+    holds nothing at the path, holds none. In a blobless clone whose promisor cannot answer, a record whose blob the
+    clone lacks still counts, its entry being in the tree, and an absent path still holds none."""
     top = _repo(tmp, _units(("U-1", "missing")))
     rdir = os.path.join(top, BACKLOG_DIR, RECORD_DIR)
     for k, (name, make) in enumerate((
@@ -8816,56 +8909,98 @@ def case_moved_records_any_object(tmp):
         {"base": {}, "refs": {"U-1": [{"ref": "docs/gitlink", "ahead": True}, {"ref": "docs/exec", "ahead": True},
                                       {"ref": "docs/link", "ahead": True}, {"ref": "docs/dir", "ahead": True}]},
          "examined": 6})
+    clone, blob = _partial_clone(tmp, "blobless", "blob:none")
+    try:
+        _fx(clone, "cat-file", "-e", blob)
+        absent = False
+    except subprocess.CalledProcessError:
+        absent = True
+    _true(absent, "the blobless clone lacks the record's blob")
+    _eq(_moved_records(clone, "U-1", "U-9"),
+        {"base": {}, "refs": {"U-1": [{"ref": "origin/docs/x", "ahead": True}]}, "examined": 1},
+        "a blobless clone: the record counts by its entry; U-9's absent path holds none")
 
 
-def case_moved_records_one_batch_check(tmp):
-    """One `git cat-file --batch-check` answers every <oid>:.dev-workflows/records/<id>.yml -- the base's, then each
-    ref's, newest first, each for every --id in order -- here three refs and two ids. One that fails, does not answer,
-    or answers otherwise than one line of its own per question -- a line answering another question among them -- is
-    exit 2 with its own line, stdout empty; so is a ref
-    whose object id git printed outside the object-id class, which no batch-check is then asked about."""
+def _partial_clone(tmp, name, filter_spec):
+    """A clone at <tmp>/<name>, by file:// with --filter=<filter_spec>, of a repository whose main holds U-1 and U-9
+    and whose branch docs/x, cut from main, adds U-1's record and leaves the backlog as it was; the repository is then
+    moved away, so its promisor cannot answer. (the clone, the record's blob id)"""
+    src = _repo(tmp, _units(("U-1", "missing"), ("U-9", "missing")), name + "-src")
+    _fx(src, "switch", "-q", "-c", "docs/x")
+    _commit_record(src, "U-1", "docs/x: U-1's record")
+    _fx(src, "switch", "-q", "main")
+    blob = _fx(src, "rev-parse", "docs/x:" + REC_TREE_PATH + "U-1.yml").strip()
+    _fx(src, "config", "uploadpack.allowFilter", "true")
+    top = os.path.join(tmp, name)
+    _fx(tmp, "-c", "protocol.file.allow=always", "clone", "-q", "--filter=" + filter_spec, "file://" + src, top)
+    _eq(_fx(top, "config", "--get", "remote.origin.partialclonefilter").strip(), filter_spec, name + "'s filter")
+    os.rename(src, src + "-gone")
+    return top, blob
+
+
+def case_moved_records_one_ls_tree_per_ref(tmp):
+    """Each base member and each ref read is asked by one `git ls-tree -z --full-tree <oid> -- <path>...`, every --id's
+    record path in it, in --id's order -- the base first, then each ref, newest first -- here three refs and two ids;
+    no cat-file reads a record. An ls-tree that fails, does not answer, or answers outside its form -- bytes after its
+    last NUL, an entry with none, a mode or a type outside its set, a path not asked for -- one that only ends as an
+    asked one does among them -- or given twice, an entry not <mode> SP <type> SP <oid> TAB <path> -- is exit 2 with R11's line, stdout empty; so is a ref whose object id git
+    printed outside the object-id class, which no ls-tree is then asked about; and so is a treeless clone whose
+    promisor cannot answer, a ref's tree absent: never "no record"."""
     top = _repo(tmp, _units(("U-1", "missing"), ("U-2", "missing")))
     for k, name in enumerate(("r1", "r2", "r3")):
         _fx(top, "switch", "-q", "-c", name, "main")
         _commit_record(top, "U-%d" % (1 + k % 2), name, date=1700000000 + k)
     _fx(top, "switch", "-q", "main")
     oids = [_fx(top, "rev-parse", name).strip() for name in ("main", "r3", "r2", "r1")]
-    asked = ["%s:%s%s.yml" % (oid, REC_TREE_PATH, uid) for oid in oids for uid in ("U-1", "U-2")]
+    paths = (REC_TREE_PATH + "U-1.yml", REC_TREE_PATH + "U-2.yml")
     real, calls = _git, []
 
-    def logged(top_, *args, **kw):
-        calls.append((args, kw.get("stdin")))
-        return real(top_, *args, **kw)
+    def logged(top_, *args):
+        calls.append(args)
+        return real(top_, *args)
+    _with("_git", logged, lambda: _moved(top, "U-1", "U-2"))
+    plain = list(calls)
+    calls[:] = []
     got = _with("_git", logged, lambda: _moved(top, "U-1", "U-2", records=True))
-    checks = [(args, stdin) for args, stdin in calls if "--batch-check" in args]
-    _eq([args for args, _ in checks], [("cat-file", "--batch-check")], "one batch-check")
-    _eq(checks[0][1], "".join(q + "\n" for q in asked).encode("ascii"), "its questions, in order")
     _eq(_IO["git"], len(calls), "_IO counts every git call")
+    _eq(calls[:len(plain)], plain, "moved's own calls first, as without the flag")
+    extra = calls[len(plain):]
+    _eq([c for c in extra if c[0] == "ls-tree"], [("ls-tree", "-z", "--full-tree", oid, "--") + paths for oid in oids],
+        "one ls-tree per base member and per ref read, every path in it")
+    _eq(sorted(c[:2] for c in extra if c[0] != "ls-tree"), [("merge-base", "--is-ancestor")] * 6,
+        "beside them, three merged tests and three ahead tests, and no cat-file")
     _eq((got[0], _obj(got[1])["records"]),
         (0, {"base": {}, "refs": {"U-1": [{"ref": "r3", "ahead": True}, {"ref": "r1", "ahead": True}],
                                   "U-2": [{"ref": "r2", "ahead": True}]}, "examined": 3}))
-    answers = real(top, "cat-file", "--batch-check", stdin=checks[0][1])[1]
-    lines = answers.split(b"\n")
-    _true(lines[0].endswith(b" missing") and not lines[2].endswith(b" missing"), "main lacks U-1's record; r3 holds it")
-    swapped = [lines[2], lines[1], lines[0]] + lines[3:]  # one line apiece, the right count, each to another question
-    for k, answer in enumerate((None, (128, answers), (0, b"\n".join(lines[:-2]) + b"\n"), (0, b"\n".join(swapped)),
-                                (0, answers + lines[0] + b"\n"), (0, answers.replace(b" blob ", b" b!ob ", 1)),
-                                (0, answers[:-1]), (0, b""))):
-        def git(top_, *args, answer=answer, **kw):
-            return answer if "--batch-check" in args else real(top_, *args, **kw)
+    held = real(top, "ls-tree", "-z", "--full-tree", oids[1], "--", *paths)[1]
+    blob = _fx(top, "rev-parse", "r3:" + paths[0]).strip()
+    _eq(held, ("100644 blob %s\t%s\0" % (blob, paths[0])).encode("ascii"), "r3's answer, in ls-tree -z's form")
+    for k, answer in enumerate((None, (128, b""), (1, held), (0, held[:-1]), (0, held + b"x"), (0, held + b"x\0"),
+                                (0, held + held), (0, held.replace(b"U-1.yml", b"U-3.yml")),
+                                (0, held.replace(b"\t", b"\tx/")),  # ends as an asked path does, and is none of them
+                                (0, held.replace(b"U-1.yml", b"U-1.yml x")), (0, held.replace(b"100644", b"100664")),
+                                (0, held.replace(b"100644", b"10644")), (0, held.replace(b" blob ", b" blub ")),
+                                (0, held.replace(b"\t", b" ")), (0, held.replace(b"\t", b"x\t")))):
+        def git(top_, *args, answer=answer):
+            return answer if args[:4] == ("ls-tree", "-z", "--full-tree", oids[1]) else real(top_, *args)
         code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
         _refused(code, out, err, WHY_RECORDS)
     calls[:] = []
 
-    def odd(top_, *args, **kw):
-        calls.append((args, kw.get("stdin")))
-        r = real(top_, *args, **kw)
+    def odd(top_, *args):
+        calls.append(args)
+        r = real(top_, *args)
         if args[:1] == ("for-each-ref",):
             return r[0], r[1].replace(oids[2].encode("ascii"), b"z" * 40, 1)
         return r
     code, out, err = _with("_git", odd, lambda: _moved(top, "U-1", "U-2", records=True))
     _refused(code, out, err, WHY_RECORDS)
-    _true(not any("--batch-check" in args for args, _ in calls), "no batch-check asked")
+    _true(not any(c[-1] == paths[-1] for c in calls), "no ls-tree asked for a record")
+    clone, _ = _partial_clone(tmp, "treeless", "tree:0")
+    code, out, err = _moved(clone, "U-1", "U-9")
+    _eq((code, err, _obj(out)["unreadable"]), (0, "", ["origin/docs/x"]), "the treeless clone: moved alone runs")
+    code, out, err = _moved(clone, "U-1", "U-9", records=True)
+    _refused(code, out, err, WHY_RECORDS)
 
 
 def case_moved_records_bad_args(tmp):
@@ -8966,7 +9101,7 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_align_normalisation_and_expect, case_align_digest_pairs, case_align_left_record,
          case_align_record_step_left, case_align_nothing_pairs, case_align_prints_no_text, case_align_bad_args,
          case_moved_records_base_and_refs, case_moved_records_ahead_false, case_moved_records_merged_ref_left_out,
-         case_moved_records_unkept_ref_seen, case_moved_records_any_object, case_moved_records_one_batch_check,
+         case_moved_records_unkept_ref_seen, case_moved_records_any_object, case_moved_records_one_ls_tree_per_ref,
          case_moved_records_bad_args, case_moved_without_records_unchanged)
 
 
