@@ -997,6 +997,26 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   - **The run-again form, batch 2.** `DOCS_CAPTURE_BASE_MOVED`'s three cases and `DOCS_CAPTURE_UNIT_CHANGED` tell the person to run `/docs-capture <id>` again. Batch 2's `SELECTOR` refuses `<id>` alone, so in batch 2 each names the folder: `/docs-capture <id> <the capture directory, as typed>`. Batch 3, where `<id>` alone runs the interactive mode, writes the form its modes need. A line saying `run /docs-capture again` with no `<id>` is unchanged.
   - **Roles a walkthrough cannot hold.** `DOCS_CAPTURE_TYPE` gains an alternative after `has no role to be captured as — add one to its roles in the backlog`: `has roles a walkthrough cannot hold — more than 64, or one empty, above 500 characters or on more than one line — correct its roles in the backlog`. Test 5 holds the unit's `roles` to `roles.json`'s class (*Shared names*; BL's `--roles` file, 1 to 64 strings, each one line of at most 500 characters) before `<walk dir>` is made, so no Opus dispatch runs for a unit whose roles file `walk-check --record` would refuse.
   - **An account with no step.** `DOCS_CAPTURE_FOLDER` gains an alternative after `holds a <capture.md | notes.md> that is no regular file, is above 1 MiB, or is not UTF-8`: `holds a capture.md with no numbered step — number each step 1. or 1) at a line's start, as the docs-capture page's folder convention shows`. The folder program's `form: list` with `items: 0` takes it at Phase 2, before the consent, so no Opus dispatch runs for an account that has nothing to compose. The alternative names its own fix, so the line's `— <the fix…>` part is not printed twice (Task 2.4's rule).
+- **R25b — Task 2.4's review pass 1, ruled** (2026-12-01). Each item amends the text it names, and Task 2.4's fix round builds them all.
+  - **R18's image reference, made linear.** On one 1 MiB line, the pattern as R18 wrote it takes over an hour: 40 KB of `![` takes 8.9 s, and the time grows with the square of the line. It becomes `!\[([^\]\[\n]*)\]\(([^)(\s]+)(?:[ \t]+"[^"\n]*")?\)`: alt text holding `[` or `]`, and a name holding `(`, make no reference. Such a name is outside the folder-name class anyway. R18's line, the folder program's `REF` and `walkthrough-composer`'s quote (WC:86) change together, byte for byte.
+  - **The consent's recommendation** (*Exact copy*, *Arrays*, Phase 3) is also withheld where any entry was not taken for its name (`not_taken.name` above 0). The run cannot tell whether the account meant such a file (RF2). The condition reads: `Where a referenced image will not be taken, any image was not taken for its name, or an unmerged ref holds a record of the unit with commits this branch lacks`.
+  - **R25's printed object.**
+    - It adds `"url_at": [[<item>, <pos>]...]`, each URL reference's item and position, integers. The consent and the report name a URL reference by these numbers; nothing reads `folder.json` for them.
+    - `non_images` and `unreferenced` each print at most 50 names, with `non_images_more` and `unreferenced_more` counting the rest.
+    - An account of more than 200 items is refused, so `renumbered` holds at most 200.
+    - Exit 1's set gains `"items"`.
+  - **`DOCS_CAPTURE_FOLDER`'s alternatives.**
+    - The first becomes `does not exist, is not a directory, or cannot be read`.
+    - The account alternative becomes `holds a <capture.md | notes.md> that is no regular file, cannot be read, is above 1 MiB, or is not UTF-8`.
+    - A new alternative follows R25a's: `holds a capture.md of more than 200 numbered steps — a walkthrough holds at most 200; shorten the account`.
+  - **`DOCS_CAPTURE_WALKTHROUGH`'s last alternative** ends `or git ignores, or could not tell whether it ignores, .dev-workflows/walkthroughs/<id>.yml`. A `check-ignore` exit other than 0 or 1 takes it.
+  - **`DOCS_CAPTURE_UNIT_CHANGED`'s record alternative** becomes `a record of it stands here that the consent did not show, or its record differs from the one the consent showed`.
+  - **R25a's roles class** also refuses two roles the same: `more than 64, or one empty, above 500 characters, on more than one line or given twice`.
+  - **Not *Exact copy*, built by the fix round:**
+    - the resolver prints `class` for a resolved path holding `'`, BR §2's rule for a value handed as an argument;
+    - the folder program takes the account copy's blob at Phase 2 (S3-D4, as DV:599 holds the page's copy), which Task 2.5 re-checks before each later read;
+    - the consent names each ref `moved` lists as having moved the unit;
+    - Minors 4–14's wordings.
 - **R26 — the role question asks nothing** where the unit has one role, which is then the walkthrough's.
 - **R27 — `/docs-write`'s records rule is its own and plain** (S3-D12). Any ref's record, the base's or an unmerged ref's, `ahead` or not, passes a `missing` `how-to` or `tutorial` candidate over under `--next`. A `<unit-id>` run goes on, its consent naming each such ref.
 - **R28 — the record commit's nothing-to-record test**: `git -C '<top>' status --porcelain -z -- ':(literal).dev-workflows/records/<id>.yml' ':(literal).dev-workflows/docs-backlog.yml'` printing nothing.
