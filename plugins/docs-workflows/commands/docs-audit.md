@@ -229,9 +229,10 @@ This phase assembles the file. **It is where the backlog is first written to dis
 
    - **Match pages to units by the page's own `unit:` frontmatter key**, searched over the profile's `spaces[].content_root` entries where step 4 of Phase 0 read a profile, else over every markdown file under `<top>` outside `.git/` and `.dev-workflows/` — say which of the two the run did, because the second sweep can meet a build output and a reader should know that it might have.
    - **A unit still `missing` whose page is found is read before it is published.** No marked claim in that page → `published`. One or more `[NEEDS CLARIFICATION]` markers → `drafted`, with the page, the unit and the marker count reported. `backlog-format.md` §3 owns both arms and `${CLAUDE_PLUGIN_ROOT}/references/docs-audit/evidence-contract.md` §3 says why: a reconciliation that published every tagged page it found would take a page with an unresolved claim straight to the one state the coverage fraction counts.
+   - **A unit still `captured` whose page is found** is read as a `missing` one is: no marked claim → `published`, one or more → `drafted` (`backlog-format.md` §3), its walkthrough preserved.
    - **Two pages carrying the same unit id** match neither: report both and leave the unit's `status` where it is. A run cannot tell which page the id belongs to, and picking one would record a `page_path` that is half wrong.
    - **A page carrying a `unit:` id that names no unit in this file** is reported as an orphaned page and changes nothing.
-   - **Units with no page stay `missing`.**
+   - **Units with no page stay `missing` or `captured`.**
    - **A unit carrying a `status` this reader does not recognise is reported and left alone** — it is a value a later spec added, not a corrupt file, and normalising it away would destroy the only record of it (`backlog-format.md` §3). That is the opposite disposition from an unknown `schema_version`, which is a claim about the whole file and stops the run at Phase 0.
    - **`[surface-removed]`** — a unit **that names a surface** no longer in this run's `surfaces[]` gets the token added and is reported; its `status` is not changed, because nothing about the page has moved. A `surface: null` unit has no surface to lose and is never marked (`backlog-format.md` §4).
    - **`[page-missing]`** — a unit carrying a `page_path` that no longer resolves in the documentation repository gets the token added and is reported, `status` untouched.
@@ -337,7 +338,7 @@ surface: null units: <N>, of which <N> carry no journey and are therefore outsid
 ### Reconciliation
 (A refresh only; on an initial run this section reads "N/A — initial run; <N> page(s) carrying a unit: key were found and are listed as orphaned below".)
 Pages matched: <N>   Published: <N>   Left drafted for a marked claim: <N, each with its page and marker count>
-Not matched: <N unit(s) still missing>
+Not matched: <N unit(s) still missing or captured>
 Orphaned pages: <each page carrying a unit: key that names no unit in this file | "none">
 Ambiguous ids: <each unit id carried by two pages, with both paths — neither matched | "none">
 Page search: <"the profile's content roots: <the roots>" | "every markdown file under <top> outside .git/ and .dev-workflows/ — no profile resolved, so a build output could be among them">
