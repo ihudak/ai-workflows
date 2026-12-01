@@ -89,6 +89,10 @@ Your answers are written back into the same file, on the step they belong to. `o
 
 When a driver arrives, it reads that same file, takes the same steps and writes the same three outcomes back in the same place. Nothing about the format changes — which is why it is worth writing walkthroughs in it now, before there is anything to run them.
 
+**A walkthrough may also list captures**, under `captures:` — the screenshots its page shows. Each names a slot on the page, with the step it comes after and what it shows, and may also name the image that fills that slot: a path such as `docs/assets/U-002/step-1.png`, ending in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.svg`, or an `https://` address. Reading the file, the plugin tells the two kinds apart, and an image that is neither is never a reason to refuse the file. You may write captures by hand; `/docs-verify`'s composer proposes none. `/docs-verify` tells whether a slot is filled from the page alone: where the page already follows the slot's comment, on the next line, with an image — a line opening with `![` and ending with `)` — it asks nothing for that slot, as [its page](../commands/docs-verify.md) says.
+
+**A record is the account an interactive capture keeps of a walk** — an interactive capture being a walk, in a session, through the steps planned from the product's code for a unit that has no page yet: you answer each step in turn, and the walk takes no screenshots. A record lives at `.dev-workflows/records/<id>.yml`, named by the unit's id. It is in a walkthrough's shape, without captures or a stamp, and holds each step only once it is answered, with its answer: a step the person would not take keeps its action, a digest of its action and target, and the reason, and none of its own text. No command makes an interactive capture in this release, so no run writes a record yet.
+
 ## See also
 
 - [The documentation backlog](docs-backlog.md) — the file that tracks which pages exist and which state each one is in.

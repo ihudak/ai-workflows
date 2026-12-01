@@ -96,12 +96,12 @@ The table abbreviates each file's `paths:` frontmatter, which is authoritative: 
 | `prd-ground-verification.md` | as `brd-route.md` | `/prd-ground` blind verification, evidence check |
 | `docs-workflows.md` | `docs-workflows/**`; `product-workflows/`: `commands/epics.md`, `agents/epic-*.md`, `docs/commands/epics.md` | invariants, map, callers |
 | `docs-workflows-gates.md` | as `docs-workflows.md` | three gate authorities |
-| `docs-workflows-backlog.md` | as `docs-workflows.md` | the docs backlog |
+| `docs-workflows-backlog.md`, `-backlog-map.md` | as `docs-workflows.md` | the docs backlog: invariants; map |
 | `docs-serve.md` | `docs-workflows/`: `commands/docs-serve.md`, `docs/commands/docs-serve.md`, `references/docs-profiles/render-verification.md`, `references/toolchain-preflight.md` | `/docs-serve` |
 | `release-notes.md` | `docs-workflows/`: `commands/release-notes.md`, `agents/release-notes-writer.md`, `references/release-note-types.md`, `docs/commands/release-notes.md` | `/release-notes` and its authority |
 | `security-workflows.md` | `security-workflows/**`; `workflows-core/`: `references/security-register-format.md`, `scripts/weakness-classes.py`, `docs/family-map.md` | plugin facts, map, register invariants |
-| `threat-model.md` | `workflows-core/`: `references/threat-*.md`, `references/pre-lint.md`, `scripts/lineage-kinds.json`; `product-workflows/`: `commands/create-ard.md`, `agents/ard-reviewer.md`, `agents/threat-modeler.md`, `docs/commands/create-ard.md`; `dev-workflows/`: `commands/design.md`, `commands/conformance.md`, `references/design-format.md`, `references/conformance-format.md`, `agents/design-*.md` | the threat model and the design threat review: authority, invariants, readers |
-| `docs-grounding.md` | `workflows-core/`: `references/*-grounding.md`, `agents/*-grounder.md`; and 26 command files: the ten docs-grounding consumers, `/design` (architecture only) and fifteen that resolve none | docs/architecture grounding |
+| `threat-model.md` | `workflows-core/`: `references/threat-*.md`, `references/pre-lint.md`, `scripts/lineage-kinds.json`; and files in `product-workflows/` and `dev-workflows/` (the rules file's `paths:` names each) | the threat model and the design threat review: authority, invariants, readers |
+| `docs-grounding.md` | `workflows-core/`: `references/*-grounding.md`, `agents/*-grounder.md`; the architecture KB's and promotion's files; and 26 command files (the rules file's `paths:` names each) | docs/architecture grounding; the architecture KB and promotion authorities |
 | `workflows-core.md` | `workflows-core/**`, `*/commands/*.md`, `*/agents/*.md` | plugin facts, authorities, map |
 | `workflows-core-model-routing.md` | as `workflows-core.md` | the model-routing authority and its callers |
 | `workflows-core-bounded-run.md` | `*/scripts/`: `bounded.py`, `tree-snapshot.py`, `run-folder.py`; `*/commands/*.md`, `*/agents/*.md`, `*/references/**`; `.github/workflows/validate-catalog.yml` (repo root) | the bounded-run authority and the copied-scripts rule |

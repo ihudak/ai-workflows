@@ -42,7 +42,7 @@ paths:
 
 # `$DOCS_PATH` docs grounding and `$ARCHITECTURE_REPO_PATH` architecture grounding
 
-Loaded when `workflows-core:docs-grounding`, `docs-grounder`, `workflows-core:architecture-grounding` or `architecture-grounder` is read, or the command file of any command the authority below names — the ten docs-grounding consumers, `/dev-workflows:design` (an architecture-grounding consumer only), and the commands it records as resolving no docs grounding, whose reasons it holds. Split out of `.claude/rules/docs-workflows.md` to keep that file under 20,000 characters, and because its rules bind commands in `product-workflows` as well as `docs-workflows`.
+Loaded when `workflows-core:docs-grounding`, `docs-grounder`, `workflows-core:architecture-grounding` or `architecture-grounder` is read, or the command file of any command the authority below names — the ten docs-grounding consumers, `/dev-workflows:design` (an architecture-grounding consumer only), and the commands it records as resolving no docs grounding, whose reasons it holds — and when a file of the team architecture knowledge base or its promotion is read: the `workflows-core:architecture-kb` and `workflows-core:architecture-promotion` references, the scripts, skill and agents that implement or serve them, and the command files of `/product-workflows:harvest-decisions` and `/product-workflows:promote-decisions`, which write the knowledge base. The `paths:` block above names each file. Split out of `.claude/rules/docs-workflows.md` to keep that file under 20,000 characters, and because its rules bind commands in `product-workflows` as well as `docs-workflows`.
 
 ## Authority
 
