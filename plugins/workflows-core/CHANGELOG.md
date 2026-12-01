@@ -11,7 +11,7 @@ A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothin
 
 ### Fixed
 
-- **`scripts/run-folder.py`'s self-test**: two cases, `identity-earlier-raw` and the newest-earlier-folder case, wrote run folders stamped 2026-11-01 and 2026-11-20. `open` prunes a folder whose `run.json` was last updated more than `STALE_DAYS` (30) days before the run, so from 2026-12-01 the first case's folder was pruned before it was opened, `identity-earlier-raw` failed, and so did CI's "Self-test the run folder" step on every branch; the second case passed only because the folder it pruned was not the one it wanted, and would have failed from 2026-12-20. Both now stamp their folders one and two days before the self-test runs. The script's own code is unchanged.
+- **`scripts/run-folder.py`'s self-test**: two cases, `identity-earlier-raw` and `identity-earlier-newest`, wrote run folders stamped 2026-11-01 and 2026-11-20. `open` prunes a folder whose `run.json` was last updated more than `STALE_DAYS` (30) days before the run, so from 2026-12-01 the first case's folder was pruned before it was opened, `identity-earlier-raw` failed, and so did CI's "Self-test the run folder" step on every branch; the second case passed only because the folder it pruned was not the one it wanted, and would have failed from 2026-12-20. `identity-earlier-raw` now stamps its folder one day before the self-test runs, and `identity-earlier-newest` its two folders one and two days before. The script's own code is unchanged.
 
 ## [1.108.0] — 2026-11-29
 
