@@ -994,7 +994,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   - **A line describes an image** where its opening number equals the image's number, leading zeros aside. A line with an opening number describes that image alone. Or, for a line with no opening number, where its words, outside any image reference (whose alt text names nothing), hold `screenshot`, `image`, `picture` or `figure`, any case, then whitespace, then the image's number, its digits taken whole and leading zeros aside. Nothing else counts: no step number, no file name in the prose, no position.
   - **One narrow alignment by order.** Where no line has an opening number and no line names an image so, and the lines to cover are as many as the composer's images, the k-th line to cover describes the k-th image in number order. The composer says in `notes` that it aligned by order, and the steps question shows the alignment for the person to confirm (S3-D21). Otherwise a line that describes no image describes none, and an image no line describes takes no capture.
   - A drafted `notes.md` (R36) opens every line with its image's number, so the by-order case never reaches a draft.
-- **R25 — the folder program** is the command's own. Given `'<resolved folder>' '<walk dir>' '<images.policy or none>'`, it does the following:
+- **R25 — the folder program** is the command's own. Given `'<resolved folder>' '<walk dir>' '<images.policy or none>' '<images.max_bytes under in-repo, else none>'` (the fourth argument from R36a's total, Task 2.13), it does the following:
   1. lists the folder once, by `lstat`;
   2. copies the account `O_NOFOLLOW`, streamed, at most 1 MiB, strict UTF-8;
   3. parses it by R18;
@@ -1099,6 +1099,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
 - **R36a — Task 2.13 pass 1's review, ruled** (2026-12-02). Each item amends R36, R35 or *Exact copy*.
   - **The words beyond R36's set, named.**
     - The held-return program's `file` (a return not in the agent's shape) and `shape`.
+    - The held-return program's `changed`: the notes copy no longer holds the SHA-256 it was held to. It is Phase 7's word, and it takes *The notes copy, held*'s `DOCS_CAPTURE_SCRATCH` stop (Task 2.13 pass 1's fix round).
     - The check's output `kept` (the merged mismatches) and `unnumbered`. `unnumbered` prints at most 50 line numbers, with `unnumbered_more` counting the rest, as every other list (R25b).
     - The shape program's `file`, its line 0.
     - The change program's `{"refused": "file"}`.
