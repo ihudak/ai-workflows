@@ -1092,9 +1092,9 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   - **The change program**, given `'<walk dir>/draft.md' '<walk dir>/change-<k>.json'`, the JSON `{"number": "<nn>", "text": "<text>"}`. The number must be one of `handed.json`'s `capture` numbers, and the text in the note class. It rewrites that one line by a file renamed over the draft, keeps every other byte, and prints the new hash, or refuses, exit 1, `number` or `class`.
 - **R37 — `save`** (S3-D21; review 5's M5), BR §11's image program's fourth mode, given the folder, the draft, `<dev>:<ino>` and the approved hash. In order, it:
   1. opens the folder `O_DIRECTORY | O_NOFOLLOW`; requires its `fstat` to give that device and inode, else `moved`;
-  2. opens the draft `O_NOFOLLOW`, reads it once, and requires its sha256 to equal the hash, else `hash`, and a regular file, else `not-file`;
+  2. opens the draft `O_NOFOLLOW`, reads it once, at most 1 MiB (the bound `notes.md` itself has at Phase 2), and requires its sha256 to equal the hash, else `hash` — a draft past the bound is `hash` too, since bytes that long cannot be the approved ones (Task 2.11's review) — and a regular file, else `not-file`;
   3. creates `.dc-notes-<16 hex>` exclusively in the folder, by its descriptor, mode 0666 less the umask, writes the bytes read and syncs them;
-  4. links it to `notes.md`, which fails, `exists`, where any entry has that name. Where the file system takes no hard link (`EPERM`, `EOPNOTSUPP`, `EXDEV`), it creates `notes.md` with `O_CREAT | O_EXCL | O_NOFOLLOW` instead, writes and syncs, and removes what it created on a failure;
+  4. links it to `notes.md`, which fails, `exists`, where any entry has that name. Where the file system takes no hard link (`EPERM`, `EOPNOTSUPP`, `ENOTSUP`, `EXDEV`; `ENOTSUP` added by Task 2.11's review, since macOS reports it on FAT and exFAT, and on Linux it equals `EOPNOTSUPP`), it creates `notes.md` with `O_CREAT | O_EXCL | O_NOFOLLOW` instead, writes and syncs, and removes what it created on a failure;
   5. removes the temporary file;
   6. reads `notes.md` back, `O_NOFOLLOW`, and requires the bytes, else exit 3.
 
