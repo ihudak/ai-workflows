@@ -9143,7 +9143,8 @@ def case_moved_records_unreadable_base(tmp):
     clone, is read. Where git reads a base member's status and not its records -- origin/main's ls-tree of the records,
     or the local main's, failing alone -- --records lists it, in its place whichever of the two lists each name: the
     base before the local <base>, a member before a ref, which read counts only where moved kept it. A base member's
-    ls-tree answering outside its form stays exit 2."""
+    ls-tree answering outside its form stays exit 2. Where origin/main moved U-1 since w left it and git cannot read
+    its records, it stands in moved and base's moved, as its status gives, and in unreadable and base's unreadable."""
     for name, keep in (("treeless", False), ("treeless-kept", True)):
         clone, _ = _partial_clone(tmp, name, "tree:0", keep=keep)
         _fx(clone, "switch", "-q", "-c", "docs/y")
@@ -9208,6 +9209,28 @@ def case_moved_records_unreadable_base(tmp):
     for member in (remote, local):  # outside its form is git's anomaly, never a tree a clone lacks
         code, out, err = _with("_git", failing((0, b"x"), (member,)), lambda: _moved(top, *ids, records=True))
         _refused(code, out, err, WHY_RECORDS)
+    sub = os.path.join(tmp, "moving")  # origin/main drafts U-1, with its record, after w is cut from it
+    os.makedirs(sub)
+    top, other = _cloned(sub, _units(*four[:2]))
+    _fx(top, "branch", "w")
+    _rput(other, "a record\n", "U-1")
+    _commit_units(other, "origin drafts U-1, with its record", ("U-1", "drafted"), four[1])
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "fetch", "-q", "origin")
+    _fx(top, "switch", "-q", "w")
+    _eq(_moved_records(top, "U-1", "U-2"), {"base": {"U-1": ["origin/main"]}, "refs": {}, "examined": 0},
+        "origin/main read: it moved U-1 and holds its record")
+    moving = _fx(top, "rev-parse", "origin/main").strip()
+    asked = ("ls-tree", "-z", "--full-tree", moving, "--", REC_TREE_PATH + "U-1.yml", REC_TREE_PATH + "U-2.yml")
+    for k, answer in enumerate((None, (128, b""))):
+        def git(top_, *args, answer=answer):
+            return answer if args == asked else real(top_, *args)
+        code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+        _eq((code, err, _obj(out)), (0, "", {
+            "moved": {"U-1": ["origin/main"]}, "unreadable": ["origin/main"],
+            "base": {"moved": {"U-1": ["origin/main"]}, "unreadable": ["origin/main"]}, "read": 0, "more": 0,
+            "names_outside_class": 0, "records": {"base": {}, "refs": {}, "examined": 0}}),
+            "origin/main in moved and base's moved, and in unreadable and base's unreadable, at once, %d" % k)
 
 
 def case_moved_records_bad_args(tmp):
