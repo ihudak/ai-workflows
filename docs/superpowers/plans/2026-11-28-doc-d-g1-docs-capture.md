@@ -395,6 +395,8 @@ The batch's close task checks every count.
 | the consent | Phase 2 | Phase 3 | Phase 3 |
 | the reach set | the unit's page and its placement targets | the page alone | empty: no writing agent runs |
 | **the reader** (new) | none: it exports nothing | `claim-reader` | `skeleton-planner` |
+| **the export's other readers** (Task 2.5a, R3a) | none: it exports nothing | `doc-reviewer` | none |
+| **`<image dir>`** (Task 2.5a, R3a) | none: it copies no image | `<walk dir>`, the walk's directory | the directory Phase 2 step 3 makes |
 
 **`/docs-capture`'s scratch** — each made once by `command mktemp` in `workflows-core:run-flags` §7's place, and held by BR §3's scratch test (R31):
 - `<walk dir>` (`dc-docs-capture-walk-XXXXXX`) holds:
@@ -1019,6 +1021,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
     - the folder program takes the account copy's blob at Phase 2 (S3-D4, as DV:599 holds the page's copy), which Task 2.5 re-checks before each later read;
     - the consent names each ref `moved` lists as having moved the unit;
     - Minors 4–14's wordings.
+- **R25c — an image root no walkthrough can name, refused before the consent** (Task 2.5's review pass 2, M5; 2026-12-01). Phase 0 holds `images.root` and the content roots to `rel-path`, which admits what `walk-new`'s `IMAGE_PATH` class does not: a space, `@`, `+`, a non-ASCII character, or a segment opening with `.`, such as a `.vuepress` directory. Such a profile would fail Phase 8's pre-placement test on every run, after both Opus dispatches and both questions. So, at Phase 2 step 3, where any image is taken under `in-repo`, the pre-placement test runs on the placement path step 1's image would take (`<its root>/<id>/step-1.png`, as Phase 8 builds it). A refusal stops before the consent with `DOCS_CAPTURE_NO_IMAGE_POLICY`'s new alternative: `places images under <the root, as the profile gives it>, where no path a walkthrough's image takes can stand (walk-new's image-path class) — set images.root, or that content root, to a path of plain segments`. Nothing is written.
 - **R26 — the role question asks nothing** where the unit has one role, which is then the walkthrough's.
 - **R27 — `/docs-write`'s records rule is its own and plain** (S3-D12). Any ref's record, the base's or an unmerged ref's, `ahead` or not, passes a `missing` `how-to` or `tutorial` candidate over under `--next`. A `<unit-id>` run goes on, its consent naming each such ref.
 - **R28 — the record commit's nothing-to-record test**: `git -C '<top>' status --porcelain -z -- ':(literal).dev-workflows/records/<id>.yml' ':(literal).dev-workflows/docs-backlog.yml'` printing nothing.
