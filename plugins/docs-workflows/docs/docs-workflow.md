@@ -2,7 +2,7 @@
 
 A portal is not finished when it builds. [`/docs-init`](commands/docs-init.md) gives you a site that builds, lints and serves with a stub in every section, and [`/docs-audit`](commands/docs-audit.md) gives you a prioritised list of every page that site is missing — and then you are holding a backlog with no stated order to work through it. This page is that order: from an empty repository to a portal whose coverage grid says the work is done, step by step, with the parts no command runs written out as the procedure a person actually follows.
 
-**Six of the eight steps below run a command, though step 6 leaves you a page its command cannot verify. The rest you do by hand — step 6 too, for such a page — and this page says how.** Read *by hand* as **no command of this plugin does that step for you** — not as *no command helps*: [`/document`](commands/document.md) in direct mode will apply an edit you describe to a page and style-check it, though it reads no backlog and moves no unit. Where a command is planned to automate a step, it is named at the end of that step, as what may change later and never as something to type. **Nothing on this page asks you to run a command that is not installed.**
+**Seven of the eight steps below run a command, though step 5's runs only on a folder you prepared before a page is drafted, and step 6 leaves you a page its command cannot verify. The rest you do by hand — step 5 too, without such a folder, and step 6 for such a page — and this page says how.** Read *by hand* as **no command of this plugin does that step for you** — not as *no command helps*: [`/document`](commands/document.md) in direct mode will apply an edit you describe to a page and style-check it, though it reads no backlog and moves no unit. Where a command is planned to automate a step, it is named at the end of that step, as what may change later and never as something to type. **Nothing on this page asks you to run a command that is not installed.**
 
 ## The route
 
@@ -16,19 +16,23 @@ flowchart TD
         SERVE --> AUDIT
     end
     subgraph LOOP["Repeatedly — until the coverage threshold is met"]
+        FOLDER["/docs-capture — capture a missing how-to or tutorial from a folder you prepared"]
         WRITE["/docs-write — write the next unit"]
         CAPTURE["capture what the page shows — by hand"]
         VERIFY["verify the marked claims — /docs-verify, by hand where it cannot"]
-        WRITE -->|"a how-to or a tutorial"| CAPTURE
+        FOLDER -->|"a captured unit"| WRITE
+        WRITE -->|"a how-to or a tutorial drafted without a capture"| CAPTURE
         WRITE -->|"anything else"| VERIFY
         CAPTURE --> VERIFY
         VERIFY --> WRITE
+        VERIFY -->|"the next how-to or tutorial, a folder prepared"| FOLDER
     end
     subgraph CADENCE["On a cadence"]
         REFRESH["/docs-audit --refresh — the product grew a surface"]
         ROT["re-read what review_by has aged — by hand"]
     end
     AUDIT --> WRITE
+    AUDIT -->|"a how-to or tutorial, a folder prepared"| FOLDER
     VERIFY --> REFRESH
     VERIFY --> ROT
     REFRESH --> WRITE
@@ -134,11 +138,19 @@ Mark every claim you could not ground with `[NEEDS CLARIFICATION: why]`, in the 
 
 **Then update the unit** in the same commit as the page: `page_path` to where you put the page, and `status: drafted`.
 
-### 5. Capture what the page shows — by hand
+### 5. Capture the process — `/docs-capture` from a folder, or by hand
 
-A `how-to` or a `tutorial` needs the sequence of screens it describes, and **that sequence is not derivable from routes** — which is why this step exists whether or not a command ever runs it.
+A `how-to` or a `tutorial` needs the sequence of screens it describes, and **that sequence is not derivable from routes** — which is why this step exists, whether a command runs it or you do.
 
-**Walk the flow in a real environment** and screenshot each step the page describes. Where the unit names a `walkthrough`, follow it; before step 6 a unit has one only where somebody wrote it, or an earlier `/docs-verify` run composed it and committed it. Where there is none, walk the flow yourself and consider writing the file as you go — `/docs-verify` composes one at step 6 where the unit has none, but proposes no captures, so a slot comes only from a file somebody wrote. The format is frozen now so that a browser driver can execute the very same file later, without anybody rewriting it.
+**From a folder, before step 4 drafts the page.** For a `missing` how-to or tutorial, perform the process once in a real environment, screenshot each step, and write what you did as numbered steps in a `capture.md` beside the screenshots it references, in a folder outside the documentation repository — [the folder convention](commands/docs-capture.md#the-folder-convention) says how. Then run [`/docs-capture`](commands/docs-capture.md) on it:
+
+```
+/docs-workflows:docs-capture <unit-id> <capture-dir>
+```
+
+It reads the folder once, derives the process from the product's code where the unit's evidence names a repository it can read, and turns your account into a walkthrough. Before it writes anything it shows you every step, with the line of your account it states, every line no step expresses and every difference from the code, settling none, and asks whether to write it; where it takes any screenshot, it asks too whether they show anything that must not be published. It then commits the walkthrough, its screenshots — placed in the repository as the table below says, or, under `object-store` or `cdn`, at the address you uploaded each to — and the unit's move to `captured` in one commit on a branch, offers one push and opens no pull request. Step 4 then drafts the page from that walkthrough and the unit's evidence — `/docs-write <unit-id>`, or `--next`, which takes a `captured` unit as it takes a `missing` one — and references each screenshot where the capture left it; step 6 verifies it. A `captured` unit is never captured again.
+
+**By hand, once step 4 has drafted the page from the code.** **Walk the flow in a real environment** and screenshot each step the page describes. Where the unit names a `walkthrough`, follow it; before step 6, a unit drafted without a capture has one only where somebody wrote it, or an earlier `/docs-verify` run composed it and committed it. Where there is none, walk the flow yourself and consider writing the file as you go — `/docs-verify` composes one at step 6 where the unit has none, but proposes no captures, so on such a page a slot comes only from a file somebody wrote. The format is frozen now so that a browser driver can execute the very same file later, without anybody rewriting it.
 
 A walkthrough lives at **`<top>/.dev-workflows/walkthroughs/<id>.yml`**, where `<top>` is the git top level of the documentation repository — the same home as the backlog and the profile, and not the content root, which matters where the site sits in a `site/` or `website/` directory below it. The unit records the **id** and never the path. This is a walkthrough's shape, save what a walk adds — each step's answer and the stamp — and a capture's optional image, which [Evidence and walkthroughs](reference/docs-evidence.md) describes:
 
@@ -176,7 +188,7 @@ Under `in-repo`, `images.max_bytes` (default 300 KB) is the CI budget checked pe
 
 **Under `in-repo`, an image only internal pages may see belongs under `docs/internal/` and never under `images.root`.** This is the trap in the step, and it is invisible from inside the repository: a file under `images.root` is copied into **both** builds whether or not any page references it, because MkDocs copies the content tree and does not trace references. So a screenshot of an internal screen, saved to the shared assets directory and referenced only by an internal page, **ships in the public site** — and neither CI gate fires. The first sees no cross-link, because there is no link; the second greps the public output for the visibility marker, which an image cannot carry. Knowing the rule alone is not enough here, which is why the mechanism is spelled out: the instinct that an unreferenced file is harmless is exactly the instinct that is wrong. The same separation that drops internal *pages* from the public build drops internal *files*, and it works on path and on nothing else. [Documentation visibility](reference/docs-visibility.md) is the whole model.
 
-*For a `missing` how-to or tutorial, [`/docs-capture`](commands/docs-capture.md) takes the steps and the screenshots from a folder you prepared — a `capture.md` of the numbered steps you took, beside the screenshots it references — as the unit's walkthrough, each screenshot placed, or its uploaded URL recorded, as the table above says, before `/docs-write` drafts the page.*
+*Later: this release's `/docs-capture` captures from a folder alone; a later docs-workflows release captures in the session too.*
 
 ### 6. Verify the marked claims — `/docs-verify`, or by hand where it cannot
 
@@ -262,8 +274,8 @@ The four user page types do not cost the same, and one of the four prioritisatio
 | Page type | What it takes |
 |---|---|
 | `reference`, `explanation` | Ground almost entirely from code; `/docs-write` drafts them, a batch included, and little human input remains beyond walking the draft |
-| `how-to` | Drafts from code, and **requires** a capture — a sequence of screens is not derivable from routes; a batch leaves it out |
-| `tutorial` | Needs a human to choose the journey first (step 3), then a capture; a batch leaves it out |
+| `how-to` | **Requires** a capture — a sequence of screens is not derivable from routes: `/docs-capture`'s from a folder before the draft, or yours by hand after it; a batch leaves it out |
+| `tutorial` | Needs a human to choose the journey first (step 3), then a capture, as a how-to does; a batch leaves it out |
 
 So the realistic order front-loads reference and explanation — which is also where a reader with no documentation at all gets the most immediate value, and the cheapest way to make a portal stop being empty. It is a lean and not a rule: the signal that outweighs every other is *does this page's absence block the primary journey*, which points squarely at how-tos, and a separate rule biases a **high-churn** surface away from step-by-step toward explanation and reference because those survive churn. A ranked backlog is the resultant of all four signals, not of this table.
 
