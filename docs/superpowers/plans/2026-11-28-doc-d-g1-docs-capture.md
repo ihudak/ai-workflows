@@ -963,6 +963,10 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   ```
 
   A `type` or `select` step carries a `value` only where the code fixes one, such as a default or an example the form shows.
+- **R21a — a unit with no surface, and a skeleton with no step** (Task 2.2's review, 2026-12-01). S3-D2 test 4 admits a unit whose `surface` is `null` with its own `evidence` (DW:100), and `skeleton-planner`'s `surfaces` had no place for it.
+  - **Such a how-to's handoff** carries one `surfaces` entry: `{id: null, kind: null, title: <the unit's title>, evidence: [<the {repo, path} of each of the unit's own `kind: code` evidence entries>]}`. The planner admits a `null` id only where it is the sole entry and the unit is a `how-to`. A `tutorial` with a `null` surface has its `journey`, whose rows are its `surfaces`, as for any tutorial.
+  - **Where no `kind: code` entry stands,** the planner is not dispatched. Interactive mode stops at S3-D2 test 9, and folder mode goes on with no skeleton, as test 9 says.
+  - **A `DONE` return with no step is unusable** under the planner return test (Task 2.5), its reason `no step`. The test applies this before `align`, whose `--right` needs at least one step.
 - **R22 — the planner reads EC §4 from its handoff.** It reads under the export root alone, so the orchestrator writes `walkthrough_spec` into the handoff: EC §4's text from its heading to §5's, a literal block no value read from data supplies, as sub-project 2's R29 hands `claim-reader` its techniques. One prose copy stands, the reference's.
 - **R23 — the composer's `capture` handoff**, in `<walk dir>/compose.yml`:
   - `mode: capture`;
