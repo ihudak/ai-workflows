@@ -874,6 +874,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   4. **The proof is Task 1.2's**: BR rendered with DV's values equals DV's bytes at `d8e7e2ecb`, and T-X1 to T-X8 are re-run.
   5. **No program body changes** beyond the placeholder.
   6. **The batch's pull request names the change** as one to text `/docs-verify` executes.
+  7. **Executed late, 2026-12-01.** Tasks 2.4 and 2.5 shipped their citations of BR §11 and §13 without these generalisations, because the controller's carries for those tasks omitted R3a. Task 2.5a, a controller-defined task, makes every generalisation R3a gives Tasks 2.4 and 2.5 in one commit: BR's names, DV's values and DC's values together, with item 4's proof re-run. Item 1's "same commit as its citation" is thereby broken for 2.4 and 2.5 alone, and the pull request names that.
 - **R4 — BR §11 splits a test from its consequence**, as sub-project 2's R1 did.
   - **From DV:771:** the `ref` test, `state`, the tracked test, the five-other-extensions test and `check-ignore`, each with what it finds. DV keeps "each failure leaving the slot unfilled, with nothing more asked".
   - **From DV:893:** the placement path rule and the `state`–tracked–copy–`place` sequence with each exit's meaning. DV keeps "is a unit-level end, the report naming the path"; `/docs-capture` names its own (S3-D11 ends 1, 2).
