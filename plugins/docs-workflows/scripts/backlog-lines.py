@@ -2,7 +2,7 @@
 r"""backlog-lines.py — the one line reader of the documentation backlog, <top>/.dev-workflows/docs-backlog.yml, of a
 walkthrough, <top>/.dev-workflows/walkthroughs/<id>.yml, and of an interactive capture's record,
 <top>/.dev-workflows/records/<id>.yml, and the export of a source repository's commit for the reader a command names:
-/docs-verify's claim reader, and /docs-capture's skeleton planner once it ships.
+/docs-verify's claim reader, and /docs-capture's skeleton planner.
 
   backlog-lines.py check --repo <top>
   backlog-lines.py moved --repo <top> --base <name> --id <id> [--id <id> ...] [--own-moves] [--records]
@@ -134,8 +134,8 @@ refused or, for a key the entry lacks, the entry's first; on exit 4 {"undone": "
 "changed": [<n>...]}, <why> hunk-outside or diff-failed.
 
 export writes one commit of a source repository under --out as regular files, and a manifest of them, for the reader a
-command names: /docs-verify's claim reader, and /docs-capture's skeleton planner once it ships. The claim reader reads
-them with Read, Grep and Glob and runs nothing. --repo must be a clone's top level: <repo>/.git exists -- tested before
+command names: /docs-verify's claim reader, and /docs-capture's skeleton planner. Each reads them with Read, Grep and
+Glob and runs nothing. --repo must be a clone's top level: <repo>/.git exists -- tested before
 any git call, since a directory laid out as a git directory can be committed into any repository, and git run in it
 would run the commands its config names -- and `git -c safe.bareRepository=explicit -C <repo> rev-parse --show-toplevel`
 prints <repo>'s resolved path. Every git call export makes takes that form. It refuses, exit 3, commit-absent, where
@@ -4148,6 +4148,7 @@ FH_PATH = os.path.join(HERE, os.pardir, "references", "finish-and-handoff.md")
 VIS_PATH = os.path.join(HERE, os.pardir, "references", "docs-workflow", "visibility.md")
 DW_PATH = os.path.join(HERE, os.pardir, "commands", "docs-write.md")
 DV_PATH = os.path.join(HERE, os.pardir, "commands", "docs-verify.md")
+DC_PATH = os.path.join(HERE, os.pardir, "commands", "docs-capture.md")
 BR_PATH = os.path.join(HERE, os.pardir, "references", "docs-iteration", "backlog-run.md")
 EC_PATH = os.path.join(HERE, os.pardir, "references", "docs-audit", "evidence-contract.md")
 UB_PATH = os.path.join(HERE, os.pardir, "references", "docs-iteration", "unit-brief.md")
@@ -4920,7 +4921,8 @@ def case_marker_phrase_pinned(tmp):
     and at its Phase 9, and /docs-verify at its Phase 0 and its Phases 1 and 4 -- and in docs-verify.md's one program
     of its own, the marker program that removes it at its Phase 6 and tests for it at its Phase 10. The phrase stands
     in that section directly before the marker, once, and in each of the three programs, so a reword of either side
-    turns the build red, not a run after its review; docs-write.md holds no program of its own that searches by it."""
+    turns the build red, not a run after its review; docs-write.md and docs-capture.md, which writes no page, hold no
+    program of their own that searches by it."""
     with open(os.path.join(HERE, os.pardir, "references", "docs-audit", "evidence-contract.md"), encoding="utf-8") as fh:
         ec = fh.read()
     sec = ec[ec.index("\n## 3. "):ec.index("\n## 4. ")]
@@ -4940,6 +4942,10 @@ def case_marker_phrase_pinned(tmp):
     _eq(dv.count('r"' + EC_MARKER_PHRASE + '`(\\[NEEDS CLARIFICATION: [^`]*\\])`"'), 1,
         "docs-verify's marker program searches by the phrase, byte for byte")
     _eq(dv.count("character for character: `("), 1, "docs-verify holds that one program searching by it, and no other")
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    _eq(dc.count(EC_MARKER_PHRASE), 0, "docs-capture holds no program of its own that searches by it")
+    _eq(dc.count("character for character: `("), 0, "nor one searching by another phrase")
 
 
 def case_edit_undo_failed_over_another_writer(tmp):
@@ -7102,6 +7108,29 @@ def case_export_blob_line_pinned(tmp):
     _true(err.startswith("backlog-lines: not run ("), "the line opens so")
 
 
+def case_capture_export_line_pinned(tmp):
+    """docs-capture.md's DOCS_CAPTURE_EXPORT stop in its first form -- /docs-capture's Phase 5, where export could not
+    run on a clone -- quotes the script's one stderr line by the opening every such line has, which main writes, as
+    docs-verify.md's DOCS_VERIFY_EXPORT does: the file is read as case_export_blob_line_pinned reads that one, on the
+    same crafted commit, whose tree lists a tree as a file, so the line and the script's text change together."""
+    top, oid = _src(tmp, {"a.txt": b"a\n"})
+    tree_oid = _fx(top, "rev-parse", oid + "^{tree}").strip()
+    raw = b"100644 a.txt\0" + bytes.fromhex(tree_oid)
+    crafted = _fx(top, "commit-tree", "-m", "a tree as a file",
+                  _fx_in(top, raw, "hash-object", "-t", "tree", "-w", "--literally", "--stdin").strip()).strip()
+    d, out, man = _xdir(tmp)
+    code, stdout, err = _export(top, crafted, out, man, "--whole")
+    _eq((code, stdout), (2, ""), "export could not run on the crafted commit")
+    with open(DC_PATH, encoding="utf-8") as fh:
+        stop = [ln for ln in fh.read().split("\n")
+                if "`DOCS_CAPTURE_EXPORT: backlog-lines.py export could not run" in ln]
+    _eq(len(stop), 1, "docs-capture.md gives the export stop's first form once")
+    _true("<its one stderr line, where it is one line opening backlog-lines: not run (" in stop[0],
+          "the stop quotes the line by its opening")
+    _true(err.startswith("backlog-lines: not run (") and err.count("\n") == 1 and err.endswith(")\n"),
+          "the line opens so, on one line")
+
+
 def case_walk_many_keys_read_in_time(tmp):
     """The reader's cost grows with the file, never with the square of a mapping's keys: 20,000 distinct keys in a
     block mapping, 20,000 in one flow mapping, and 5,000 steps whose results hold whitespace alone, each read within
@@ -8383,6 +8412,38 @@ def case_walk_capture_keys_pinned(tmp):
         _eq(para.count(text), 1, "the paragraph gives " + text)
 
 
+def case_capture_image_path_pinned(tmp):
+    """docs-capture.md's pre-placement test -- which /docs-capture runs at its Phase 8 on each image's placement path,
+    in the place of the walk's class test's ref, which needs a page -- holds IMAGE_PATH's pattern once in that file,
+    as one raw Python literal equal to IMAGE_PATH_RE.pattern. walk-new's class is the authority: run from the file's
+    own bytes on a path in the class, one holding a space, one whose extension is upper case and one climbing out by
+    .., the program agrees with IMAGE_PATH_RE and with _image_class, which walk-new holds a capture's image to, on
+    each -- printing the path and exiting 0 where the class takes it, and printing class and exiting 1 where not; and
+    a path holding an empty or a . segment it prints made plain, in that class."""
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    literal = 'r"' + IMAGE_PATH_RE.pattern + '"'
+    _eq(dc.count(IMAGE_PATH_RE.pattern), 1, "docs-capture.md holds IMAGE_PATH's pattern once")
+    _eq(dc.count(literal), 1, "as one raw Python literal")
+    at = dc.index(literal)
+    start, end = dc.rfind("python3 -I -c '", 0, at), dc.find("'", at)
+    _true(start != -1 and "'" not in dc[start + len("python3 -I -c '"):at] and end != -1,
+          "the literal stands inside a python3 -I -c program")
+    program = dc[start + len("python3 -I -c '"):end]
+    for path in ("docs/assets/U-1/step-1.png", "docs/a b.png", "docs/x.PNG", "../x.png"):
+        takes = IMAGE_PATH_RE.fullmatch(path) is not None
+        _eq(_image_class(path) == "path", takes, "walk-new's class and IMAGE_PATH_RE agree on %r" % path)
+        ran = subprocess.run([sys.executable, "-I", "-c", program, path], capture_output=True)
+        _eq((ran.returncode, ran.stdout.decode("utf-8", "replace")), (0, path + "\n") if takes else (1, "class\n"),
+            "the pre-placement test on %r" % path)
+    # A path it makes plain -- an empty or a . segment set aside -- comes out in walk-new's class, never as given.
+    for path, plain in (("docs//assets/U-1/step-1.png", "docs/assets/U-1/step-1.png"),
+                        ("./internal/x.png", "internal/x.png")):
+        ran = subprocess.run([sys.executable, "-I", "-c", program, path], capture_output=True)
+        _eq((ran.returncode, ran.stdout.decode("utf-8", "replace")), (0, plain + "\n"), "made plain: %r" % path)
+        _eq(_image_class(plain), "path", "and in walk-new's class")
+
+
 # ---- align ----
 
 # Where a ref's record stands in its tree, as the self-test names it apart from the script's own constants.
@@ -9313,7 +9374,8 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_walk_changed_after_write, case_walk_counts, case_id_class_matches_walkthrough_flag,
          case_id_class_bad_args, case_walk_stamp_page_bounded, case_walk_flow_duplicate_key_out,
          case_walk_too_large_and_overflow, case_walk_whitespace_is_no_text, case_constants_assigned_once,
-         case_export_blob_line_pinned, case_walk_many_keys_read_in_time, case_walk_shape_paragraph_pinned,
+         case_export_blob_line_pinned, case_capture_export_line_pinned, case_walk_many_keys_read_in_time,
+         case_walk_shape_paragraph_pinned,
          case_slot_comment_pinned, case_states_definition_pinned,
          case_visibility_marker_pinned,
          case_shape_paragraph_pinned, case_marker_phrase_pinned,
@@ -9326,7 +9388,7 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_walk_new_captures, case_walk_new_captures_refused, case_walk_check_image_outside_class,
          case_walk_check_no_image_unchanged, case_walk_new_from_record, case_walk_new_record_step_refused,
          case_walk_new_record_absent, case_walk_new_record_out_of_form, case_walk_new_unchanged_without_new_keys,
-         case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned,
+         case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned, case_capture_image_path_pinned,
          case_align_wizard, case_align_tie_break_left_latest, case_align_fixed_choice,
          case_align_normalisation_and_expect, case_align_digest_pairs, case_align_left_record,
          case_align_record_step_left, case_align_nothing_pairs, case_align_prints_no_text, case_align_bad_args,
