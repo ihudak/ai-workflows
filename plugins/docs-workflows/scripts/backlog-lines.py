@@ -8416,10 +8416,12 @@ def case_capture_image_path_pinned(tmp):
     """docs-capture.md's pre-placement test -- which /docs-capture runs at its Phase 8 on each image's placement path,
     in the place of the walk's class test's ref, which needs a page -- holds IMAGE_PATH's pattern once in that file,
     as one raw Python literal equal to IMAGE_PATH_RE.pattern. walk-new's class is the authority: run from the file's
-    own bytes on a path in the class, one holding a space, one whose extension is upper case and one climbing out by
-    .., the program agrees with IMAGE_PATH_RE and with _image_class, which walk-new holds a capture's image to, on
-    each -- printing the path and exiting 0 where the class takes it, and printing class and exiting 1 where not; and
-    a path holding an empty or a . segment it prints made plain, in that class."""
+    own bytes on a path in the class, one holding a space, one whose extension is upper case, one climbing out by ..,
+    one with text after its extension and one over IMAGE_PATH_CAP bytes, the program agrees with _image_class, which
+    walk-new holds a capture's image to, and, on each within the cap, with IMAGE_PATH_RE -- printing the path and
+    exiting 0 where the class takes it, and printing class and exiting 1 where not; and a path holding an empty or a
+    . segment it prints made plain, in that class. The last two inputs catch a program that matches a prefix only, or
+    that drops the cap."""
     with open(DC_PATH, encoding="utf-8") as fh:
         dc = fh.read()
     literal = 'r"' + IMAGE_PATH_RE.pattern + '"'
@@ -8430,12 +8432,17 @@ def case_capture_image_path_pinned(tmp):
     _true(start != -1 and "'" not in dc[start + len("python3 -I -c '"):at] and end != -1,
           "the literal stands inside a python3 -I -c program")
     program = dc[start + len("python3 -I -c '"):end]
-    for path in ("docs/assets/U-1/step-1.png", "docs/a b.png", "docs/x.PNG", "../x.png"):
-        takes = IMAGE_PATH_RE.fullmatch(path) is not None
-        _eq(_image_class(path) == "path", takes, "walk-new's class and IMAGE_PATH_RE agree on %r" % path)
+    long_path = "a/" * 2100 + "x.png"
+    _true(IMAGE_PATH_RE.fullmatch(long_path) is not None and len(long_path.encode("utf-8")) > IMAGE_PATH_CAP,
+          "the long path is in the pattern and over the cap, so the cap alone refuses it")
+    for path in ("docs/assets/U-1/step-1.png", "docs/a b.png", "docs/x.PNG", "../x.png", "docs/x.png.md", long_path):
+        takes = _image_class(path) == "path"
+        if path != long_path:
+            _eq(IMAGE_PATH_RE.fullmatch(path) is not None, takes,
+                "walk-new's class and IMAGE_PATH_RE agree on %r" % path)
         ran = subprocess.run([sys.executable, "-I", "-c", program, path], capture_output=True)
         _eq((ran.returncode, ran.stdout.decode("utf-8", "replace")), (0, path + "\n") if takes else (1, "class\n"),
-            "the pre-placement test on %r" % path)
+            "the pre-placement test on %r" % path[:40])
     # A path it makes plain -- an empty or a . segment set aside -- comes out in walk-new's class, never as given.
     for path, plain in (("docs//assets/U-1/step-1.png", "docs/assets/U-1/step-1.png"),
                         ("./internal/x.png", "internal/x.png")):
