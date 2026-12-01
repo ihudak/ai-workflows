@@ -298,7 +298,7 @@ set -o pipefail; python3 scripts/validate-catalog.py && ./scripts/check-id-gramm
 - `EXIT=0`.
 - `validate-catalog` prints `0 error(s), 0 warning(s)` from `aa7632c1d` on, the merge of `origin/main` that brought #230 in. At `ba767e135` it warned on `CLAUDE.md` and `workflows-core.md`; Task 1.0's interim clause, moot since that merge, gave each task's expected warnings while #230 was open.
 - `check-questions` prints `39` at base and `40` from batch 2.
-- `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 199 after batch 1 (Task 1.3 adds 18, Task 1.4 adds 11, Task 1.5 adds 18); 214 after batch 2 (Task 2.5 adds 2, Task 2.11 adds 5, Task 2.13 adds 8); unchanged in batch 3.
+- `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 199 after batch 1 (Task 1.3 adds 18, Task 1.4 adds 11, Task 1.5 adds 18); 215 after batch 2 (Task 2.3a adds 1, R11b; Task 2.5 adds 2, Task 2.11 adds 5, Task 2.13 adds 8); unchanged in batch 3.
 
 **Notes on the chain:**
 - Every count is re-derived at landing, since a fix batch on `main` can add cases.
@@ -1076,7 +1076,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   - **A format the Read tool does not show as an image** joins R34's refused set: not handed over, its line the person's to write.
   - **Where the Read tool shows no raster format at all**, `capture-reader` is not built, and the `notes` form takes only a `notes.md` the person wrote, with no check. A folder with none then stops with `DOCS_CAPTURE_NOTES`'s reduced-variant no-draft form, `this release drafts none`, which replaces the no-draft form and which the command holds only in that case (*Exact copy*). The controller rules whether the group ships so reduced, its *Usable* line changed with it, or moves to a later release (*The notes group*).
   - **A `<B>` below 10** is the controller's to rule on.
-  - **The reduced variant's knock-ons**, each needing **a plan revision before it is taken** (plan review 2's m1): Tasks 2.10 and 2.11 dropped (no agent, no draft to save) and MR:575's edit with them; Task 2.13 without the draft, the check, R33, R36's held return and R38; both notes-group descriptions rewritten, since no reader drafts or checks; the agent count 14 and `CLAUDE.md` 35,880; the selftest sum (201 plus whichever of Task 2.13's cases remain); the no-draft `NOTES` line's reduced-variant form in place of its batch form; the save `NOTES` line and `Cancelled at the notes check` dropped, since no draft is saved and no check runs (plan review 4's S1); and the *Usable* line.
+  - **The reduced variant's knock-ons**, each needing **a plan revision before it is taken** (plan review 2's m1): Tasks 2.10 and 2.11 dropped (no agent, no draft to save) and MR:575's edit with them; Task 2.13 without the draft, the check, R33, R36's held return and R38; both notes-group descriptions rewritten, since no reader drafts or checks; the agent count 14 and `CLAUDE.md` 35,880; the selftest sum (202 plus whichever of Task 2.13's cases remain); the no-draft `NOTES` line's reduced-variant form in place of its batch form; the save `NOTES` line and `Cancelled at the notes check` dropped, since no draft is saved and no check runs (plan review 4's S1); and the *Usable* line.
 
 ## Review Focus
 
@@ -1745,7 +1745,7 @@ This task writes the `list` form. Task 2.12 adds the `notes` form, and batch 3 t
   - `case_marker_phrase_pinned` counts `docs-capture.md` 0;
   - the docstring's "once it ships" (Task 1.5) retired: the export's readers are named as they now ship.
 
-  The selftest runs 201 cases.
+  The selftest runs 202 cases (201, plus Task 2.3a's one).
 
 **Interfaces:** consumes Task 2.2's agent, Task 2.3's mode, BR §3 and §11–§13, Tasks 1.3–1.5's verbs, and Task 2.4's `roles.json`, `role.json` and `environment.json`. Produces `skeleton.json` (*Shared names*), which Task 3.2 reads, and the `capture` commit Task 2.6 drafts from.
 
@@ -2031,7 +2031,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
     - the read-back forced in-process to see other bytes after the link → exit 3, `notes.md` left in place, no `.dc-notes-` file left (R37; plan review 2's m7).
 
   Run: FAIL naming `image_save_writes`.
-- [ ] **Step 2: Implement** the mode in BR §11's program. **Step 3: Run:** `selftest: 206 passed`.
+- [ ] **Step 2: Implement** the mode in BR §11's program. **Step 3: Run:** `selftest: 207 passed`.
 - [ ] **Step 4: No regression.** Sub-project 2's T-U10, an internal unit's image placed by `/docs-verify`, re-run: it quotes BR §11's lines and reaches the same outcome.
 - [ ] **Step 5: Gates. Step 6: Commit:** `feat(doc-d-g1): the image program's save mode — notes.md written once into a capture folder, never over another`.
 
@@ -2168,7 +2168,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
     - the same image in both slices' notes → `once`.
   - **`capture_reader_none_handed`** (plan review 2's m10): no reader file, the capture's images three SVGs → held, `draft.md` holding `01.`, `02.` and `03.`, `empty` all three.
 
-  `selftest: 214 passed`.
+  `selftest: 215 passed`.
 - [ ] **Step 8: Traces:**
   - **T-C70** an alignment proposed and confirmed, to `captured`;
   - **T-C71** two images numbered `02`;
