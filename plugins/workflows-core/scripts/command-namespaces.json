@@ -10,6 +10,7 @@
   "docs-workflows": [
     "docs-audit",
     "docs-brand",
+    "docs-capture",
     "docs-init",
     "docs-profile",
     "docs-serve",

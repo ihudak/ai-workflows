@@ -24,6 +24,7 @@ flowchart TD
         audit["/docs-workflows:docs-audit"]:::docs
     end
     subgraph MANUAL["Implement the backlog — drafting and verification by command, the rest manual today"]
+        docscapture["/docs-workflows:docs-capture"]:::docs
         docswrite["/docs-workflows:docs-write"]:::docs
         docsverify["/docs-workflows:docs-verify"]:::docs
         units["Manual: select unit, write, verify and publish"]:::manual
@@ -49,6 +50,8 @@ flowchart TD
     rndev -.->|release-notes.md| audit
     audit -->|.dev-workflows/docs-backlog.yml| units
     audit -->|"a unit of .dev-workflows/docs-backlog.yml"| docswrite
+    audit -->|"a missing how-to or tutorial unit of .dev-workflows/docs-backlog.yml"| docscapture
+    docscapture -->|"a captured unit and its walkthrough"| docswrite
     docswrite -.->|"a drafted page /docs-verify cannot verify — verify it by hand, then publish"| units
     docswrite -->|"a drafted page, its unit moved to drafted"| docsverify
     docsverify -.->|"a verified page, its unit moved to verified — publish it"| units

@@ -176,7 +176,7 @@ Under `in-repo`, `images.max_bytes` (default 300 KB) is the CI budget checked pe
 
 **Under `in-repo`, an image only internal pages may see belongs under `docs/internal/` and never under `images.root`.** This is the trap in the step, and it is invisible from inside the repository: a file under `images.root` is copied into **both** builds whether or not any page references it, because MkDocs copies the content tree and does not trace references. So a screenshot of an internal screen, saved to the shared assets directory and referenced only by an internal page, **ships in the public site** — and neither CI gate fires. The first sees no cross-link, because there is no link; the second greps the public output for the visibility marker, which an image cannot carry. Knowing the rule alone is not enough here, which is why the mechanism is spelled out: the instinct that an unreferenced file is harmless is exactly the instinct that is wrong. The same separation that drops internal *pages* from the public build drops internal *files*, and it works on path and on nothing else. [Documentation visibility](reference/docs-visibility.md) is the whole model.
 
-*Later: `/docs-capture` is planned to drive the capture and fill the slots a walkthrough names. No such command exists yet.*
+*For a `missing` how-to or tutorial, [`/docs-capture`](commands/docs-capture.md) takes the steps and the screenshots from a folder you prepared — a `capture.md` of the numbered steps you took, beside the screenshots it references — as the unit's walkthrough, each screenshot placed, or its uploaded URL recorded, as the table above says, before `/docs-write` drafts the page.*
 
 ### 6. Verify the marked claims — `/docs-verify`, or by hand where it cannot
 
