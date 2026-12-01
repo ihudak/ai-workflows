@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [0.13.9] — 2026-12-01
+
+A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again, in this plugin's copy.
+
+### Fixed
+
+- **`scripts/run-folder.py`'s self-test** (this plugin's copy of `workflows-core` 1.108.1's, which every plugin ships byte for byte, as CI's copied-scripts check requires): two cases, `identity-earlier-raw` and `identity-earlier-newest`, wrote run folders stamped 2026-11-01 and 2026-11-20. `open` prunes a folder whose `run.json` was last updated more than `STALE_DAYS` (30) days before the run, so from 2026-12-01 the first case's folder was pruned before it was opened, `identity-earlier-raw` failed, and so did CI's "Self-test the run folder" step on every branch; the second case passed only because the folder it pruned was not the one it wanted, and would have failed from 2026-12-20. `identity-earlier-raw` now stamps its folder one day before the self-test runs, and `identity-earlier-newest` its two folders one and two days before. The script's own code is unchanged.
+
 ## [0.13.8] — 2026-11-29
 
 B59b (ORIGIN-CREDENTIAL), this plugin's part. **What changes for you.** The register's directory, `security/<repo-slug>/`, which this command commits, takes what follows the code repository's `origin` URL's last `/`, `:` or `@`, so an origin with no path, `https://<user>:<token>@host`, names `security/host/` where it named `security/<token>@host/`: **if a code repository's `origin` had no path and held a credential, a register an earlier release committed holds it in its directory's name — rotate that credential, and remove it from the specs repository's history if it must not stay there.** Its copy of `scripts/run-folder.py` takes `workflows-core` 1.108.0's bytes, as CI requires, so a run folder is keyed, and its `run.json` records the specs repository, by `origin`'s URL with every credential stripped, and a folder an earlier release keyed on the URL whole is still found, with the credential line printed while its `run.json` still records that URL. The slug is now what one command prints, so the URL never reaches the run's output, and a repository whose `origin` URL holds a line break has no slug, and so no register.
