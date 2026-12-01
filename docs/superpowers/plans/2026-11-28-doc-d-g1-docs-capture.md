@@ -566,7 +566,7 @@ Each array has 2–4 options and no "Other", and is presented verbatim.
 - in a walk: `choices: ["Write these steps and walk (Recommended)", "Cancel"]`;
 - in a prepare: `choices: ["Write these steps and prepare the walk (Recommended)", "Cancel"]`.
 
-**`/docs-write`** (batch 2), the fitness question for a captured unit's images: `choices: ["They show nothing that must not be published", "Cancel — nothing is written, and the images stay committed"]`
+**`/docs-write`** (batch 2), the fitness question for a captured unit's images: `choices: ["They show nothing that must not be published", "Cancel — nothing is written, and the capture stays as it was committed"]` *(R27a; revision 4 had "…and the images stay committed")*
 
 #### Printed lines
 
@@ -628,7 +628,7 @@ This covers `UNKNOWN_FLAG`, `NOT_A_REPOSITORY`, `NO_BACKLOG`, `UNCOMMITTED`, `BA
   - *(batch 3 adds)* `Cancelled at the record — nothing was written.`
   - *(the notes group)* `Cancelled at the notes check — nothing was written.`
 - **`/docs-verify`** (batch 1): `Cancelled at the composed steps — nothing was written.`
-- **`/docs-write`** (batch 2): `Cancelled at the fitness question — nothing was written, and the images stay committed on <the capture's branch | this branch>.`
+- **`/docs-write`** (batch 2): `Cancelled at the fitness question — nothing was written, and the capture stays as it was committed on <the capture's branch | this branch>.` *(R27a)*
 - **The report's gates line**, *The gate registry*.
 
 #### The normalisation (M4)
