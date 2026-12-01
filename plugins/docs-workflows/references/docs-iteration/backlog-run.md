@@ -220,7 +220,7 @@ python3 -I -c 'if 1:
     sys.exit(0 if ok else 1)' '<stamp-at | max-bytes | prefix | url | ref>' '<the value; for url, its value file; for ref, the page path>' '<for url, the prefix; for ref, the placement path; otherwise nothing>'
 ```
 
-**The image program** — three modes, each exiting 0 where it did what it says and 1 where it did nothing. **`take`** reads the image's path from a JSON file, its value file, `{"path": "<the path>"}`, which the Write tool wrote, never from an argument; given that file, `images.max_bytes` and a file to make in `<image dir>`, it copies the image there only where the path is an absolute path in its class — opening with `/`, holding no character the class test's `X` names — whose name ends in an image extension and which names a regular file by `lstat`, no link, of 1 to `max_bytes` bytes — streamed into the copy a block at a time, never held whole in memory, and refused the moment it passes `max_bytes` — and prints that extension lowercased: so the image placed is the one that path named when `take` copied it, whatever later happens at that path. Otherwise it prints why, and exits 1, making nothing: `file`, the JSON file not one object holding `path` alone, as a string; `path`, not an absolute path in its class; `ext`, no image extension; `not-file`, nothing it can read as a regular file stands there — absent, a link, a directory or another kind of file, or one it may not open or stops reading; or `size`, empty or above `max_bytes`, by its size or by what it read. Whatever it refuses after it began the copy, it removes. It exits 2, removing what it began, where the copy cannot be written. **`state`**, given `<top>` and a placement path relative to it, prints `absent` or `file` for what stands there, and exits 1 where a link, or anything but a directory, stands on the way, or anything but a regular file at the path. **`place`**, given `<top>`, the placement path, the copy `take` made and the state `state` printed, tests that state first, making nothing where the path no longer holds it; then makes each directory on the way that is absent, follows no link on the way, and puts the image there, streamed a block at a time — beside the file, renamed over it, its mode kept, where the state is `file`; linked to the name, which fails where anything has taken it, where `absent`. It exits 2 where it placed a file whose SHA-256, read back the same way, is not the copy's, or failed after the rename:
+**The image program** — four modes, each exiting 0 where it did what it says and 1 where it did nothing. **`take`** reads the image's path from a JSON file, its value file, `{"path": "<the path>"}`, which the Write tool wrote, never from an argument; given that file, `images.max_bytes` and a file to make in `<image dir>`, it copies the image there only where the path is an absolute path in its class — opening with `/`, holding no character the class test's `X` names — whose name ends in an image extension and which names a regular file by `lstat`, no link, of 1 to `max_bytes` bytes — streamed into the copy a block at a time, never held whole in memory, and refused the moment it passes `max_bytes` — and prints that extension lowercased: so the image placed is the one that path named when `take` copied it, whatever later happens at that path. Otherwise it prints why, and exits 1, making nothing: `file`, the JSON file not one object holding `path` alone, as a string; `path`, not an absolute path in its class; `ext`, no image extension; `not-file`, nothing it can read as a regular file stands there — absent, a link, a directory or another kind of file, or one it may not open or stops reading; or `size`, empty or above `max_bytes`, by its size or by what it read. Whatever it refuses after it began the copy, it removes. It exits 2, removing what it began, where the copy cannot be written. **`state`**, given `<top>` and a placement path relative to it, prints `absent` or `file` for what stands there, and exits 1 where a link, or anything but a directory, stands on the way, or anything but a regular file at the path. **`place`**, given `<top>`, the placement path, the copy `take` made and the state `state` printed, tests that state first, making nothing where the path no longer holds it; then makes each directory on the way that is absent, follows no link on the way, and puts the image there, streamed a block at a time — beside the file, renamed over it, its mode kept, where the state is `file`; linked to the name, which fails where anything has taken it, where `absent`. It exits 2 where it placed a file whose SHA-256, read back the same way, is not the copy's, or failed after the rename. **`save`**, given a capture folder's resolved path, the draft file, the folder's `<dev>:<ino>` — its device and inode as `fstat` gives them, in decimal — and the SHA-256 of the bytes the person approved, in lowercase hex, writes those bytes into the folder as `notes.md`, once, and never over another entry. In order, it opens the folder `O_DIRECTORY | O_NOFOLLOW` and requires its `fstat` to give that device and inode, printing `moved` where they differ, or where nothing, no directory or a link stands at the path; opens the draft `O_NOFOLLOW`, requires a regular file it can read, else `not-file`, reads it once, and requires its SHA-256 to be the one given, else `hash`; creates `.dc-notes-<16 hex>` exclusively in the folder, by the folder's descriptor, mode 0666 less the umask, and writes and syncs the bytes it read; links it to `notes.md`, which fails, `exists`, where any entry has that name, a link among them, which nothing follows — or, where the file system takes no hard link (`EPERM`, `EOPNOTSUPP`, `EXDEV`), creates `notes.md` `O_CREAT | O_EXCL | O_NOFOLLOW` instead, `exists` where that fails so, and writes and syncs it, removing it on a failure where it is still the file it created; removes the temporary file; reads `notes.md` back, `O_NOFOLLOW`, and requires those bytes; and prints `saved`. Each refusal prints its word, exits 1 and writes nothing. `save` exits 2, printing nothing and leaving no file of its own behind, on any other failure before the link or the fallback's create, or of the fallback's write; and 3, printing nothing, where `notes.md` was written and did not read back as approved, leaving `notes.md` as it stands — another writer may have replaced it, and removing it could delete the person's file:
 
 ```bash
 python3 -I -c 'if 1:
@@ -292,6 +292,52 @@ python3 -I -c 'if 1:
             why("not-file" if h == "" else "size")
         print(name.rsplit(".", 1)[-1].lower())
         sys.exit(0)
+    if a[0] == "save" and len(a) == 6:
+        import errno
+        try:
+            d = os.open(a[1], os.O_RDONLY | os.O_DIRECTORY | F)
+            s = os.fstat(d)
+        except OSError as e:
+            if e.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP): why("moved")
+            sys.exit(2)
+        if "%d:%d" % (s.st_dev, s.st_ino) != a[3]: why("moved")
+        try:
+            r = os.open(a[2], os.O_RDONLY | os.O_NONBLOCK | F)
+            if not stat.S_ISREG(os.fstat(r).st_mode): raise OSError("no regular file")
+            b = [os.read(r, 65536)]
+            while b[-1]: b.append(os.read(r, 65536))
+            b = b"".join(b)
+        except OSError: why("not-file")
+        if hashlib.sha256(b).hexdigest() != a[4]: why("hash")
+        def put(name):
+            w = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | F, 0o666, dir_fd=d)
+            i = os.fstat(w)
+            try:
+                v = memoryview(b)
+                while v: v = v[os.write(w, v):]
+                os.fsync(w)
+                os.close(w)
+            except BaseException:
+                s = os.stat(name, dir_fd=d, follow_symlinks=False)
+                if (s.st_dev, s.st_ino) == (i.st_dev, i.st_ino): os.unlink(name, dir_fd=d)
+                raise
+        t = ".dc-notes-" + secrets.token_hex(8)
+        try: put(t)
+        except Exception: sys.exit(2)
+        try:
+            try:
+                try: os.link(t, "notes.md", src_dir_fd=d, dst_dir_fd=d, follow_symlinks=False)
+                except OSError as e:
+                    if e.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.EXDEV): raise
+                    put("notes.md")
+                done = True
+            finally: os.unlink(t, dir_fd=d)
+            ok = stream(os.open("notes.md", os.O_RDONLY | os.O_NONBLOCK | F, dir_fd=d), None, len(b))[1] == hashlib.sha256(b).hexdigest()
+        except FileExistsError: why("exists")
+        except Exception: sys.exit(3 if done else 2)
+        if not ok: sys.exit(3)
+        print("saved")
+        sys.exit(0)
     try:
         if a[0] == "state" and len(a) == 4:
             s = state(*walk(a[1], a[2], False))
@@ -323,7 +369,7 @@ python3 -I -c 'if 1:
     except Exception: sys.exit(2 if done else 1)' '<take | state | place>' '<argument>' …
 ```
 
-Its arguments, each single-quoted: `take` — its value file `<walk dir>/v<k>.json`, `images.max_bytes`, `<image dir>/img-<k>`; `state` — `<top>`, the placement path; `place` — `<top>`, the placement path, `<image dir>/img-<k>`, and `absent` or `file`. Exit 2 from `place` — a file placed it could not read back, or a failure after the rename — leaves the placement path in a state the run does not know.
+Its arguments, each single-quoted: `take` — its value file `<walk dir>/v<k>.json`, `images.max_bytes`, `<image dir>/img-<k>`; `state` — `<top>`, the placement path; `place` — `<top>`, the placement path, `<image dir>/img-<k>`, and `absent` or `file`; `save` — the capture folder's resolved path, `<walk dir>/draft.md`, the folder's `<dev>:<ino>` and the approved bytes' SHA-256. Exit 2 from `place` — a file placed it could not read back, or a failure after the rename — leaves the placement path in a state the run does not know, and exit 3 from `save` leaves `notes.md` so. `/docs-workflows:docs-verify` never runs `save`, and the fence's `'<take | state | place>'` names the three modes it runs: a call of `save` writes `'save'` in its place.
 
 **The placement path** is `<images.root>/<id>/<slot>.<extension>` for a public unit and `<content root>/internal/assets/<id>/<slot>.<extension>` for an internal one, `<content root>` the content root the page lies under: its name comes from the slot, never from the name of the file `take` copied — its extension the one part that file gives, a slot already holding a file of another extension having failed the place tests, so the slot keeps one path — and the internal tree keeps an internal page's image. Each is the path the walk's class test's `ref` printed made plain.
 

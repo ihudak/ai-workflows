@@ -8451,6 +8451,268 @@ def case_capture_image_path_pinned(tmp):
         _eq(_image_class(plain), "path", "and in walk-new's class")
 
 
+# ---- backlog-run.md section 11's image program: save ----
+
+# The name save gives its temporary file in the capture folder, before it links it to notes.md.
+SAVE_TMP = ".dc-notes-"
+SHOTS = ["01-form.png", "02-item.png"]
+
+
+def _image_program():
+    """backlog-run.md section 11's image program: the text between its python3 -I -c ' and the quote closing it, read
+    from the reference's own bytes, as case_slot_comment_pinned reads docs-verify.md's slot program, so every save
+    case runs the program the reference gives its commands, never a copy; it holds save's temporary name once."""
+    with open(BR_PATH, encoding="utf-8") as fh:
+        br = fh.read()
+    sec = br[br.index("\n## 11. Images\n"):br.index("\n## 12. ")]
+    lead = "python3 -I -c '"
+    start = sec.index(lead, sec.index("**The image program**")) + len(lead)
+    program = sec[start:sec.index("'", start)]
+    _eq(program.count('"' + SAVE_TMP + '"'), 1, "the image program holds save's temporary name once")
+    return program
+
+
+def _devino(path):
+    s = os.stat(path)
+    return "%d:%d" % (s.st_dev, s.st_ino)
+
+
+def _save_fixture(tmp, data=b"01. Open the order form.\n02. Add an item.\n"):
+    """A capture folder holding two screenshots, and the run's draft in a walk directory beside it: (the folder, the
+    draft, the folder's <dev>:<ino>, the draft's SHA-256)."""
+    folder, walk = os.path.join(tmp, "capture"), os.path.join(tmp, "walk")
+    os.makedirs(folder)
+    os.makedirs(walk)
+    for name in SHOTS:
+        with open(os.path.join(folder, name), "wb") as fh:
+            fh.write(b"\x89PNG\r\n\x1a\n")
+    draft = os.path.join(walk, "draft.md")
+    with open(draft, "wb") as fh:
+        fh.write(data)
+    return folder, draft, _devino(folder), hashlib.sha256(data).hexdigest()
+
+
+def _save(folder, draft, devino, digest):
+    """save, run from backlog-run.md's bytes as its command runs it, each value one argument: (exit, stdout,
+    stderr)."""
+    ran = subprocess.run([sys.executable, "-I", "-c", _image_program(), "save", folder, draft, devino, digest],
+                         capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
+    return ran.returncode, ran.stdout.decode("utf-8", "replace"), ran.stderr.decode("utf-8", "replace")
+
+
+def _save_in(folder, draft, devino, digest, link=None, opened=None, syncs=(), synced=None):
+    """save, run in this process from backlog-run.md's bytes: os.link replaced by `link` where one is given,
+    `opened(path, flags)` called before each os.open the program makes, `synced(n)` before its n-th os.fsync, from
+    1, and os.fsync failing on each call whose number is in `syncs`. Each descriptor the program opened is closed
+    after it. (exit, stdout)."""
+    real = (os.link, os.open, os.fsync, sys.argv)
+    fds, calls, code, out = [], [], None, io.StringIO()
+
+    def opener(path, flags, mode=0o777, *, dir_fd=None):
+        if opened:
+            opened(path, flags)
+        fd = real[1](path, flags, mode, dir_fd=dir_fd)
+        fds.append(fd)
+        return fd
+
+    def fsync(fd):
+        calls.append(fd)
+        if synced:
+            synced(len(calls))
+        if len(calls) in syncs:
+            raise OSError(errno.EIO, "fsync failed (the self-test's)")
+        return real[2](fd)
+
+    try:
+        if link is not None:
+            os.link = link
+        os.open, os.fsync, sys.argv = opener, fsync, ["-c", "save", folder, draft, devino, digest]
+        with contextlib.redirect_stdout(out):
+            try:
+                exec(compile(_image_program(), BR_PATH, "exec"), {"__name__": "__main__"})
+            except SystemExit as e:
+                code = e.code
+    finally:
+        os.link, os.open, os.fsync, sys.argv = real
+        for fd in sorted(set(fds)):
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    return code, out.getvalue()
+
+
+def _link_raising(code, before=None):
+    """An os.link that raises `code`, having run `before` first where one is given."""
+    def link(*args, **kwargs):
+        if before:
+            before()
+        raise OSError(code, os.strerror(code))
+    return link
+
+
+def _save_left(folder):
+    """The folder's names besides its screenshots, in order."""
+    return sorted(n for n in os.listdir(folder) if n not in SHOTS)
+
+
+def case_image_save_writes(tmp):
+    """save writes the approved draft into the capture folder as notes.md, once: it prints saved and exits 0;
+    notes.md's bytes are the draft's, a regular file of one link, mode 0666 less the umask; and nothing else in the
+    folder changed -- no .dc-notes- file left beside it."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    _eq(_save(folder, draft, devino, digest), (0, "saved\n", ""), "save")
+    notes = os.path.join(folder, "notes.md")
+    _eq(_bytes_of(notes), _bytes_of(draft), "notes.md holds the draft's bytes")
+    mask = os.umask(0)
+    os.umask(mask)
+    st = os.lstat(notes)
+    _eq((stat.S_ISREG(st.st_mode), st.st_nlink, stat.S_IMODE(st.st_mode)), (True, 1, 0o666 & ~mask),
+        "a regular file of one link, mode 0666 less the umask")
+    _eq(_save_left(folder), ["notes.md"], "notes.md alone added; no .dc-notes- file left")
+
+
+def case_image_save_refuses_existing(tmp):
+    """A notes.md already in the folder is never written over: save prints exists and exits 1, its bytes unchanged,
+    no .dc-notes- file left. A notes.md that is a link, its target absent, is refused alike, nothing followed: the
+    link stands and its target is never made."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    notes = os.path.join(folder, "notes.md")
+    with open(notes, "wb") as fh:
+        fh.write(b"01. The person's own line.\n")
+    _eq(_save(folder, draft, devino, digest), (1, "exists\n", ""), "save where a notes.md stands")
+    _eq(_bytes_of(notes), b"01. The person's own line.\n", "its bytes unchanged")
+    _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+    os.unlink(notes)
+    target = os.path.join(tmp, "elsewhere.md")
+    os.symlink(target, notes)
+    _eq(_save(folder, draft, devino, digest), (1, "exists\n", ""), "save where notes.md is a link")
+    _true(os.path.islink(notes) and not os.path.lexists(target), "the link stands, its target never made")
+    _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+
+
+def case_image_save_refuses_moved_folder(tmp):
+    """save holds the folder to the <dev>:<ino> it is given: another directory's prints moved and exits 1; so does the
+    folder replaced by a link to the very directory it was, which O_NOFOLLOW alone refuses, the device and inode
+    being that directory's; and so does the folder gone. Nothing is written in either directory."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    other = os.path.join(tmp, "other")
+    os.makedirs(other)
+    _eq(_save(folder, draft, _devino(other), digest), (1, "moved\n", ""), "another directory's <dev>:<ino>")
+    was = os.path.join(tmp, "capture-was")
+    os.rename(folder, was)
+    os.symlink(was, folder)
+    _eq(_save(folder, draft, devino, digest), (1, "moved\n", ""), "the folder replaced by a link to it")
+    os.unlink(folder)
+    _eq(_save(folder, draft, devino, digest), (1, "moved\n", ""), "the folder gone")
+    _eq((_save_left(was), os.listdir(other)), ([], []), "nothing written in either directory")
+
+
+def case_image_save_hash_mismatch(tmp):
+    """save reads the draft once and holds it to the approved hash: a draft that is not the hashed bytes prints hash
+    and exits 1. A draft that is no regular file -- a link to a file holding the hashed bytes, a FIFO, which it never
+    blocks on, a directory, or nothing -- prints not-file and exits 1. Nothing is written in any of them."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    _eq(_save(folder, draft, devino, hashlib.sha256(b"01. Other bytes.\n").hexdigest()), (1, "hash\n", ""),
+        "a draft that is not the hashed bytes")
+    real = draft + ".real"
+    os.rename(draft, real)
+    os.symlink(real, draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a link to the hashed bytes")
+    os.unlink(draft)
+    os.mkfifo(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a FIFO")
+    os.unlink(draft)
+    os.mkdir(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a directory")
+    os.rmdir(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "nothing")
+    _eq(_save_left(folder), [], "nothing written")
+
+
+def case_image_save_link_fallback(tmp):
+    """Where the file system takes no hard link, save creates notes.md exclusively instead. Run in this process from
+    backlog-run.md's bytes, os.link raising EPERM, EOPNOTSUPP or EXDEV: saved, exit 0, the bytes equal, no .dc-notes-
+    file left. A notes.md placed meanwhile, before the create: exists, exit 1, its bytes unchanged. The read-back made
+    to see other bytes -- another writer renaming a file over notes.md after the fallback's create, and after a real
+    link -- exits 3, printing nothing, notes.md left as it stands and no .dc-notes- file left; so does a read-back
+    that cannot open notes.md, a link renamed over it, which it never follows and leaves standing. And a failure before
+    the link or within the fallback's create -- the temporary file's sync, the fallback's own sync, a link failing
+    with another error -- exits 2, printing nothing, leaving no file of the program's own: no notes.md, no
+    .dc-notes- file; and where another writer renamed a file over the notes.md it created before its sync failed,
+    it removes nothing but its own, and theirs stands."""
+    k = [0]
+
+    def fixture():
+        k[0] += 1
+        sub = os.path.join(tmp, "arm-%d" % k[0])
+        os.makedirs(sub)
+        return _save_fixture(sub)
+
+    for name, code in (("EPERM", errno.EPERM), ("EOPNOTSUPP", errno.EOPNOTSUPP), ("EXDEV", errno.EXDEV)):
+        folder, draft, devino, digest = fixture()
+        _eq(_save_in(folder, draft, devino, digest, link=_link_raising(code)), (0, "saved\n"), name)
+        _eq(_bytes_of(os.path.join(folder, "notes.md")), _bytes_of(draft), "the bytes equal")
+        _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+    folder, draft, devino, digest = fixture()
+    notes = os.path.join(folder, "notes.md")
+
+    def place():
+        with open(notes, "wb") as fh:
+            fh.write(b"01. Theirs.\n")
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM, place)), (1, "exists\n"),
+        "a notes.md placed before the create")
+    _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]), "its bytes unchanged, nothing left")
+    for link, what in ((_link_raising(errno.EPERM), "after the fallback's create"), (None, "after a real link")):
+        folder, draft, devino, digest = fixture()
+        notes = os.path.join(folder, "notes.md")
+
+        def replace(path, flags, folder=folder, notes=notes):
+            if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+                theirs = os.path.join(folder, "theirs.tmp")
+                with open(theirs, "wb") as fh:
+                    fh.write(b"01. Theirs.\n")
+                os.replace(theirs, notes)
+        _eq(_save_in(folder, draft, devino, digest, link=link, opened=replace), (3, ""), "the read-back " + what)
+        _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]),
+            "notes.md left as it stands, no .dc-notes- file left, " + what)
+    # The read-back itself failing: notes.md replaced by a link after the create, which O_NOFOLLOW will not open --
+    # though the link's target holds the approved bytes, so a read-back that followed it would pass.
+    folder, draft, devino, digest = fixture()
+    notes, target = os.path.join(folder, "notes.md"), os.path.join(folder, "..", "theirs.md")
+    with open(target, "wb") as fh:
+        fh.write(_bytes_of(draft))
+
+    def relink(path, flags):
+        if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+            os.symlink(target, notes + ".tmp")
+            os.replace(notes + ".tmp", notes)
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM), opened=relink), (3, ""),
+        "the read-back failing on a link")
+    _eq((os.readlink(notes), _bytes_of(target), _save_left(folder)), (target, _bytes_of(draft), ["notes.md"]),
+        "the link left as it stands, its target untouched, no .dc-notes- file left")
+    for link, syncs, what in ((None, (1,), "the temporary file's sync failing"),
+                              (_link_raising(errno.EPERM), (2,), "the fallback's sync failing"),
+                              (_link_raising(errno.EMLINK), (), "a link failing with EMLINK")):
+        folder, draft, devino, digest = fixture()
+        _eq(_save_in(folder, draft, devino, digest, link=link, syncs=syncs), (2, ""), what)
+        _eq(_save_left(folder), [], "no file of its own left: " + what)
+    # The fallback's sync failing once another writer has renamed a file over the notes.md it created: what it
+    # removes is what it created, never theirs, which stands.
+    folder, draft, devino, digest = fixture()
+    notes = os.path.join(folder, "notes.md")
+
+    def theirs(n):
+        if n == 2:
+            with open(notes + ".tmp", "wb") as fh:
+                fh.write(b"01. Theirs.\n")
+            os.replace(notes + ".tmp", notes)
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM), syncs=(2,), synced=theirs), (2, ""),
+        "the fallback's sync failing after another writer's rename")
+    _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]),
+        "their notes.md stands, no .dc-notes- file left")
+
+
 # ---- align ----
 
 # Where a ref's record stands in its tree, as the self-test names it apart from the script's own constants.
@@ -9396,6 +9658,8 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_walk_check_no_image_unchanged, case_walk_new_from_record, case_walk_new_record_step_refused,
          case_walk_new_record_absent, case_walk_new_record_out_of_form, case_walk_new_unchanged_without_new_keys,
          case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned, case_capture_image_path_pinned,
+         case_image_save_writes, case_image_save_refuses_existing, case_image_save_refuses_moved_folder,
+         case_image_save_hash_mismatch, case_image_save_link_fallback,
          case_align_wizard, case_align_tie_break_left_latest, case_align_fixed_choice,
          case_align_normalisation_and_expect, case_align_digest_pairs, case_align_left_record,
          case_align_record_step_left, case_align_nothing_pairs, case_align_prints_no_text, case_align_bad_args,
