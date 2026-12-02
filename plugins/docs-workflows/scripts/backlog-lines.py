@@ -8781,6 +8781,264 @@ def case_image_save_link_fallback(tmp):
         "their notes.md stands, no .dc-notes- file left")
 
 
+# ---- docs-capture.md's notes form: the content test, the held return, and the draft's shape and change ----
+
+# A line of each program that stands once in docs-capture.md, by which _dc_program finds the program holding it.
+DC_CONTENT = 'got = got if got == ("jpeg"'
+DC_HELD = 'KINDS = ("missing-note"'
+DC_SHAPE = 'print(json.dumps({"hash": hashlib.sha256(raw).hexdigest(), "empty": empty}))'
+DC_CHANGE = 'cr = b"\\r" if x.endswith'
+# A screenshot's opening bytes, by the format the content test reads them as.
+SNIFF = {"png": b"\x89PNG\r\n\x1a\n", "jpeg": b"\xff\xd8\xff\xe0", "gif87a": b"GIF87a", "gif89a": b"GIF89a",
+         "webp": b"RIFF\x24\x00\x00\x00WEBPVP8 ", "svg": b"<svg xmlns='http://www.w3.org/2000/svg'></svg>",
+         "text": b"This is not an image."}
+
+
+def _dc_program(anchor):
+    """docs-capture.md's program holding `anchor`, a line of it that stands once in the file: the text between the
+    python3 -I -c ' before it and the quote closing it, read from the command's own bytes, as
+    case_capture_image_path_pinned reads its pre-placement test, so every notes-form case runs the program the
+    command gives its run, never a copy."""
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    _eq(dc.count(anchor), 1, "docs-capture.md holds %r once" % anchor[:40])
+    at, lead = dc.index(anchor), "python3 -I -c '"
+    start = dc.rfind(lead, 0, at)
+    _true(start != -1 and "'" not in dc[start + len(lead):at], "%r stands inside a python3 -I -c program" % anchor[:40])
+    return dc[start + len(lead):dc.index("'", at)]
+
+
+def _dc_run(anchor, *args):
+    """The program `anchor` finds, run as the command runs it, each value one argument: (exit, the JSON it printed,
+    or None where it printed nothing)."""
+    ran = subprocess.run([sys.executable, "-I", "-c", _dc_program(anchor), *args], capture_output=True,
+                         stdin=subprocess.DEVNULL, timeout=120)
+    out = ran.stdout.decode("utf-8", "replace")
+    return ran.returncode, (json.loads(out) if out.strip() else None)
+
+
+def _dc_walk(tmp, names, handed=None):
+    """A new walk directory under `tmp` holding handed.json: the capture's images `names`, each a copy's name such as
+    03.png, in number order; the reader's images `handed`, every one but an SVG's where it is None; and not_read, the
+    number of each other."""
+    walk = tempfile.mkdtemp(dir=tmp)
+    hd = [n for n in names if not n.endswith(".svg")] if handed is None else handed
+    with open(os.path.join(walk, "handed.json"), "w", encoding="utf-8") as fh:
+        json.dump({"capture": [{"number": int(n.split(".")[0]), "name": n} for n in names], "handed": hd,
+                   "not_read": [int(n.split(".")[0]) for n in names if n not in hd]}, fh)
+    return walk
+
+
+def _dc_return(notes=(), mismatches=(), unread=(), remarks="", status="DONE"):
+    """One capture-reader return as the command transcribes it into reader-<s>.json: `notes` (image, text) pairs,
+    `mismatches` (kind, image, line, why) and `unread` (image, why)."""
+    return {"status": status, "notes": [{"image": i, "text": t} for i, t in notes],
+            "mismatches": [{"kind": k, "image": i, "line": n, "why": w} for k, i, n, w in mismatches],
+            "unread": [{"image": i, "why": w} for i, w in unread], "remarks": remarks}
+
+
+def _dc_held(walk, mode, returns, notes=b""):
+    """The held-return program over `returns`, each written as reader-<s>.json in `walk`, in `mode`; in a check the
+    notes copy's bytes `notes` written as account.md and handed with their SHA-256: (exit, its JSON, draft.md's
+    bytes, or None where it wrote none)."""
+    files = []
+    for s, r in enumerate(returns, 1):
+        files.append(os.path.join(walk, "reader-%d.json" % s))
+        with open(files[-1], "w", encoding="utf-8") as fh:
+            json.dump(r, fh)
+    nf = ns = ""
+    if mode == "check":
+        nf, ns = os.path.join(walk, "account.md"), hashlib.sha256(notes).hexdigest()
+        with open(nf, "wb") as fh:
+            fh.write(notes)
+    code, obj = _dc_run(DC_HELD, mode, os.path.join(walk, "handed.json"), nf, ns, *files)
+    draft = os.path.join(walk, "draft.md")
+    return code, obj, (_bytes_of(draft) if os.path.exists(draft) else None)
+
+
+def _dc_unheld(code, obj, draft, word, what):
+    _eq((code, obj, draft), (1, {"held": False, "test": word}, None), what)
+
+
+def case_capture_reader_draft_held(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft. Three notes, one for each
+    of three images: held, draft.md holding 01., 02. and 03., each with its note, the hash of those bytes printed
+    and no line empty. A third image that is an SVG, its number in not_read: its line 03. alone, and empty names it.
+    Each refusal writes no draft.md: a note naming an image that is not one of the reader's -- the SVG's, or one the
+    capture does not hold -- is image; two notes for one image, an image both in notes and in unread, an image in
+    neither, and notes out of their images' order, are each once."""
+    names = ["01.png", "02.png", "03.png"]
+    three = _dc_return(notes=[("01.png", "The Orders list."), ("02.png", "The order form, empty."),
+                              ("03.png", "The saved order.")])
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [three])
+    want = b"01. The Orders list.\n02. The order form, empty.\n03. The saved order.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": []}, want),
+        "three notes")
+    svg = ["01.png", "02.png", "03.svg"]
+    two = _dc_return(notes=[("01.png", "The Orders list."), ("02.png", "The order form, empty.")])
+    code, obj, draft = _dc_held(_dc_walk(tmp, svg), "draft", [two])
+    want = b"01. The Orders list.\n02. The order form, empty.\n03.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": ["03"]}, want),
+        "an SVG in not_read: its line empty")
+    for image in ("03.svg", "04.png"):
+        bad = _dc_return(notes=[("01.png", "One."), ("02.png", "Two."), (image, "Three.")])
+        _dc_unheld(*_dc_held(_dc_walk(tmp, svg), "draft", [bad]), "image", "a note naming %s" % image)
+    once = (_dc_return(notes=[("01.png", "One."), ("01.png", "Again."), ("02.png", "Two."), ("03.png", "Three.")]),
+            _dc_return(notes=[("01.png", "One."), ("02.png", "Two."), ("03.png", "Three.")],
+                       unread=[("02.png", "The tool showed no picture.")]),
+            _dc_return(notes=[("01.png", "One."), ("03.png", "Three.")]),
+            _dc_return(notes=[("01.png", "One."), ("03.png", "Three."), ("02.png", "Two.")]))
+    for r, what in zip(once, ("two notes for one image", "an image in notes and in unread", "an image in neither",
+                              "notes out of their images' order")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [r]), "once", what)
+
+
+def case_capture_reader_check_held(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a check of a notes copy of four
+    lines against five images. A return holding one mismatch of each of the four kinds -- missing-note on an image no
+    line speaks of, its line null; extra-note on a line, its image null; order and content, each on an image and a
+    line -- is held: four kept, in order, nothing unchecked, no split, no line unnumbered. A kind outside the four is
+    kind; a line past the copy's last is line; two mismatches on one image are once."""
+    names = ["01.png", "02.png", "03.png", "04.png", "05.png"]
+    notes = b"01. The Orders list.\n02. The order form.\n09. An extra note.\n04. Saved.\n"
+    four = [("missing-note", "05.png", None, "No note speaks of it."), ("extra-note", None, 3, "No image shows it."),
+            ("order", "04.png", 4, "It stands after image 3's place."),
+            ("content", "02.png", 2, "The screen shows the form with an item.")]
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [_dc_return(mismatches=four)], notes),
+        (0, {"held": True, "mismatches": 4, "kept": [[1, 1], [1, 2], [1, 3], [1, 4]], "not_checked": [],
+             "split": False, "unnumbered": [], "unnumbered_more": 0}, None), "each of the four kinds held")
+    for word, bad, what in (
+            ("kind", [("other", "02.png", 2, "Something.")], "a kind outside the four"),
+            ("line", [("content", "02.png", 9, "Something.")], "a line past the notes copy"),
+            ("once", [("content", "02.png", 2, "Something."), ("order", "02.png", 1, "Something.")],
+             "two mismatches on one image")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "check", [_dc_return(mismatches=bad)], notes), word, what)
+
+
+def case_capture_reader_text_class(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft: a note's text outside the
+    note class -- 501 characters, a U+202E, a C0 control, a line break, or a lone surrogate -- is class, each, and no
+    draft.md is written; 500 characters are held."""
+    names = ["01.png"]
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [_dc_return(notes=[("01.png", "x" * 500)])])
+    _eq((code, draft), (0, b"01. " + b"x" * 500 + b"\n"), "500 characters held")
+    for text, what in (("x" * 501, "501 characters"), ("a" + chr(0x202e) + "b", "a U+202E"),
+                       ("a" + chr(1) + "b", "a C0 control"), ("a\nb", "a line break"),
+                       ("a" + chr(0xd800) + "b", "a lone surrogate")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [_dc_return(notes=[("01.png", text)])]), "class", what)
+
+
+def case_notes_draft_shape(tmp):
+    """docs-capture.md's shape program, run from the command's own bytes on a draft of three images, the third an
+    SVG: a file in shape prints the SHA-256 of its bytes and its empty line. A line missing is count, a line out of
+    order order, a 501-character text length, and a U+202E class, each at its line, exit 1. The file with CRLF
+    throughout, and with a leading byte-order mark, are each held, each hash the bytes' as they stand."""
+    walk = _dc_walk(tmp, ["01.png", "02.png", "03.svg"])
+    draft = os.path.join(walk, "draft.md")
+
+    def shape(data):
+        with open(draft, "wb") as fh:
+            fh.write(data)
+        return _dc_run(DC_SHAPE, draft, os.path.join(walk, "handed.json"))
+    for data, what in ((b"01. One.\n02. Two.\n03.\n", "in shape"), (b"01. One.\r\n02. Two.\r\n03.\r\n", "CRLF"),
+                       (b"\xef\xbb\xbf01. One.\n02. Two.\n03.\n", "a byte-order mark")):
+        _eq(shape(data), (0, {"hash": hashlib.sha256(data).hexdigest(), "empty": ["03"]}), what)
+    for data, line, reason in ((b"01. One.\n02. Two.\n", 3, "count"), (b"01. One.\n03.\n02. Two.\n", 2, "order"),
+                               (b"01. " + b"x" * 501 + b"\n02. Two.\n03.\n", 1, "length"),
+                               ("01. One.\n02. a" + chr(0x202e) + "b\n03.\n", 2, "class")):
+        _eq(shape(data if isinstance(data, bytes) else data.encode("utf-8")),
+            (1, {"line": line, "reason": reason}), reason)
+
+
+def case_notes_change_line(tmp):
+    """docs-capture.md's change program, run from the command's own bytes on a draft with a byte-order mark and CRLF
+    endings: 02's line replaced, its own number and line ending kept and every other byte equal, the new bytes' hash
+    and the line still empty printed. A number no image of the capture has, 09, is refused number, and a text out of
+    the note class is refused class, each leaving the draft's bytes as they were."""
+    walk = _dc_walk(tmp, ["01.png", "02.png", "03.svg"])
+    draft = os.path.join(walk, "draft.md")
+    old = b"\xef\xbb\xbf01. One.\r\n02. Two.\r\n03.\r\n"
+    with open(draft, "wb") as fh:
+        fh.write(old)
+    k = [0]
+
+    def change(number, text):
+        k[0] += 1
+        cf = os.path.join(walk, "change-%d.json" % k[0])
+        with open(cf, "w", encoding="utf-8") as fh:
+            json.dump({"number": number, "text": text}, fh)
+        return _dc_run(DC_CHANGE, draft, cf)
+    _eq(change("09", "Nine."), (1, {"refused": "number"}), "09, not an image")
+    _eq(change("02", "a" + chr(0x202e) + "b"), (1, {"refused": "class"}), "a text out of class")
+    _eq(_bytes_of(draft), old, "each refusal leaves the draft as it was")
+    new = b"\xef\xbb\xbf01. One.\r\n02. Add an item.\r\n03.\r\n"
+    _eq(change("02", "Add an item."), (0, {"hash": hashlib.sha256(new).hexdigest(), "empty": ["03"]}), "line 02")
+    _eq(_bytes_of(draft), new, "line 02 replaced, every other byte equal")
+
+
+def case_image_content_sniffed(tmp):
+    """docs-capture.md's content test, run from the command's own bytes under in-repo on eight copies: a PNG, a JPEG,
+    a GIF87a, a GIF89a and a WebP header each read as its format and handed over; a text file named .png, an SVG,
+    and a JPEG named .png each read as none, not handed over, in not_read -- the SVG's why svg, the others' content.
+    handed.json holds the three sets it prints."""
+    walk, idir = tempfile.mkdtemp(dir=tmp), tempfile.mkdtemp(dir=tmp)
+    shots = [("01.png", "01-a.png", "png"), ("02.jpg", "02-b.jpg", "jpeg"), ("03.gif", "03-c.gif", "gif87a"),
+             ("04.gif", "04-d.gif", "gif89a"), ("05.webp", "05-e.webp", "webp"), ("06.png", "06-x.png", "text"),
+             ("07.svg", "07-g.svg", "svg"), ("08.png", "08-h.png", "jpeg")]
+    for name, _, kind in shots:
+        with open(os.path.join(idir, name), "wb") as fh:
+            fh.write(SNIFF[kind] + b"\x00" * 32)
+    with open(os.path.join(walk, "folder.json"), "w", encoding="utf-8") as fh:
+        json.dump({"account": None, "form": "notes", "dev": 1, "ino": 2,
+                   "images": [{"number": int(n.split(".")[0]), "name": n, "file": f, "hint": None}
+                              for n, f, _ in shots]}, fh)
+    code, obj = _dc_run(DC_CONTENT, os.path.join(walk, "folder.json"), idir, "in-repo",
+                        os.path.join(walk, "handed.json"))
+    _eq(code, 0, "the content test ran")
+    _eq(obj["formats"], [["01-a.png", "png"], ["02-b.jpg", "jpeg"], ["03-c.gif", "gif"], ["04-d.gif", "gif"],
+                         ["05-e.webp", "webp"], ["06-x.png", "none"], ["07-g.svg", "none"], ["08-h.png", "none"]],
+        "each format, and none for a text file named .png, an SVG and a JPEG named .png")
+    _eq(obj["why"], [["06-x.png", "content"], ["07-g.svg", "svg"], ["08-h.png", "content"]], "why each is not read")
+    with open(os.path.join(walk, "handed.json"), encoding="utf-8") as fh:
+        hj = json.load(fh)
+    _eq((hj["handed"], hj["not_read"], len(hj["capture"])),
+        (["01.png", "02.jpg", "03.gif", "04.gif", "05.webp"], [6, 7, 8], 8), "the three sets")
+    _eq({k: obj[k] for k in ("capture", "handed", "not_read")}, hj, "printed as handed.json holds them")
+
+
+def case_capture_reader_slices_merged(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes over two slices of 52 images, 50 and
+    2. A draft: one note per image across the slices joins into draft.md, one line per image in number order. A
+    check: an extra-note both slices report on line 4 is kept, once; one only the first reports on line 5, which the
+    second slice's images bear out, is dropped; split is true. The same image in both slices' notes is once."""
+    names = ["%02d.png" % i for i in range(1, 53)]
+    first = _dc_return(notes=[(n, "Screen %s." % n[:2]) for n in names[:50]])
+    second = _dc_return(notes=[(n, "Screen %s." % n[:2]) for n in names[50:]])
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [first, second])
+    want = "".join("%s. Screen %s.\n" % (n[:2], n[:2]) for n in names).encode("utf-8")
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": []}, want),
+        "a draft in two slices")
+    notes = b"".join(b"%02d. Screen %02d.\n" % (i, i) for i in range(1, 4)) + b"A note.\nAnother note.\n"
+    a = _dc_return(mismatches=[("extra-note", None, 4, "No image of mine shows it."),
+                               ("extra-note", None, 5, "No image of mine shows it.")])
+    b = _dc_return(mismatches=[("extra-note", None, 4, "No image of mine shows it.")])
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [a, b], notes),
+        (0, {"held": True, "mismatches": 1, "kept": [[1, 1]], "not_checked": [], "split": True,
+             "unnumbered": [4, 5], "unnumbered_more": 0}, None), "line 4 kept once, line 5 dropped")
+    twice = _dc_return(notes=[(n, "Screen.") for n in names[50:]] + [("01.png", "Screen.")])
+    _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [first, twice]), "once", "one image in both slices' notes")
+
+
+def case_capture_reader_none_handed(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft with no reader file, the
+    capture's images three SVGs, none of them the reader's: held, draft.md holding 01., 02. and 03., every line
+    empty."""
+    code, obj, draft = _dc_held(_dc_walk(tmp, ["01.svg", "02.svg", "03.svg"]), "draft", [])
+    want = b"01.\n02.\n03.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(),
+                                 "empty": ["01", "02", "03"]}, want), "no reader file, three SVGs")
+
+
 # ---- align ----
 
 # Where a ref's record stands in its tree, as the self-test names it apart from the script's own constants.
@@ -9728,6 +9986,9 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned, case_capture_image_path_pinned,
          case_image_save_writes, case_image_save_refuses_existing, case_image_save_refuses_moved_folder,
          case_image_save_hash_mismatch, case_image_save_link_fallback,
+         case_capture_reader_draft_held, case_capture_reader_check_held, case_capture_reader_text_class,
+         case_notes_draft_shape, case_notes_change_line, case_image_content_sniffed,
+         case_capture_reader_slices_merged, case_capture_reader_none_handed,
          case_align_wizard, case_align_tie_break_left_latest, case_align_fixed_choice,
          case_align_normalisation_and_expect, case_align_digest_pairs, case_align_left_record,
          case_align_record_step_left, case_align_nothing_pairs, case_align_prints_no_text, case_align_bad_args,
