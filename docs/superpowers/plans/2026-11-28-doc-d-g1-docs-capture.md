@@ -298,7 +298,7 @@ set -o pipefail; python3 scripts/validate-catalog.py && ./scripts/check-id-gramm
 - `EXIT=0`.
 - `validate-catalog` prints `0 error(s), 0 warning(s)` from `aa7632c1d` on, the merge of `origin/main` that brought #230 in. At `ba767e135` it warned on `CLAUDE.md` and `workflows-core.md`; Task 1.0's interim clause, moot since that merge, gave each task's expected warnings while #230 was open.
 - `check-questions` prints `39` at base and `40` from batch 2.
-- `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 199 after batch 1 (Task 1.3 adds 18, Task 1.4 adds 11, Task 1.5 adds 18); 215 after batch 2 (Task 2.3a adds 1, R11b; Task 2.5 adds 2, Task 2.11 adds 5, Task 2.13 adds 8); unchanged in batch 3.
+- `backlog-lines.py` prints `selftest: <n> passed` with the batch's count: 152 at base; 199 after batch 1 (Task 1.3 adds 18, Task 1.4 adds 11, Task 1.5 adds 18); 216 after batch 2 (Task 2.3a adds 1, R11b; Task 2.5 adds 2, Task 2.11 adds 5, Task 2.13 adds 9 — its ninth, `capture_return_notes_held`, from pass 2's review); unchanged in batch 3.
 
 **Notes on the chain:**
 - Every count is re-derived at landing, since a fix batch on `main` can add cases.
@@ -994,6 +994,7 @@ It goes in `.claude/rules/plugin-updates-coupling.md`, rotated in Task 1.0, afte
   - **A line describes an image** where its opening number equals the image's number, leading zeros aside. A line with an opening number describes that image alone. Or, for a line with no opening number, where its words, outside any image reference (whose alt text names nothing), hold `screenshot`, `image`, `picture` or `figure`, any case, then whitespace, then the image's number, its digits taken whole and leading zeros aside. Nothing else counts: no step number, no file name in the prose, no position.
   - **One narrow alignment by order.** Where no line has an opening number and no line names an image so, and the lines to cover are as many as the composer's images, the k-th line to cover describes the k-th image in number order. The composer says in `notes` that it aligned by order, and the steps question shows the alignment for the person to confirm (S3-D21). Otherwise a line that describes no image describes none, and an image no line describes takes no capture.
   - A drafted `notes.md` (R36) opens every line with its image's number, so the by-order case never reaches a draft.
+  - **The capture return test holds each capture's `shows` to a line a step covers** — a line whose coverage entry has `steps` — as `walkthrough-composer` proposes it (Task 2.13 pass 2's review, M4). So an uncoverable line's words, a precondition's among them, stand in the walkthrough only among its preconditions.
 - **R25 — the folder program** is the command's own. Given `'<resolved folder>' '<walk dir>' '<images.policy or none>' '<images.max_bytes under in-repo, else none>'` (the fourth argument from R36a's total, Task 2.13), it does the following:
   1. lists the folder once, by `lstat`;
   2. copies the account `O_NOFOLLOW`, streamed, at most 1 MiB, strict UTF-8;
@@ -2217,7 +2218,7 @@ These five tasks build the `notes` form (S3-D21), with its agent, its questions 
     - the same image in both slices' notes → `once`.
   - **`capture_reader_none_handed`** (plan review 2's m10): no reader file, the capture's images three SVGs → held, `draft.md` holding `01.`, `02.` and `03.`, `empty` all three.
 
-  `selftest: 215 passed`.
+  `selftest: 216 passed`.
 - [ ] **Step 8: Traces:**
   - **T-C70** an alignment proposed and confirmed, to `captured`;
   - **T-C71** two images numbered `02`;
