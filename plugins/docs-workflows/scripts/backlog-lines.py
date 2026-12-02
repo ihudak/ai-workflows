@@ -2,7 +2,7 @@
 r"""backlog-lines.py — the one line reader of the documentation backlog, <top>/.dev-workflows/docs-backlog.yml, of a
 walkthrough, <top>/.dev-workflows/walkthroughs/<id>.yml, and of an interactive capture's record,
 <top>/.dev-workflows/records/<id>.yml, and the export of a source repository's commit for the reader a command names:
-/docs-verify's claim reader, and /docs-capture's skeleton planner once it ships.
+/docs-verify's claim reader, and /docs-capture's skeleton planner.
 
   backlog-lines.py check --repo <top>
   backlog-lines.py moved --repo <top> --base <name> --id <id> [--id <id> ...] [--own-moves] [--records]
@@ -95,14 +95,18 @@ examines at most, read whether or not the 20-kept cap stopped the status read, k
 merge-base --is-ancestor <oid> <base oid>` finds merged into the base (exit 0; any other exit, or none, leaves it in),
 the base's own read covering what that one holds; ahead is false only where `git merge-base --is-ancestor <oid> HEAD`
 exits 0, HEAD then holding every commit the ref does, and true on any other exit or none. examined counts the refs read,
-never the base or the local <base>. The base, the local <base> where it is read, and each ref read are each asked by one
-`git ls-tree -z --full-tree <oid> -- <path>...`, every --id's path in that one call, each id in the unit-id class. Where
-one exits other than 0, does not answer, or answers outside its form -- each entry <mode> SP <type> SP <object id> TAB
-<path> NUL, its mode one of 100644, 100755, 120000, 040000 and 160000, its type blob, tree or commit, its path one asked
-for and given once, and nothing after the last NUL -- or where git printed a ref's object id outside the object-id
-class, moved exits 2: a tree git cannot read locally -- a ref's tree a treeless clone lacks, whether or not its promisor
-could answer, since git here fetches nothing -- is never read as no record. Without --records the object is what it was
-before the flag, byte for byte.
+an unreadable one among them, never the base or the local <base>. The base, the local <base> where it is read, and each
+ref read are each asked by one `git ls-tree -z --full-tree <oid> -- <path>...`, every --id's path in that one call, each
+id in the unit-id class. One that exits other than 0, or does not answer, is a tree git cannot read locally -- a tree a
+treeless clone lacks, whether or not its promisor could answer, since git here fetches nothing -- and is never read as
+no record: that base or ref is named in no records entry, and is listed in unreadable as moved lists one it cannot
+answer for -- the base or the local <base> in base's unreadable too -- once, in unreadable's order, the refs newest
+first, and the read goes on. So under --records unreadable also names a base or a ref whose records are unknown; such a
+base or ref may also stand in moved, its status read, and read counts such a ref only where moved kept it. Where one
+answers outside its form -- each entry <mode> SP <type> SP <object id> TAB <path> NUL, its mode one of 100644, 100755,
+120000, 040000 and 160000, its type blob, tree or commit, its path one asked for and given once, and nothing after the
+last NUL -- or where git printed a ref's object id outside the object-id class, moved exits 2. Without --records the
+object is what it was before the flag, byte for byte.
 
 edit writes one unit's move. It refuses, exit 3, the file untouched: a backlog out of shape; an --id no entry or two
 entries hold; where --from is given, an entry whose status: is another -- tested before the refusals after it; where
@@ -130,8 +134,8 @@ refused or, for a key the entry lacks, the entry's first; on exit 4 {"undone": "
 "changed": [<n>...]}, <why> hunk-outside or diff-failed.
 
 export writes one commit of a source repository under --out as regular files, and a manifest of them, for the reader a
-command names: /docs-verify's claim reader, and /docs-capture's skeleton planner once it ships. The claim reader reads
-them with Read, Grep and Glob and runs nothing. --repo must be a clone's top level: <repo>/.git exists -- tested before
+command names: /docs-verify's claim reader, and /docs-capture's skeleton planner. Each reads them with Read, Grep and
+Glob and runs nothing. --repo must be a clone's top level: <repo>/.git exists -- tested before
 any git call, since a directory laid out as a git directory can be committed into any repository, and git run in it
 would run the commands its config names -- and `git -c safe.bareRepository=explicit -C <repo> rev-parse --show-toplevel`
 prints <repo>'s resolved path. Every git call export makes takes that form. It refuses, exit 3, commit-absent, where
@@ -385,7 +389,7 @@ stderr is never printed.
 Exit 0: it ran, and the answer is the one JSON object on stdout -- for check, the shape in or out. Exit 2: it could not
 run -- an argument outside its class, a usage error, --repo no directory or no work tree's top level, .dev-workflows or
 the backlog refused as above or unreadable, git not run or not answering where moved must have an answer (HEAD, the
-base, the branch list, and under --records an ls-tree of the base or a ref, or a ref's object id outside its class), the
+base, the branch list, and under --records an ls-tree's reply out of form, or a ref's object id outside its class), the
 working backlog out of shape or not holding an --id once (moved), a write that failed (the backlog unchanged), export's
 own -- --repo no clone's top level, --out or --manifest refused as above, git not listing the commit or not giving a
 blob as it listed it, or a write of the export that failed, a partial --out then left --, a walk verb's own --
@@ -407,10 +411,11 @@ exits 4. --selftest exits 0 when every case passes and 1 otherwise.
 
 The caller's rule, which fails closed. Any exit but 0, 3 and 4 -- a crash's 1, a signal's -- is read as 2, and so is a
 stdout that is not one JSON object. check or moved exiting anything but 0 is a stop, never a skip: never read as in
-shape, as no duplicate, as nothing moved or, under --records, as no record held. export exiting 3 leaves that commit
-unread, and exiting anything else but 0 -- a 4 among them -- is a stop; either way a partial --out is the caller's to
-remove with its scratch. edit exiting 3 or 4 ends the unit, the backlog as it was. edit exiting 2 ends the unit and
-stops the run, and what the caller then does with the backlog turns on stderr's one line, matched whole. Only
+shape, as no duplicate, as nothing moved or, under --records, as no record held. Under --records a base named in base's
+unreadable, or a ref named in unreadable, holds records unknown, never read as holding none. export exiting 3 leaves
+that commit unread, and exiting anything else but 0 -- a 4 among them -- is a stop; either way a partial --out is the
+caller's to remove with its scratch. edit exiting 3 or 4 ends the unit, the backlog as it was. edit exiting 2 ends the
+unit and stops the run, and what the caller then does with the backlog turns on stderr's one line, matched whole. Only
 "backlog-lines: not run (the edit was written and its undo failed on its own write, so the backlog still holds the edit,
 unchecked; restore the backlog from the copy taken before the edit)" has the caller restore the backlog from the copy it
 took before the edit. Every other line -- the read-back and the blocked undo after a write among them, an exit 2 before
@@ -617,8 +622,8 @@ WHY_COVERS_COST = "the --covers test would compare more than 64 MiB of text, so 
 WHY_RECORD_WRITE = "the record could not be written; it is as it was"
 WHY_RECORD_RACED = ("a write of the record did not read back as written: another writer's bytes, or a failed read; "
                     "the record's state is unknown")
-WHY_RECORDS = ("git could not tell which refs hold a record: its ls-tree of the base or a ref failed or answered "
-               "outside its form, or it printed a ref's object id outside the object-id class")
+WHY_RECORDS = ("git could not tell which refs hold a record: its ls-tree of the base or a ref answered outside its "
+               "form, or it printed a ref's object id outside the object-id class")
 WHY_LEFT_PATH = "--left is outside the absolute-path class"
 WHY_RIGHT_PATH = "--right is outside the absolute-path class"
 WHY_LEFT_RECORD = "--left-record is outside the unit-id class"
@@ -1316,33 +1321,41 @@ def _base_moves(top, base_oid, own, ids):
 
 
 def _records(top, members, refs, ids):
-    """moved --records' member: which of `members` -- the base, and the local <base> where moved reads it, each a
-    (name, object id) -- and which of `refs` -- the first EXAMINE_CAP refs moved lists past its drops, each an (object
-    id, short name), newest first -- hold each id's record, .dev-workflows/records/<id>.yml: any entry the tree holds
-    at that path, a file, a link, a tree or a submodule's entry, its object never read. A ref `git merge-base
-    --is-ancestor <oid> <base>` finds merged into the base (exit 0) is left out, the base's own read covering what it
-    holds; examined counts the refs left. Each member and each ref left is read by one `git ls-tree -z --full-tree
-    <oid> -- <path>...`, every id's path in that one call, each id in the unit-id class; a ref holding a record carries
-    ahead, false only where `git merge-base --is-ancestor <oid> HEAD` exits 0. NotRun where a ref's object id is
-    outside its class, or where an ls-tree exits other than 0, or answers outside its form: an entry not <mode> SP
-    <type> SP <object id> TAB <path> NUL, its mode or type outside its set, its path one not asked for or given twice,
-    or bytes after the last NUL -- so a tree git cannot read locally, as in a treeless clone, is never "no record",
-    whether or not its promisor could answer, since git is run with GIT_NO_LAZY_FETCH and fetches nothing."""
+    """moved --records' member, and what it could not read: which of `members` -- the base, and the local <base> where
+    moved reads it, each a (name, object id) -- and which of `refs` -- the first EXAMINE_CAP refs moved lists past its
+    drops, each an (object id, short name), newest first -- hold each id's record, .dev-workflows/records/<id>.yml: any
+    entry the tree holds at that path, a file, a link, a tree or a submodule's entry, its object never read. A ref `git
+    merge-base --is-ancestor <oid> <base>` finds merged into the base (exit 0) is left out, the base's own read
+    covering what it holds; examined counts the refs left. Each member and each ref left is read by one `git ls-tree -z
+    --full-tree <oid> -- <path>...`, every id's path in that one call, each id in the unit-id class; a ref holding a
+    record carries ahead, false only where `git merge-base --is-ancestor <oid> HEAD` exits 0. A member or a ref whose
+    ls-tree exits other than 0, or does not answer, is a tree git cannot read here -- as in a treeless clone, whether
+    or not its promisor could answer, since git is run with GIT_NO_LAZY_FETCH and fetches nothing -- so its records
+    are unknown, never "no record": it is named in no entry of the member, it is returned among those unread, and the
+    read goes on (R11b). NotRun where a ref's object id is outside its class, or where an ls-tree answers outside its
+    form: an entry not <mode> SP <type> SP <object id> TAB <path> NUL, its mode or type outside its set, its path one
+    not asked for or given twice, or bytes after the last NUL. (the member, the names of the members unread, in
+    `members`' order, the indices in `refs` of the refs unread, in `refs`' order)"""
     base_oid = members[0][1]
-    read = []
-    for oid, name in refs:
+    read, at = [], []
+    for i, (oid, name) in enumerate(refs):
         if not OBJECT_ID_RE.fullmatch(oid):
             raise NotRun(WHY_RECORDS)
         merged = _git(top, "merge-base", "--is-ancestor", oid, base_oid)
         if merged is not None and merged[0] == 0:
             continue
         read.append((name, oid))
+        at.append(i)
     paths = {("%s/%s.yml" % (RECORD_TREE, uid)).encode("ascii"): uid for uid in ids}
-    by_base, by_ref = {}, {}
+    by_base, by_ref, members_unread, refs_unread = {}, {}, [], []
     for k, (name, oid) in enumerate(members + read):
         r = _git(top, "ls-tree", "-z", "--full-tree", oid, "--", *(p.decode("ascii") for p in paths))
-        if r is None or r[0] != 0:
-            raise NotRun(WHY_RECORDS)
+        if r is None or r[0] != 0:  # a tree git cannot read here: its records unknown, and the read goes on
+            if k < len(members):
+                members_unread.append(name)
+            else:
+                refs_unread.append(at[k - len(members)])
+            continue
         entries = r[1].split(b"\0")
         if entries[-1] != b"":  # bytes after the last NUL, or an entry with none
             raise NotRun(WHY_RECORDS)
@@ -1364,8 +1377,9 @@ def _records(top, members, refs, ids):
         ahead = behind is None or behind[0] != 0
         for uid in holds:
             by_ref.setdefault(uid, []).append({"ref": name, "ahead": ahead})
-    return {"base": {uid: by_base[uid] for uid in ids if uid in by_base},
-            "refs": {uid: by_ref[uid] for uid in ids if uid in by_ref}, "examined": len(read)}
+    return ({"base": {uid: by_base[uid] for uid in ids if uid in by_base},
+             "refs": {uid: by_ref[uid] for uid in ids if uid in by_ref}, "examined": len(read)},
+            members_unread, refs_unread)
 
 
 def cmd_moved(top, base, ids, own_moves=False, records=False):
@@ -1444,7 +1458,8 @@ def cmd_moved(top, base, ids, own_moves=False, records=False):
                 for uid in by_local:
                     moved.setdefault(uid, []).append(base)
                     base_moved.setdefault(uid, []).append(base)
-    for oid, name in remaining:
+    unread = []  # the index in remaining of each ref unreadable names
+    for k, (oid, name) in enumerate(remaining):
         if examined == EXAMINE_CAP or kept == READ_REFS_CAP:
             break
         examined += 1
@@ -1462,16 +1477,24 @@ def cmd_moved(top, base, ids, own_moves=False, records=False):
             at_base = _statuses(_read_blob(top, mb_entry), ids)
         if theirs is None or at_base is None:
             unreadable.append(name)
+            unread.append(k)
             continue
         for uid, status in theirs.items():
             if status != own[uid] and status != at_base.get(uid):
                 moved.setdefault(uid, []).append(name)
+    found = None
+    if records:  # the first EXAMINE_CAP refs past the drops, whether or not the kept cap stopped the loop above
+        found, members_unread, refs_unread = _records(top, members, remaining[:EXAMINE_CAP], ids)
+        # R11b: a base member or a ref whose tree git cannot read here is unreadable, as moved lists one it cannot
+        # answer for -- the base, then the local <base>, then each ref, newest first, each once.
+        base_unreadable = [n for n in dict.fromkeys((base_name, base)) if n in base_unreadable or n in members_unread]
+        unreadable = base_unreadable + [remaining[k][1] for k in sorted(set(unread) | set(refs_unread))]
     got = {"moved": {uid: moved[uid] for uid in ids if uid in moved}, "unreadable": unreadable,
            "base": {"moved": {uid: base_moved[uid] for uid in ids if uid in base_moved},
                     "unreadable": base_unreadable},
            "read": kept, "more": len(remaining) - examined, "names_outside_class": outside}
-    if records:  # the first EXAMINE_CAP refs past the drops, whether or not the kept cap stopped the loop above
-        got["records"] = _records(top, members, remaining[:EXAMINE_CAP], ids)
+    if found is not None:
+        got["records"] = found
     return 0, got
 
 
@@ -4125,6 +4148,7 @@ FH_PATH = os.path.join(HERE, os.pardir, "references", "finish-and-handoff.md")
 VIS_PATH = os.path.join(HERE, os.pardir, "references", "docs-workflow", "visibility.md")
 DW_PATH = os.path.join(HERE, os.pardir, "commands", "docs-write.md")
 DV_PATH = os.path.join(HERE, os.pardir, "commands", "docs-verify.md")
+DC_PATH = os.path.join(HERE, os.pardir, "commands", "docs-capture.md")
 BR_PATH = os.path.join(HERE, os.pardir, "references", "docs-iteration", "backlog-run.md")
 EC_PATH = os.path.join(HERE, os.pardir, "references", "docs-audit", "evidence-contract.md")
 UB_PATH = os.path.join(HERE, os.pardir, "references", "docs-iteration", "unit-brief.md")
@@ -4897,7 +4921,8 @@ def case_marker_phrase_pinned(tmp):
     and at its Phase 9, and /docs-verify at its Phase 0 and its Phases 1 and 4 -- and in docs-verify.md's one program
     of its own, the marker program that removes it at its Phase 6 and tests for it at its Phase 10. The phrase stands
     in that section directly before the marker, once, and in each of the three programs, so a reword of either side
-    turns the build red, not a run after its review; docs-write.md holds no program of its own that searches by it."""
+    turns the build red, not a run after its review; docs-write.md and docs-capture.md, which writes no page, hold no
+    program of their own that searches by it."""
     with open(os.path.join(HERE, os.pardir, "references", "docs-audit", "evidence-contract.md"), encoding="utf-8") as fh:
         ec = fh.read()
     sec = ec[ec.index("\n## 3. "):ec.index("\n## 4. ")]
@@ -4917,6 +4942,10 @@ def case_marker_phrase_pinned(tmp):
     _eq(dv.count('r"' + EC_MARKER_PHRASE + '`(\\[NEEDS CLARIFICATION: [^`]*\\])`"'), 1,
         "docs-verify's marker program searches by the phrase, byte for byte")
     _eq(dv.count("character for character: `("), 1, "docs-verify holds that one program searching by it, and no other")
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    _eq(dc.count(EC_MARKER_PHRASE), 0, "docs-capture holds no program of its own that searches by it")
+    _eq(dc.count("character for character: `("), 0, "nor one searching by another phrase")
 
 
 def case_edit_undo_failed_over_another_writer(tmp):
@@ -7079,6 +7108,29 @@ def case_export_blob_line_pinned(tmp):
     _true(err.startswith("backlog-lines: not run ("), "the line opens so")
 
 
+def case_capture_export_line_pinned(tmp):
+    """docs-capture.md's DOCS_CAPTURE_EXPORT stop in its first form -- /docs-capture's Phase 5, where export could not
+    run on a clone -- quotes the script's one stderr line by the opening every such line has, which main writes, as
+    docs-verify.md's DOCS_VERIFY_EXPORT does: the file is read as case_export_blob_line_pinned reads that one, on the
+    same crafted commit, whose tree lists a tree as a file, so the line and the script's text change together."""
+    top, oid = _src(tmp, {"a.txt": b"a\n"})
+    tree_oid = _fx(top, "rev-parse", oid + "^{tree}").strip()
+    raw = b"100644 a.txt\0" + bytes.fromhex(tree_oid)
+    crafted = _fx(top, "commit-tree", "-m", "a tree as a file",
+                  _fx_in(top, raw, "hash-object", "-t", "tree", "-w", "--literally", "--stdin").strip()).strip()
+    d, out, man = _xdir(tmp)
+    code, stdout, err = _export(top, crafted, out, man, "--whole")
+    _eq((code, stdout), (2, ""), "export could not run on the crafted commit")
+    with open(DC_PATH, encoding="utf-8") as fh:
+        stop = [ln for ln in fh.read().split("\n")
+                if "`DOCS_CAPTURE_EXPORT: backlog-lines.py export could not run" in ln]
+    _eq(len(stop), 1, "docs-capture.md gives the export stop's first form once")
+    _true("<its one stderr line, where it is one line opening backlog-lines: not run (" in stop[0],
+          "the stop quotes the line by its opening")
+    _true(err.startswith("backlog-lines: not run (") and err.count("\n") == 1 and err.endswith(")\n"),
+          "the line opens so, on one line")
+
+
 def case_walk_many_keys_read_in_time(tmp):
     """The reader's cost grows with the file, never with the square of a mapping's keys: 20,000 distinct keys in a
     block mapping, 20,000 in one flow mapping, and 5,000 steps whose results hold whitespace alone, each read within
@@ -8360,6 +8412,741 @@ def case_walk_capture_keys_pinned(tmp):
         _eq(para.count(text), 1, "the paragraph gives " + text)
 
 
+def case_capture_image_path_pinned(tmp):
+    """docs-capture.md's pre-placement test -- which /docs-capture runs at its Phase 8 on each image's placement path,
+    in the place of the walk's class test's ref, which needs a page -- holds IMAGE_PATH's pattern once in that file,
+    as one raw Python literal equal to IMAGE_PATH_RE.pattern. walk-new's class is the authority: run from the file's
+    own bytes on a path in the class, one holding a space, one whose extension is upper case, one climbing out by ..,
+    one with text after its extension and one over IMAGE_PATH_CAP bytes, the program agrees with _image_class, which
+    walk-new holds a capture's image to, and, on each within the cap, with IMAGE_PATH_RE -- printing the path and
+    exiting 0 where the class takes it, and printing class and exiting 1 where not; and a path holding an empty or a
+    . segment it prints made plain, in that class. The last two inputs catch a program that matches a prefix only, or
+    that drops the cap."""
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    literal = 'r"' + IMAGE_PATH_RE.pattern + '"'
+    _eq(dc.count(IMAGE_PATH_RE.pattern), 1, "docs-capture.md holds IMAGE_PATH's pattern once")
+    _eq(dc.count(literal), 1, "as one raw Python literal")
+    at = dc.index(literal)
+    start, end = dc.rfind("python3 -I -c '", 0, at), dc.find("'", at)
+    _true(start != -1 and "'" not in dc[start + len("python3 -I -c '"):at] and end != -1,
+          "the literal stands inside a python3 -I -c program")
+    program = dc[start + len("python3 -I -c '"):end]
+    long_path = "a/" * 2100 + "x.png"
+    _true(IMAGE_PATH_RE.fullmatch(long_path) is not None and len(long_path.encode("utf-8")) > IMAGE_PATH_CAP,
+          "the long path is in the pattern and over the cap, so the cap alone refuses it")
+    for path in ("docs/assets/U-1/step-1.png", "docs/a b.png", "docs/x.PNG", "../x.png", "docs/x.png.md", long_path):
+        takes = _image_class(path) == "path"
+        if path != long_path:
+            _eq(IMAGE_PATH_RE.fullmatch(path) is not None, takes,
+                "walk-new's class and IMAGE_PATH_RE agree on %r" % path)
+        ran = subprocess.run([sys.executable, "-I", "-c", program, path], capture_output=True)
+        _eq((ran.returncode, ran.stdout.decode("utf-8", "replace")), (0, path + "\n") if takes else (1, "class\n"),
+            "the pre-placement test on %r" % path[:40])
+    # A path it makes plain -- an empty or a . segment set aside -- comes out in walk-new's class, never as given.
+    for path, plain in (("docs//assets/U-1/step-1.png", "docs/assets/U-1/step-1.png"),
+                        ("./internal/x.png", "internal/x.png")):
+        ran = subprocess.run([sys.executable, "-I", "-c", program, path], capture_output=True)
+        _eq((ran.returncode, ran.stdout.decode("utf-8", "replace")), (0, plain + "\n"), "made plain: %r" % path)
+        _eq(_image_class(plain), "path", "and in walk-new's class")
+
+
+# ---- backlog-run.md section 11's image program: save ----
+
+# The name save gives its temporary file in the capture folder, before it links it to notes.md.
+SAVE_TMP = ".dc-notes-"
+SHOTS = ["01-form.png", "02-item.png"]
+
+
+def _image_program():
+    """backlog-run.md section 11's image program: the text between its python3 -I -c ' and the quote closing it, read
+    from the reference's own bytes, as case_slot_comment_pinned reads docs-verify.md's slot program, so every save
+    case runs the program the reference gives its commands, never a copy; it holds save's temporary name once."""
+    with open(BR_PATH, encoding="utf-8") as fh:
+        br = fh.read()
+    sec = br[br.index("\n## 11. Images\n"):br.index("\n## 12. ")]
+    lead = "python3 -I -c '"
+    start = sec.index(lead, sec.index("**The image program**")) + len(lead)
+    program = sec[start:sec.index("'", start)]
+    _eq(program.count('"' + SAVE_TMP + '"'), 1, "the image program holds save's temporary name once")
+    return program
+
+
+def _devino(path):
+    s = os.stat(path)
+    return "%d:%d" % (s.st_dev, s.st_ino)
+
+
+def _save_fixture(tmp, data=b"01. Open the order form.\n02. Add an item.\n"):
+    """A capture folder holding two screenshots, and the run's draft in a walk directory beside it: (the folder, the
+    draft, the folder's <dev>:<ino>, the draft's SHA-256)."""
+    folder, walk = os.path.join(tmp, "capture"), os.path.join(tmp, "walk")
+    os.makedirs(folder)
+    os.makedirs(walk)
+    for name in SHOTS:
+        with open(os.path.join(folder, name), "wb") as fh:
+            fh.write(b"\x89PNG\r\n\x1a\n")
+    draft = os.path.join(walk, "draft.md")
+    with open(draft, "wb") as fh:
+        fh.write(data)
+    return folder, draft, _devino(folder), hashlib.sha256(data).hexdigest()
+
+
+def _save(folder, draft, devino, digest):
+    """save, run from backlog-run.md's bytes as its command runs it, each value one argument: (exit, stdout,
+    stderr)."""
+    ran = subprocess.run([sys.executable, "-I", "-c", _image_program(), "save", folder, draft, devino, digest],
+                         capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
+    return ran.returncode, ran.stdout.decode("utf-8", "replace"), ran.stderr.decode("utf-8", "replace")
+
+
+SAVE_CALLS = ("fsync", "fstat", "read", "unlink")
+SAVE_EIO = OSError(errno.EIO, "failed (the self-test's)")
+
+
+def _save_in(folder, draft, devino, digest, link=None, opened=None, fail=None, before=None):
+    """save, run in this process from backlog-run.md's bytes: os.link replaced by `link` where one is given, and
+    `opened(path, flags)` called before each os.open the program makes. For each of SAVE_CALLS, `before`, {name: f},
+    calls f(n) before the program's n-th call of os.<name>, from 1, and `fail`, {name: (numbers, exception)}, makes
+    the calls of those numbers raise it. Each descriptor the program opened is closed after it. (exit, stdout)."""
+    real = {n: getattr(os, n) for n in ("link", "open") + SAVE_CALLS}
+    argv, fds, counts, code, out = sys.argv, [], dict.fromkeys(SAVE_CALLS, 0), None, io.StringIO()
+
+    def opener(path, flags, mode=0o777, *, dir_fd=None):
+        if opened:
+            opened(path, flags)
+        fd = real["open"](path, flags, mode, dir_fd=dir_fd)
+        fds.append(fd)
+        return fd
+
+    def counted(name):
+        def call(*args, **kwargs):
+            counts[name] += 1
+            if before and name in before:
+                before[name](counts[name])
+            if fail and name in fail and counts[name] in fail[name][0]:
+                raise fail[name][1]
+            return real[name](*args, **kwargs)
+        return call
+
+    try:
+        if link is not None:
+            os.link = link
+        os.open, sys.argv = opener, ["-c", "save", folder, draft, devino, digest]
+        for name in SAVE_CALLS:
+            setattr(os, name, counted(name))
+        with contextlib.redirect_stdout(out):
+            try:
+                exec(compile(_image_program(), BR_PATH, "exec"), {"__name__": "__main__"})
+            except SystemExit as e:
+                code = e.code
+    finally:
+        for name, f in real.items():
+            setattr(os, name, f)
+        sys.argv = argv
+        for fd in sorted(set(fds)):
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    return code, out.getvalue()
+
+
+def _link_raising(code, before=None):
+    """An os.link that raises `code`, having run `before` first where one is given."""
+    def link(*args, **kwargs):
+        if before:
+            before()
+        raise OSError(code, os.strerror(code))
+    return link
+
+
+def _save_left(folder):
+    """The folder's names besides its screenshots, in order."""
+    return sorted(n for n in os.listdir(folder) if n not in SHOTS)
+
+
+def case_image_save_writes(tmp):
+    """save writes the approved draft into the capture folder as notes.md, once: it prints saved and exits 0;
+    notes.md's bytes are the draft's, a regular file of one link, mode 0666 less the umask; and nothing else in the
+    folder changed -- no .dc-notes- file left beside it. A draft of exactly 1 MiB, the read's bound, is saved too."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    _eq(_save(folder, draft, devino, digest), (0, "saved\n", ""), "save")
+    notes = os.path.join(folder, "notes.md")
+    _eq(_bytes_of(notes), _bytes_of(draft), "notes.md holds the draft's bytes")
+    mask = os.umask(0)
+    os.umask(mask)
+    st = os.lstat(notes)
+    _eq((stat.S_ISREG(st.st_mode), st.st_nlink, stat.S_IMODE(st.st_mode)), (True, 1, 0o666 & ~mask),
+        "a regular file of one link, mode 0666 less the umask")
+    _eq(_save_left(folder), ["notes.md"], "notes.md alone added; no .dc-notes- file left")
+    sub = os.path.join(tmp, "bound")
+    os.makedirs(sub)
+    folder, draft, devino, digest = _save_fixture(sub, b"01. x\n" * 174762 + b"0123")
+    _eq((len(_bytes_of(draft)), _save(folder, draft, devino, digest)), (1048576, (0, "saved\n", "")),
+        "a draft of exactly 1 MiB")
+    _eq(_bytes_of(os.path.join(folder, "notes.md")), _bytes_of(draft), "its bytes saved whole")
+
+
+def case_image_save_refuses_existing(tmp):
+    """A notes.md already in the folder is never written over: save prints exists and exits 1, its bytes unchanged,
+    no .dc-notes- file left. A notes.md that is a link, its target absent, is refused alike, nothing followed: the
+    link stands and its target is never made."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    notes = os.path.join(folder, "notes.md")
+    with open(notes, "wb") as fh:
+        fh.write(b"01. The person's own line.\n")
+    _eq(_save(folder, draft, devino, digest), (1, "exists\n", ""), "save where a notes.md stands")
+    _eq(_bytes_of(notes), b"01. The person's own line.\n", "its bytes unchanged")
+    _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+    os.unlink(notes)
+    target = os.path.join(tmp, "elsewhere.md")
+    os.symlink(target, notes)
+    _eq(_save(folder, draft, devino, digest), (1, "exists\n", ""), "save where notes.md is a link")
+    _true(os.path.islink(notes) and not os.path.lexists(target), "the link stands, its target never made")
+    _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+
+
+def case_image_save_refuses_moved_folder(tmp):
+    """save holds the folder to the <dev>:<ino> it is given: another directory's prints moved and exits 1; so does the
+    folder replaced by a link to the very directory it was, which O_NOFOLLOW alone refuses, the device and inode
+    being that directory's; and so does the folder gone. A path whose last segment is empty, . or .. -- the link
+    with a / or a /. after it, which would carry it past O_NOFOLLOW, and the directory itself with a / after it --
+    prints moved before anything is opened. Nothing is written in either directory."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    other = os.path.join(tmp, "other")
+    os.makedirs(other)
+    _eq(_save(folder, draft, _devino(other), digest), (1, "moved\n", ""), "another directory's <dev>:<ino>")
+    _eq(_save(folder + "/", draft, devino, digest), (1, "moved\n", ""), "the folder with a / after it")
+    was = os.path.join(tmp, "capture-was")
+    os.rename(folder, was)
+    os.symlink(was, folder)
+    _eq(_save(folder, draft, devino, digest), (1, "moved\n", ""), "the folder replaced by a link to it")
+    for tail in ("/", "/."):
+        _eq(_save(folder + tail, draft, devino, digest), (1, "moved\n", ""), "the link with %s after it" % tail)
+    os.unlink(folder)
+    _eq(_save(folder, draft, devino, digest), (1, "moved\n", ""), "the folder gone")
+    _eq((_save_left(was), os.listdir(other)), ([], []), "nothing written in either directory")
+
+
+def case_image_save_hash_mismatch(tmp):
+    """save reads the draft once and holds it to the approved hash: a draft that is not the hashed bytes prints hash
+    and exits 1. A draft that is no regular file -- a link to a file holding the hashed bytes, a FIFO, which it never
+    blocks on, a directory, or nothing -- prints not-file and exits 1. A draft past 1 MiB, the read's bound, prints
+    hash though the hash given is its own; and any failure of the read, a MemoryError among them, prints not-file,
+    never a traceback. Nothing is written in any of them."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    _eq(_save(folder, draft, devino, hashlib.sha256(b"01. Other bytes.\n").hexdigest()), (1, "hash\n", ""),
+        "a draft that is not the hashed bytes")
+    big = b"01. x\n" * 174762 + b"01234"
+    with open(draft + ".big", "wb") as fh:
+        fh.write(big)
+    _eq((len(big), _save(folder, draft + ".big", devino, hashlib.sha256(big).hexdigest())),
+        (1048577, (1, "hash\n", "")), "a draft past 1 MiB, its own hash given")
+    _eq(_save_in(folder, draft, devino, digest, fail={"read": ((1,), MemoryError())}), (1, "not-file\n"),
+        "the read failing with a MemoryError")
+    real = draft + ".real"
+    os.rename(draft, real)
+    os.symlink(real, draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a link to the hashed bytes")
+    os.unlink(draft)
+    os.mkfifo(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a FIFO")
+    os.unlink(draft)
+    os.mkdir(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a directory")
+    os.rmdir(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "nothing")
+    _eq(_save_left(folder), [], "nothing written")
+
+
+def case_image_save_link_fallback(tmp):
+    """Where the file system takes no hard link, save creates notes.md exclusively instead. Run in this process from
+    backlog-run.md's bytes, os.link raising EPERM, EOPNOTSUPP, ENOTSUP -- EOPNOTSUPP's value on Linux, its own on
+    macOS -- or EXDEV: saved, exit 0, the bytes equal, no .dc-notes- file left. A notes.md placed meanwhile, before
+    the create: exists, exit 1, its bytes unchanged. After a good link, a temporary file already gone when save
+    removes it is no failure: saved. The read-back made to see other bytes -- another writer renaming a file over
+    notes.md after the fallback's create, and after a real link -- exits 3, printing nothing, notes.md left as it
+    stands and no .dc-notes- file left; so does a read-back that cannot open notes.md, a link renamed over it, which
+    it never follows and leaves standing; and so does one that finds no regular file, a FIFO renamed over the
+    notes.md of an empty draft, whose read would give the same no bytes. The temporary file's removal failing after
+    a good link exits 3 too, notes.md as it stands. And a failure before the link or within the fallback's create --
+    the temporary file's sync, the fstat of its descriptor, the fallback's own sync, a link failing with another
+    error -- exits 2, printing nothing, leaving no file of the program's own: no notes.md, no .dc-notes- file; and
+    where another writer renamed a file over the notes.md it created before its sync failed, it removes nothing but
+    its own, and theirs stands."""
+    k = [0]
+
+    def fixture():
+        k[0] += 1
+        sub = os.path.join(tmp, "arm-%d" % k[0])
+        os.makedirs(sub)
+        return _save_fixture(sub)
+
+    for name, code in (("EPERM", errno.EPERM), ("EOPNOTSUPP", errno.EOPNOTSUPP), ("ENOTSUP", errno.ENOTSUP),
+                       ("EXDEV", errno.EXDEV)):
+        folder, draft, devino, digest = fixture()
+        _eq(_save_in(folder, draft, devino, digest, link=_link_raising(code)), (0, "saved\n"), name)
+        _eq(_bytes_of(os.path.join(folder, "notes.md")), _bytes_of(draft), "the bytes equal")
+        _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+    # Another hand removes the temporary file right after the link: its removal finds it gone, and save goes on.
+    real_link, real_unlink = os.link, os.unlink
+
+    def link_then_gone(src, dst, *, src_dir_fd=None, dst_dir_fd=None, follow_symlinks=True):
+        real_link(src, dst, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd, follow_symlinks=follow_symlinks)
+        real_unlink(src, dir_fd=src_dir_fd)
+    folder, draft, devino, digest = fixture()
+    _eq(_save_in(folder, draft, devino, digest, link=link_then_gone), (0, "saved\n"), "the temporary file gone")
+    _eq((_bytes_of(os.path.join(folder, "notes.md")), _save_left(folder)), (_bytes_of(draft), ["notes.md"]),
+        "the bytes equal, nothing else left")
+    # Its removal failing otherwise: exit 3, notes.md as it stands, the temporary file left where it could not go.
+    folder, draft, devino, digest = fixture()
+    _eq(_save_in(folder, draft, devino, digest, fail={"unlink": ((1,), SAVE_EIO)}), (3, ""),
+        "the temporary file's removal failing")
+    left = _save_left(folder)
+    _eq((_bytes_of(os.path.join(folder, "notes.md")), len(left), left[0].startswith(SAVE_TMP)),
+        (_bytes_of(draft), 2, True), "notes.md as it stands, the temporary file beside it")
+    folder, draft, devino, digest = fixture()
+    notes = os.path.join(folder, "notes.md")
+
+    def place():
+        with open(notes, "wb") as fh:
+            fh.write(b"01. Theirs.\n")
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM, place)), (1, "exists\n"),
+        "a notes.md placed before the create")
+    _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]), "its bytes unchanged, nothing left")
+    for link, what in ((_link_raising(errno.EPERM), "after the fallback's create"), (None, "after a real link")):
+        folder, draft, devino, digest = fixture()
+        notes = os.path.join(folder, "notes.md")
+
+        def replace(path, flags, folder=folder, notes=notes):
+            if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+                theirs = os.path.join(folder, "theirs.tmp")
+                with open(theirs, "wb") as fh:
+                    fh.write(b"01. Theirs.\n")
+                os.replace(theirs, notes)
+        _eq(_save_in(folder, draft, devino, digest, link=link, opened=replace), (3, ""), "the read-back " + what)
+        _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]),
+            "notes.md left as it stands, no .dc-notes- file left, " + what)
+    # The read-back itself failing: notes.md replaced by a link after the create, which O_NOFOLLOW will not open --
+    # though the link's target holds the approved bytes, so a read-back that followed it would pass.
+    folder, draft, devino, digest = fixture()
+    notes, target = os.path.join(folder, "notes.md"), os.path.join(folder, "..", "theirs.md")
+    with open(target, "wb") as fh:
+        fh.write(_bytes_of(draft))
+
+    def relink(path, flags):
+        if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+            os.symlink(target, notes + ".tmp")
+            os.replace(notes + ".tmp", notes)
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM), opened=relink), (3, ""),
+        "the read-back failing on a link")
+    _eq((os.readlink(notes), _bytes_of(target), _save_left(folder)), (target, _bytes_of(draft), ["notes.md"]),
+        "the link left as it stands, its target untouched, no .dc-notes- file left")
+    # The read-back finding no regular file: an empty draft, and a FIFO renamed over notes.md, which reads as no
+    # bytes, as the draft is.
+    sub = os.path.join(tmp, "empty")
+    os.makedirs(sub)
+    folder, draft, devino, digest = _save_fixture(sub, b"")
+    notes = os.path.join(folder, "notes.md")
+
+    def fifo(path, flags):
+        if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+            os.mkfifo(notes + ".fifo")
+            os.replace(notes + ".fifo", notes)
+    _eq(_save_in(folder, draft, devino, digest, opened=fifo), (3, ""), "the read-back on a FIFO")
+    _eq((stat.S_ISFIFO(os.lstat(notes).st_mode), _save_left(folder)), (True, ["notes.md"]),
+        "the FIFO left as it stands, no .dc-notes- file left")
+    # The fstat calls: the folder's, the draft's, then the temporary file's descriptor, the third.
+    for link, fail, what in ((None, {"fsync": ((1,), SAVE_EIO)}, "the temporary file's sync failing"),
+                             (None, {"fstat": ((3,), SAVE_EIO)}, "the fstat of the temporary file failing"),
+                             (_link_raising(errno.EPERM), {"fsync": ((2,), SAVE_EIO)}, "the fallback's sync failing"),
+                             (_link_raising(errno.EMLINK), None, "a link failing with EMLINK")):
+        folder, draft, devino, digest = fixture()
+        _eq(_save_in(folder, draft, devino, digest, link=link, fail=fail), (2, ""), what)
+        _eq(_save_left(folder), [], "no file of its own left: " + what)
+    # The fallback's sync failing once another writer has renamed a file over the notes.md it created: what it
+    # removes is what it created, never theirs, which stands.
+    folder, draft, devino, digest = fixture()
+    notes = os.path.join(folder, "notes.md")
+
+    def theirs(n):
+        if n == 2:
+            with open(notes + ".tmp", "wb") as fh:
+                fh.write(b"01. Theirs.\n")
+            os.replace(notes + ".tmp", notes)
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM), fail={"fsync": ((2,), SAVE_EIO)},
+                 before={"fsync": theirs}), (2, ""), "the fallback's sync failing after another writer's rename")
+    _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]),
+        "their notes.md stands, no .dc-notes- file left")
+
+
+# ---- docs-capture.md's notes form: the content test, the held return, and the draft's shape and change ----
+
+# A line of each program that stands once in docs-capture.md, by which _dc_program finds the program holding it.
+DC_CONTENT = 'got = got if got == ("jpeg"'
+DC_HELD = 'KINDS = ("missing-note"'
+DC_SHAPE = 'print(json.dumps({"hash": hashlib.sha256(raw).hexdigest(), "empty": empty}))'
+DC_CHANGE = 'cr = b"\\r" if x.endswith'
+DC_RETURN = 'def vals(s): return ([s["target"]]'
+# R24a's opening number, one grammar: the held-return program and the capture return test each hold it, as this text.
+R24A_OPENING = 'r" {0,3}[0-9]{1,9}[.)](?=[ \\t]|$)"'
+# A screenshot's opening bytes, by the format the content test reads them as.
+SNIFF = {"png": b"\x89PNG\r\n\x1a\n", "jpeg": b"\xff\xd8\xff\xe0", "gif87a": b"GIF87a", "gif89a": b"GIF89a",
+         "webp": b"RIFF\x24\x00\x00\x00WEBPVP8 ", "svg": b"<svg xmlns='http://www.w3.org/2000/svg'></svg>",
+         "text": b"This is not an image."}
+
+
+def _dc_program(anchor):
+    """docs-capture.md's program holding `anchor`, a line of it that stands once in the file: the text between the
+    python3 -I -c ' before it and the quote closing it, read from the command's own bytes, as
+    case_capture_image_path_pinned reads its pre-placement test, so every notes-form case runs the program the
+    command gives its run, never a copy."""
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    _eq(dc.count(anchor), 1, "docs-capture.md holds %r once" % anchor[:40])
+    at, lead = dc.index(anchor), "python3 -I -c '"
+    start = dc.rfind(lead, 0, at)
+    _true(start != -1 and "'" not in dc[start + len(lead):at], "%r stands inside a python3 -I -c program" % anchor[:40])
+    return dc[start + len(lead):dc.index("'", at)]
+
+
+def _dc_run(anchor, *args):
+    """The program `anchor` finds, run as the command runs it, each value one argument: (exit, the JSON it printed,
+    or None where it printed nothing)."""
+    ran = subprocess.run([sys.executable, "-I", "-c", _dc_program(anchor), *args], capture_output=True,
+                         stdin=subprocess.DEVNULL, timeout=120)
+    out = ran.stdout.decode("utf-8", "replace")
+    return ran.returncode, (json.loads(out) if out.strip() else None)
+
+
+def _dc_walk(tmp, names, handed=None):
+    """A new walk directory under `tmp` holding handed.json: the capture's images `names`, each a copy's name such as
+    03.png, in number order; the reader's images `handed`, every one but an SVG's where it is None; and not_read, the
+    number of each other."""
+    walk = tempfile.mkdtemp(dir=tmp)
+    hd = [n for n in names if not n.endswith(".svg")] if handed is None else handed
+    with open(os.path.join(walk, "handed.json"), "w", encoding="utf-8") as fh:
+        json.dump({"capture": [{"number": int(n.split(".")[0]), "name": n} for n in names], "handed": hd,
+                   "not_read": [int(n.split(".")[0]) for n in names if n not in hd]}, fh)
+    return walk
+
+
+def _dc_return(notes=(), mismatches=(), unread=(), remarks="", status="DONE"):
+    """One capture-reader return as the command transcribes it into reader-<s>.json: `notes` (image, text) pairs,
+    `mismatches` (kind, image, line, why) and `unread` (image, why)."""
+    return {"status": status, "notes": [{"image": i, "text": t} for i, t in notes],
+            "mismatches": [{"kind": k, "image": i, "line": n, "why": w} for k, i, n, w in mismatches],
+            "unread": [{"image": i, "why": w} for i, w in unread], "remarks": remarks}
+
+
+def _dc_held(walk, mode, returns, notes=b""):
+    """The held-return program over `returns`, each written as reader-<s>.json in `walk`, in `mode`; in a check the
+    notes copy's bytes `notes` written as account.md and handed with their SHA-256: (exit, its JSON, draft.md's
+    bytes, or None where it wrote none)."""
+    files = []
+    for s, r in enumerate(returns, 1):
+        files.append(os.path.join(walk, "reader-%d.json" % s))
+        with open(files[-1], "w", encoding="utf-8") as fh:
+            json.dump(r, fh)
+    nf = ns = ""
+    if mode == "check":
+        nf, ns = os.path.join(walk, "account.md"), hashlib.sha256(notes).hexdigest()
+        with open(nf, "wb") as fh:
+            fh.write(notes)
+    code, obj = _dc_run(DC_HELD, mode, os.path.join(walk, "handed.json"), nf, ns, *files)
+    draft = os.path.join(walk, "draft.md")
+    return code, obj, (_bytes_of(draft) if os.path.exists(draft) else None)
+
+
+def _dc_unheld(code, obj, draft, word, what):
+    _eq((code, obj, draft), (1, {"held": False, "test": word}, None), what)
+
+
+def case_capture_reader_draft_held(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft. Three notes, one for each
+    of three images: held, draft.md holding 01., 02. and 03., each with its note, the hash of those bytes printed
+    and no line empty. A third image that is an SVG, its number in not_read: its line 03. alone, and empty names it.
+    Each refusal writes no draft.md: a note naming an image that is not one of the reader's -- the SVG's, or one the
+    capture does not hold -- is image; two notes for one image, an image both in notes and in unread, an image in
+    neither, and notes out of their images' order, are each once."""
+    names = ["01.png", "02.png", "03.png"]
+    three = _dc_return(notes=[("01.png", "The Orders list."), ("02.png", "The order form, empty."),
+                              ("03.png", "The saved order.")])
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [three])
+    want = b"01. The Orders list.\n02. The order form, empty.\n03. The saved order.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": []}, want),
+        "three notes")
+    svg = ["01.png", "02.png", "03.svg"]
+    two = _dc_return(notes=[("01.png", "The Orders list."), ("02.png", "The order form, empty.")])
+    code, obj, draft = _dc_held(_dc_walk(tmp, svg), "draft", [two])
+    want = b"01. The Orders list.\n02. The order form, empty.\n03.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": ["03"]}, want),
+        "an SVG in not_read: its line empty")
+    for image in ("03.svg", "04.png"):
+        bad = _dc_return(notes=[("01.png", "One."), ("02.png", "Two."), (image, "Three.")])
+        _dc_unheld(*_dc_held(_dc_walk(tmp, svg), "draft", [bad]), "image", "a note naming %s" % image)
+    once = (_dc_return(notes=[("01.png", "One."), ("01.png", "Again."), ("02.png", "Two."), ("03.png", "Three.")]),
+            _dc_return(notes=[("01.png", "One."), ("02.png", "Two."), ("03.png", "Three.")],
+                       unread=[("02.png", "The tool showed no picture.")]),
+            _dc_return(notes=[("01.png", "One."), ("03.png", "Three.")]),
+            _dc_return(notes=[("01.png", "One."), ("03.png", "Three."), ("02.png", "Two.")]))
+    for r, what in zip(once, ("two notes for one image", "an image in notes and in unread", "an image in neither",
+                              "notes out of their images' order")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [r]), "once", what)
+
+
+def case_capture_reader_check_held(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a check of a notes copy of four lines
+    against five images. A return holding one mismatch of each of the four kinds -- missing-note on an image no line
+    speaks of, its line null; extra-note on a line, its image null; order and content, each on an image and a line
+    -- is held: four kept, in order, nothing unchecked, no split, no line unnumbered. A kind outside the four is
+    kind; a line past the copy's last is line; two mismatches on one image are once. A line reading 03.text has no
+    opening number, R24a's number wanting a space, a tab or the line's end after it, so it is unnumbered."""
+    names = ["01.png", "02.png", "03.png", "04.png", "05.png"]
+    notes = b"01. The Orders list.\n02. The order form.\n09. An extra note.\n04. Saved.\n"
+    four = [("missing-note", "05.png", None, "No note speaks of it."), ("extra-note", None, 3, "No image shows it."),
+            ("order", "04.png", 4, "It stands after image 3's place."),
+            ("content", "02.png", 2, "The screen shows the form with an item.")]
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [_dc_return(mismatches=four)], notes),
+        (0, {"held": True, "mismatches": 4, "kept": [[1, 1], [1, 2], [1, 3], [1, 4]], "not_checked": [],
+             "split": False, "unnumbered": [], "unnumbered_more": 0}, None), "each of the four kinds held")
+    for word, bad, what in (
+            ("kind", [("other", "02.png", 2, "Something.")], "a kind outside the four"),
+            ("line", [("content", "02.png", 9, "Something.")], "a line past the notes copy"),
+            ("once", [("content", "02.png", 2, "Something."), ("order", "02.png", 1, "Something.")],
+             "two mismatches on one image")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "check", [_dc_return(mismatches=bad)], notes), word, what)
+    # R24a's opening number needs a space, a tab or the line's end after it: 03.text opens with none.
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [_dc_return()], notes + b"03.text\n"),
+        (0, {"held": True, "mismatches": 0, "kept": [], "not_checked": [], "split": False, "unnumbered": [5],
+             "unnumbered_more": 0}, None), "03.text, a line with no opening number")
+
+
+def case_capture_reader_text_class(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft: a note's text outside the
+    note class -- 501 characters, a U+202E, a C0 control, a line break, or a lone surrogate -- is class, each, and no
+    draft.md is written; 500 characters are held."""
+    names = ["01.png"]
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [_dc_return(notes=[("01.png", "x" * 500)])])
+    _eq((code, draft), (0, b"01. " + b"x" * 500 + b"\n"), "500 characters held")
+    for text, what in (("x" * 501, "501 characters"), ("a" + chr(0x202e) + "b", "a U+202E"),
+                       ("a" + chr(1) + "b", "a C0 control"), ("a\nb", "a line break"),
+                       ("a" + chr(0xd800) + "b", "a lone surrogate")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [_dc_return(notes=[("01.png", text)])]), "class", what)
+
+
+def case_notes_draft_shape(tmp):
+    """docs-capture.md's shape program, run from the command's own bytes on a draft of three images, the third an
+    SVG: a file in shape prints the SHA-256 of its bytes and its empty line. A line missing is count, a line out of
+    order order, a 501-character text length, and a U+202E class, each at its line, exit 1. The file with CRLF
+    throughout, and with a leading byte-order mark, are each held, each hash the bytes' as they stand."""
+    walk = _dc_walk(tmp, ["01.png", "02.png", "03.svg"])
+    draft = os.path.join(walk, "draft.md")
+
+    def shape(data):
+        with open(draft, "wb") as fh:
+            fh.write(data)
+        return _dc_run(DC_SHAPE, draft, os.path.join(walk, "handed.json"))
+    for data, what in ((b"01. One.\n02. Two.\n03.\n", "in shape"), (b"01. One.\r\n02. Two.\r\n03.\r\n", "CRLF"),
+                       (b"\xef\xbb\xbf01. One.\n02. Two.\n03.\n", "a byte-order mark")):
+        _eq(shape(data), (0, {"hash": hashlib.sha256(data).hexdigest(), "empty": ["03"]}), what)
+    for data, line, reason in ((b"01. One.\n02. Two.\n", 3, "count"), (b"01. One.\n03.\n02. Two.\n", 2, "order"),
+                               (b"01. " + b"x" * 501 + b"\n02. Two.\n03.\n", 1, "length"),
+                               ("01. One.\n02. a" + chr(0x202e) + "b\n03.\n", 2, "class")):
+        _eq(shape(data if isinstance(data, bytes) else data.encode("utf-8")),
+            (1, {"line": line, "reason": reason}), reason)
+
+
+def case_notes_change_line(tmp):
+    """docs-capture.md's change program, run from the command's own bytes on a draft with a byte-order mark and CRLF
+    endings: 02's line replaced, its own number and line ending kept and every other byte equal, the new bytes' hash
+    and the line still empty printed. A number no image of the capture has, 09, is refused number, and a text out of
+    the note class is refused class, each leaving the draft's bytes as they were."""
+    walk = _dc_walk(tmp, ["01.png", "02.png", "03.svg"])
+    draft = os.path.join(walk, "draft.md")
+    old = b"\xef\xbb\xbf01. One.\r\n02. Two.\r\n03.\r\n"
+    with open(draft, "wb") as fh:
+        fh.write(old)
+    k = [0]
+
+    def change(number, text):
+        k[0] += 1
+        cf = os.path.join(walk, "change-%d.json" % k[0])
+        with open(cf, "w", encoding="utf-8") as fh:
+            json.dump({"number": number, "text": text}, fh)
+        return _dc_run(DC_CHANGE, draft, cf)
+    _eq(change("09", "Nine."), (1, {"refused": "number"}), "09, not an image")
+    _eq(change("02", "a" + chr(0x202e) + "b"), (1, {"refused": "class"}), "a text out of class")
+    _eq(_bytes_of(draft), old, "each refusal leaves the draft as it was")
+    new = b"\xef\xbb\xbf01. One.\r\n02. Add an item.\r\n03.\r\n"
+    _eq(change("02", "Add an item."), (0, {"hash": hashlib.sha256(new).hexdigest(), "empty": ["03"]}), "line 02")
+    _eq(_bytes_of(draft), new, "line 02 replaced, every other byte equal")
+
+
+def case_image_content_sniffed(tmp):
+    """docs-capture.md's content test, run from the command's own bytes under in-repo on eight copies: a PNG, a JPEG,
+    a GIF87a, a GIF89a and a WebP header each read as its format and handed over; a text file named .png, an SVG,
+    and a JPEG named .png each read as none, not handed over, in not_read -- the SVG's why svg, the others' content.
+    handed.json holds the three sets it prints."""
+    walk, idir = tempfile.mkdtemp(dir=tmp), tempfile.mkdtemp(dir=tmp)
+    shots = [("01.png", "01-a.png", "png"), ("02.jpg", "02-b.jpg", "jpeg"), ("03.gif", "03-c.gif", "gif87a"),
+             ("04.gif", "04-d.gif", "gif89a"), ("05.webp", "05-e.webp", "webp"), ("06.png", "06-x.png", "text"),
+             ("07.svg", "07-g.svg", "svg"), ("08.png", "08-h.png", "jpeg")]
+    for name, _, kind in shots:
+        with open(os.path.join(idir, name), "wb") as fh:
+            fh.write(SNIFF[kind] + b"\x00" * 32)
+    with open(os.path.join(walk, "folder.json"), "w", encoding="utf-8") as fh:
+        json.dump({"account": None, "form": "notes", "dev": 1, "ino": 2,
+                   "images": [{"number": int(n.split(".")[0]), "name": n, "file": f, "hint": None}
+                              for n, f, _ in shots]}, fh)
+    code, obj = _dc_run(DC_CONTENT, os.path.join(walk, "folder.json"), idir, "in-repo",
+                        os.path.join(walk, "handed.json"))
+    _eq(code, 0, "the content test ran")
+    _eq(obj["formats"], [["01-a.png", "png"], ["02-b.jpg", "jpeg"], ["03-c.gif", "gif"], ["04-d.gif", "gif"],
+                         ["05-e.webp", "webp"], ["06-x.png", "none"], ["07-g.svg", "none"], ["08-h.png", "none"]],
+        "each format, and none for a text file named .png, an SVG and a JPEG named .png")
+    _eq(obj["why"], [["06-x.png", "content"], ["07-g.svg", "svg"], ["08-h.png", "content"]], "why each is not read")
+    with open(os.path.join(walk, "handed.json"), encoding="utf-8") as fh:
+        hj = json.load(fh)
+    _eq((hj["handed"], hj["not_read"], len(hj["capture"])),
+        (["01.png", "02.jpg", "03.gif", "04.gif", "05.webp"], [6, 7, 8], 8), "the three sets")
+    _eq({k: obj[k] for k in ("capture", "handed", "not_read")}, hj, "printed as handed.json holds them")
+
+
+def case_capture_reader_slices_merged(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes over two slices of 52 images, 50 and
+    2. A draft: one note per image across the slices joins into draft.md, one line per image in number order. A
+    check: an extra-note both slices report on line 4 is kept, once; one only the first reports on line 5, which the
+    second slice's images bear out, is dropped; split is true. The same image in both slices' notes is once."""
+    names = ["%02d.png" % i for i in range(1, 53)]
+    first = _dc_return(notes=[(n, "Screen %s." % n[:2]) for n in names[:50]])
+    second = _dc_return(notes=[(n, "Screen %s." % n[:2]) for n in names[50:]])
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [first, second])
+    want = "".join("%s. Screen %s.\n" % (n[:2], n[:2]) for n in names).encode("utf-8")
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": []}, want),
+        "a draft in two slices")
+    notes = b"".join(b"%02d. Screen %02d.\n" % (i, i) for i in range(1, 4)) + b"A note.\nAnother note.\n"
+    a = _dc_return(mismatches=[("extra-note", None, 4, "No image of mine shows it."),
+                               ("extra-note", None, 5, "No image of mine shows it.")])
+    b = _dc_return(mismatches=[("extra-note", None, 4, "No image of mine shows it.")])
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [a, b], notes),
+        (0, {"held": True, "mismatches": 1, "kept": [[1, 1]], "not_checked": [], "split": True,
+             "unnumbered": [4, 5], "unnumbered_more": 0}, None), "line 4 kept once, line 5 dropped")
+    twice = _dc_return(notes=[(n, "Screen.") for n in names[50:]] + [("01.png", "Screen.")])
+    _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [first, twice]), "once", "one image in both slices' notes")
+
+
+def case_capture_reader_none_handed(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft with no reader file, the
+    capture's images three SVGs, none of them the reader's: held, draft.md holding 01., 02. and 03., every line
+    empty."""
+    code, obj, draft = _dc_held(_dc_walk(tmp, ["01.svg", "02.svg", "03.svg"]), "draft", [])
+    want = b"01.\n02.\n03.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(),
+                                 "empty": ["01", "02", "03"]}, want), "no reader file, three SVGs")
+
+
+def _dc_return_test(walk, form, account, ref, held):
+    """docs-capture.md's capture return test, run from the command's own bytes in `walk`, as its Phase 7 runs it:
+    `account` the account's copy's bytes, `ref` the folder.json or handed.json object, `held` the held return. (exit,
+    its JSON, captures.json as written or None, whether spec.json was written)."""
+    files = {"account.md": account, "ref.json": json.dumps(ref), "held.json": json.dumps(held),
+             "roles.json": '["customer"]', "role.json": '{"role": "customer"}',
+             "environment.json": '{"environment": "staging"}'}
+    for name, data in files.items():
+        with open(os.path.join(walk, name), "wb") as fh:
+            fh.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+    for name in ("spec.json", "captures.json"):
+        if os.path.exists(os.path.join(walk, name)):
+            os.unlink(os.path.join(walk, name))
+    p = [os.path.join(walk, n) for n in ("held.json", "account.md", "ref.json")]
+    code, obj = _dc_run(DC_RETURN, *p, form, os.path.join(walk, "spec.json"), os.path.join(walk, "captures.json"),
+                        "U-1", *[os.path.join(walk, n) for n in ("role.json", "roles.json", "environment.json")],
+                        hashlib.sha256(account).hexdigest())
+    caps, written = os.path.join(walk, "captures.json"), None
+    if os.path.exists(caps):
+        with open(caps, encoding="utf-8") as fh:
+            written = json.load(fh)
+    return code, obj, written, os.path.exists(os.path.join(walk, "spec.json"))
+
+
+def case_capture_return_notes_held(tmp):
+    """docs-capture.md's capture return test, run from the command's own bytes. In the notes form, an account of four
+    lines -- three numbered, and one stating a precondition alone, uncoverable -- against four images: the
+    composer's captures, given out of order, are held and slotted by step, then image number, step-1, step-2 and
+    step-2-2, the names the copies'; the fourth image, which no capture names, is unaligned. Each refusal writes
+    neither file: an after_step no step has, and one image in two captures, are captures; an image the capture does
+    not hold is image; a shows on no line of the copy is shows, and so is a shows taken from the uncoverable line,
+    since R24a holds a shows to a line a step covers; an extra key in a capture, and a shows of one space, are
+    captures; a line to cover given no entry is lines. A line of a no-break space alone is a line to cover, R24a's
+    whitespace being space and tab, and its quote is held. A list-form account is held, its capture this program's
+    own, and a list-form quote of a no-break space alone is coverage, its blankness every whitespace's. The program
+    holds R24a's opening number as the held-return program does, as one text."""
+    for anchor in (DC_RETURN, DC_HELD):
+        _eq(_dc_program(anchor).count(R24A_OPENING), 1, "R24a's opening number in the program holding %r" % anchor)
+    walk = tempfile.mkdtemp(dir=tmp)
+    account = (b"01. The Orders list; click New order\n02. The empty order form; click Save\n"
+               b"Signed in as a customer.\n03. The saved order, with its number\n")
+    handed = {"capture": [{"number": n, "name": "%02d.png" % n} for n in (1, 2, 3, 4)],
+              "handed": ["01.png", "02.png", "03.png", "04.png"], "not_read": []}
+    steps = [{"action": "click", "target": {"label": "New order"}, "expect": {"kind": "heading",
+                                                                              "label": "The empty order form"}},
+             {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "text", "label": "The saved order"}}]
+    coverage = [{"quote": "click New order", "line": 1, "steps": [1]}, {"quote": "click Save", "line": 2, "steps": [2]},
+                {"quote": "Signed in as a customer.", "line": 3, "uncoverable": "It states a precondition."},
+                {"quote": "The saved order", "line": 4, "steps": [2]}]
+    captures = [{"image": "03.png", "after_step": 2, "shows": "The saved order, with its number"},
+                {"image": "02.png", "after_step": 2, "shows": "The empty order form; click Save"},
+                {"image": "01.png", "after_step": 1, "shows": "The Orders list; click New order"}]
+    held = {"status": "DONE", "preconditions": ["Signed in as a customer."], "steps": steps, "coverage": coverage,
+            "captures": captures}
+    code, obj, written, spec = _dc_return_test(walk, "notes", account, handed, held)
+    _eq((code, obj), (0, {"held": True, "steps": 2, "uncoverable": [3], "outside": [],
+                          "taken": ["step-1", "step-2", "step-2-2"], "not_taken": [["04.png", "unaligned"]]}),
+        "the notes form held")
+    _eq(([(c["slot"], c["after_step"], c["name"]) for c in written["taken"]], spec),
+        ([("step-1", 1, "01.png"), ("step-2", 2, "02.png"), ("step-2-2", 2, "03.png")], True),
+        "slotted by step, then image number, from an out-of-order list")
+    for change, word, what in (
+            ({"captures": [dict(captures[0], after_step=3)] + captures[1:]}, "captures", "an after_step no step has"),
+            ({"captures": captures + [dict(captures[1], after_step=1)]}, "captures", "one image in two captures"),
+            ({"captures": [dict(captures[0], slot="step-9")] + captures[1:]}, "captures", "an extra key in a capture"),
+            ({"captures": [dict(captures[0], shows=" ")] + captures[1:]}, "captures", "a shows of one space"),
+            ({"captures": [dict(captures[0], image="05.png")] + captures[1:]}, "image", "an image not the capture's"),
+            ({"captures": [dict(captures[0], shows="The saved order, with its total")] + captures[1:]}, "shows",
+             "a shows on no line"),
+            ({"captures": [dict(captures[0], shows="Signed in as a customer.")] + captures[1:]}, "shows",
+             "a shows from the uncoverable line"),
+            ({"coverage": coverage[:2] + coverage[3:]}, "lines", "a line to cover with no entry")):
+        _eq(_dc_return_test(walk, "notes", account, handed, dict(held, **change)),
+            (1, {"held": False, "test": word}, None, False), what)
+    # R24a's whitespace is space and tab alone: a line of a no-break space is a line to cover, and its quote is held.
+    blank = {"quote": chr(0xa0), "line": 5, "uncoverable": "It holds no words."}
+    code, obj, _, _ = _dc_return_test(walk, "notes", account + chr(0xa0).encode("utf-8") + b"\n", handed,
+                                      dict(held, coverage=coverage + [blank]))
+    _eq((code, obj and obj.get("uncoverable")), (0, [3, 5]), "a line of a no-break space alone, its quote held")
+    account = b"1. Open Orders.\n   ![The list](01.png)\n2. Click Save.\n"
+    folder = {"account": "capture.md", "images": ["01.png"], "preamble": [], "outside": [],
+              "items": [{"number": 1, "first": 1, "last": 2, "lines": [1]}, {"number": 2, "first": 3, "last": 3,
+                                                                              "lines": [3]}],
+              "refs": [{"item": 1, "pos": 1, "line": 2, "alt": "The list", "name": "01.png"}]}
+    held = {"status": "DONE", "preconditions": [], "left_out": {"names": [], "urls": []},
+            "steps": [{"action": "click", "target": {"label": "Orders"}, "expect": {"kind": "visible",
+                                                                                    "label": "Orders"}},
+                      {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "visible", "label": "Save"}}],
+            "coverage": [{"quote": "Open Orders.", "line": 1, "steps": [1]}, {"quote": "Click Save.", "line": 3,
+                                                                              "steps": [2]}]}
+    code, obj, written, spec = _dc_return_test(walk, "list", account, folder, held)
+    _eq((code, obj["taken"], written["taken"], spec),
+        (0, ["step-1"], [{"slot": "step-1", "after_step": 1, "shows": "The list", "item": 1, "pos": 1,
+                          "name": "01.png"}], True), "a list-form account held")
+    # In the list form a quote's blankness is every whitespace's: a quote of a no-break space alone is coverage.
+    nbsp = dict(held, coverage=[dict(held["coverage"][0], quote=chr(0xa0))] + held["coverage"][1:])
+    _eq(_dc_return_test(walk, "list", account, folder, nbsp), (1, {"held": False, "test": "coverage"}, None, False),
+        "a list-form quote of a no-break space alone")
+
+
 # ---- align ----
 
 # Where a ref's record stands in its tree, as the self-test names it apart from the script's own constants.
@@ -8790,10 +9577,22 @@ def case_moved_records_base_and_refs(tmp):
     """main, the base, holds U-1's record; docs/a, whose commit HEAD lacks, holds U-2's. With origin, the base is
     origin/main, and the local main is a base member where moved reads it -- holding commits origin/main lacks, HEAD
     not on it, or one git cannot place -- so a record either holds is named by it, origin/main first; a local main that
-    is an ancestor of origin/main, or that HEAD is on, is not read."""
+    is an ancestor of origin/main, or that HEAD is on, is not read. R11b: where git reads docs/a's status and not its
+    records, docs/a stands in moved, which its status gives, and in unreadable at once."""
     top = _records_repo(tmp)
     _eq(_moved_records(top, "U-1", "U-2"),
         {"base": {"U-1": ["main"]}, "refs": {"U-2": [{"ref": "docs/a", "ahead": True}]}, "examined": 1})
+    docs_a, real = _fx(top, "rev-parse", "docs/a").strip(), _git
+
+    def git(top_, *args):
+        if args == ("ls-tree", "-z", "--full-tree", docs_a, "--", REC_TREE_PATH + "U-1.yml", REC_TREE_PATH + "U-2.yml"):
+            return 128, b""
+        return real(top_, *args)
+    code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+    _eq((code, err, _obj(out)), (0, "", {
+        "moved": {"U-2": ["docs/a"]}, "unreadable": ["docs/a"], "base": {"moved": {}, "unreadable": []}, "read": 1,
+        "more": 0, "names_outside_class": 0, "records": {"base": {"U-1": ["main"]}, "refs": {}, "examined": 1}}),
+        "docs/a in moved and in unreadable at once")
     four = (("U-1", "missing"), ("U-2", "missing"), ("U-3", "missing"), ("U-4", "missing"))
     sub = os.path.join(tmp, "origin")
     os.makedirs(sub)
@@ -8886,7 +9685,8 @@ def case_moved_records_merged_ref_left_out(tmp):
 def case_moved_records_unkept_ref_seen(tmp):
     """docs/u's backlog is its merge base's, so moved does not keep it and read counts it not; its record is listed
     all the same. Past moved's 20-kept cap, it reads the first 60 refs moved lists past its drops, merged ones left out
-    after the 60 are taken: a ref among them is listed; one past them is not."""
+    after the 60 are taken: a ref among them is listed; one past them is not. R11b: one among them whose tree git
+    cannot read, past where moved stopped, is listed unreadable by its own name."""
     top = _repo(tmp, _units(("U-2", "missing")))
     _fx(top, "switch", "-q", "-c", "docs/u")
     _commit_record(top, "U-2", "docs/u: U-2's record, the backlog as it was")
@@ -8913,6 +9713,19 @@ def case_moved_records_unkept_ref_seen(tmp):
     res = _moved_ok(top, "U-2")
     _eq((res["read"], res["more"]), (20, 64 - 22), "moved kept 20, and stopped")
     _eq(_moved_records(top, "U-2"), {"base": {}, "refs": {"U-2": [{"ref": "r21", "ahead": True}]}, "examined": 58})
+    # R11b: r21's tree, past the point moved stopped and behind the two merged refs, cannot be read: it is named by
+    # itself, never by the ref at its place among those read, and listed though moved never examined it.
+    r21, real = _fx(top, "rev-parse", "r21").strip(), _git
+
+    def git(top_, *args):
+        if args == ("ls-tree", "-z", "--full-tree", r21, "--", REC_TREE_PATH + "U-2.yml"):
+            return 128, b""
+        return real(top_, *args)
+    code, out, err = _with("_git", git, lambda: _moved(top, "U-2", records=True))
+    _eq((code, err), (0, ""), "r21's ls-tree failing: the read goes on")
+    got = _obj(out)
+    _eq((got["unreadable"], got["read"], got["more"], got["records"]),
+        (["r21"], 20, 64 - 22, {"base": {}, "refs": {}, "examined": 58}), "r21 unreadable, by its own name")
 
 
 def case_moved_records_any_object(tmp):
@@ -8974,14 +9787,17 @@ def _partial_clone(tmp, name, filter_spec, keep=False):
 
 def case_moved_records_one_ls_tree_per_ref(tmp):
     """Each base member and each ref read is asked by one `git ls-tree -z --full-tree <oid> -- <path>...`, every --id's
-    record path in it, in --id's order -- the base first, then each ref, newest first -- here three refs and two ids;
-    no cat-file reads a record. An ls-tree that fails, does not answer, or answers outside its form is exit 2 with
-    R11's line, stdout empty: bytes after its last NUL, an entry with none, an empty entry, a mode or a type outside its
-    set, an object id of another length, a path not asked for -- one that only ends as an asked one does among them --
-    or given twice, an entry not <mode> SP <type> SP <oid> TAB <path>. So is a ref whose object id git printed outside
-    the object-id class, which no ls-tree is then asked about; and so is a treeless clone, a ref's tree absent locally,
-    whether its promisor is moved away or could still answer, since the script lets git fetch nothing: never "no
-    record"."""
+    record path in it, in --id's order -- the base first, then each ref, newest first -- here three refs and two ids; no
+    cat-file reads a record. An ls-tree that answers outside its form is exit 2 with R11's line, stdout empty: bytes
+    after its last NUL, an entry with none, an empty entry, a mode or a type outside its set, an object id of another
+    length, a path not asked for -- one that only ends as an asked one does among them -- or given twice, an entry not
+    <mode> SP <type> SP <oid> TAB <path>. So is a ref whose object id git printed outside the object-id class, which no
+    ls-tree is then asked about. R11b: a ref whose ls-tree exits other than 0, or does not answer, is a tree git cannot
+    read here, never "no record": it is listed unreadable, as moved lists a ref it cannot answer for, is named in no
+    records entry, and the read goes on, exit 0 -- in unreadable once, its refs newest first, where moved lists one too;
+    and so is a treeless clone, a ref's tree absent locally, whether its promisor is moved away or could still answer,
+    since the script lets git fetch nothing: the tree is as absent after the run. A tree:2 clone holds the ref's backlog
+    and not its records/ tree: moved alone lists nothing, and --records lists the ref, which read counts not."""
     top = _repo(tmp, _units(("U-1", "missing"), ("U-2", "missing")))
     for k, name in enumerate(("r1", "r2", "r3")):
         _fx(top, "switch", "-q", "-c", name, "main")
@@ -9011,7 +9827,30 @@ def case_moved_records_one_ls_tree_per_ref(tmp):
     held = real(top, "ls-tree", "-z", "--full-tree", oids[1], "--", *paths)[1]
     blob = _fx(top, "rev-parse", "r3:" + paths[0]).strip()
     _eq(held, ("100644 blob %s\t%s\0" % (blob, paths[0])).encode("ascii"), "r3's answer, in ls-tree -z's form")
-    for k, answer in enumerate((None, (128, b""), (1, held), (0, held[:-1]), (0, held + b"x"), (0, held + b"x\0"),
+    plain_keys = {"moved": {}, "unreadable": [], "base": {"moved": {}, "unreadable": []}, "read": 0, "more": 0,
+                  "names_outside_class": 0}
+    for k, answer in enumerate((None, (128, b""), (1, held))):  # r3's records ls-tree alone: a tree git cannot read
+        def git(top_, *args, answer=answer):
+            return answer if args == ("ls-tree", "-z", "--full-tree", oids[1], "--") + paths else real(top_, *args)
+        code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+        _eq((code, err), (0, ""), "r3's ls-tree failing, %d: the read goes on" % k)
+        _eq(_obj(out), dict(plain_keys, unreadable=["r3"], records={
+            "base": {}, "refs": {"U-1": [{"ref": "r1", "ahead": True}], "U-2": [{"ref": "r2", "ahead": True}]},
+            "examined": 3}), "r3 unreadable, in no records entry, %d" % k)
+    # moved itself cannot read r2's backlog, so lists it; --records cannot read r3's, r2's or r1's tree: each is listed
+    # once, newest first, and read counts r2 alone, the one moved kept.
+
+    def lost(top_, *args):
+        if args[:3] == ("ls-tree", "-z", "--full-tree") and args[3] in oids[1:]:
+            if args[4:] == ("--",) + paths or args[3:] == (oids[2], "--", BACKLOG_PATH):
+                return None
+        return real(top_, *args)
+    code, out, err = _with("_git", lost, lambda: _moved(top, "U-1", "U-2"))
+    _eq((code, err, _obj(out)), (0, "", dict(plain_keys, unreadable=["r2"], read=1)), "moved alone lists r2")
+    code, out, err = _with("_git", lost, lambda: _moved(top, "U-1", "U-2", records=True))
+    _eq((code, err, _obj(out)), (0, "", dict(plain_keys, unreadable=["r3", "r2", "r1"], read=1, records={
+        "base": {}, "refs": {}, "examined": 3})), "each ref once, newest first")
+    for k, answer in enumerate(((0, held[:-1]), (0, held + b"x"), (0, held + b"x\0"),
                                 (0, held + held), (0, held.replace(b"U-1.yml", b"U-3.yml")),
                                 (0, held.replace(b"\t", b"\tx/")),  # ends as an asked path does, and is none of them
                                 (0, held.replace(b"U-1.yml", b"U-1.yml x")), (0, held.replace(b"100644", b"100664")),
@@ -9033,14 +9872,129 @@ def case_moved_records_one_ls_tree_per_ref(tmp):
     code, out, err = _with("_git", odd, lambda: _moved(top, "U-1", "U-2", records=True))
     _refused(code, out, err, WHY_RECORDS)
     _true(not any(c[-1] == paths[-1] for c in calls), "no ls-tree asked for a record")
-    clone, _ = _partial_clone(tmp, "treeless", "tree:0")
-    code, out, err = _moved(clone, "U-1", "U-9")
-    _eq((code, err, _obj(out)["unreadable"]), (0, "", ["origin/docs/x"]), "the treeless clone: moved alone runs")
-    code, out, err = _moved(clone, "U-1", "U-9", records=True)
-    _refused(code, out, err, WHY_RECORDS)
-    clone, _ = _partial_clone(tmp, "treeless-kept", "tree:0", keep=True)  # its promisor could answer, and is not asked
-    code, out, err = _moved(clone, "U-1", "U-9", records=True)
-    _refused(code, out, err, WHY_RECORDS)
+    for name, keep in (("treeless", False), ("treeless-kept", True)):  # kept: its promisor could answer, is not asked
+        clone, _ = _partial_clone(tmp, name, "tree:0", keep=keep)
+        tree = _git(clone, "log", "-1", "--format=%T", "origin/docs/x")[1].decode("ascii").strip()
+        _true(OBJECT_ID_RE.fullmatch(tree) and _git(clone, "cat-file", "-e", tree)[0] != 0,
+              name + ": the clone lacks origin/docs/x's tree")
+        code, out, err = _moved(clone, "U-1", "U-9")
+        _eq((code, err, _obj(out)["unreadable"]), (0, "", ["origin/docs/x"]), name + ": moved alone runs")
+        _eq(_moved_records(clone, "U-1", "U-9"), {"base": {}, "refs": {}, "examined": 1},
+            name + ": origin/docs/x listed unreadable once, its record unknown, exit 0")
+        _true(_git(clone, "cat-file", "-e", tree)[0] != 0, name + ": nothing fetched, the tree still absent")
+    plain = {"moved": {}, "unreadable": [], "base": {"moved": {}, "unreadable": []}, "read": 0, "more": 0,
+             "names_outside_class": 0}
+    for name, keep in (("depth2", False), ("depth2-kept", True)):  # the backlog's tree held, records/ not
+        clone, _ = _partial_clone(tmp, name, "tree:2", keep=keep)
+        sub = _git(clone, "rev-parse", "--verify", "--quiet", "origin/docs/x:" + REC_TREE_PATH.rstrip("/"))
+        tree = sub[1].decode("ascii").strip() if sub and sub[0] == 0 else ""
+        _true(OBJECT_ID_RE.fullmatch(tree) and _git(clone, "cat-file", "-e", tree)[0] != 0,
+              name + ": the clone lacks origin/docs/x's records tree")
+        code, out, err = _moved(clone, "U-1", "U-9")
+        _eq((code, err, _obj(out)), (0, "", plain), name + ": moved alone reads the backlog, and lists nothing")
+        code, out, err = _moved(clone, "U-1", "U-9", records=True)
+        _eq((code, err, _obj(out)), (0, "", dict(plain, unreadable=["origin/docs/x"], records={
+            "base": {}, "refs": {}, "examined": 1})), name + ": --records lists origin/docs/x, read counting it not")
+        _true(_git(clone, "cat-file", "-e", tree)[0] != 0, name + ": nothing fetched, the records tree still absent")
+
+
+def case_moved_records_unreadable_base(tmp):
+    """R11b: a base member whose ls-tree exits other than 0, or does not answer, leaves the base's records unknown,
+    never "no record": it is listed in unreadable and in base's unreadable, as moved lists a base it cannot read -- the
+    base first, then the local <base>, then each ref, each once -- is named in no records entry, and the refs are still
+    read, exit 0. In a treeless clone whose base, docs/x, has a tree the clone lacks, moved itself lists the base,
+    whether its promisor is moved away or could answer, since the script lets git fetch nothing, and docs/y, made in the
+    clone, is read. Where git reads a base member's status and not its records -- origin/main's ls-tree of the records,
+    or the local main's, failing alone -- --records lists it, in its place whichever of the two lists each name: the
+    base before the local <base>, a member before a ref, which read counts only where moved kept it. A base member's
+    ls-tree answering outside its form stays exit 2. Where origin/main moved U-1 since w left it and git cannot read
+    its records, it stands in moved and base's moved, as its status gives, and in unreadable and base's unreadable."""
+    for name, keep in (("treeless", False), ("treeless-kept", True)):
+        clone, _ = _partial_clone(tmp, name, "tree:0", keep=keep)
+        _fx(clone, "switch", "-q", "-c", "docs/y")
+        _commit_record(clone, "U-9", "docs/y: U-9's record, made in the clone")
+        _fx(clone, "switch", "-q", "main")
+        tree = _git(clone, "log", "-1", "--format=%T", "origin/docs/x")[1].decode("ascii").strip()
+        _true(OBJECT_ID_RE.fullmatch(tree) and _git(clone, "cat-file", "-e", tree)[0] != 0,
+              name + ": the clone lacks the base's tree")
+        code, out, err = _moved(clone, "U-1", "U-9", base="docs/x")
+        _eq((code, err, _obj(out)["base"]), (0, "", {"moved": {}, "unreadable": ["origin/docs/x"]}),
+            name + ": moved alone lists the base unreadable")
+        _eq(_moved_records(clone, "U-1", "U-9", base="docs/x"),
+            {"base": {}, "refs": {"U-9": [{"ref": "docs/y", "ahead": True}]}, "examined": 1},
+            name + ": the base's record unknown, docs/y read")
+        _true(_git(clone, "cat-file", "-e", tree)[0] != 0, name + ": nothing fetched, the tree still absent")
+    four = (("U-1", "missing"), ("U-2", "missing"), ("U-3", "missing"), ("U-4", "missing"))
+    sub = os.path.join(tmp, "origin")
+    os.makedirs(sub)
+    top, other = _cloned(sub, _units(*four))
+    _fx(top, "branch", "w")
+    _rput(top, "a record\n", "U-1")
+    _commit_record(top, "U-3", "the local main: U-1's and U-3's records, unpushed")
+    _rput(other, "a record\n", "U-2")
+    _commit_record(other, "U-3", "origin: U-2's and U-3's records")
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "fetch", "-q", "origin")
+    _fx(top, "switch", "-q", "-c", "docs/r", "w")
+    _commit_record(top, "U-4", "docs/r: U-4's record")
+    _fx(top, "switch", "-q", "w")
+    ids = ("U-1", "U-2", "U-3", "U-4")
+    docs_r = {"U-4": [{"ref": "docs/r", "ahead": True}]}
+    _eq(_moved_records(top, *ids), {"base": {"U-1": ["main"], "U-2": ["origin/main"], "U-3": ["origin/main", "main"]},
+                                    "refs": docs_r, "examined": 1}, "every member read")
+    remote, local, ref = (_fx(top, "rev-parse", n).strip() for n in ("origin/main", "main", "docs/r"))
+    paths = tuple(REC_TREE_PATH + uid + ".yml" for uid in ids)
+    real = _git
+
+    def failing(answer, records_of, status_of=()):
+        def git(top_, *args):
+            if args[:3] == ("ls-tree", "-z", "--full-tree") and (
+                    (args[3] in records_of and args[4:] == ("--",) + paths)
+                    or (args[3] in status_of and args[4:] == ("--", BACKLOG_PATH))):
+                return answer
+            return real(top_, *args)
+        return git
+    for k, answer in enumerate((None, (128, b""))):
+        for what, records_of, status_of, lists, bases, records in (
+                ("origin/main's records", (remote,), (), ["origin/main"], ["origin/main"],
+                 {"base": {"U-1": ["main"], "U-3": ["main"]}, "refs": docs_r, "examined": 1}),
+                ("the local main's records", (local,), (), ["main"], ["main"],
+                 {"base": {"U-2": ["origin/main"], "U-3": ["origin/main"]}, "refs": docs_r, "examined": 1}),
+                ("every member's and docs/r's records", (remote, local, ref), (), ["origin/main", "main", "docs/r"],
+                 ["origin/main", "main"], {"base": {}, "refs": {}, "examined": 1}),
+                ("origin/main's records, and the local main's status, which moved lists", (remote,), (local,),
+                 ["origin/main", "main"], ["origin/main", "main"],
+                 {"base": {"U-1": ["main"], "U-3": ["main"]}, "refs": docs_r, "examined": 1})):
+            code, out, err = _with("_git", failing(answer, records_of, status_of),
+                                   lambda: _moved(top, *ids, records=True))
+            _eq((code, err), (0, ""), "%s, %d: the read goes on" % (what, k))
+            _eq(_obj(out), {"moved": {}, "unreadable": lists, "base": {"moved": {}, "unreadable": bases}, "read": 0,
+                            "more": 0, "names_outside_class": 0, "records": records}, "%s, %d" % (what, k))
+    for member in (remote, local):  # outside its form is git's anomaly, never a tree a clone lacks
+        code, out, err = _with("_git", failing((0, b"x"), (member,)), lambda: _moved(top, *ids, records=True))
+        _refused(code, out, err, WHY_RECORDS)
+    sub = os.path.join(tmp, "moving")  # origin/main drafts U-1, with its record, after w is cut from it
+    os.makedirs(sub)
+    top, other = _cloned(sub, _units(*four[:2]))
+    _fx(top, "branch", "w")
+    _rput(other, "a record\n", "U-1")
+    _commit_units(other, "origin drafts U-1, with its record", ("U-1", "drafted"), four[1])
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "fetch", "-q", "origin")
+    _fx(top, "switch", "-q", "w")
+    _eq(_moved_records(top, "U-1", "U-2"), {"base": {"U-1": ["origin/main"]}, "refs": {}, "examined": 0},
+        "origin/main read: it moved U-1 and holds its record")
+    moving = _fx(top, "rev-parse", "origin/main").strip()
+    asked = ("ls-tree", "-z", "--full-tree", moving, "--", REC_TREE_PATH + "U-1.yml", REC_TREE_PATH + "U-2.yml")
+    for k, answer in enumerate((None, (128, b""))):
+        def git(top_, *args, answer=answer):
+            return answer if args == asked else real(top_, *args)
+        code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+        _eq((code, err, _obj(out)), (0, "", {
+            "moved": {"U-1": ["origin/main"]}, "unreadable": ["origin/main"],
+            "base": {"moved": {"U-1": ["origin/main"]}, "unreadable": ["origin/main"]}, "read": 0, "more": 0,
+            "names_outside_class": 0, "records": {"base": {}, "refs": {}, "examined": 0}}),
+            "origin/main in moved and base's moved, and in unreadable and base's unreadable, at once, %d" % k)
 
 
 def case_moved_records_bad_args(tmp):
@@ -9123,7 +10077,8 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_walk_changed_after_write, case_walk_counts, case_id_class_matches_walkthrough_flag,
          case_id_class_bad_args, case_walk_stamp_page_bounded, case_walk_flow_duplicate_key_out,
          case_walk_too_large_and_overflow, case_walk_whitespace_is_no_text, case_constants_assigned_once,
-         case_export_blob_line_pinned, case_walk_many_keys_read_in_time, case_walk_shape_paragraph_pinned,
+         case_export_blob_line_pinned, case_capture_export_line_pinned, case_walk_many_keys_read_in_time,
+         case_walk_shape_paragraph_pinned,
          case_slot_comment_pinned, case_states_definition_pinned,
          case_visibility_marker_pinned,
          case_shape_paragraph_pinned, case_marker_phrase_pinned,
@@ -9136,13 +10091,18 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_walk_new_captures, case_walk_new_captures_refused, case_walk_check_image_outside_class,
          case_walk_check_no_image_unchanged, case_walk_new_from_record, case_walk_new_record_step_refused,
          case_walk_new_record_absent, case_walk_new_record_out_of_form, case_walk_new_unchanged_without_new_keys,
-         case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned,
+         case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned, case_capture_image_path_pinned,
+         case_image_save_writes, case_image_save_refuses_existing, case_image_save_refuses_moved_folder,
+         case_image_save_hash_mismatch, case_image_save_link_fallback,
+         case_capture_reader_draft_held, case_capture_reader_check_held, case_capture_reader_text_class,
+         case_notes_draft_shape, case_notes_change_line, case_image_content_sniffed,
+         case_capture_reader_slices_merged, case_capture_reader_none_handed, case_capture_return_notes_held,
          case_align_wizard, case_align_tie_break_left_latest, case_align_fixed_choice,
          case_align_normalisation_and_expect, case_align_digest_pairs, case_align_left_record,
          case_align_record_step_left, case_align_nothing_pairs, case_align_prints_no_text, case_align_bad_args,
          case_moved_records_base_and_refs, case_moved_records_ahead_false, case_moved_records_merged_ref_left_out,
          case_moved_records_unkept_ref_seen, case_moved_records_any_object, case_moved_records_one_ls_tree_per_ref,
-         case_moved_records_bad_args, case_moved_without_records_unchanged)
+         case_moved_records_unreadable_base, case_moved_records_bad_args, case_moved_without_records_unchanged)
 
 
 def selftest():

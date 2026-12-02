@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [4.72.6] — 2026-12-02
+
+DOC-D-G1, sub-project 3, batch 2: five pages name `docs-workflows` 1.49.0's `/docs-workflows:docs-capture`, and one sentence of `/implement`'s rationale, short since `docs-workflows` 1.45.0, is corrected. **What changes for you.** Nothing a run does or prints. Released with `docs-workflows` 1.49.0 and `workflows-core` 1.109.0; it needs neither, nor they it.
+
+### Fixed
+
+- **`commands/implement.md`, Phase 1.7, the `code-scanner` fan-out**: the sentence on why each scanner's refresh is pinned off said that one other `code-scanner` caller, `/docs-workflows:docs-write`, scans the repository it commits to; `/docs-workflows:docs-verify` has done so since `docs-workflows` 1.45.0, and `/docs-workflows:docs-capture` does too. It now names the three, each reading that repository by ref once it has branched. Rationale only: no step, question or line of the run changes.
+
+### Changed
+
+- **Pages.** The environment page's branch-naming ladder is applied by eleven commands that name branches outside the specs repository, `/docs-workflows:docs-capture` among them, and its `REPOS_PATH` paragraph names `/docs-capture` among the commands that match a docs profile's recorded `origin`; the model-routing page counts twenty-seven companion commands that classify themselves, thirty-three in all; the session-cost page files `/docs-capture` per documentation repository under `documenting`/`dev` and counts eight `docs-workflows` commands; the roles-and-phases page names `/docs-capture` in the Dev role and the `documenting` phase; and the workflow page names it among the commands that emit their own session bookkeeping, its Dev row pointing at *Cross-cutting commands* for the backlog and scaffold commands, where it listed them.
+
 ## [4.72.5] — 2026-12-01
 
 A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again, in this plugin's copy.
