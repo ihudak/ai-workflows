@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [3.94.8] — 2026-12-02
+
+DOC-D-G1, sub-project 3, batch 2: two pages name `docs-workflows` 1.49.0's `/docs-workflows:docs-capture`. **What changes for you.** Nothing a run does or prints: no command, agent or reference changes. Released with `docs-workflows` 1.49.0 and `workflows-core` 1.109.0; it needs neither, nor they it.
+
+### Changed
+
+- **Pages.** The roles-and-phases page names `/docs-workflows:docs-capture` beside `/docs-workflows:document`, `/docs-workflows:docs-write` and `/docs-workflows:docs-verify` in the `documenting` phase; the workflow page's `docs-workflows` paragraph names the processes captured, and `/docs-capture` among the commands that emit their own session bookkeeping.
+
 ## [3.94.7] — 2026-12-01
 
 A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again, in this plugin's copy.

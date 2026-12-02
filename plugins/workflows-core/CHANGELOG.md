@@ -5,6 +5,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.109.0] — 2026-12-02
+
+DOC-D-G1, sub-project 3, batch 2: the shared references register `/docs-workflows:docs-capture`, which `docs-workflows` 1.49.0 ships. **What changes for you.** A `/docs-capture` run files its cost entry, at the `documenting` stage, and its feedback under its documentation repository, as a `/docs-write` or `/docs-verify` run does; a branch it cuts takes the `docs/` prefix where nothing else names one, and the slug `docs-capture-<id>`; and its stash, its repository escalations and its scans' fixed refresh policy follow the family's rules, which now name it. The model routing names `skeleton-planner` and `capture-reader` on the Opus chain. Update with `docs-workflows` 1.49.0 (`.claude/rules/plugin-updates-coupling.md`, its 1.109.0 bullet). `dev-workflows` 4.72.6 and `product-workflows` 3.94.8 are released with it; they change pages and, in `dev-workflows`, one sentence of `/implement`'s rationale, and need none of these releases, nor they it.
+
+### Added
+
+- **`scripts/command-namespaces.json`** lists `docs-capture` under `docs-workflows`.
+- **`references/cost-emission.md`.** §7 gains `/docs-capture`'s row, `documenting`, `dev`, so thirty-two of the thirty-four commands with a §7 row cite the file from their terminal phase; §8 files its entry under `$SPECS_PATH/documentation/<docs-repo-slug>/`, beside the other six documentation runs that resolve no PRD folder.
+- **`references/feedback-emission.md` §2** files its feedback there too, the same seven; the automatic callers are thirty-two, and thirty-one of the thirty-seven callers ship from a sibling plugin.
+- **`references/branch-naming.md`** names `/docs-capture` among its consumers, once per run where it cuts a branch, its prefix row, `docs/`, and its §3 slug, `docs-capture-<id>`.
+- **`references/model-routing/classification.md` §9.2: the synthesis / planner row names `skeleton-planner` and `capture-reader`** beside `doc-planner`, on §2's Opus chain.
+
+### Changed
+
+- **`references/escalation-rules.md`.** Nine stash choices run *Stashing the user's changes*, `/docs-capture` Phase 4 through `docs-workflows:finish-and-handoff` §6.2 the ninth, with `/docs-write`'s and `/docs-verify`'s pathspec; *Repo missing* names its two checks, at its Phase 1 and its Phase 5; *Dirty working tree* and *Refresh blocked* name `/docs-capture` Phase 5 among the commands that reproduce a shorter list, a process's skeleton being, like a page, a claim about the product as it ships; and *Branch prefix undetected* names it among the branch-creating commands, whose fallback here is `docs/`. `reference-parts/escalation-rules/` is regenerated.
+- **`references/next-phase-offer.md`** *Not pipeline nodes* names `/docs-capture`, seven commands now; its part is regenerated.
+- **`references/followup-emission.md`** counts fifteen commands, `/docs-capture` among them; **`references/dependencies.md`** all ten of `docs-workflows`' commands and eight of its fifteen agents reading the shared corpus; **`references/components.md`** (the slug→clone maps it is not among) and **`references/read-only-repos.md`** (the commands that base a branch in a docs repository) name `/docs-capture`; and the agent **`code-scanner`** names it among its callers, for the evidence of one documented process, for its skeleton planner, one round.
+- **Pages.** The family map draws `/docs-capture` in the portal lane, between `/docs-audit` and `/docs-write`, and says what it commits; the agents, grounding, references, session-feedback and roles-and-phases pages name it.
+
+### Fixed — a GIT-G1 sentence made false by `/docs-capture`, truth only
+
+A truth edit under the maintainer's 2026-11-17 standing approval for DOC-D-G1, named in the pull request.
+
+- **G3, `references/specs-repo-git.md` §3.1.** `/docs-capture` joins the commands for which the specs repository holds only bookkeeping, which run on with `$SPECS_PATH` unset, beside `/docs-write` and `/docs-verify`.
+- **G1 and G2, the repository's `.claude/rules/workflows-core-git.md`** (not shipped in any plugin): `commit-artifacts` is consumed by thirty-eight commands of the family's forty-one, eight of `docs-workflows`' ten, its recipe returning the same thirty-eight; and twenty-one of the thirty-eight resolve or run inside an implementation repository, ten of them also resolving for docs grounding.
+
 ## [1.108.1] — 2026-12-01
 
 A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again.
