@@ -8788,6 +8788,9 @@ DC_CONTENT = 'got = got if got == ("jpeg"'
 DC_HELD = 'KINDS = ("missing-note"'
 DC_SHAPE = 'print(json.dumps({"hash": hashlib.sha256(raw).hexdigest(), "empty": empty}))'
 DC_CHANGE = 'cr = b"\\r" if x.endswith'
+DC_RETURN = 'def vals(s): return ([s["target"]]'
+# R24a's opening number, one grammar: the held-return program and the capture return test each hold it, as this text.
+R24A_OPENING = 'r" {0,3}[0-9]{1,9}[.)](?=[ \\t]|$)"'
 # A screenshot's opening bytes, by the format the content test reads them as.
 SNIFF = {"png": b"\x89PNG\r\n\x1a\n", "jpeg": b"\xff\xd8\xff\xe0", "gif87a": b"GIF87a", "gif89a": b"GIF89a",
          "webp": b"RIFF\x24\x00\x00\x00WEBPVP8 ", "svg": b"<svg xmlns='http://www.w3.org/2000/svg'></svg>",
@@ -9037,6 +9040,99 @@ def case_capture_reader_none_handed(tmp):
     want = b"01.\n02.\n03.\n"
     _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(),
                                  "empty": ["01", "02", "03"]}, want), "no reader file, three SVGs")
+
+
+def _dc_return_test(walk, form, account, ref, held):
+    """docs-capture.md's capture return test, run from the command's own bytes in `walk`, as its Phase 7 runs it:
+    `account` the account's copy's bytes, `ref` the folder.json or handed.json object, `held` the held return. (exit,
+    its JSON, captures.json as written or None, whether spec.json was written)."""
+    files = {"account.md": account, "ref.json": json.dumps(ref), "held.json": json.dumps(held),
+             "roles.json": '["customer"]', "role.json": '{"role": "customer"}',
+             "environment.json": '{"environment": "staging"}'}
+    for name, data in files.items():
+        with open(os.path.join(walk, name), "wb") as fh:
+            fh.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+    for name in ("spec.json", "captures.json"):
+        if os.path.exists(os.path.join(walk, name)):
+            os.unlink(os.path.join(walk, name))
+    p = [os.path.join(walk, n) for n in ("held.json", "account.md", "ref.json")]
+    code, obj = _dc_run(DC_RETURN, *p, form, os.path.join(walk, "spec.json"), os.path.join(walk, "captures.json"),
+                        "U-1", *[os.path.join(walk, n) for n in ("role.json", "roles.json", "environment.json")],
+                        hashlib.sha256(account).hexdigest())
+    caps, written = os.path.join(walk, "captures.json"), None
+    if os.path.exists(caps):
+        with open(caps, encoding="utf-8") as fh:
+            written = json.load(fh)
+    return code, obj, written, os.path.exists(os.path.join(walk, "spec.json"))
+
+
+def case_capture_return_notes_held(tmp):
+    """docs-capture.md's capture return test, run from the command's own bytes. In the notes form, an account of four
+    lines -- three numbered, and one stating a precondition alone, uncoverable -- against four images: the
+    composer's captures, given out of order, are held and slotted by step, then image number, step-1, step-2 and
+    step-2-2, the names the copies'; the fourth image, which no capture names, is unaligned. Each refusal writes
+    neither file: an after_step no step has, and one image in two captures, are captures; an image the capture does
+    not hold is image; a shows on no line of the copy is shows, and so is a shows taken from the uncoverable line,
+    since R24a holds a shows to a line a step covers; a line to cover given no entry is lines. A line of a no-break
+    space alone is a line to cover, R24a's whitespace being space and tab, and its quote is held. A list-form
+    account is held, its capture this program's own. The program holds R24a's opening number as the held-return
+    program does, as one text."""
+    for anchor in (DC_RETURN, DC_HELD):
+        _eq(_dc_program(anchor).count(R24A_OPENING), 1, "R24a's opening number in the program holding %r" % anchor)
+    walk = tempfile.mkdtemp(dir=tmp)
+    account = (b"01. The Orders list; click New order\n02. The empty order form; click Save\n"
+               b"Signed in as a customer.\n03. The saved order, with its number\n")
+    handed = {"capture": [{"number": n, "name": "%02d.png" % n} for n in (1, 2, 3, 4)],
+              "handed": ["01.png", "02.png", "03.png", "04.png"], "not_read": []}
+    steps = [{"action": "click", "target": {"label": "New order"}, "expect": {"kind": "heading",
+                                                                              "label": "The empty order form"}},
+             {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "text", "label": "The saved order"}}]
+    coverage = [{"quote": "click New order", "line": 1, "steps": [1]}, {"quote": "click Save", "line": 2, "steps": [2]},
+                {"quote": "Signed in as a customer.", "line": 3, "uncoverable": "It states a precondition."},
+                {"quote": "The saved order", "line": 4, "steps": [2]}]
+    captures = [{"image": "03.png", "after_step": 2, "shows": "The saved order, with its number"},
+                {"image": "02.png", "after_step": 2, "shows": "The empty order form; click Save"},
+                {"image": "01.png", "after_step": 1, "shows": "The Orders list; click New order"}]
+    held = {"status": "DONE", "preconditions": ["Signed in as a customer."], "steps": steps, "coverage": coverage,
+            "captures": captures}
+    code, obj, written, spec = _dc_return_test(walk, "notes", account, handed, held)
+    _eq((code, obj), (0, {"held": True, "steps": 2, "uncoverable": [3], "outside": [],
+                          "taken": ["step-1", "step-2", "step-2-2"], "not_taken": [["04.png", "unaligned"]]}),
+        "the notes form held")
+    _eq(([(c["slot"], c["after_step"], c["name"]) for c in written["taken"]], spec),
+        ([("step-1", 1, "01.png"), ("step-2", 2, "02.png"), ("step-2-2", 2, "03.png")], True),
+        "slotted by step, then image number, from an out-of-order list")
+    for change, word, what in (
+            ({"captures": [dict(captures[0], after_step=3)] + captures[1:]}, "captures", "an after_step no step has"),
+            ({"captures": captures + [dict(captures[1], after_step=1)]}, "captures", "one image in two captures"),
+            ({"captures": [dict(captures[0], image="05.png")] + captures[1:]}, "image", "an image not the capture's"),
+            ({"captures": [dict(captures[0], shows="The saved order, with its total")] + captures[1:]}, "shows",
+             "a shows on no line"),
+            ({"captures": [dict(captures[0], shows="Signed in as a customer.")] + captures[1:]}, "shows",
+             "a shows from the uncoverable line"),
+            ({"coverage": coverage[:2] + coverage[3:]}, "lines", "a line to cover with no entry")):
+        _eq(_dc_return_test(walk, "notes", account, handed, dict(held, **change)),
+            (1, {"held": False, "test": word}, None, False), what)
+    # R24a's whitespace is space and tab alone: a line of a no-break space is a line to cover, and its quote is held.
+    blank = {"quote": chr(0xa0), "line": 5, "uncoverable": "It holds no words."}
+    code, obj, _, _ = _dc_return_test(walk, "notes", account + chr(0xa0).encode("utf-8") + b"\n", handed,
+                                      dict(held, coverage=coverage + [blank]))
+    _eq((code, obj and obj.get("uncoverable")), (0, [3, 5]), "a line of a no-break space alone, its quote held")
+    account = b"1. Open Orders.\n   ![The list](01.png)\n2. Click Save.\n"
+    folder = {"account": "capture.md", "images": ["01.png"], "preamble": [], "outside": [],
+              "items": [{"number": 1, "first": 1, "last": 2, "lines": [1]}, {"number": 2, "first": 3, "last": 3,
+                                                                              "lines": [3]}],
+              "refs": [{"item": 1, "pos": 1, "line": 2, "alt": "The list", "name": "01.png"}]}
+    held = {"status": "DONE", "preconditions": [], "left_out": {"names": [], "urls": []},
+            "steps": [{"action": "click", "target": {"label": "Orders"}, "expect": {"kind": "visible",
+                                                                                    "label": "Orders"}},
+                      {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "visible", "label": "Save"}}],
+            "coverage": [{"quote": "Open Orders.", "line": 1, "steps": [1]}, {"quote": "Click Save.", "line": 3,
+                                                                              "steps": [2]}]}
+    code, obj, written, spec = _dc_return_test(walk, "list", account, folder, held)
+    _eq((code, obj["taken"], written["taken"], spec),
+        (0, ["step-1"], [{"slot": "step-1", "after_step": 1, "shows": "The list", "item": 1, "pos": 1,
+                          "name": "01.png"}], True), "a list-form account held")
 
 
 # ---- align ----
@@ -9988,7 +10084,7 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_image_save_hash_mismatch, case_image_save_link_fallback,
          case_capture_reader_draft_held, case_capture_reader_check_held, case_capture_reader_text_class,
          case_notes_draft_shape, case_notes_change_line, case_image_content_sniffed,
-         case_capture_reader_slices_merged, case_capture_reader_none_handed,
+         case_capture_reader_slices_merged, case_capture_reader_none_handed, case_capture_return_notes_held,
          case_align_wizard, case_align_tie_break_left_latest, case_align_fixed_choice,
          case_align_normalisation_and_expect, case_align_digest_pairs, case_align_left_record,
          case_align_record_step_left, case_align_nothing_pairs, case_align_prints_no_text, case_align_bad_args,
