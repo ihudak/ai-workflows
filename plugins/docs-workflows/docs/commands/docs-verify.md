@@ -4,7 +4,7 @@ Verifies one drafted page of the documentation backlog — a unit you name, or t
 
 ## Who runs it
 
-`/docs-verify` is the command after [`/docs-write`](docs-write.md): that command drafts a unit's page and moves the unit to `drafted`, and this one checks what the page says and moves it on. **A page drafted from a capture** — a how-to or a tutorial [`/docs-capture`](docs-capture.md) recorded as somebody performed it — is a user page like any other: its unit names the capture's walkthrough, which this command walks, the composer adding only the steps it misses, and each of its screenshot slots is filled already, the capture's screenshot on the line directly after the slot's comment, so the walk asks for none of them. [Workflow overview](../workflow.md) draws the backlog commands together, and [The documentation route](../docs-workflow.md) is the written procedure around them — what comes before, and what still comes after.
+`/docs-verify` is the command after [`/docs-write`](docs-write.md): that command drafts a unit's page and moves the unit to `drafted`, and this one checks what the page says and moves it on. **A page drafted from a capture** — a how-to or a tutorial [`/docs-capture`](docs-capture.md) recorded as somebody performed it — is a user page like any other: its unit names the capture's walkthrough, which this command walks, the composer adding only the steps it misses, and each of its screenshot slots holds the capture's screenshot on the line directly after the slot's comment, so the walk asks for none of them while each stays there. [Workflow overview](../workflow.md) draws the backlog commands together, and [The documentation route](../docs-workflow.md) is the written procedure around them — what comes before, and what still comes after.
 
 It classifies each unit as **MODERATE** — one drafted page, its claims walked by you or read in the code, and applied as you answered or took them, on a branch nothing merges without you — or, with `--prepare`, one page's walkthrough composed or extended, stamped and committed, with nothing applied to the page and nothing reviewed. The walkthrough's composition or the reading, the writing and the review each run on the Opus chain (unless `--enforce-model` pins another model); the scans, the style check and the fixes run on the Sonnet chain. With `--prepare`, only the composer runs, and no toolchain check, style check, build or review: nothing on the page changes.
 
@@ -224,6 +224,7 @@ An engineering unit. Where a claim cannot be resolved, the page is left as it is
 
 - [The documentation route](../docs-workflow.md) — the whole procedure from an empty repository to a published portal, and how a page is verified by hand.
 - [`/docs-write`](docs-write.md) — drafts the page this command verifies.
+- [`/docs-capture`](docs-capture.md) — records a how-to's or a tutorial's walkthrough and screenshots, from which `/docs-write` drafts the page this command then verifies.
 - [`/docs-audit`](docs-audit.md) — writes the backlog, and its `--refresh` reconciles a page whose unit's move was lost in a merge.
 - [Documentation backlog](../reference/docs-backlog.md) — the file this command moves units in.
 - [Evidence and walkthroughs](../reference/docs-evidence.md) — what a page's claims may rest on, what a walkthrough holds, and what a marked claim looks like.
