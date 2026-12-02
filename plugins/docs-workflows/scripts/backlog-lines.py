@@ -8897,11 +8897,12 @@ def case_capture_reader_draft_held(tmp):
 
 
 def case_capture_reader_check_held(tmp):
-    """docs-capture.md's held-return program, run from the command's own bytes in a check of a notes copy of four
-    lines against five images. A return holding one mismatch of each of the four kinds -- missing-note on an image no
-    line speaks of, its line null; extra-note on a line, its image null; order and content, each on an image and a
-    line -- is held: four kept, in order, nothing unchecked, no split, no line unnumbered. A kind outside the four is
-    kind; a line past the copy's last is line; two mismatches on one image are once."""
+    """docs-capture.md's held-return program, run from the command's own bytes in a check of a notes copy of four lines
+    against five images. A return holding one mismatch of each of the four kinds -- missing-note on an image no line
+    speaks of, its line null; extra-note on a line, its image null; order and content, each on an image and a line
+    -- is held: four kept, in order, nothing unchecked, no split, no line unnumbered. A kind outside the four is
+    kind; a line past the copy's last is line; two mismatches on one image are once. A line reading 03.text has no
+    opening number, R24a's number wanting a space, a tab or the line's end after it, so it is unnumbered."""
     names = ["01.png", "02.png", "03.png", "04.png", "05.png"]
     notes = b"01. The Orders list.\n02. The order form.\n09. An extra note.\n04. Saved.\n"
     four = [("missing-note", "05.png", None, "No note speaks of it."), ("extra-note", None, 3, "No image shows it."),
@@ -8916,6 +8917,10 @@ def case_capture_reader_check_held(tmp):
             ("once", [("content", "02.png", 2, "Something."), ("order", "02.png", 1, "Something.")],
              "two mismatches on one image")):
         _dc_unheld(*_dc_held(_dc_walk(tmp, names), "check", [_dc_return(mismatches=bad)], notes), word, what)
+    # R24a's opening number needs a space, a tab or the line's end after it: 03.text opens with none.
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [_dc_return()], notes + b"03.text\n"),
+        (0, {"held": True, "mismatches": 0, "kept": [], "not_checked": [], "split": False, "unnumbered": [5],
+             "unnumbered_more": 0}, None), "03.text, a line with no opening number")
 
 
 def case_capture_reader_text_class(tmp):
@@ -9073,10 +9078,11 @@ def case_capture_return_notes_held(tmp):
     step-2-2, the names the copies'; the fourth image, which no capture names, is unaligned. Each refusal writes
     neither file: an after_step no step has, and one image in two captures, are captures; an image the capture does
     not hold is image; a shows on no line of the copy is shows, and so is a shows taken from the uncoverable line,
-    since R24a holds a shows to a line a step covers; a line to cover given no entry is lines. A line of a no-break
-    space alone is a line to cover, R24a's whitespace being space and tab, and its quote is held. A list-form
-    account is held, its capture this program's own. The program holds R24a's opening number as the held-return
-    program does, as one text."""
+    since R24a holds a shows to a line a step covers; an extra key in a capture, and a shows of one space, are
+    captures; a line to cover given no entry is lines. A line of a no-break space alone is a line to cover, R24a's
+    whitespace being space and tab, and its quote is held. A list-form account is held, its capture this program's
+    own, and a list-form quote of a no-break space alone is coverage, its blankness every whitespace's. The program
+    holds R24a's opening number as the held-return program does, as one text."""
     for anchor in (DC_RETURN, DC_HELD):
         _eq(_dc_program(anchor).count(R24A_OPENING), 1, "R24a's opening number in the program holding %r" % anchor)
     walk = tempfile.mkdtemp(dir=tmp)
@@ -9105,6 +9111,8 @@ def case_capture_return_notes_held(tmp):
     for change, word, what in (
             ({"captures": [dict(captures[0], after_step=3)] + captures[1:]}, "captures", "an after_step no step has"),
             ({"captures": captures + [dict(captures[1], after_step=1)]}, "captures", "one image in two captures"),
+            ({"captures": [dict(captures[0], slot="step-9")] + captures[1:]}, "captures", "an extra key in a capture"),
+            ({"captures": [dict(captures[0], shows=" ")] + captures[1:]}, "captures", "a shows of one space"),
             ({"captures": [dict(captures[0], image="05.png")] + captures[1:]}, "image", "an image not the capture's"),
             ({"captures": [dict(captures[0], shows="The saved order, with its total")] + captures[1:]}, "shows",
              "a shows on no line"),
@@ -9133,6 +9141,10 @@ def case_capture_return_notes_held(tmp):
     _eq((code, obj["taken"], written["taken"], spec),
         (0, ["step-1"], [{"slot": "step-1", "after_step": 1, "shows": "The list", "item": 1, "pos": 1,
                           "name": "01.png"}], True), "a list-form account held")
+    # In the list form a quote's blankness is every whitespace's: a quote of a no-break space alone is coverage.
+    nbsp = dict(held, coverage=[dict(held["coverage"][0], quote=chr(0xa0))] + held["coverage"][1:])
+    _eq(_dc_return_test(walk, "list", account, folder, nbsp), (1, {"held": False, "test": "coverage"}, None, False),
+        "a list-form quote of a no-break space alone")
 
 
 # ---- align ----
