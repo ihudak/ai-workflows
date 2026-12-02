@@ -1,6 +1,6 @@
 ---
 name: docs-write
-description: "Drafts one page per documentation backlog unit — a unit by id, the next actionable one, or up to ten — from the unit's evidence: the code repositories it names, read at their default branch, and an ARD on the specs default branch. Every claim the evidence does not ground is marked, and the page carries a not-yet-verified marker. Regenerates the navigation, runs the build and an Opus review, and commits the page, its navigation and the unit's move to drafted in one commit on a branch. Offers one push; never opens a pull request."
+description: "Drafts one page per documentation backlog unit — a unit by id, the next actionable one, or up to ten — from the unit's evidence: the code repositories it names, read at their default branch, an ARD on the specs default branch, and a captured unit's walkthrough. Every claim the evidence does not ground is marked, and the page carries a not-yet-verified marker. Regenerates the navigation, runs the build and an Opus review, and commits the page, its navigation and the unit's move to drafted in one commit on a branch. Offers one push; never opens a pull request."
 allowed-tools: Read Write Edit Bash Glob Grep Task Skill
 disable-model-invocation: true
 ---
