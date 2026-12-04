@@ -535,11 +535,12 @@ cannot review, and they will not tell you that — they will review it anyway, b
    round's record is *held for the customer* — one this package carries, or one an earlier bundle
    already carried. Any other question in the *deferred*, *needs grounding* or *untagged* holding
    state → stop, naming each one, its round, its holding state and the concrete fix:
-   `BRD_PACKAGE_ROUND_UNSETTLED: N questions in <BRD-KEY>'s rounds are still deferred, needs-grounding or untagged — run /product-workflows:brd-interview <BRD-KEY> --round <N> for each round holding one (a needs-grounding question is answered by /product-workflows:prd-ground <BRD-KEY> first).`
-   — the command written once for each round the questions it names sit in, `<N>` read off those
-   questions' own addresses: `/product-workflows:brd-interview` resumes an open round it is named, and
-   its bare run works the lowest open round, which may hold only questions held for the customer —
-   one `/product-workflows:brd-reconcile` held again, its round open again — and so move nothing.
+   `BRD_PACKAGE_ROUND_UNSETTLED: N questions in <BRD-KEY>'s rounds are still deferred, needs-grounding or untagged — run /product-workflows:brd-interview <BRD-KEY> --round <N1>, then /product-workflows:brd-interview <BRD-KEY> --round <N2>, … (a needs-grounding question is answered by /product-workflows:prd-ground <BRD-KEY> first).`
+   — one `--round` command per round the questions it names sit in, `<N1>`, `<N2>`, … those rounds in
+   ascending order, read off the questions' own addresses, and a single command where one round holds
+   them all: `/product-workflows:brd-interview` resumes an open round it is named, and its bare run
+   works the lowest open round, which may hold only questions held for the customer — one
+   `/product-workflows:brd-reconcile` held again, its round open again — and so move nothing.
    **A `[V]` this admits goes to the customer in no artifact this run writes** — no part of the
    prompt renders a `[V]` question, and the delivery note is the customer's — and the final report
    names each one, with the held questions it waits on, as a delivery decision waiting on the
