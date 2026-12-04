@@ -460,7 +460,8 @@ ran on — this run's, a pass's or a tool's — and the record of a tier are kep
 the final report names it, because on the BRD route `/brd-package` will still stop on it — save a
 route that bears one of this family's one-word command names, `/ready`, and a path through a
 `references/` directory of yours, which it puts to you to rule on as your own: one after a folder of
-yours, `src/main/resources/references/…`; one heading a file that is neither markdown nor, exactly,
+yours, `src/main/resources/references/…` — never after one of this family's plugin folders or a
+version folder under one, as an installed copy lays them out, which still stops it; one heading a file that is neither markdown nor, exactly,
 one of this family's reference files, `references/api.json`; or, in a finding's evidence path, one
 naming none of this family's reference files or directories exactly. A bare `references/<name>.md`,
 an extension-less `references/<name>`, or `references/` alone outside an evidence path still stops

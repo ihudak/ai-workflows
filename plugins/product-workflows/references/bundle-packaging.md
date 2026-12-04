@@ -913,7 +913,8 @@ citation-resolution check never meets one: a model id is no identifier and no fi
 shapes.** `scripts/bundle-scan.py tokens` reads a leading-slash name as uncertain where it is one of the
 family's one-word commands, `/ready` — any other leading-slash name, `/health` or `/login`, is no hit
 at all, and a family command namespaced or hyphenated is certain. It reads a `references/` as
-uncertain after any path segment but a family plugin's directory, whatever follows it, since a plugin
+uncertain after any path segment but a family plugin's directory — or a version folder under one,
+the installed layout `<plugin>/<version>/references/` — whatever follows it, since a plugin
 citation never carries another segment there; and, with no segment before it — a `./` or `../`
 reading as none — where what follows names no family reference exactly — a file's path, extension
 included; a file's path with its extension dropped, where what follows carries no extension or a
@@ -933,7 +934,8 @@ pointer into the plugin's files, which stops as a certain reading does (`command
 *The plugin-free scan*). Where the line does not settle whose it is, the guard is the operator's
 ruling, as for a model id: one that is the plugin's own after all is one the operator holds, and
 removes by hand from the file it came from before the re-run. **Every reading the scan gives as certain stays a stop**: a family command namespaced or
-hyphenated; a `references/` that follows a family plugin's directory; one with no segment before it — a `./` or
+hyphenated; a `references/` that follows a family plugin's directory, or a version folder under one in the
+installed layout `<plugin>/<version>/references/`; one with no segment before it — a `./` or
 `../` reading as none — whose rest names a family reference exactly as above, `references/brd-format`
 or a family directory's path with or without its trailing `/`, an anchor or a link's title never
 part of it; and, outside an evidence path, one with no segment before it whose rest carries no

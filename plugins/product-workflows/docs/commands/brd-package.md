@@ -493,7 +493,8 @@ mark on it.
   re-run. A command of this family's written as one — namespaced, hyphenated like `/brd-split`, or a
   one-word one a sentence of the package uses as a command, *run /specify next* — a `references/`
   path naming one of this family's reference files or directories exactly with nothing before it, or
-  after one of this family's plugin folders; a bare `references/<name>.md`, an extension-less
+  after one of this family's plugin folders or a version folder under one, as an installed copy lays
+  them out; a bare `references/<name>.md`, an extension-less
   `references/<name>` or `references/` alone outside a finding's evidence path; and a path into one of this family's plugins still stop the run;
   any other leading-slash name, such as a `/health` route, is no hit at all; a hit an earlier ruling in the run
   covered is not asked about again, and the report opens its list of them with a

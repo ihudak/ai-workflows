@@ -113,7 +113,9 @@ family's one-word commands, /ready among them, is uncertain, since its shape can
 from a route the customer's own code serves; any other leading-slash name is no hit. An agent's filename and a
 namespaced name are certain; an agent's bare name is uncertain, since some read as ordinary words.
 A reference citation's references/ is read first by the path segment before it: after a family
-plugin's name it is certain, and after any other name it is uncertain, whatever follows --
+plugin's name, or after a version folder under one -- the installed layout,
+<plugin>/<version>/references/, the version digits and dots with an optional pre-release or build
+suffix -- it is certain, and after any other name it is uncertain, whatever follows --
 src/main/resources/references/Billing.java, docs/references/terminology.md -- since a plugin citation
 never carries another segment there. Where no segment stands before it, a . or .. segment counting
 as none, it is certain where what follows, an anchor or a link's title never part of it, names a
@@ -251,6 +253,7 @@ def _alt(words):
 
 
 PATH_CHARS = r"[\w.@+~%-]"
+VERSION_SEGMENT_RE = re.compile(r"[0-9]+(?:\.[0-9]+)*(?:[-+][0-9A-Za-z.+-]+)?")
 
 
 def _ext(rest):
@@ -278,8 +281,10 @@ def _reference_certain(fam):
     """Whether a references/ match is certain: a test over (line, match, in an evidence path), resolved
     against the family.
 
-    A path segment before it decides first: a family plugin's name (<plugin>/references/) makes it
-    certain, and any other makes it uncertain, whatever follows, since a plugin citation never carries
+        A path segment before it decides first: a family plugin's name (<plugin>/references/), or a version
+    folder under one, the installed layout (<plugin>/<version>/references/, the version a run of
+    digits and dots with an optional pre-release or build suffix), makes it certain, and any other
+    makes it uncertain, whatever follows, since a plugin citation never carries
     another segment there. Where none stands before it -- a . or .. segment reads as none -- it is
     certain where what follows names a family reference exactly (_resolves), an anchor or a link's
     title never part of it; and, outside a grounding file's evidence path, which names a file of the
@@ -298,6 +303,11 @@ def _reference_certain(fam):
         if m.start() > 0 and line[m.start() - 1] == "/":
             found = re.search(PATH_CHARS + "+$", line[:m.start() - 1])
             seg = found.group(0) if found and found.group(0) not in (".", "..") else None
+        if seg is not None and VERSION_SEGMENT_RE.fullmatch(seg):
+            # the installed layout, <plugin>/<version>/references/: the version stands for its plugin
+            slash = found.start() > 0 and line[found.start() - 1] == "/"
+            above = re.search(PATH_CHARS + "+$", line[:found.start() - 1]) if slash else None
+            return bool(above) and above.group(0) in names
         if seg is not None:
             return seg in names
         if _resolves(rest, files, stems, folders, fold=not in_evidence_path):
@@ -2625,6 +2635,11 @@ def selftest():
     check("a segment that is no family plugin's before references/ is uncertain wherever it sits, though the rest "
           "names a family reference",
           got(r, "token", "certain", "lines") == [("references/", False, [3, 4, 5, 6, 7])])
+    r = run("Cached: /workspace/.claude/plugins/cache/shipwright/workflows-core/1.109.2/references/brd-format.md, "
+            "cache/m/product-workflows/3.95.0-rc.1/references/x.md and lib/1.2.0/references/x.java.\n")
+    check("a version folder under a family plugin, the installed layout, counts as that plugin's segment; under "
+          "another name it does not", got(r, "token", "certain", "count") == [
+              (".claude/plugins/", True, 1), ("references/", True, 2), ("references/", False, 1)])
     r = run("Renamed: references/old-name, references/handoff/old-name, references/Brd-Format and "
             "references/api-guidelines/rest-api-guidelines/API Versioning.md.\n")
     check("outside an evidence path a bare references/ heading an extension-less path is certain, its case aside",
