@@ -3,6 +3,7 @@
 
   split-rows.py rows --brd <dir> [--disposition <value>]... [--id <[BR#n]>]... [--ledger-only]
   split-rows.py ranges                                       (the sets, one JSON object, on standard input)
+  split-rows.py select              (a set and an answer, one JSON object, on standard input)
   split-rows.py seed --parent <BRD-dir> --child <dir> --key <CHILD-KEY> --parent-key <BRD-KEY>
                      [--document <path>]                     (the claims, one JSON list, on standard input)
   split-rows.py claim --child <dir> --key <CHILD-KEY> --parent-key <BRD-KEY>
@@ -24,17 +25,27 @@ rows: prints {"inventory": true|false, "rows": [...]}, one entry per row of <dir
 order, whose disposition is one of the --disposition values (every row where none is given) and whose
 id is one of the --id values (every id where none is given): {"id", "disposition", "text",
 "first_line", "source_anchor", "defects", "evidence", "in_inventory"}. text, source_anchor and defects
-are the inventory row's cells, decoded, and evidence the ledger row's; where the inventory holds no row for the id, or under --ledger-only,
-which reads no inventory, text and defects are the ledger row's and source_anchor is null. first_line
-is text's first line, cut where it is longer than 110 characters: to the longest part of it that ends
-before a space and is 110 characters or fewer, its trailing spaces dropped, then "…"; a line whose
-first 111 characters hold no space is cut after its 110th character, then "…". A disposition matches
+are the inventory row's cells, decoded, and evidence the ledger row's; where the inventory holds no
+row for the id, or under --ledger-only, which reads no inventory, text and defects are the ledger
+row's and source_anchor is null. first_line is text's first line with its leading and trailing
+whitespace stripped, then cut where it is longer than 110 characters: to the longest part of it that
+ends before a space (U+0020) and is 110 characters or fewer, its trailing spaces dropped, then "…";
+where no space falls within its first 110 characters, or none follows them directly, it is cut after
+its 110th character, then "…". A disposition matches
 as a whole value, never as a prefix. inventory is false where no inventory was read -- under
 --ledger-only, or where <dir> holds none.
 
 ranges: reads {"<label>": ["[BR#n]", ...], ...} and prints, in the same order, {"<label>": {"count": N,
 "ranges": "<text>"}}: each list's ids by number, a run of two or more consecutive numbers written as
 its first and last joined by an en dash ("[BR#3]–[BR#41]"), runs and single ids separated by ", ".
+
+select: reads {"set": ["[BR#n]", ...], "answer": "<what the operator typed>"} and prints {"held":
+[...], "count": N, "ranges": "<text>", "unresolved": [...]}. Each entry of the answer is a [BR#n] or a
+range of two joined by an en dash, an em dash, a hyphen or "..", the brackets optional; it is resolved
+against the set and never read as an id the set does not hold: an id names itself where the set holds
+it, a range every id of the set from its lower number to its higher, inclusive. held is what resolved,
+in id order, ranges its ranges as ranges prints them, and unresolved each entry that resolved to no id
+of the set and each word the answer holds besides its entries, its commas, semicolons and "and".
 
 seed: writes a new slice's three files from its parent's inventory and the claims on standard input,
 in /brd-split Phase 3's order: brd-link.md (kind: brd, the slice's key, parent: and the claims list,
@@ -44,21 +55,26 @@ that inventory carries none -- the title, the table and each claimed row copied 
 table as the whole line stands, in id order, then each of the parent's "restates" notes whose two ids
 the slice claims, as it stands and in the parent's order, under "## Inventory notes"); and
 coverage-ledger.md (kind: coverage-ledger, the key, the title, and one row per claimed id: its text and
-defects cells as the inventory row's stand, disposition unallocated, evidence empty). It refuses a
-child folder that does not exist or already holds any of the three files (exit 2), and an empty
-claims list, a claim the parent's inventory has no row for, and a parent inventory carrying no
-document: where no --document is given or carrying one where one is (exit 3). Prints {"written":
-true, "claims": N, "notes": N}.
+defects cells as the inventory row's stand, disposition unallocated, evidence empty), making brd/
+where it is absent. It refuses a child folder that does not exist or already holds any of the three
+files (exit 2), and an empty claims list, a claim the parent's inventory has no row for, and a parent
+inventory carrying no document: where no --document is given or carrying one where one is (exit 3).
+A write that fails after the first file is written removes every file this run wrote, and brd/ where
+this run made it, so no half-made slice is left; a folder holding none of the three is the only one
+it seeds, so nothing it removes was there before. Prints {"written": true, "claims": N, "notes": N}.
 
 claim: adds the ids on standard input to the slice's claims list and writes the whole list again in
 that spelling, in id order, an entry already there included and every other line of the file kept.
-Prints {"written": true|false, "added": [...], "claims": N}; written is false where every id was
+It reads a claims list whole in one of three forms -- claims: [], a flow list closed on the line it
+opens, or a block list of "- <entry>" lines -- each entry a quoted "[BR#n]", or [BR#n] or BR#n as an
+earlier release wrote it, and refuses any other (exit 2), never writing over it. Prints {"written": true|false, "added": [...], "claims": N}; written is false where every id was
 already claimed.
 
 reconcile: brings a standing slice's three files into step with the parent's ledger, as /brd-split
 Phase 4 Step 3 does: its claims become exactly the ids the parent's ledger reads covered-by: <the
 slice's key> for, whole value. Where the claims list, the inventory's ids and that set already agree,
-nothing is written. Otherwise, in this order: the slice's ledger gains a new unallocated row for each
+nothing is written. Every refusal is made, over all three files and both of the parent's, before
+anything is written. Otherwise, in this order: the slice's ledger gains a new unallocated row for each
 claim it holds no row for -- a row it already holds for a claim, whatever it reads, is left as it
 stands -- and each withdrawn id's row still reading unallocated takes the disposition the brd-format
 reference's orphan table gives for what the parent's ledger reads (covered-by: <another child> as it
@@ -94,14 +110,18 @@ position among the BRD folder's subdirectories in byte-wise order.
 
 The ledger is written whole to a temporary file beside it, which then replaces it, and so is every
 other file this script writes, so a write that fails part-way leaves the file as it was and no
-temporary file behind.
+temporary file behind. Where one run writes several files, a write that fails puts back each file it
+had already written -- its earlier bytes written again, or, where it did not exist, removed -- and
+the refusal names any it could not put back. A frontmatter that opens after a byte-order mark is read
+as any other.
 
 Exit 0: it ran -- written or not, in step or not. Exit 3: it refused the caller's own input -- the
-JSON on standard input, a --document, --expect or key argument, an id no row holds, a row not reading
-what the caller expected -- which the caller can rebuild and send once more. Exit 2: it refused a file
--- one missing, unreadable, or not in the layout its owner fixes, a seed over an existing slice -- or
-could not write one. A refusal writes nothing, and so does a failed write; the cause is one line on
-stderr. No output names a path. Python standard library only.
+JSON on standard input, a --document, --expect or key argument, an argument missing, unknown or
+malformed, an id no row holds, a row not reading what the caller expected -- which the caller can
+rebuild and send once more. Exit 2: it refused a file -- one missing, unreadable, or not in the
+layout its owner fixes, a claims list it cannot read whole, a seed over an existing slice -- or could
+not write one. A refusal writes nothing, and a failed write leaves every file as it was, save one it
+names as not put back; the cause is one line on stderr. No output names a path. Python standard library only.
 """
 
 import argparse
@@ -190,18 +210,20 @@ def _decode(cell):
 
 
 def first_line(text):
-    """text's first line, cut at 110 characters on a word boundary with an ellipsis (see the docstring)."""
-    line = text.split("\n", 1)[0]
+    """text's first line, its leading and trailing whitespace stripped, cut at 110 characters on a word
+    boundary with an ellipsis (see the docstring)."""
+    line = text.split("\n", 1)[0].strip()
     if len(line) <= FIRST_LINE_MAX:
         return line
     cut = line[:FIRST_LINE_MAX + 1].rfind(" ")
-    head = line[:cut].rstrip(" ") if cut > 0 else ""
-    return (head if head else line[:FIRST_LINE_MAX]) + "…"
+    if cut <= 0:
+        return line[:FIRST_LINE_MAX] + "…"
+    return line[:cut].rstrip(" ") + "…"
 
 
 def _frontmatter_end(lines):
     """Index of the first line after a --- frontmatter, or 0 where the file opens with none."""
-    if lines and lines[0][0] == "---":
+    if lines and lines[0][0].lstrip("\ufeff") == "---":
         for i in range(1, len(lines)):
             if lines[i][0] in ("---", "..."):
                 return i + 1
@@ -306,22 +328,48 @@ def _notes(table):
     return out
 
 
+CLAIM_ITEM_RE = re.compile(r'"\[BR#([1-9][0-9]*)\]"|\'\[BR#([1-9][0-9]*)\]\'|\[BR#([1-9][0-9]*)\]|BR#([1-9][0-9]*)')
+
+
 def _claims_block(lines):
-    """(start, end, ids) of the frontmatter's claims: entry -- its line and the lines of its list."""
+    """(start, end, ids) of the frontmatter's claims: entry -- its line and the lines of its list.
+
+    Read whole in one of three forms, or refused: claims: [], a flow list closed on the line it opens,
+    or a block list of "- <entry>" lines; each entry "[BR#n]" quoted, or as an earlier release wrote
+    it, [BR#n] or BR#n unquoted; and the line after it the frontmatter's close or another key."""
     end = _frontmatter_end(lines)
     if end == 0:
         raise Refused("the slice's brd-link.md opens with no frontmatter")
+    bad = "the slice's brd-link.md: its claims: list is in a form this script does not read whole (%s);" \
+          " write it as brd-format section 2.1 spells it"
     for i in range(1, end - 1):
-        m = re.match(r"claims:(.*)$", lines[i][0])
+        m = re.match(r"claims:[ \t]*(.*?)[ \t]*$", lines[i][0])
         if not m:
             continue
-        j = i + 1
-        while j < end - 1 and lines[j][0][:1] in (" ", "\t", "-"):
-            j += 1
-        body = m.group(1) + "\n" + "\n".join(c for c, _ in lines[i + 1:j])
-        ids = ["[BR#%s]" % n for n in CLAIM_TOKEN_RE.findall(body)]
-        if re.sub(r"[\s\[\]\"',-]", "", CLAIM_TOKEN_RE.sub("", body)):
-            raise Refused("the slice's brd-link.md: its claims: list holds an entry that is not a [BR#n]")
+        inline, j = m.group(1), i + 1
+        if inline:
+            if not (inline.startswith("[") and inline.endswith("]")) or inline.count("[") - inline.count("]"):
+                raise Refused(bad % "a flow list not closed on its own line")
+            body = inline[1:-1].strip()
+            items = [x.strip() for x in body.split(",")] if body else []
+        else:
+            items = []
+            while j < end - 1 and lines[j][0][:1] in (" ", "\t", "-"):
+                item = re.fullmatch(r"[ \t]*-[ \t]+(\S(?:.*\S)?)[ \t]*", lines[j][0])
+                if not item:
+                    raise Refused(bad % "a line of its list is no entry")
+                items.append(item.group(1))
+                j += 1
+            if not items:
+                raise Refused(bad % "it names no list; a slice claiming nothing writes claims: []")
+        if j < end - 1 and not re.match(r"[A-Za-z_][\w-]*[ \t]*:", lines[j][0]):
+            raise Refused(bad % "a line after it continues it")
+        ids = []
+        for item in items:
+            got = CLAIM_ITEM_RE.fullmatch(item)
+            if not got:
+                raise Refused("the slice's brd-link.md: its claims: list holds an entry that is not a [BR#n]")
+            ids.append("[BR#%s]" % next(g for g in got.groups() if g))
         dupes = sorted({x for x in ids if ids.count(x) > 1}, key=_num)
         if dupes:
             raise Refused("the slice's brd-link.md: its claims: list names %s twice" % ", ".join(dupes))
@@ -355,15 +403,19 @@ def _write_body(fh, text):
     fh.write(text)
 
 
-def _write_text(path, text, what):
-    """Writes a whole file to a temporary file in its own directory, then renames it over the target."""
+def _write_text(path, text, what, raw=False):
+    """Writes a whole file to a temporary file in its own directory, then renames it over the target;
+    raw writes bytes as they are, which is how a file is put back."""
     target = os.path.realpath(path)
     existed = os.path.exists(target)
     tmp = None
     try:
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(target), prefix=".split-rows.", suffix=".tmp")
-        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
-            _write_body(fh, text)
+        with (os.fdopen(fd, "wb") if raw else os.fdopen(fd, "w", encoding="utf-8", newline="")) as fh:
+            if raw:
+                fh.write(text)
+            else:
+                _write_body(fh, text)
         if existed:
             shutil.copymode(target, tmp)
         else:
@@ -376,6 +428,38 @@ def _write_text(path, text, what):
         if tmp is not None:
             with contextlib.suppress(OSError):
                 os.remove(tmp)
+
+
+def _write_all(writes):
+    """Writes each (path, text, what) whole, in order. Where one fails, every file this call already
+    wrote is put back -- its earlier text written again, or, where it did not exist, removed -- with
+    each directory in made (path, what, created) -- and the failure is raised, naming any file it could
+    not put back."""
+    done = []
+    try:
+        for path, text, what in writes:
+            before = None
+            if os.path.lexists(path):
+                try:
+                    with open(path, "rb") as fh:
+                        before = fh.read()
+                except OSError as e:
+                    raise Refused("cannot read %s: %s" % (what, e.strerror or type(e).__name__))
+            _write_text(path, text, what)
+            done.append((path, before, what))
+    except Refused as e:
+        stuck = []
+        for path, before, what in reversed(done):
+            try:
+                if before is None:
+                    os.remove(path)
+                else:
+                    _write_text(path, before, what, raw=True)
+            except (OSError, Refused):
+                stuck.append(what)
+        if stuck:
+            raise Refused("%s, and could not put back %s" % (e, ", ".join(stuck)))
+        raise
 
 
 def _umask():
@@ -481,6 +565,32 @@ def ranges(sets):
     return out
 
 
+SELECT_ENTRY_RE = re.compile(r"\[?BR#([1-9][0-9]*)\]?(?:[ \t]*(?:–|—|-|\.\.)[ \t]*\[?BR#([1-9][0-9]*)\]?)?")
+
+
+def select(value):
+    """Resolves a typed answer against a set: {"set": [...], "answer": "..."} -> the ids it names."""
+    if not isinstance(value, dict) or set(value) != {"set", "answer"} or not isinstance(value["answer"], str):
+        raise InputRefused("the input on standard input is not one JSON object of a set and an answer")
+    have = {_num(x) for x in _id_list(value["set"], "set")}
+    answer, held, unresolved, at = value["answer"], set(), [], 0
+    for m in SELECT_ENTRY_RE.finditer(answer):
+        unresolved += [w for w in re.split(r"[\s,;]+", answer[at:m.start()]) if w and w.lower() != "and"]
+        at = m.end()
+        a = int(m.group(1))
+        b = int(m.group(2)) if m.group(2) else a
+        lo, hi = min(a, b), max(a, b)
+        found = {n for n in have if lo <= n <= hi}
+        if found:
+            held |= found
+        else:
+            unresolved.append(m.group(0))
+    unresolved += [w for w in re.split(r"[\s,;]+", answer[at:]) if w and w.lower() != "and"]
+    ids = ["[BR#%d]" % n for n in sorted(held)]
+    return {"held": ids, "count": len(ids), "ranges": ranges({"held": ids})["held"]["ranges"],
+            "unresolved": unresolved}
+
+
 # ---- seed, claim and reconcile ----
 
 def _yaml_quote(s):
@@ -545,10 +655,22 @@ def seed(parent_dir, child_dir, key, parent_key, claims, document=None):
     led_lines = ["---", "kind: coverage-ledger", "key: " + key, "---", "", "# Coverage ledger: " + key, "",
                  "| id | text | disposition | defects | evidence |", "|---|---|---|---|---|"]
     led_lines += [_ledger_row(parent.lines[parent.by_id[x]][0], x) for x in sorted(claims, key=_num)]
-    os.makedirs(os.path.join(child_dir, "brd"), exist_ok=True)
-    _write_text(os.path.join(child_dir, "brd-link.md"), link_text, "the slice's brd-link.md")
-    _write_text(os.path.join(child_dir, "brd", "brd-inventory.md"), eol.join(inv_lines) + eol, "the slice's inventory")
-    _write_text(os.path.join(child_dir, "coverage-ledger.md"), eol.join(led_lines) + eol, "the slice's ledger")
+    brd = os.path.join(child_dir, "brd")
+    made = not os.path.isdir(brd)
+    try:
+        if made:
+            os.mkdir(brd)
+    except OSError as e:
+        raise Refused("cannot make the slice's brd/: %s" % (e.strerror or type(e).__name__))
+    try:
+        _write_all([(os.path.join(child_dir, "brd-link.md"), link_text, "the slice's brd-link.md"),
+                    (os.path.join(brd, "brd-inventory.md"), eol.join(inv_lines) + eol, "the slice's inventory"),
+                    (os.path.join(child_dir, "coverage-ledger.md"), eol.join(led_lines) + eol, "the slice's ledger")])
+    except Refused:
+        if made:
+            with contextlib.suppress(OSError):
+                os.rmdir(brd)
+        raise
     return {"written": True, "claims": len(claims), "notes": len(notes)}
 
 
@@ -635,8 +757,6 @@ def reconcile(parent_dir, child_dir, key, parent_key):
                 for x in merged]
         first = cled.header + 2
         led_lines = led_lines[:first] + body + led_lines[cled.end:]
-    if led_lines != cled.lines:
-        _write_text(cled_path, _join(led_lines), "the slice's ledger")
     # the inventory: the claimed rows, in id order, and their notes
     ieol = cinv.eol()
     tail = cinv.lines[cinv.end:]
@@ -648,14 +768,18 @@ def reconcile(parent_dir, child_dir, key, parent_key):
     inv_rows = [(c, ieol) for c in _inventory_rows(cinv, target, pinv)]
     notes = _notes_section(_notes_lines(pinv, target), ieol)
     inv_lines = [(c, e or ieol) for c, e in cinv.lines[:cinv.header + 2]] + inv_rows + notes
+    # the claims list, whole -- and only now, every check made, is anything written: ledger, inventory, claims
+    writes = []
+    if led_lines != cled.lines:
+        writes.append((cled_path, _join(led_lines), "the slice's ledger"))
     if inv_lines != cinv.lines:
-        _write_text(os.path.join(child_dir, "brd", "brd-inventory.md"), _join(inv_lines), "the slice's inventory")
-    # the claims list, whole
+        writes.append((os.path.join(child_dir, "brd", "brd-inventory.md"), _join(inv_lines), "the slice's inventory"))
     if hset != tset:
         leol = lines[start][1] or "\n"
         block = [(c, leol) for c in _claims_text(target, leol).split(leol)[:-1]]
-        _write_text(os.path.join(child_dir, "brd-link.md"), _join(lines[:start] + block + lines[end:]),
-                    "the slice's brd-link.md")
+        writes.append((os.path.join(child_dir, "brd-link.md"), _join(lines[:start] + block + lines[end:]),
+                       "the slice's brd-link.md"))
+    _write_all(writes)
     out.update({"written": True, "added": added, "withdrawn": withdrawn, "seeded": [r for r, _ in new_rows],
                 "orphaned": orphaned, "left_standing": left})
     return out
@@ -1192,6 +1316,164 @@ def case_a_failed_write_leaves_the_file_untouched(tmp):
     assert os.stat(path).st_mode & 0o777 == 0o640
 
 
+def _tree(*dirs):
+    """{path: bytes} of every file under the given folders."""
+    out = {}
+    for d in dirs:
+        for r, _ds, names in os.walk(d):
+            for n in names:
+                with open(os.path.join(r, n), "rb") as fh:
+                    out[os.path.join(r, n)] = fh.read()
+    return out
+
+
+def _fail_once(endswith):
+    """A stand-in for _replace that fails the first rename onto a path ending so, and no other."""
+    state = {"left": 1}
+
+    def replace(src, dst):
+        if dst.endswith(endswith) and state["left"]:
+            state["left"] -= 1
+            raise OSError(5, "Input/output error")
+        return os.replace(src, dst)
+    return replace
+
+
+def case_every_refusal_of_reconcile_seed_and_claim_leaves_every_file_byte_identical(tmp):
+    p = _parent(tmp, ROWS, notes=NOTES)
+    c = _child(tmp, p, ["[BR#1]", "[BR#2]"])
+    disposition(os.path.join(p, "coverage-ledger.md"), {"[BR#1]": "covered-by: K-1-01", "[BR#4]": "covered-by: K-1-01",
+                                                         "[BR#2]": "deferred-to: K-1"})
+    inv = os.path.join(c, "brd", "brd-inventory.md")
+    good = _get(inv)
+    rc = ["reconcile", "--parent", p, "--child", c, "--key", "K-1-01", "--parent-key", "K-1"]
+    # a check that used to run after the ledger was written: lines after the table that are not notes
+    _put(inv, good + "\nA hand note.\n")
+    before = _tree(p)
+    code, out, err = _main_with(rc)
+    assert code == 2 and "not its notes" in err and _tree(p) == before, (code, err)
+    _put(inv, good)
+    before = _tree(p)
+    for argv, want in ((rc[:-1] + ["k-1"], 3),):
+        code, out, err = _main_with(argv)
+        assert code == want and _tree(p) == before, (argv, code, err)
+    # a write that fails after the ledger is written puts the ledger back
+    real = globals()["_replace"]
+    globals()["_replace"] = _fail_once("brd-inventory.md")
+    try:
+        code, out, err = _main_with(rc)
+    finally:
+        globals()["_replace"] = real
+    assert code == 2 and "cannot write the slice's inventory" in err and _tree(p) == before, (code, err)
+    assert reconcile(p, c, "K-1-01", "K-1")["written"] is True
+    # seed: an existing slice, an unknown claim, and a write that fails on its second file
+    d = os.path.join(p, "PRD-K-1-02-b")
+    os.makedirs(d)
+    sd = ["seed", "--parent", p, "--child", d, "--key", "K-1-02", "--parent-key", "K-1"]
+    before = _tree(p)
+    for argv, stdin, want in ((sd, '["[BR#9]"]', 3), (sd, '"[BR#1]"', 3), (sd[:-2] + ["--parent-key", "k"], '["[BR#1]"]', 3),
+                              (["seed", "--parent", p, "--child", c, "--key", "K-1-01", "--parent-key", "K-1"],
+                               '["[BR#1]"]', 2)):
+        code, out, err = _main_with(argv, stdin)
+        assert code == want and _tree(p) == before and os.listdir(d) == [], (argv, code, err)
+    globals()["_replace"] = _fail_once("brd-inventory.md")
+    try:
+        code, out, err = _main_with(sd, '["[BR#3]"]')
+    finally:
+        globals()["_replace"] = real
+    assert code == 2 and _tree(p) == before and os.listdir(d) == [], (code, err, os.listdir(d))
+    # claim: a list it cannot read whole, and an id list that is not one
+    cl = ["claim", "--child", c, "--key", "K-1-01", "--parent-key", "K-1"]
+    for stdin in ('["BR#2"]', '{"[BR#2]": 1}', "not json"):
+        code, out, err = _main_with(cl, stdin)
+        assert code == 3 and _tree(p) == before, (stdin, code, err)
+    link = os.path.join(c, "brd-link.md")
+    _put(link, '---\nkind: brd\nkey: K-1-01\nparent: K-1\nclaims: ["[BR#1]",\n  "[BR#4]"]\n---\n')
+    before = _tree(p)
+    code, out, err = _main_with(cl, '["[BR#5]"]')
+    assert code == 2 and _tree(p) == before, (code, err)
+
+
+def case_seed_on_an_unwritable_brd_leaves_no_half_made_slice(tmp):
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        return  # root writes through any mode, so the case cannot be made here
+    p = _parent(tmp, ROWS)
+    d = os.path.join(p, "PRD-K-1-01-a")
+    os.makedirs(os.path.join(d, "brd"))
+    os.chmod(os.path.join(d, "brd"), 0o500)
+    try:
+        code, out, err = _main_with(["seed", "--parent", p, "--child", d, "--key", "K-1-01", "--parent-key", "K-1"],
+                                    '["[BR#1]"]')
+        assert code == 2 and "cannot write the slice's inventory" in err, (code, err)
+        assert sorted(os.listdir(d)) == ["brd"] and os.listdir(os.path.join(d, "brd")) == [], os.listdir(d)
+    finally:
+        os.chmod(os.path.join(d, "brd"), 0o700)
+
+
+def case_a_claims_list_not_read_whole_is_refused_and_never_written(tmp):
+    p = _parent(tmp, ROWS)
+    c = _child(tmp, p, ["[BR#1]"])
+    link = os.path.join(c, "brd-link.md")
+    head = "---\nkind: brd\nkey: K-1-01\nparent: K-1\n"
+    for body, want in (('claims: [\n  "[BR#1]",\n  "[BR#2]"\n]\n', "not closed"),
+                       ('claims: ["[BR#1]",\n  "[BR#2]"]\n', "not closed"),
+                       ('claims:\n  - "[BR#1]"\n  # a comment\n', "no entry"),
+                       ('claims:\n  - "[BR#1]"\n]\n', "continues it"),
+                       ("claims:\n", "names no list"),
+                       ('claims: [] # none\n', "not closed"),
+                       ('claims:\n  - "[BR#1]", "[BR#2]"\n', "not a [BR#n]")):
+        _put(link, head + body + "---\n")
+        before = _get(link)
+        _refused(claim, c, "K-1-01", "K-1", ["[BR#3]"], want=want)
+        assert _get(link) == before, body
+    for body, ids in (('claims: [BR#2, BR#1]\n', ["[BR#1]", "[BR#2]", "[BR#3]"]),
+                      ("claims: []\n", ["[BR#3]"]),
+                      ("claims:\n- BR#1\n- '[BR#2]'\n- [BR#4]\n", ["[BR#1]", "[BR#2]", "[BR#3]", "[BR#4]"])):
+        _put(link, head + body + "depends-on: [K-1-02]\n---\n")
+        claim(c, "K-1-01", "K-1", ["[BR#3]"])
+        assert _get(link) == head + _claims_text(ids, "\n") + "depends-on: [K-1-02]\n---\n", _get(link)
+
+
+def case_an_argument_error_is_one_line_on_stderr_and_exit_3(tmp):
+    for argv in (["disposition"], ["rows"], ["seed", "--parent", tmp], ["nonesuch"], [], ["check", "--brd", tmp, "--x"]):
+        code, out, err = _main_with(argv)
+        assert code == 3 and not out and err.startswith("split-rows: ") and err.count("\n") == 1, (argv, code, out, err)
+
+
+def case_the_first_line_is_stripped_before_it_is_cut(tmp):
+    assert first_line("   " + "z" * 120) == "z" * 110 + "…"
+    assert first_line("  short line  \nsecond") == "short line"
+    assert first_line("\t" + "a " * 60) == ("a " * 55).rstrip() + "…"
+    assert first_line("a" * 110 + " b") == "a" * 110 + "…"
+    assert first_line("a" * 100 + "     " + "b" * 20) == "a" * 100 + "…"
+
+
+def case_select_resolves_ids_and_ranges_against_the_set(tmp):
+    s = ["[BR#3]", "[BR#4]", "[BR#7]", "[BR#41]", "[BR#45]"]
+    got = select({"set": s, "answer": "[BR#3]–[BR#41], [BR#45]"})
+    assert got == {"held": s, "count": 5, "ranges": "[BR#3]–[BR#4], [BR#7], [BR#41], [BR#45]", "unresolved": []}, got
+    assert select({"set": s, "answer": "[BR#4]-[BR#7] and BR#45"})["held"] == ["[BR#4]", "[BR#7]", "[BR#45]"]
+    assert select({"set": s, "answer": "[BR#40]..[BR#3]"})["held"] == ["[BR#3]", "[BR#4]", "[BR#7]"]
+    got = select({"set": s, "answer": "[BR#5], [BR#8]–[BR#40], the login rows"})
+    assert got["held"] == [] and got["unresolved"] == ["[BR#5]", "[BR#8]–[BR#40]", "the", "login", "rows"], got
+    assert select({"set": s, "answer": ""}) == {"held": [], "count": 0, "ranges": "", "unresolved": []}
+    for bad in ({"set": s}, {"set": ["BR#1"], "answer": ""}, [], {"set": s, "answer": 3}):
+        _refused(select, bad, want="", exc=InputRefused)
+    code, out, err = _main_with(["select"], json.dumps({"set": s, "answer": "[BR#41]"}))
+    assert code == 0 and json.loads(out)["held"] == ["[BR#41]"], (code, out, err)
+
+
+def case_a_frontmatter_after_a_byte_order_mark_still_guards_the_ledgers_own_key(tmp):
+    p = _parent(tmp, ROWS)
+    path = os.path.join(p, "coverage-ledger.md")
+    _put(path, "﻿" + _get(path))
+    before = _get(path)
+    _refused(disposition, path, {"[BR#1]": "covered-by: K-1"}, want="own key", exc=InputRefused)
+    assert _get(path) == before
+    disposition(path, {"[BR#1]": "covered-by: K-1-01"})
+    assert _get(path).startswith("﻿---\n")
+
+
 def case_the_split_is_ledger_evidences_own(tmp):
     assert _split is _LE._split and _name is _LE._name, "a second split"
     row = "| [BR#1] | ends \\ | unallocated | | |"
@@ -1216,10 +1498,17 @@ def selftest():
     return 1 if failed else 0
 
 
+class _Parser(argparse.ArgumentParser):
+    """An argument error is the caller's own input: one line on stderr and exit 3, as every refusal."""
+
+    def error(self, message):
+        raise InputRefused(message)
+
+
 def main(argv):
     if argv == ["--selftest"]:
         return selftest()
-    parser = argparse.ArgumentParser(prog="split-rows.py", description=__doc__.splitlines()[0])
+    parser = _Parser(prog="split-rows.py", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     r = sub.add_parser("rows")
     r.add_argument("--brd", required=True)
@@ -1227,6 +1516,7 @@ def main(argv):
     r.add_argument("--id", action="append", default=[])
     r.add_argument("--ledger-only", action="store_true")
     sub.add_parser("ranges")
+    sub.add_parser("select")
     for name in ("seed", "reconcile"):
         s = sub.add_parser(name)
         s.add_argument("--parent", required=True)
@@ -1245,8 +1535,8 @@ def main(argv):
     k = sub.add_parser("check")
     k.add_argument("--brd", required=True)
     k.add_argument("--key", required=True)
-    args = parser.parse_args(argv)
     try:
+        args = parser.parse_args(argv)
         if LOAD_ERROR:
             raise Refused(LOAD_ERROR)
         if args.command == "rows":
@@ -1256,6 +1546,8 @@ def main(argv):
             result = rows(args.brd, args.disposition, args.id, args.ledger_only)
         elif args.command == "ranges":
             result = ranges(_json(sys.stdin.read(), "sets"))
+        elif args.command == "select":
+            result = select(_json(sys.stdin.read(), "input"))
         elif args.command == "seed":
             result = seed(args.parent, args.child, args.key, args.parent_key, _json(sys.stdin.read(), "claims list"),
                           args.document)
