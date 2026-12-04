@@ -185,7 +185,7 @@ write would re-ask a question already answered.
 - **in review mode**, in a `customer-review-prompt-<YYYYMMDD>.md`: the banners the adopted passes' `- **Banner:** <file> — <before> → <after>` lines naming the file record, where those lines chain from HEAD's copy to the working copy. Taken in the order their passes were opened — by their records' dates, then the order of their headings — and each pass's lines in the order written, the first line's `<before>` is what `git -C "$SPECS_PATH" rev-parse "HEAD:./<path>"` prints, each later line's `<before>` the `<after>` of the line before it, and the last line's `<after>` what `git -C "$SPECS_PATH" hash-object -- "./<path>"` prints — a line whose `<before>` the next line's `<before>` repeats being passed over, since it records a banner never made, its run cut off between the line and the copy (*Banner the superseded dated snapshots*). Both blobs are the file as git stores it, its clean filters and line-ending rules applied, so a checkout that writes CRLF line endings compares alike, and where in the file a banner sits does not matter. A change no line records breaks the chain and is not among them: a note added by hand above or beneath a banner, another run's uncommitted banner, a banner written over a copy that already differed from HEAD's, and every banner of a pass opened before 3.96.0, which carries no such line;
 - **in contract mode**, in `decisions.md`: the lines of each record a `- **Frozen:**` entry lists, and the blank line before it, where the record passes the field test below; the `status` line of a record an `- **Effects:**` entry moves to `superseded`, changed from the status that entry gives it to `superseded`, and the `Superseded <YYYYMMDD>: by [CD#m]` paragraph closing its `argumentation`, and the blank line before that, `[CD#m]` that entry's cause and `<YYYYMMDD>` the date of a reconciliation record holding an adopted pass; and, where no ref holds the register, §1's header line, which *Freeze the customer decisions* wrote when it created it. An entry moving a record to `reopened` is not among them: the `Reopened` paragraph it writes puts words into the record's `argumentation` that no test re-derives. Nor is a `left` entry, which writes nothing;
 - **in contract mode**, in `interview/customer-questions.md` and an `interview/round-<N>.md`, each appended and none changed: a `- **State:** answered by the customer — [CD#n]` line beneath the question a `- **Frozen:**` entry answers, naming that entry's id, where its record passes the field test; and a round's `Status: closed <YYYYMMDD> — …` line, the round record's last, dated the date of a reconciliation record holding an adopted pass, where every question of the round holds a terminal disposition once the lines this test takes are counted — the state in which *Freeze the customer decisions* writes it. A `- **State:** answered by the customer — nothing frozen: …` line is not among them: *Resolve the defects the review settled* writes it where every requirement defect of an entry with no record of its own reads `withdrawn`, a closing that turns on the whole log and on that entry's records, which no test re-derives. Nor is a `- **State:** held for the customer — held again: …` line, which that phase writes where a defect of such an entry reads `open` again, on the same reading;
-- **in either mode**, in the parent's `brd/brd-defect-log.md`: an entry's row changed in its `resolution` cell alone, from `open`, as HEAD's copy reads it — or from `withdrawn` there, where an adopted pass's `- **Resolved:** [DEF#n] — open` line records that entry put back (*Resolve the defects the review settled*, *Put back a withdrawal no answer still stands on*) — to exactly the cell one of the adopted passes' `- **Resolved:** [DEF#n] — <cell>` lines records for that entry's `[DEF#n]` — the last such line, or an earlier one where each line after it records a cell never written, the run cut off between a line and its cell (*Each cell's line goes on this run's open pass before the cell*); on a put-back, the `open` itself, or a resolution a later line records over it. The entry may be raised on a row this slice does not hold — a defect is put to the slice holding the lowest-numbered live row it joins, which may be a row it only `names` (`/product-workflows:brd-interview`) — so the line, the one cell changed and HEAD's `open`, or HEAD's `withdrawn` beside a recorded `open`, are what confine the take to what the stopped run wrote. *Resolve the defects the review settled* writes that line before each cell it writes — a `resolved-by`, a `customer-amended`, a `withdrawn` and a put-back's `open` alike — so the test reads what the stopped run wrote off its pass, and reads no register for it. It takes a put-back's cells on its lines' word, as it takes every other: it does not test again whether the grounds the stopped run found gone are gone, which this run's own *Resolve the defects the review settled* does not test again for that pass's line either. In contract mode a `resolved-by: <BRD-KEY>/[CD#n]` cell is taken only where `[CD#n]` is also one of the adopted passes' `- **Frozen:**` records that passes the field test, as before — or, for a cell recorded after that entry's `open` line, a put-back's resolution, where `[CD#n]` is a record HEAD's `decisions.md` holds, its lines in the working copy as HEAD's copy holds them, reading `decided`, and the first in target order of HEAD's records reading `decided` whose `settles` names that `[DEF#n]`, no `- **Frozen:**` record that passes the field test naming it in its own `settles`: the choice *Put back a withdrawal no answer still stands on* makes at its step 6, re-derived from HEAD's register. **An adopted pass carrying no `- **Resolved:**` line** — one opened before 3.96.0, which records none, or one that stopped before that phase wrote anything — has its `resolved-by` cells read by its records instead: a cell changed from `open` to `resolved-by: <BRD-KEY>/[CD#n]`, where `[CD#n]` is, of that pass's `- **Frozen:**` records — in contract mode those that pass the field test, in review mode those *Confirm every candidate* counts as written (*A listed entry was not written*), as `decisions.md` holds them — read `decided` and name that entry's `[DEF#n]` in their `settles`, the first in that phase's target order. A `withdrawn` or `customer-amended` cell, which such a pass records nowhere, is not among them.
+- **in either mode**, in the parent's `brd/brd-defect-log.md`: an entry's row changed in its `resolution` cell alone, from `open`, as HEAD's copy reads it — or from `withdrawn` there, where an adopted pass's `- **Resolved:** [DEF#n] — open` line records that entry put back (*Resolve the defects the review settled*, *Put back a withdrawal no answer still stands on*) — to exactly the cell one of the adopted passes' `- **Resolved:** [DEF#n] — <cell>` lines records for that entry's `[DEF#n]` — the last such line, or an earlier one where each line after it records a cell never written, the run cut off between a line and its cell (*Each cell's line goes on this run's open pass before the cell*); on a put-back, the `open` itself, or a resolution a later line records over it. The entry may be raised on a row this slice does not hold — a defect is put to the slice holding the lowest-numbered live row it joins, which may be a row it only `names` (`/product-workflows:brd-interview`) — so the line, the one cell changed and HEAD's `open`, or HEAD's `withdrawn` beside a recorded `open`, are what confine the take to what the stopped run wrote. *Resolve the defects the review settled* writes that line before each cell it writes — a `resolved-by`, a `customer-amended`, a `withdrawn` and a put-back's `open` alike — so the test reads what the stopped run wrote off its pass, and reads no register for it. It takes a put-back's cells on its lines' word, as it takes every other: it does not test again whether the grounds the stopped run found gone are gone, which this run's own *Resolve the defects the review settled* does not test again for that pass's line either. In contract mode a `resolved-by: <BRD-KEY>/[CD#n]` cell is taken only where `[CD#n]` is also one of the adopted passes' `- **Frozen:**` records that passes the field test, as before — or, for a cell recorded after that entry's `open` line, a put-back's resolution, where `[CD#n]` is the first in target order of the working copy's records reading `decided` whose `settles` names that `[DEF#n]`, leaving out the adopted passes' `- **Frozen:**` records and every record whose lines HEAD's `decisions.md` does not hold unchanged: the choice *Put back a withdrawal no answer still stands on* makes at its step 6, over the register it reads, re-derived from records the stopped run did not write. **An adopted pass carrying no `- **Resolved:**` line** — one opened before 3.96.0, which records none, or one that stopped before that phase wrote anything — has its `resolved-by` cells read by its records instead: a cell changed from `open` to `resolved-by: <BRD-KEY>/[CD#n]`, where `[CD#n]` is, of that pass's `- **Frozen:**` records — in contract mode those that pass the field test, in review mode those *Confirm every candidate* counts as written (*A listed entry was not written*), as `decisions.md` holds them — read `decided` and name that entry's `[DEF#n]` in their `settles`, the first in that phase's target order. A `withdrawn` or `customer-amended` cell, which such a pass records nowhere, is not among them.
 
 **Review mode has no field test.** A record frozen from a returned review takes its `statement`, `chosen` and `argumentation` from what the operator confirmed or corrected (*Confirm every candidate*), and no file on record gives them again; nor does review mode gate `decisions.md`. Its log test needs no record: a `- **Resolved:**` line records the cell itself. Only for a pass carrying no such line does it fall back on the adopted records as the register's working copy holds them, from which *Resolve the defects the review settled* would write the very `resolved-by` cells that fallback takes — so taking them trusts the register no further than every review-mode run already does.
 
@@ -199,7 +199,7 @@ write would re-ask a question already answered.
 
 A value that differs, a field the record carries that this list does not give it, or one the list gives that it lacks, and the record fails. So does one for which any source cannot give its value mechanically: no entry of the contract-answer record under that heading; a question entry with no `- **Findings:**` or no `- **Altitude:**` line, written before 3.7.0, whose values that phase reads from its prose or decides; one naming a `[CDF#n]` anywhere, whose `defects` that phase would read from its prose; options it does not list as that phase reads a list; or a finding of the `evidence` that no grounding file holds. A record that fails takes none of its lines, nor any line the list of lines a pass records writing takes on its account.
 
-Anything else in that difference — an edit by hand, another session's write, what another command left — or a HEAD whose copy is not `<default-ref>`'s, and the file is gated as written, by the gate its step names; so is a file the passes left as it was. A write no pass lists — an `argumentation` paragraph *The stale cross-reference sweep* updated in a register before a session was lost — stops the gate too, for a person to land before the re-run. **Where the test ran on a file and did not take it**, the stop or the question its gate then puts on that file says, after its message: `<path> holds a change this run cannot tie to the stopped run's pass — <what>. Read it before you land it.`, `<what>` the first line the test could not take, or the record and the field that failed its field test, with the reason the test gives — and, where that change is a banner or a defect-log cell that no `- **Banner:**` or `- **Resolved:**` line of the adopted passes records, that none records it — adding, where an adopted pass carries no such line at all, that it is a pass that records none — opened before 3.96.0, or stopped before it wrote any — so its banners and its `withdrawn` and `customer-amended` cells stop the gate, as every such write did before 3.96.0. *Handoff* carries each file the test took, as it carries every file this run writes. **What the test does not compare** is the bytes of a record beyond the values YAML reads from them, a value's quoting among them; the words of a round's `Status: closed` line after its date, which no reader parses and which the round's questions outvote (`decision-register-format.md` §9); whether a cell a `- **Resolved:**` line records is the resolution the answer called for, or the put-back the grounds called for, the reading that chose it being the stopped run's; on a pass carrying no such line, for a `resolved-by` cell, whether its record also dropped the requirement, or the review supplied corrected text for it, which would have made the cell `withdrawn` or `customer-amended` — readings that pass records nowhere; and, in review mode, a record's own fields, for the reason the paragraph on review mode gives. Everything else on a line it takes is re-derived from what is on file.
+Anything else in that difference — an edit by hand, another session's write, what another command left — or a HEAD whose copy is not `<default-ref>`'s, and the file is gated as written, by the gate its step names; so is a file the passes left as it was. A write no pass lists — an `argumentation` paragraph *The stale cross-reference sweep* updated in a register before a session was lost — stops the gate too, for a person to land before the re-run. **Where the test ran on a file and did not take it**, the stop or the question its gate then puts on that file says, after its message: `<path> holds a change this run cannot tie to the stopped run's pass — <what>. Read it before you land it.`, `<what>` the first line the test could not take, or the record and the field that failed its field test, with the reason the test gives — and, where that change is a banner or a defect-log cell that no `- **Banner:**` or `- **Resolved:**` line of the adopted passes records, that none records it — adding, where an adopted pass carries no such line at all, that it is a pass that records none — opened before 3.96.0, or stopped before it wrote any — so its banners and its `withdrawn` and `customer-amended` cells stop the gate, as every such write did before 3.96.0. *Handoff* carries each file the test took, as it carries every file this run writes. **What the test does not compare** is the bytes of a record beyond the values YAML reads from them, a value's quoting among them; the words of a round's `Status: closed` line after its date, which no reader parses and which the round's questions outvote (`decision-register-format.md` §9); whether a cell a `- **Resolved:**` line records is the resolution the answer called for, or the put-back the grounds called for, the reading that chose it being the stopped run's; whether a cell reading an earlier line's value is that run's cut-off write or a hand reversion to it — taken either way, and the later line's cell then written over it when this run finishes that pass, which the Final report names; on a pass carrying no such line, for a `resolved-by` cell, whether its record also dropped the requirement, or the review supplied corrected text for it, which would have made the cell `withdrawn` or `customer-amended` — readings that pass records nowhere; and, in review mode, a record's own fields, for the reason the paragraph on review mode gives. Everything else on a line it takes is re-derived from what is on file.
 
 ---
 
@@ -2867,6 +2867,9 @@ this run makes for the put-back: `row <value now> → <value restored>`, the def
 in id order, and the questions it holds again (the last step, above), by `<round>/<position>` in
 round-then-position order — each `none` where it makes none. The `re-held` slot is filled from step
 1's settled outcome below, so it never names a question a resolution this run writes settles.
+**A closing line** — `- **Reopen:** [BR#n] — items done — row none — defects none — re-held none` —
+claims no write: its second slot reads `items done` in place of grounds, and it is written only to
+complete an open span every item of which is done (*The open span, and what it owes*, below).
 
 **Where the lines are read.** From every `reconciliation-<YYYYMMDD>.md` in this folder (*Resolve
 inputs and gate the sent package*, step 8), in the order of the records' dates and, within one, of
@@ -2886,6 +2889,13 @@ exactly what the span wrote:
 Any other value is **done** — a person changed it, or the ordinary rules resolved it after an earlier
 put-back — and is never written over.
 
+**An open span every item of which is done is closed.** Where a requirement's open span owes no item
+— a person put each back by hand, say — and holds no line of this run or of a pass it adopts, whose
+writes are still to land, this run appends a closing `- **Reopen:**` line for it (above) in step 2 of
+*The order*. The line completes at once, so the span empties by the walk, and no ground of it — an
+unread one included — holds a later withdrawal of the requirement. It writes nothing, and *What
+changed* reports it once, in the run that writes it.
+
 **The ground test.** The **grounds** are the `by` records of every line of the open span. A ground
 **stands** where both hold:
 - its `status` reads `decided`, `reopened` or `open`; and
@@ -2904,7 +2914,7 @@ Withdrawal line for the requirement — one written for it where this run has no
 `row` reading `none` — and stands; where it does not, it is gone. A run on the day of a reversion
 reads the position once more, and names it again where it still withdraws. A requirement is **put
 back** where its open span owes an item, no ground of it stands, and nothing below stops it — an
-unrecorded item, or a ground an earlier release moved. This run's own line is in the
+unrecorded defect, or a ground an earlier release moved. This run's own line is in the
 span, so a record of this run that withdraws the requirement stands, and keeps it withdrawn. Where
 one ground is gone and another stands, nothing is written, and *What changed* names the ground the
 requirement is kept on. A ground superseded by a record that still withdraws the requirement — a
@@ -2912,17 +2922,16 @@ correction that changes only `contract_source`, or a superseder frozen `open` �
 superseder, on this run's own line, stands.
 
 **An unrecorded withdrawal, or one an earlier release moved, stops the put-back.** Two states mean a
-withdrawal may stand that no line of this slice records, and in either nothing is put back for the
-requirement, not even what its span owes; it is named for a person (*What stays named for a
-person*, below):
-- **An unrecorded item.** A defect raised on the requirement that reads `withdrawn` and that no
-  `- **Withdrawal:**` line of this slice records on its `defects` slot, or the requirement's row
-  reading a `rejected` value no such line wrote after ` → ` — a hand edit, a withdrawal a release
-  before 3.97.0 made, or a rejection the delivery side wrote. It stops the put-back of a requirement
-  whose open span owes an item and no ground of it stands, since the withdrawal that wrote it may
-  still stand; and it is named wherever a record of this run supersedes or re-decides in place a
-  record whose answer withdrew the requirement, without withdrawing it itself, whether or not a span
-  owes anything.
+withdrawal may stand that no line records, and in either nothing is put back for the requirement,
+not even what its span owes; it is named for a person (*What stays named for a person*, below):
+- **An unrecorded defect.** A defect raised on the requirement that reads `withdrawn` and that no
+  `- **Withdrawal:**` line of this slice, or of a sibling slice under the same parent, records on its
+  `defects` slot — a hand edit, or a withdrawal a release before 3.97.0 made; a sibling's recorded
+  withdrawal is the sibling guard's to judge (below). It stops the put-back of a requirement whose
+  open span owes an item and no ground of it stands, since the withdrawal that wrote it may still
+  stand; and it is named wherever a record of this run supersedes or re-decides in place a record
+  whose answer withdrew the requirement, without withdrawing it itself, whether or not a span owes
+  anything.
 - **An unread ground.** Every pass this command opens from 3.97.0 carries a `- **Withdrawals:**
   recorded` line (*Freeze the customer decisions*). A ground that is `superseded` is unread where the
   pass whose `- **Frozen:**` line lists its superseder — the `[CD#m]` its closing
@@ -2930,7 +2939,17 @@ person*, below):
   that record; and one moved by a later pass's `- **Frozen:**` line, completed or re-decided in
   place, is unread where that pass carries none. A release before 3.97.0 moved it and recorded no
   withdrawal its new answer may still make, so it is not counted as gone: a requirement whose every
-  other ground is gone and one of whose grounds is unread is named, never put back.
+  other ground is gone and one of whose grounds is unread is named, never put back. A pass carrying
+  no such line that a pass carrying one names on its `- **Adopts:**` line reads as recorded: the
+  adopting run counted its records as its own, and wrote their withdrawals on its own lines.
+
+**A row no line rejected is no withdrawal, and stops only itself.** Where the requirement's row reads
+a `rejected` value no `- **Withdrawal:**` line of this slice wrote after ` → ` — the delivery side's
+rejection, a hand edit, or a release before 3.97.0 — it is not owed, by the value rule, so it is not
+restored, and by the safety rule (below) no defect it cites is written `open`; every other defect
+the span owes is put back as the rules here give it. The row is left for a person, and named once,
+by the run that puts the requirement back or whose record supersedes or re-decides in place a record
+that withdrew it — and on every run while a defect it cites is owed, by the safety rule's line.
 
 **Two guards, before anything is written for a requirement put back.**
 - **The row.** Where a line of the open span has a `row` slot other than `none`, read the row through
@@ -2945,9 +2964,9 @@ person*, below):
 - **Siblings.** No other slice under the same parent — a folder directly under the parent's whose
   `brd-link.md` names the parent's key as its `parent:` — holds an open span on the requirement in
   which a ground stands, by the test above run on that slice's own reconciliation records and its own
-  `decisions.md`, save that a ground there moved only by a `Reverted` paragraph is read as standing:
-  reading it again is that slice's own run's, and reading it as standing names the requirement
-  rather than putting it back. A sibling whose records cannot be read fails the guard.
+  `decisions.md`, save that a ground there moved only by a `Reverted` paragraph, or unread there by
+  the test above, is read as standing: reading it again is that slice's own run's, and reading it
+  as standing names the requirement rather than putting it back. A sibling whose records cannot be read fails the guard.
 
 **The script's exits, each failing closed**, for the guard's `rows` call and for the restore below:
 `0` → go on; `3`, from the restore → the row changed since the guard read it; `2` → the ledger is
@@ -2963,8 +2982,8 @@ side made stays true (`coverage-ledger-format.md` §3).
 **The order, on every run** — this phase settles everything first and writes after:
 1. **Settle, writing nothing**: this run's withdrawals, `open` records included; the open span of
    every requirement a line names, and, for each that owes an item, the ground test, each reverted
-   ground read again; the items owed, the unrecorded items and unread grounds, both guards and the
-   safety rule; every resolution the rules
+   ground read again; the items owed, the unrecorded defects, unread grounds and rows no line
+   rejected, the open spans to close, both guards and the safety rule; every resolution the rules
    above and step 6 write, a defect put back being `open` to them; and the last step's closures and
    holds.
 2. **Append** this run's `- **Withdrawal:**` lines, then its `- **Reopen:**` lines.
@@ -3017,10 +3036,11 @@ step nor a re-run's test of the log (*The passes a re-run adopts*) tests the gro
 adopted line.
 
 **What stays named for a person**, at the top of *what still needs a human* and in the Final report:
-- a requirement with an unrecorded item, where that stops its put-back or where a record of this run
-  supersedes or re-decides in place a record that withdrew it (above): each unrecorded item, each
-  item its open span owes, every record that withdrew it and this run's — on every run while it
+- a requirement with an unrecorded defect, where that stops its put-back or where a record of this
+  run supersedes or re-decides in place a record that withdrew it (above): each unrecorded defect,
+  each item its open span owes, every record that withdrew it and this run's — on every run while it
   stops the put-back;
+- a row no line rejected, left as it reads (above), with the defects it cites — once;
 - a requirement with an unread ground (above), with that ground, the record that moved it and the
   pass that froze that record — on every run while its span owes an item;
 - a requirement a guard or a script call stopped, with the guard, or the exit and the script's
@@ -3045,8 +3065,10 @@ defect no question has asked.
 **A sibling this run frees is named, and nothing is written there.** Where a record of this run
 supersedes or re-decides in place a ground of this slice's open span on a requirement and leaves no
 ground of that span standing, and a sibling slice holds an open span on the requirement that owes an
-item — read as the sibling guard reads one — that slice's guard no longer holds its put-back, which
-its own next run of this command makes. Name that run, under *what still needs a human*, in the
+item and in which no ground stands — read as the sibling guard reads one, save a ground this run's
+own sweep moves (*The propagation sweep*) — that slice's guard, which this slice's standing ground
+held, no longer holds its put-back, which its own next run of this command makes. Where a ground of
+its own still stands, its run would put nothing back, and none is named. Name that run, under *what still needs a human*, in the
 Final report and beside *Next steps*' list, to run once this run's handoff is merged:
 `/product-workflows:brd-reconcile <SIBLING-KEY> @<its canonical review>`, the review its latest
 reconciliation record's last pass heading names, or `/product-workflows:brd-reconcile <SIBLING-KEY>
@@ -3478,8 +3500,10 @@ the decision its `applied_from` names. Each line is written once and never edite
 this phase writes a dependent's record `reverted` or `withdrawn` and that record is on the `by` slot
 of a line of an open span in that dependent — its own `- **Withdrawal:**` lines, read as *Resolve the
 defects the review settled* reads this slice's (*Put back a withdrawal no answer still stands on*) —
+and no other ground of that span stands, read as that section's sibling guard reads a sibling's,
 only the dependent's own next run of this command tests that withdrawal again, and nothing on its
-side names that run. Name it, under *what still needs a human*, in the Final report and beside *Next
+side names that run. Where another ground of it still stands, that run would put nothing back, and
+none is named. Name it, under *what still needs a human*, in the Final report and beside *Next
 steps*' list, to run once this run's handoff is merged: `/product-workflows:brd-reconcile
 <DEPENDENT-KEY> @<its canonical review>`, the review its latest reconciliation record's last pass
 heading names, or `/product-workflows:brd-reconcile <DEPENDENT-KEY> --contract @<the contract-answer
@@ -4481,7 +4505,9 @@ status — naming, for each the will-change rule bound, the `conditional_on` it 
 the record open — every candidate rejected or sent back to the customer with its reason, and every candidate
 the operator re-pointed onto a question, with the target the reader returned; every unfinished
 pass this run adopted, by file and heading, with every record adopted from it and every listed entry
-it had not written (*Confirm every candidate*); the `[C]`
+it had not written (*Confirm every candidate*), and every defect-log cell it found at an earlier
+`- **Resolved:**` line's value and wrote to that pass's later line's — a cut-off write, or a hand
+reversion the test could not tell from one (*The passes a re-run adopts*); the `[C]`
 questions closed and every one still open, with the round each sits in; every round left open on a
 question `/product-workflows:brd-package`'s rounds gate refuses, with that question and the run that
 works it — `/product-workflows:brd-interview <BRD-KEY>`, and, where more than one round is open,
