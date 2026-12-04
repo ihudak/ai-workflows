@@ -477,10 +477,10 @@ mark on it.
   content (their captured files, and the parts of the transcription, the inventory, the coverage
   ledger and the register that quote them) or a locator naming their own files, headings and links,
   in the positions where the bundle-packaging rules recognise one — and a model id in their naming a
-  grounding finding quotes, and, wherever it sits, a leading-slash name or a `references/` inside a
-  path that the scanner cannot tell from the plugin's own, such as a `/ready` route their code serves
-  though `/ready` is also a command of this family's, or `src/main/resources/references/Billing.java`
-  in a finding's evidence — does not stop the run by itself;
+  grounding finding quotes, and, wherever it sits, a route that bears one of this family's one-word
+  command names, such as a `/ready` route their code serves, or a `references/` path naming none of
+  this family's reference files, such as `src/main/resources/references/Billing.java`, or
+  `references/api-spec.md` in a finding's evidence path — does not stop the run by itself;
   those rules define these sets once. In that content a section-sign reference or a decision id is the customer's own and the only fix would falsify it, so the
   hit is reported, grouped by file and token with a count, and put to the operator on one question per pass —
   ship it as the customer's own (recommended), or hold the package, which stops with
@@ -488,8 +488,10 @@ mark on it.
   records what your own tooling ran on is yours, and so is such a name or path that a sentence of the
   package wrote: hold the package over it, and remove it by hand from the file it came from before the
   re-run. A command of this family's written as one — namespaced, hyphenated like `/brd-split`, or a
-  one-word one a sentence of the package uses as a command, *run /specify next* — a bare
-  `references/<name>.md`, and a path into one of this family's plugins still stop the run; a hit an earlier ruling in the run
+  one-word one a sentence of the package uses as a command, *run /specify next* — a `references/`
+  path naming one of this family's reference files or directories, a bare `references/<name>.md`
+  outside a finding's evidence path, and a path into one of this family's plugins still stop the run;
+  any other leading-slash name, such as a `/health` route, is no hit at all; a hit an earlier ruling in the run
   covered is not asked about again, and the report opens its list of them with a
   `Customer content:` line — or, where the bundle-packaging rules say so, it is no hit at all. The identifiers
   the package's own registers, logs and grounding files mint are **not** in the scan's classes and

@@ -185,7 +185,7 @@ below:
 | A path rooted at the plugin's install directory | the plugin-root variable, in any form |
 | A reference-file citation | `references/…`, a bare `workflows-core:<name>` loader argument, the `Skill(skill: "workflows-core:reference", …)` call itself, `docs/superpowers/…` |
 | A numbered cross-reference in this plugin's notation | any `§` |
-| A slash command | `/brd-…`, `/dev-workflows:…`, `/workflows-core:…`, any leading-slash command name |
+| A slash command | `/brd-…`, `/dev-workflows:…`, `/workflows-core:…`, any of the family's command names after a leading slash |
 | An agent, subagent type or skill name | `subagent_type`, any `<plugin>:<name>` prefix (`dev-workflows:`, `workflows-core:`, and any namespace a later split adds), any agent filename |
 | A decision-row reference | `D12`, `D13`, `D18`, `D20`, or any other bare `D<n>` row id |
 | A model id | `claude-opus-5-5`, `claude-sonnet-4-6` — any `claude-<family>-<version>` id, with or without a suffix such as `[1m]` |
@@ -910,14 +910,17 @@ the ruling below, since that package is never rewritten (§5) and no answer coul
 citation-resolution check never meets one: a model id is no identifier and no filename.
 
 **A token the scan reads as uncertain is put to the operator too, wherever it sits — for two
-shapes.** `scripts/bundle-scan.py tokens` reads a leading-slash name as uncertain unless a family
-plugin namespaces it or it names a hyphenated family command, and a `references/` as uncertain where
-it sits inside a path whose segment before it is no family plugin's name and whose rest names no
-family reference file, or where it heads a path to a file that is not markdown. Those are the shapes
-the customer's own code takes: a route it serves — `/ready`, which is also one of the family's
-one-word commands by name — and a directory of it called `references` —
-`src/main/resources/references/Billing.java` in an evidence entry's `path`, which
-`workflows-core:grounding-format` §2.3 keeps as written. The token cannot tell either from the plugin's
+shapes.** `scripts/bundle-scan.py tokens` reads a leading-slash name as uncertain where it is one of the
+family's one-word commands, `/ready` — any other leading-slash name, `/health` or `/login`, is no hit
+at all, and a family command namespaced or hyphenated is certain. It reads a `references/` as
+uncertain where neither the family's own reference files and directories resolve what follows it,
+nor a family plugin's directory stands before it, and where it then sits inside a path whose segment
+before it is another's, heads a path to a file that is not markdown, or heads a grounding file's
+evidence path — a `path:` value, or an entry written as a bare `file:line`, under a finding's
+`evidence:` — which names a file of the customer's repository. Those are the shapes the customer's
+own code takes: a route it serves that bears one of the family's command names, and a directory of
+it called `references` — `src/main/resources/references/Billing.java`, or `references/api-spec.md` in
+an evidence entry's `path`, which `workflows-core:grounding-format` §2.3 keeps as written. The token cannot tell either from the plugin's
 own vocabulary, and a stop on one could be repaired only by rewriting a route or a path a finding quotes from the customer's
 repository, which would falsify the record. So such a hit is reported, grouped as rule 4 fixes, and
 put to the operator on the question below, in any span and any file — save one whose line uses it as
@@ -926,9 +929,11 @@ pointer into the plugin's files, which stops as a certain reading does (`command
 *The plugin-free scan*). Where the line does not settle whose it is, the guard is the operator's
 ruling, as for a model id: one that is the plugin's own after all is one the operator holds, and
 removes by hand from the file it came from before the re-run. **Every reading the scan gives as certain stays a stop**: a family command namespaced or
-hyphenated, a bare `references/<name>.md` or `references/` alone, a path through a family plugin's
-`references/` or naming a family reference file, the plugin root, `docs/superpowers/` and a `Skill(`
-call. An agent's bare name, which the scan also reads as uncertain, is not this paragraph's: it is a
+hyphenated; a `references/` whose rest the family resolves — `references/brd-format`,
+`references/model-routing/`, `references/cost-prices.yaml`, its extension, an anchor or a link's
+title aside, a `./` or `../` before it — or that follows a family plugin's directory; a bare
+`references/<name>.md` or `references/` alone anywhere but in an evidence path; the plugin root,
+`docs/superpowers/` and a `Skill(` call. An agent's bare name, which the scan also reads as uncertain, is not this paragraph's: it is a
 hit only where it names an agent (`commands/brd-package.md`, *The plugin-free scan*).
 
 **The operator's ruling — one question per pass, never one per hit.** A pass that reports a hit this

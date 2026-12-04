@@ -2463,9 +2463,10 @@ folder is unavailable, the phase writes as before.
 writing it** (`workflows-core:grounding-format` §2.3). On `route: brd` every grounding file this
 phase writes — `grounding/code-grounding.md`, `grounding/design-grounding.md`,
 `grounding/baselines.md` — goes to the customer in the review bundle as written, and
-`/product-workflows:brd-package` stops the package on a plugin token or a model id it finds in them — a
-model id in the customer's naming a block records aside, which it puts to the operator to rule on — days after
-this run, where the only repair is a hand edit. So, on both routes — the idea route bundles nothing,
+`/product-workflows:brd-package` stops the package on a plugin token or a model id it finds in them — save
+a model id in the customer's naming a block records, and a route or a path through a `references/`
+directory that its scanner cannot tell from the plugin's own, which it puts to the operator to rule
+on (`bundle-packaging.md` §6.3) — days after this run, where the only repair is a hand edit. So, on both routes — the idea route bundles nothing,
 but the same agents write both:
 
 1. **What this run writes names no command, agent, skill, phase or rule, none of an agent's

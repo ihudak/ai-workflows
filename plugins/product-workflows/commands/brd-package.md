@@ -1706,9 +1706,11 @@ its span exactly as anywhere else, so that package's own customer content is put
 this one's is. A group whose `certain` is `false` is a token whose shape cannot tell the family's
 vocabulary from the customer's naming or from ordinary text, and is read by its class. **A
 `slash-command` or `reference-citation` group whose `certain` is `false`** — a leading-slash name that
-may be a route the customer's own code serves, `/ready` in a grounding finding's note though `/ready`
-is also a one-word command of the family's, or a `references/` inside a path that may be a directory
-of the customer's code, `src/main/resources/references/Billing.java` in an evidence entry's `path` —
+may be a route the customer's own code serves, `/ready` in a grounding finding's note, which the
+scanner reads as uncertain because `/ready` is also one of the family's one-word commands, any other
+leading-slash name being no hit at all; or a `references/` that may be a directory of the customer's
+code, the family resolving nothing after it, `src/main/resources/references/Billing.java`, or
+`references/api-spec.md` in an evidence entry's `path` —
 is a hit of its class only where its line uses it as the family's own — a command named as one in a
 sentence of the package's, `run /specify next` or `fixed by /specify`, or a pointer into the plugin's
 files — and then stops by its span as a certain reading does. **Every other such group is reported and
