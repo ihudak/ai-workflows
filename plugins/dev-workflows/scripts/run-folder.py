@@ -1308,9 +1308,12 @@ def selftest():
             key = make_run_key(CMD, "MWC-001-01", ident)
             old = os.path.join(root, key)
             os.makedirs(old, mode=0o700)
+            # a day old, well inside STALE_DAYS whenever the self-test runs: a fixed date ages past it and is pruned
+            day_ago = (datetime.datetime.now(datetime.timezone.utc)
+                       - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
             with open(os.path.join(old, "run.json"), "w", encoding="utf-8") as fh:
                 json.dump({"command": CMD, "key": "MWC-001-01", "run_key": key, "identity": ident, "args": "a",
-                           "run_id": "r1", "started": "2026-11-01T00:00:00Z", "updated": "2026-11-01T00:00:00Z",
+                           "run_id": "r1", "started": day_ago, "updated": day_ago,
                            "owner": "A", "last_phase": None, "facts": {}}, fh)
             # while its run.json holds the URL with its user part, open says so in credential_line, naming that file
             # and never the credential; a folder that holds none, and every other open, carry null
@@ -1343,13 +1346,16 @@ def selftest():
                     os.makedirs(os.path.join(root, key), mode=0o700)
                     folders.append((key, ident))
                 folders.sort()
-                stamps = ["2026-11-20T00:00:00Z", "2026-11-01T00:00:00Z"]
+                # one and two days old, both inside STALE_DAYS whenever the self-test runs, the first the newer
+                now = datetime.datetime.now(datetime.timezone.utc)
+                stamps = [(now - datetime.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ") for d in (1, 2)]
+                started = stamps[1]
                 if not newest_first:
                     stamps.reverse()
                 for (key, ident), stamp in zip(folders, stamps):
                     with open(os.path.join(root, key, "run.json"), "w", encoding="utf-8") as fh:
                         json.dump({"command": CMD, "key": "MWC-001-01", "run_key": key, "identity": ident, "args": "a",
-                                   "run_id": key, "started": "2026-11-01T00:00:00Z", "updated": stamp, "owner": "A",
+                                   "run_id": key, "started": started, "updated": stamp, "owner": "A",
                                    "last_phase": None, "facts": {}}, fh)
                 want = folders[0][0] if newest_first else folders[1][0]
                 _a, o, _e = op(home, repo("https://git.example.com/org/specs.git"), session="B")

@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
-## [3.94.7] — 2026-11-30
+## [3.94.9] — 2026-12-04
 
 B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** A resumed `/specify` that stops before any new decision no longer leaves `_session.md` modified behind it, which held back every later run's preflight. `/brd-split`'s and `/brd-reconcile`'s fetches no longer show git's output, which can print a credential origin's URL carries.
 
@@ -13,6 +13,22 @@ B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What chan
 
 - **`commands/specify.md`** *Ending early* and Phase 8: the session file is put back after Phase 8's opening comparison, never before it, whose own redaction call wrote the file over again.
 - **`commands/brd-split.md`** *Ground now*'s merge gate and **`commands/brd-reconcile.md`** step 6a and step 6c's *I've settled it — check again* answer: each fetch discards git's output, this plugin shipping no redaction of git's text.
+
+## [3.94.8] — 2026-12-02
+
+DOC-D-G1, sub-project 3, batch 2: two pages name `docs-workflows` 1.49.0's `/docs-workflows:docs-capture`. **What changes for you.** Nothing a run does or prints: no command, agent or reference changes. Released with `docs-workflows` 1.49.0 and `workflows-core` 1.109.0; it needs neither, nor they it.
+
+### Changed
+
+- **Pages.** The roles-and-phases page names `/docs-workflows:docs-capture` beside `/docs-workflows:document`, `/docs-workflows:docs-write` and `/docs-workflows:docs-verify` in the `documenting` phase; the workflow page's `docs-workflows` paragraph names the processes captured, and `/docs-capture` among the commands that emit their own session bookkeeping.
+
+## [3.94.7] — 2026-12-01
+
+A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again, in this plugin's copy.
+
+### Fixed
+
+- **`scripts/run-folder.py`'s self-test** (this plugin's copy of `workflows-core` 1.108.1's, which every plugin ships byte for byte, as CI's copied-scripts check requires): two cases, `identity-earlier-raw` and `identity-earlier-newest`, wrote run folders stamped 2026-11-01 and 2026-11-20. `open` prunes a folder whose `run.json` was last updated more than `STALE_DAYS` (30) days before the run, so from 2026-12-01 the first case's folder was pruned before it was opened, `identity-earlier-raw` failed, and so did CI's "Self-test the run folder" step on every branch; the second case passed only because the folder it pruned was not the one it wanted, and would have failed from 2026-12-20. `identity-earlier-raw` now stamps its folder one day before the self-test runs, and `identity-earlier-newest` its two folders one and two days before. The script's own code is unchanged.
 
 ## [3.94.6] — 2026-11-29
 

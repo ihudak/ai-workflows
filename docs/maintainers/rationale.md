@@ -748,7 +748,7 @@ The reasons behind four invariants of `.claude/rules/docs-workflows-backlog.md`,
 
 ### docs-backlog-shapes
 
-**The line shapes and `backlog-lines.py` change in one commit.** The `--selftest` reads the out-of-shape reasons, the schema and the walkthrough example and stamp from the references themselves, so a reason added to one side and not the other turns the build red. It pins the page-level marker's phrase and the visibility marker in each program that matches them, so a reword of either side turns the build red rather than ending every unit after its review. `export` lives in `backlog-lines.py` so that the same step runs its cases: `.github/workflows/validate-catalog.yml`'s *Self-test the backlog line reader* step, which runs the `--selftest`, runs them too, where a script of its own would need a CI step of its own.
+**The line shapes and `backlog-lines.py` change in one commit.** The `--selftest` reads the out-of-shape reasons, the schema, the walkthrough example and stamp, a capture's keys and image classes, the captured and record examples, the record's form reasons and the result line from the references themselves, so a reason added to one side and not the other turns the build red. It pins the page-level marker's phrase and the visibility marker in each program that matches them, so a reword of either side turns the build red rather than ending every unit after its review. `export` lives in `backlog-lines.py` so that the same step runs its cases: `.github/workflows/validate-catalog.yml`'s *Self-test the backlog line reader* step, which runs the `--selftest`, runs them too, where a script of its own would need a CI step of its own.
 
 ### docs-backlog-move
 

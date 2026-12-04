@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-r"""backlog-lines.py — the one line reader of the documentation backlog, <top>/.dev-workflows/docs-backlog.yml, and of a
-walkthrough, <top>/.dev-workflows/walkthroughs/<id>.yml, and the export of a source repository's commit for
-/docs-verify's claim reader.
+r"""backlog-lines.py — the one line reader of the documentation backlog, <top>/.dev-workflows/docs-backlog.yml, of a
+walkthrough, <top>/.dev-workflows/walkthroughs/<id>.yml, and of an interactive capture's record,
+<top>/.dev-workflows/records/<id>.yml, and the export of a source repository's commit for the reader a command names:
+/docs-verify's claim reader, and /docs-capture's skeleton planner.
 
   backlog-lines.py check --repo <top>
-  backlog-lines.py moved --repo <top> --base <name> --id <id> [--id <id> ...] [--own-moves]
+  backlog-lines.py moved --repo <top> --base <name> --id <id> [--id <id> ...] [--own-moves] [--records]
   backlog-lines.py edit  --repo <top> --id <id> --status <status> [--page-path <rel>] [--from <status>]
                          [--walkthrough <id>] [--block <token>]
   backlog-lines.py export --repo <clone> --commit <oid> --out <dir> --manifest <file> [--whole]
                          [--path <rel> ...]
-  backlog-lines.py walk-check  --repo <top> --id <id>
+  backlog-lines.py walk-check  --repo <top> --id <id> [--record [--roles <file>] [--covers <file>]]
   backlog-lines.py walk-stamp  --repo <top> --id <id> --page <rel> --blob <oid> --at <stamp>
   backlog-lines.py walk-record --repo <top> --id <id> --n <n> --answer <file>
-  backlog-lines.py walk-new    --repo <top> --id <id> --from <file>
-  backlog-lines.py walk-append --repo <top> --id <id> --from <file>
+  backlog-lines.py walk-new    --repo <top> --id <id> --from <file> [--record --answer <file>]
+  backlog-lines.py walk-append --repo <top> --id <id> --from <file> [--record --answer <file> [--after <n>]]
+  backlog-lines.py align --repo <top> --right <file> (--left <file> [--id <id>] | --left-record <id>)
   backlog-lines.py id-class --id <id>
   backlog-lines.py --selftest
 
@@ -28,7 +30,9 @@ before the next line at its indent opening `- `, or the next column-0 line that 
 walkthrough it reads the same way, in the shape docs-workflows' evidence-contract reference states in section 4, under
 "The shape a walkthrough is read in.": those line rules, at most 1 MiB, and a walkthrough's own structure in place of
 the backlog's units. It is that shape's one implementer too, and --selftest holds the two together as it holds the
-backlog's, reading that paragraph's reasons, section 4's example and its stamp from the reference itself.
+backlog's, reading that paragraph's reasons, section 4's example and its stamp from the reference itself. A record it
+reads in a walkthrough's shape less two keys, then holds to the form section 4's paragraph "The record." states, whose
+reasons and example --selftest reads from the reference too.
 
 check tests the shape. It prints {"shape": "ok", "schema_version": "<digits>"|null, "units": <n>, "duplicates":
 [<id>...], "duplicates_outside_class": <n>, "ids_outside_class": <n>}: schema_version the top-level key's plain
@@ -74,14 +78,35 @@ the unit, is a status that differs; and a ref sharing no merge base with the bas
 Without it a merge base's backlog is compared with the ref's by tree entry alone, never read. The flag does not change
 how the base or the local <base> is read. It prints {"moved": {<id>: [<ref>...]}, "unreadable": [<ref>...], "base":
 {"moved": {<id>: [<ref>...]}, "unreadable": [<ref>...]}, "read": <n>, "more": <n>, "names_outside_class": <n>}:
-moved names only the ids the base or some ref moved, the base first, by the name it
-resolved as -- origin/<base> or <base> -- then the local <base>, as <base>, where it is read, then each ref by its
-short name, newest first; unreadable lists the base first where it is unreadable, then the local <base> where it is
-read and unreadable, then each unreadable ref; base holds the part of moved and unreadable that the base and the
-local <base> give, so that a caller reads a base off it and never off a printed name, which a ref can share -- a local
-branch named origin/<base>, where no remote-tracking ref shadows it, is printed as origin/<base>; read counts the refs
-kept, each either compared or unreadable, and never counts the base or the local <base>; more counts every ref past
-the point it stopped.
+moved names only the ids the base or some ref moved, the base first, by the name it resolved as -- origin/<base> or
+<base> -- then the local <base>, as <base>, where it is read, then each ref by its short name, newest first; unreadable
+lists the base first where it is unreadable, then the local <base> where it is read and unreadable, then each unreadable
+ref; base holds the part of moved and unreadable that the base and the local <base> give, so that a caller reads a base
+off it and never off a printed name, which a ref can share -- a local branch named origin/<base>, where no
+remote-tracking ref shadows it, is printed as origin/<base>; read counts the refs kept, each either compared or
+unreadable, and never counts the base or the local <base>; more counts every ref past the point it stopped. With
+--records the object also holds, after those keys, "records": {"base": {<id>: [<name>...]}, "refs": {<id>: [{"ref":
+<ref>, "ahead": <bool>}...]}, "examined": <n>}, which says what holds each --id's interactive-capture record,
+.dev-workflows/records/<id>.yml: any entry a commit's tree holds at that path -- a file, a symbolic link, a directory or
+a submodule's entry -- its object never read, so a record whose blob a blobless clone lacks counts; only an id something
+holds appears. base names the base that holds it, by the name it resolved as, then the local <base>, as <base>, where
+moved reads it. refs names, newest first, each ref that holds it among the first 60 refs past the drops -- the 60 moved
+examines at most, read whether or not the 20-kept cap stopped the status read, kept or not -- less each that `git
+merge-base --is-ancestor <oid> <base oid>` finds merged into the base (exit 0; any other exit, or none, leaves it in),
+the base's own read covering what that one holds; ahead is false only where `git merge-base --is-ancestor <oid> HEAD`
+exits 0, HEAD then holding every commit the ref does, and true on any other exit or none. examined counts the refs read,
+an unreadable one among them, never the base or the local <base>. The base, the local <base> where it is read, and each
+ref read are each asked by one `git ls-tree -z --full-tree <oid> -- <path>...`, every --id's path in that one call, each
+id in the unit-id class. One that exits other than 0, or does not answer, is a tree git cannot read locally -- a tree a
+treeless clone lacks, whether or not its promisor could answer, since git here fetches nothing -- and is never read as
+no record: that base or ref is named in no records entry, and is listed in unreadable as moved lists one it cannot
+answer for -- the base or the local <base> in base's unreadable too -- once, in unreadable's order, the refs newest
+first, and the read goes on. So under --records unreadable also names a base or a ref whose records are unknown; such a
+base or ref may also stand in moved, its status read, and read counts such a ref only where moved kept it. Where one
+answers outside its form -- each entry <mode> SP <type> SP <object id> TAB <path> NUL, its mode one of 100644, 100755,
+120000, 040000 and 160000, its type blob, tree or commit, its path one asked for and given once, and nothing after the
+last NUL -- or where git printed a ref's object id outside the object-id class, moved exits 2. Without --records the
+object is what it was before the flag, byte for byte.
 
 edit writes one unit's move. It refuses, exit 3, the file untouched: a backlog out of shape; an --id no entry or two
 entries hold; where --from is given, an entry whose status: is another -- tested before the refusals after it; where
@@ -108,46 +133,49 @@ no-blocked-by, blocked and changed-while-reading, and line, where it is not null
 refused or, for a key the entry lacks, the entry's first; on exit 4 {"undone": "<why>", "first": <n>, "last": <n>,
 "changed": [<n>...]}, <why> hunk-outside or diff-failed.
 
-export writes one commit of a source repository under --out as regular files, and a manifest of them, for /docs-verify's
-claim reader, which reads them with Read, Grep and Glob and runs nothing. --repo must be a clone's top level:
-<repo>/.git exists -- tested before any git call, since a directory laid out as a git directory can be committed into
-any repository, and git run in it would run the commands its config names -- and `git -c safe.bareRepository=explicit -C
-<repo> rev-parse --show-toplevel` prints <repo>'s resolved path. Every git call export makes takes that form. It
-refuses, exit 3, commit-absent, where `cat-file -e <oid>^{commit}` fails. Before any git call it opens --out's parent
-and --manifest's, each a real directory, without following a link, and it makes both relative to those descriptors, so a
-parent swapped for a link meanwhile carries nothing elsewhere. It lists `ls-tree -r -z -l --full-tree <oid>`, each
---path a pathspec `:(literal)<p>` where --whole is absent -- a listing git does not give within 30 seconds, as on a very
-large tree, is exit 2 -- and leaves out, counting each and printing none: a symbolic link (link); a submodule
-(submodule); any other mode but 100644 and 100755 (other); a name not strict UTF-8, holding an empty, . or .. segment, a
-segment .git in any case, a control character, U+2028, U+2029 or a bidirectional control, or above 4,096 bytes, or whose
-written path under --out reaches the file system's PATH_MAX, so that no reader could open it by its absolute path
-(name); and a blob above 1 MiB (large). Where the clone lacks a blob it would write -- a partial clone's, which the
-listing sizes BAD -- it refuses, exit 3, blob-absent. Where what remains is above 50,000 files or 512 MiB (536,870,912
-bytes) it refuses, exit 3, over-cap. None of these refusals creates anything. Otherwise it makes --out, mode 0700, and
-writes each file under it at its repository path: each directory made, mode 0700, and opened relative to its parent's
-descriptor without following a link; each file created exclusively, mode 0600, relative to its directory's descriptor,
-without following one. A mkdir or a create failing because the name is taken -- two names one under a file system's case
-folding -- or a segment is too long for the file system skips that file, or every file under that directory, counted
-name; any other failure is exit 2. A path segment named, in any case, .gitignore, .ignore or .rgignore -- which a search
-tool would honour, hiding other files -- or .svn, .hg, .bzr, .jj or .sl -- which the Grep tool passes over wherever they
-stand -- is written with .exported appended. The contents come raw from one `cat-file --batch`, by object id -- no
-filter and no textconv runs -- each header naming a blob of the size the listing gave, else exit 2, or, where it says
-the clone lacks the blob, blob-absent, the partial --out left and no manifest written; where it runs past 300 seconds
-export refuses, exit 3, timeout, the partial --out left for the caller to remove and no manifest written. It writes
---manifest last, created exclusively without following a link: for each file written, in tree order, its path as written
-and its repository path, the first relative to --out and the second to the clone's top level, each followed by a NUL --
-the two equal but for a renamed segment. It checks nothing out, fetches nothing, and leaves the clone's index and
-working tree alone. It prints {"files": <n>, "bytes": <n>, "skipped": {"link": <n>, "submodule": <n>, "other": <n>,
-"name": <n>, "large": <n>}, "paths": {<p>: "exported"|"absent"|"skipped"}}: files and bytes those written; each --path
-exported where it, or a path under it, is in the manifest, absent where the listing holds neither, and skipped
-otherwise, a --path compared as git reads a pathspec (./, // and /./ collapsed, . the whole tree, a trailing / or /. a
-directory alone). On exit 3 it prints {"refused": "<why>", "files": <n>|null, "bytes": <n>|null}, <why> commit-absent,
-blob-absent, over-cap or timeout, the counts those of the files it would write, null for commit-absent and blob-absent.
+export writes one commit of a source repository under --out as regular files, and a manifest of them, for the reader a
+command names: /docs-verify's claim reader, and /docs-capture's skeleton planner. Each reads them with Read, Grep and
+Glob and runs nothing. --repo must be a clone's top level: <repo>/.git exists -- tested before
+any git call, since a directory laid out as a git directory can be committed into any repository, and git run in it
+would run the commands its config names -- and `git -c safe.bareRepository=explicit -C <repo> rev-parse --show-toplevel`
+prints <repo>'s resolved path. Every git call export makes takes that form. It refuses, exit 3, commit-absent, where
+`cat-file -e <oid>^{commit}` fails. Before any git call it opens --out's parent and --manifest's, each a real directory,
+without following a link, and it makes both relative to those descriptors, so a parent swapped for a link meanwhile
+carries nothing elsewhere. It lists `ls-tree -r -z -l --full-tree <oid>`, each --path a pathspec `:(literal)<p>` where
+--whole is absent -- a listing git does not give within 30 seconds, as on a very large tree, is exit 2 -- and leaves
+out, counting each and printing none: a symbolic link (link); a submodule (submodule); any other mode but 100644 and
+100755 (other); a name not strict UTF-8, holding an empty, . or .. segment, a segment .git in any case, a control
+character, U+2028, U+2029 or a bidirectional control, or above 4,096 bytes, or whose written path under --out reaches
+the file system's PATH_MAX, so that no reader could open it by its absolute path (name); and a blob above 1 MiB (large).
+Where the clone lacks a blob it would write -- a partial clone's, which the listing sizes BAD -- it refuses, exit 3,
+blob-absent. Where what remains is above 50,000 files or 512 MiB (536,870,912 bytes) it refuses, exit 3, over-cap. None
+of these refusals creates anything. Otherwise it makes --out, mode 0700, and writes each file under it at its repository
+path: each directory made, mode 0700, and opened relative to its parent's descriptor without following a link; each file
+created exclusively, mode 0600, relative to its directory's descriptor, without following one. A mkdir or a create
+failing because the name is taken -- two names one under a file system's case folding -- or a segment is too long for
+the file system skips that file, or every file under that directory, counted name; any other failure is exit 2. A path
+segment named, in any case, .gitignore, .ignore or .rgignore -- which a search tool would honour, hiding other files --
+or .svn, .hg, .bzr, .jj or .sl -- which the Grep tool passes over wherever they stand -- is written with .exported
+appended. The contents come raw from one `cat-file --batch`, by object id -- no filter and no textconv runs -- each
+header naming a blob of the size the listing gave, else exit 2, or, where it says the clone lacks the blob, blob-absent,
+the partial --out left and no manifest written; where it runs past 300 seconds export refuses, exit 3, timeout, the
+partial --out left for the caller to remove and no manifest written. It writes --manifest last, created exclusively
+without following a link: for each file written, in tree order, its path as written and its repository path, the first
+relative to --out and the second to the clone's top level, each followed by a NUL -- the two equal but for a renamed
+segment. It checks nothing out, fetches nothing, and leaves the clone's index and working tree alone. It prints
+{"files": <n>, "bytes": <n>, "skipped": {"link": <n>, "submodule": <n>, "other": <n>, "name": <n>, "large": <n>},
+"paths": {<p>: "exported"|"absent"|"skipped"}}: files and bytes those written; each --path exported where it, or a path
+under it, is in the manifest, absent where the listing holds neither, and skipped otherwise, a --path compared as git
+reads a pathspec (./, // and /./ collapsed, . the whole tree, a trailing / or /. a directory alone). On exit 3 it prints
+{"refused": "<why>", "files": <n>|null, "bytes": <n>|null}, <why> commit-absent, blob-absent, over-cap or timeout, the
+counts those of the files it would write, null for commit-absent and blob-absent.
 
-The walk verbs read and write the walkthrough <top>/.dev-workflows/walkthroughs/<id>.yml and run no git. walkthroughs
-must be a real directory and the walkthrough a regular file, both by lstat, each opened without following a link, the
-file never waited on and read to 1 MiB and one byte, so that a larger one reads as too-large. They take a walkthrough by
---id and never compare it with the file's own walkthrough.id, which walk-check prints.
+The walk verbs read and write the walkthrough <top>/.dev-workflows/walkthroughs/<id>.yml -- or, under --record, the
+record <top>/.dev-workflows/records/<id>.yml (below), which walk-new also reads, and never writes, where its --from
+takes from the record -- and run no git. walkthroughs, or records, must be a real directory and the walkthrough, or the
+record, a regular file, both by lstat, each opened without following a link, the file never waited on and read to 1 MiB
+and one byte, so that a larger one reads as too-large. They take a walkthrough, or a record, by --id and never compare
+it with the file's own walkthrough.id, which walk-check prints.
 
 walk-check tests the walkthrough's shape. It prints {"shape": "ok", "id": <id>|null, "unit": <id>|null, "steps":
 [<n>...], "outcomes": {"confirmed": [<n>...], "differs": [<n>...], "blocked": [<n>...], "none": [<n>...]},
@@ -164,8 +192,16 @@ under it not page, blob and at, each once, in that order), page (page no plain s
 above 4,096 bytes), blob (blob no plain scalar in the object-id class) and at (at no double-quoted value in the
 stamp-time class, ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$); slots each captures entry whose slot is in
 the unit-id class, in file order, its after_step where that is a step number and otherwise null; slots_outside_class the
-number of the others, an entry with no slot among them. Or it prints {"shape": "out", "line": <n>, "reason": "<word>"},
-as check does, line 0 for too-large and for a file with no walkthrough: key. A step number is ^[1-9][0-9]{0,8}$.
+number of the others, an entry with no slot among them. Where any capture holds image, the entry of each capture that
+holds one gains "image_kind": "path"|"url"|"none", after "image": <path> where that is path -- path where the image, its
+scalar as YAML reads it, is in the image-path class, ^[A-Za-z0-9_][A-Za-z0-9._/-]*\.(png|jpg|jpeg|gif|webp|svg)$, with
+no empty, . or .. segment, at most 4,096 bytes; url, never printed, where it is a URL by shape, one line opening
+https://, at most 2,048 characters, holding no whitespace, no lone surrogate and no character backlog-run.md section 3's
+class test's X names; and none otherwise, an empty value among them -- and the object gains "images_outside_class": <n>
+after slots_outside_class, the captures whose image is none, one whose slot is outside its class among them. Where no
+capture holds image, neither key is printed, and the object is what it was before the key. Or it prints {"shape": "out",
+"line": <n>, "reason": "<word>"}, as check does, line 0 for too-large and for a file with no walkthrough: key. A step
+number is ^[1-9][0-9]{0,8}$.
 
 walk-stamp stamps the walkthrough for a walk. It removes the stamp: block, where there is one, and every step's
 result: with the lines under it, and writes the stamp directly after the walkthrough: block's last line that is
@@ -187,31 +223,125 @@ walk-new creates the walkthrough from --from, a JSON object the caller wrote, at
 objects, each holding action -- one of navigate, click, type, select and wait --, target -- a string or an object -- and
 expect -- an object holding kind --, and no other key. A target's or an expect's keys are in ^[a-z_][a-z0-9_]{0,31}$,
 less the words YAML reads as no string (null, true, false, yes, no, on, off, y, n), and every other string -- a value,
-or a list's item -- is at most 500 characters and holds no \n, \r, U+0085, U+2028 or U+2029. The file is walkthrough:
-with id (--id) and unit plain and role and environment double-quoted at a two-space indent; preconditions:, each item
-double-quoted at a two-space indent, or [] where there is none; steps:, each `  - n: <k>` from 1, then action plain,
-target double-quoted or a one-line flow mapping of double-quoted values, and expect a flow mapping of double-quoted
-values, at a four-space indent; no captures:; each string written as walk-record writes one, and each line ending in \n.
-It makes walkthroughs where it is absent, mode 0777 less the umask, and creates the file exclusively: a new file beside
-it, mode 0666 less the umask, written and synced, then linked to the walkthrough's name -- which fails where any entry
-has that name -- and removed. It prints {"created": true, "steps": [<n>...]}.
+or a list's item -- is at most 500 characters and holds no \n, \r, U+0085, U+2028 or U+2029. Without --record, --from
+may also hold captures, a list -- [] the same as none -- each entry holding slot, in the unit-id class and no slot
+twice, after_step, a JSON integer, never a boolean, from 1 to the number of steps, shows, a string as above that is not
+blank, and image, in the image-path class or a URL by shape (walk-check, above), and no other key; "from_record": true,
+in place of role, environment and preconditions; and, as a step, {"record_step": <n>}, that key alone, <n> a JSON
+integer, never a boolean, in the step-number class. from_record and a record_step take from the record
+<top>/.dev-workflows/records/<id>.yml, --id's, which walk-new reads as walk-check --record does and never writes:
+from_record its role, environment and preconditions, and a record_step its step <n>'s action, target and expect, its
+result dropped, <n> a confirmed step -- each value decoded from the record's lines by the form's own read (--record,
+below), held to walk-new's class as though --from had held it, and written by walk-new itself, no line of the record
+copied. The file is walkthrough: with id (--id) and unit plain and role and environment double-quoted at a two-space
+indent; preconditions:, each item double-quoted at a two-space indent, or [] where there is none; steps:, each
+`  - n: <k>` from 1, then action plain, target double-quoted or a one-line flow mapping of double-quoted values, and
+expect a flow mapping of double-quoted values, at a four-space indent; captures: only where --from holds them, after the
+last step, each `  - { slot: "<slot>", after_step: <n>, shows: "<shows>", image: "<image>" }` in --from's order,
+after_step plain digits; each string written as walk-record writes one, and each line ending in \n. It holds --from to
+its class first, then, where --from takes from the record, the record -- exit 3, record-absent, record-form and
+record-step, tested in that order (below) -- and the walkthrough's name last. It makes walkthroughs where it is absent,
+mode 0777 less the umask, and creates the file exclusively: a new file beside it, mode 0666 less the umask, written and
+synced, then linked to the walkthrough's name -- which fails where any entry has that name -- and removed. It prints
+{"created": true, "steps": [<n>...]}.
 
-walk-append appends the steps of --from, a JSON object holding steps alone, each held as walk-new holds one. It writes
-them after the steps: block's last line that is neither blank nor a comment, numbered from the last step's n + 1, each
-dash at the steps' indent and each key at the last step's key indent. It prints {"appended": [<n>...]}.
+walk-append appends the steps of --from, a JSON object holding steps alone, each a full step -- action, target and
+expect -- held as walk-new holds one: a record_step is walk-new's alone, and walk-append refuses it, exit 2, as it
+refuses captures and from_record. It writes them after the steps: block's last line that is neither blank nor a comment,
+numbered from the last step's n + 1, each dash at the steps' indent and each key at the last step's key indent. It
+prints {"appended": [<n>...]}.
+
+--record, a bare flag on walk-check, walk-new and walk-append, has each read or write an interactive capture's record,
+<top>/.dev-workflows/records/<id>.yml, in place of the walkthrough, by the same tests and the same writes, its exit-2
+lines naming the record and records. A record is read in a walkthrough's shape less two keys, captures: and stamp: each
+top-key there, then held to walk-new's form, line for line: each line parsed into its values, each value held to the
+class of the verb that writes it -- walk-new's for the walkthrough: block, the preconditions and a step, walk-record's
+for a result -- and written again as walk-new, walk-append or walk-record would write it, which must give the line's
+bytes, every line ending in the file's line ending, its first line's; a blocked step is in the digest form -- its
+action, a target that is sha256: and the lowercase hexadecimal SHA-256 of its normalised action and target, no expect,
+and its result -- and no other step is in it. The form is out at its first line not so, with one reason: rewrite (a line
+those verbs would write otherwise: another indent, quoting or spacing -- a mapping key quoted, a list written in flow, a
+mapping as a block under target: or expect: among them --, a trailing comment, a raw bidirectional control, an escape
+YAML does not define, a line ending not the file's, or none), line (a comment, a blank line, a key the record does not
+take or one out of its place -- line 0 where the file ends before a line the form needs), class (a value outside its
+class -- no string where a string goes: empty, a collection, a block under a string's key, or a plain token YAML reads
+as no string, such as null, ~, true or 12; a key or a mapping walk-new does not take -- or a target in the digest class
+on a step that is not blocked and holds an expect), result (a step with no result, or a result in block form), digest (a
+blocked step not in the digest form, or a step with no expect on another outcome) and number (step numbers not 1 to k, k
+at most 200, in file order). The normalisation is this script's alone: the action as it stands; a string target, or each
+value of a mapping target but its value key, made NFKC, case-folded, NFKC again, and each run of whitespace one space
+with none at either end; the bytes hashed the UTF-8 of the compact JSON list [action, target], keys sorted and nothing
+escaped to ASCII. walk-check --record prints walk-check's object for the record's shape, and where it is in shape adds
+"form": {"state": "written"|"out", "line": <n>|null, "reason": "<word>"|null}; where the form is written, --roles
+<file>, a JSON list of 1 to 64 strings each at most 500 characters on one line, adds "role_in_roles": <bool>, whether
+the record's role is one of them, whole, as text; and --covers <file>, {"steps": [<a full step walk-new takes, never a
+record_step>...], at most 200, "coverage": [{"line": <n>, "steps": [<k>...]} | {"line": <n>, "uncoverable":
+"<why>"}...]}, <k> 1-based indexes into steps, at least one, <why> a text of at most 2,000 characters on one line, adds
+"covers": {"state": "ok"|"fail", "entries": [<k>...], "differs_without_entry": [<n>...]}: entries each 1-based coverage
+entry whose line is no differs step's result: line, or one of whose steps is no step of the file, or holds a target or
+expect value, kind aside, that stands in none of that differs step's own target values, expect values (kind aside) or
+decoded observed text, each compared whole as its own string; differs_without_entry each differs step whose result: line
+no entry names; and ok where both are empty. Where the pairs it compares would count more than 64 MiB of text -- each
+pair its recorded step's values joined, times the composed step's values -- it refuses, exit 2, before comparing past
+that. walk-new --record and walk-append --record take --from holding exactly one full step, never a record_step, whose
+string target is not in the digest class, and --answer <file>, required, held as walk-record holds one, and write that
+step with its result in one write, a blocked one in the digest form. walk-new --record, once --from and --answer are
+each in their class, refuses a --from whose unit is not --id, exit 2, nothing written, since a record's unit is the id
+that names it; it makes records where it is absent, as walk-new makes walkthroughs, and prints {"created": true,
+"steps": [1]}. walk-append --record refuses a record out of its form, exit 3, record-form, with the form's line and
+reason, then one whose unit is not --id, record-form, line null and reason unit, both before step-absent and no-steps,
+and prints {"appended": [<n>]}; with --after <n>, a step number, it writes the step after recorded step <n>, numbered
+<n> + 1, drops every step after <n>, and prints {"appended": [<n> + 1], "dropped": [<n>...]}. A record whose steps:
+holds no step is in its form; walk-append --record refuses it, exit 3, no-steps, or step-absent under --after. On
+walk-check, walk-new and walk-append, --answer, --roles, --covers and --after without --record are a usage error, as
+--record on walk-stamp or walk-record is.
 
 A written line takes the file's line ending, its first line's that has one, and a last line with none gains it where
-a line is written after it. walk-stamp, walk-record and walk-append keep every line they do not write, byte for byte
-and in order, and check that before they write, with that the file they would write reads in shape as the change
-asked; they write as edit does, a new file beside the walkthrough renamed over it, the walkthrough read again
-immediately before the rename and refused, exit 3, changed-while-reading, where it no longer holds the bytes they
-read; and after it they read the walkthrough back and require the bytes they wrote. Where the walkthrough already
-holds them they write nothing. walk-new reads the file it created back the same way. On exit 3 each prints
-{"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, <why> one of shape (the walkthrough out of shape,
-line and reason as walk-check gives them), step-absent (walk-record: no step is --n), no-steps (walk-append: no
-steps: block, or no step in it), too-many-steps (walk-append: above 200 steps, or a step number above 999,999,999, once
-appended), too-large (the file it would write above 1 MiB), changed-while-reading and exists (walk-new: an entry has
-the walkthrough's name).
+a line is written after it. walk-stamp, walk-record and walk-append keep every line they do not write -- but the steps
+walk-append --record --after drops -- byte for byte and in order, and check that before they write, with that the file
+they would write reads in shape as the change asked; they write as edit does, a new file beside the walkthrough renamed
+over it, the walkthrough read again immediately before the rename and refused, exit 3, changed-while-reading, where it
+no longer holds the bytes they read; and after it they read the walkthrough back and require the bytes they wrote. Where
+the walkthrough already holds them they write nothing. walk-new reads the file it created back the same way. On exit 3
+each prints {"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, <why> one of shape (the walkthrough, or,
+under --record, the record, out of its shape, line and reason as walk-check gives them), record-form (walk-append
+--record: the record out of its form, line and reason as walk-check --record gives them, or holding a unit not --id,
+line null and reason unit, which no shape or form reason is; walk-new taking from the record: the record out of its
+shape or its form, line and reason as walk-check or walk-check --record gives them, or holding a unit not --from's, line
+null and reason unit), record-absent (walk-new taking from the record: nothing at the record's path by lstat, records
+absent or no entry of that name in it -- anything else standing there is exit 2, as the record's reader refuses it),
+record-step (walk-new: a record_step naming no recorded step, or one whose outcome is not confirmed), step-absent
+(walk-record: no step is --n; walk-append --record: none is --after), no-steps (walk-append, under --record too where
+--after is not given: no steps: block, or no step in it), too-many-steps (walk-append: above 200 steps, or a step number
+above 999,999,999, once appended), too-large (the file it would write above 1 MiB), changed-while-reading and exists
+(walk-new: an entry has the walkthrough's name, or the record's).
+
+align pairs two lists of walkthrough steps by the normalisation (--record, above) and prints indices alone; it runs no
+git and writes nothing. --right names the skeleton's list. The left list is --left's, or the record --left-record names,
+read as walk-check --record reads one: all its steps in file order -- confirmed, differs and the digest form of blocked
+-- each indexed by its step number, which its form runs 1 to k. --left and --right each name a JSON object, at most
+1 MiB, read for its steps member alone, every other key ignored, so that walk-new's --from serves as a left list
+unchanged: 1 to 200 entries, each a full step -- action, target and expect -- or, on the left alone, {"record_step":
+<n>}, each held as walk-new holds one; a list outside that class is exit 2, with a line of its own for each side. A
+record_step takes, from the record --id names, its step <n>'s action, target and expect, decoded by the form's own read,
+<n> a confirmed step; one with no --id is exit 2. The record, --left-record's or --id's, is read only where one is asked
+for -- --id with no record_step reads none -- and after the list files are held to their class, --left first; it is
+refused, exit 3, as walk-new refuses one: record-absent, then record-form, with walk-check's or walk-check --record's
+line and reason, or, the record in its form, with line null and reason unit where its unit is not the id that names it,
+--left-record's or --id's, its own id compared with no name; then record-step (a record_step naming no recorded step, or
+one whose outcome is not confirmed). Two steps pair where their normalised action and target, the bytes the digest form
+hashes, are equal; a record's digest step pairs with a step whose action is the action it states, on a line of its own
+that the digest does not hold, and whose digest is its target. The pairing has the length of a longest common
+subsequence of the two lists, and its pairs are chosen backwards from the last: at each place, of the pairs that can
+stand there in a longest pairing, the one with the earliest right-hand index, then the latest left-hand index -- so a
+tie leaves more of the skeleton after the last pair, to be asked, never less, and the answer is one. Two paired steps'
+expects differ where the mappings of every key, kind included, each value normalised as a target's value is, are
+unequal; a digest step holds no expect and is never compared. It prints {"pairs": [[<l>, <r>]...], "expect_differs":
+[[<l>, <r>]...], "digest_pairs": [[<l>, <r>]...], "left_unpaired": [<l>...], "right_unpaired": [<r>...], "last_pair":
+[<l>, <r>]|null, "left": <n>, "right": <n>}: each index 1-based and each list ascending; pairs the pairing;
+expect_differs the pairs whose expects differ, and digest_pairs those a digest step stands in; left_unpaired and
+right_unpaired each list's steps no pair holds; last_pair the last pair, null where there is none; left and right each
+list's count. On exit 3 it prints {"refused": "<why>", "line": <n>|null, "reason": "<word>"|null}, as walk-new does.
 
 id-class tests --id, reading and running nothing, and prints {"unit_id": <bool>, "walkthrough": <bool>}: whether it is
 in the unit-id class, and in --walkthrough's class below, which edit takes and walk-new holds its --id and its unit to.
@@ -230,59 +360,82 @@ control -- and to being a clone's top level, as its paragraph says; --commit aga
 lstat, and not naming one entry -- one base name in one directory, however spelled; each --path against the
 relative-path class -- not empty, opening with neither / nor -, holding no .. segment and none of those characters --
 valid UTF-8 and at most 4,096 bytes. A walk verb's --id is in the unit-id class, walk-new's in --walkthrough's, since it
-writes the id plain; --page in the page-path class, as --page-path, and at most 4,096 bytes; --blob in the object-id
-class, as --commit; --at in the stamp-time class; --n a step number; --answer and --from in the absolute-path class, the
-file each names a regular file by lstat, opened without following a link and never waited on, its content held as its
-verb's paragraph says. id-class answers for its --id rather than refusing it. --own-moves and --whole take no value;
-export takes --whole, a --path, or both; a walk verb takes every flag its usage line names. A flag given twice (--id to
-moved and --path to export aside), or as --flag=value, refuses the run. <top>/.dev-workflows must be a real directory
-and the backlog a regular file, both by lstat: a symbolic link to either is refused, never followed, and the backlog is
-opened without following a link and never waited on.
+writes the id plain; align's --id and --left-record in the unit-id class; --page in the page-path class, as --page-path,
+and at most 4,096 bytes; --blob in the object-id class, as --commit; --at in the stamp-time class; --n and --after each
+a step number; --answer, --from, --roles, --covers, --left and --right in the absolute-path class, the file each names a
+regular file by lstat, opened without following a link and never waited on, its content held as its verb's paragraph
+says. id-class answers for its --id rather than refusing it. --own-moves, --records, --whole and --record take no value;
+export takes --whole, a --path, or both; align takes --right and exactly one of --left and --left-record, and --id with
+--left alone; a walk verb takes every flag its usage line names outside brackets, and the flags bracketed after --record
+only with it, --answer then required. A flag given twice (--id to moved and --path to export aside), or as --flag=value,
+refuses the run. <top>/.dev-workflows must be a real directory and the backlog a regular file, both by lstat: a symbolic
+link to either is refused, never followed, and the backlog is opened without following a link and never waited on.
 
-What it prints of the backlog, a walkthrough, a ref or an argument is line numbers, counts, fixed words, and values
-that passed a class test: a unit id, a walkthrough's id and unit and a slot in the unit-id class, a branch name in the
-branch class, the schema version's digits, a --path in the relative-path class, a stamp's page and blob in the
-page-path and object-id classes, a step number. A value that fails is counted, never printed, not even in an error;
-an observed text or a note is never printed. Outside --selftest it opens no file but the backlog, a walkthrough under
-.dev-workflows/walkthroughs/, the JSON file a walk verb names and those export makes, and writes nothing but the
-backlog, that walkthrough -- walk-new making walkthroughs where it is absent -- and, for export, the files under --out
-and the file --manifest names; it runs git as an argument list, never a shell, with a 30-second timeout per call --
-export's one cat-file --batch, 300 seconds -- in its own environment less every variable whose name starts with GIT_,
-plus GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0 and GIT_NO_LAZY_FETCH=1. Git's stderr is never printed.
+What it prints of the backlog, a walkthrough, a record, a ref or an argument is line numbers, counts, fixed words,
+align's step indices, moved --records' booleans, and values that passed a class test: a unit id, a walkthrough's or a
+record's id and unit and a slot in the unit-id class, a branch name in the branch class, the schema version's digits, a
+--path in the relative-path class, a stamp's page and blob in the page-path and object-id classes, a step number, a
+capture's image in the image-path class. A value that fails is counted, never printed, not even in an error; an observed
+text or a note is never printed, nor a record's role, environment, precondition, target or expect, nor a --roles or
+--covers file's text, nor a capture's shows, nor an image that is a URL, nor any text of align's lists. Outside
+--selftest it opens no file but the backlog, a walkthrough under .dev-workflows/walkthroughs/, a record under
+.dev-workflows/records/, the JSON files a walk verb or align names and those export makes, and writes nothing but the
+backlog, that walkthrough or that record -- walk-new making walkthroughs, or under --record records, where it is absent
+-- and, for export, the files under --out and the file --manifest names; it runs git as an argument list, never a shell,
+with a 30-second timeout per call -- export's one cat-file --batch, 300 seconds -- in its own environment less every
+variable whose name starts with GIT_, plus GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0 and GIT_NO_LAZY_FETCH=1. Git's
+stderr is never printed.
 
 Exit 0: it ran, and the answer is the one JSON object on stdout -- for check, the shape in or out. Exit 2: it could not
 run -- an argument outside its class, a usage error, --repo no directory or no work tree's top level, .dev-workflows or
 the backlog refused as above or unreadable, git not run or not answering where moved must have an answer (HEAD, the
-base, the branch list), the working backlog out of shape or not holding an --id once (moved), a write that failed (the
-backlog unchanged), export's own -- --repo no clone's top level, --out or --manifest refused as above, git not listing
-the commit or not giving a blob as it listed it, or a write of the export that failed, a partial --out then left --,
-a walk verb's own -- walkthroughs or the walkthrough refused as above or unreadable, the file --answer or --from names
-outside its class, a write of the walkthrough that failed, the walkthrough as it was, or one not reading back as
-written -- or an internal error; stdout is empty and stderr holds one line, "backlog-lines: not run (<why>)", <why>
-fixed text. Three
-exits 2 follow edit's write, each with a <why> of its own: a write -- the edit's or its undo's -- not reading back as
-written; an undo not written, since the backlog no longer held the edit's bytes but another writer's; and an undo that
-failed on its own write, the backlog then read again and found to hold the edit's bytes exactly -- where that read finds
-other bytes, the undo counts as blocked, and where it fails, as a write not reading back. Exit 3: edit refused on the
-file's content before writing, the file untouched; export refused the commit -- commit-absent, blob-absent or
-over-cap, nothing created, or timeout or a blob-absent its cat-file --batch met, a partial --out left and no manifest;
-or a walk verb refused on the walkthrough's content, nothing written. Exit 4: edit undone; the file holds the bytes it
-read. A walk verb never exits 4. --selftest exits 0 when every case passes and 1 otherwise.
+base, the branch list, and under --records an ls-tree's reply out of form, or a ref's object id outside its class), the
+working backlog out of shape or not holding an --id once (moved), a write that failed (the backlog unchanged), export's
+own -- --repo no clone's top level, --out or --manifest refused as above, git not listing the commit or not giving a
+blob as it listed it, or a write of the export that failed, a partial --out then left --, a walk verb's own --
+walkthroughs or the walkthrough, or under --record, or where walk-new takes from it, records or the record, refused as
+above or unreadable, the file --answer, --from, --roles or --covers names outside its class, walk-new --record's --from
+holding a unit not --id, the --covers test past its work cap, a write of the walkthrough or the record that failed, the
+file as it was, or one not reading back as written --, align's own -- the file --left or --right names outside its
+class, a --left record_step with no --id, records or the record refused as above or unreadable -- or an internal error;
+stdout is empty and stderr holds one line, "backlog-lines: not run (<why>)", <why> fixed text. Three exits 2 follow
+edit's write, each with a <why> of its own: a write -- the edit's or its undo's -- not reading back as written; an undo
+not written, since the backlog no longer held the edit's bytes but another writer's; and an undo that failed on its own
+write, the backlog then read again and found to hold the edit's bytes exactly -- where that read finds other bytes, the
+undo counts as blocked, and where it fails, as a write not reading back. Exit 3: edit refused on the file's content
+before writing, the file untouched; export refused the commit -- commit-absent, blob-absent or over-cap, nothing
+created, or timeout or a blob-absent its cat-file --batch met, a partial --out left and no manifest; or a walk verb
+refused on the walkthrough's content, or the record's, nothing written; or align refused on the record's content --
+record-absent, record-form or record-step. Exit 4: edit undone; the file holds the bytes it read. A walk verb never
+exits 4. --selftest exits 0 when every case passes and 1 otherwise.
 
 The caller's rule, which fails closed. Any exit but 0, 3 and 4 -- a crash's 1, a signal's -- is read as 2, and so is a
 stdout that is not one JSON object. check or moved exiting anything but 0 is a stop, never a skip: never read as in
-shape, as no duplicate or as nothing moved. export exiting 3 leaves that commit unread, and exiting anything else but 0
--- a 4 among them -- is a stop; either way a partial --out is the caller's to remove with its scratch. edit exiting 3 or
-4 ends the unit, the backlog as it was. edit exiting 2 ends the unit and stops the run, and what the caller then does
-with the backlog turns on stderr's one line, matched whole. Only "backlog-lines: not run (the edit was written and its
-undo failed on its own write, so the backlog still holds the edit, unchecked; restore the backlog from the copy taken
-before the edit)" has the caller restore the backlog from the copy it took before the edit. Every other line -- the
-read-back and the blocked undo after a write among them, an exit 2 before any write, and a crash or a stderr it cannot
-read -- leaves the backlog as it is, to be compared with that copy: restoring there could overwrite another writer's
-change, and leaving it is the side that cannot destroy one. A walk verb exiting 4 is read as exiting 2. walk-check and
-id-class exiting anything but 0 is a stop, never a skip: never read as in shape or in class. walk-stamp, walk-record,
-walk-new and walk-append exiting 3 wrote nothing, and exiting anything else but 0 stop the run, the walkthrough's state
-taken as unknown, whatever stderr's line says, since no copy of a walkthrough is taken and no undo is made.
+shape, as no duplicate, as nothing moved or, under --records, as no record held. Under --records a base named in base's
+unreadable, or a ref named in unreadable, holds records unknown, never read as holding none. export exiting 3 leaves
+that commit unread, and exiting anything else but 0 -- a 4 among them -- is a stop; either way a partial --out is the
+caller's to remove with its scratch. edit exiting 3 or 4 ends the unit, the backlog as it was. edit exiting 2 ends the
+unit and stops the run, and what the caller then does with the backlog turns on stderr's one line, matched whole. Only
+"backlog-lines: not run (the edit was written and its undo failed on its own write, so the backlog still holds the edit,
+unchecked; restore the backlog from the copy taken before the edit)" has the caller restore the backlog from the copy it
+took before the edit. Every other line -- the read-back and the blocked undo after a write among them, an exit 2 before
+any write, and a crash or a stderr it cannot read -- leaves the backlog as it is, to be compared with that copy:
+restoring there could overwrite another writer's change, and leaving it is the side that cannot destroy one. A walk verb
+exiting 4 is read as exiting 2. walk-check and id-class exiting anything but 0 is a stop, never a skip: never read as in
+shape or in class. walk-stamp, walk-record, walk-new and walk-append exiting 3 wrote nothing, and exiting anything else
+but 0 stop the run, the walkthrough's state taken as unknown, whatever stderr's line says, since no copy of a
+walkthrough is taken and no undo is made. walk-check --record's form out, like its shape out, is a record the caller
+refuses and never copies, and the caller reads role_in_roles and covers only where the form is written, the one place
+they are printed. walk-new --record exiting 3, exists, leaves the record that stands as it was, never replaced. walk-new
+exiting 3, record-absent, record-form or record-step, wrote nothing and left the record as it was, its record-form a
+record to refuse, as walk-append --record's is. align exiting 3, record-absent, record-form or record-step, left the
+record as it was, its record-form a record to refuse; align exiting anything else but 0 is a stop, never a skip: never
+read as an alignment. walk-append --record exiting 3 wrote nothing -- record-form being a record to refuse, as
+walk-check --record's form out is -- and exiting anything else but 0 leaves the record's state unknown, as the
+walkthrough's is. A caller that passed --roles or --covers and finds no form, or its key absent, reads the record as
+refused: never as written, as a role among the roles, or as covered. A capture whose entry reads image_kind none, or
+whose slot is outside its class, holds no image a caller uses; one whose entry reads url holds a URL by shape alone,
+never backlog-run.md section 11's URL, and a caller holds it to that URL before any page references it.
 
 Python standard library only.
 """
@@ -290,6 +443,7 @@ Python standard library only.
 import argparse
 import contextlib
 import errno
+import hashlib
 import io
 import json
 import os
@@ -301,6 +455,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BACKLOG_DIR = ".dev-workflows"
@@ -317,13 +472,22 @@ EXPORT_BYTES_CAP = 536870912  # bytes: an export that would write more is refuse
 EXPORT_TIMEOUT = 300  # seconds: export's one cat-file --batch
 EXPORT_NAME_CAP = 4096  # bytes: a longer tree name is not exported, counted name; a longer --path is refused
 WALK_DIR = "walkthroughs"  # under .dev-workflows: <id>.yml
-WALK_CAP = 1024 * 1024  # bytes: a larger walkthrough is out of shape, too-large
+RECORD_DIR = "records"  # under .dev-workflows: <id>.yml, an interactive capture's record, read and written by --record
+RECORD_TREE = BACKLOG_DIR + "/" + RECORD_DIR  # where moved --records asks of a ref's tree for <id>.yml
+WALK_CAP = 1024 * 1024  # bytes: a larger walkthrough, or record, is out of shape, too-large
+ROLES_CAP = 64  # roles walk-check --record's --roles file holds at most
+# characters: the --covers test's work at most -- each pair it compares counts its recorded step's text times the
+# composed step's values -- past which it is refused, exit 2, so two files at their 1 MiB caps never run for minutes
+COVERS_WORK_CAP = 64 * 1024 * 1024
 ANSWER_CAP = 64 * 1024  # bytes: walk-record's --answer file at most
-STEPS_FILE_CAP = 1024 * 1024  # bytes: walk-new's and walk-append's --from file at most
+STEPS_FILE_CAP = 1024 * 1024  # bytes: walk-new's and walk-append's --from file at most, and each of align's lists
 ANSWER_TEXT_CAP = 2000  # characters: an observed text or a note
 STEP_TEXT_CAP = 500  # characters: each string walk-new or walk-append writes
 STEPS_CAP = 200  # steps a walkthrough holds once walk-new or walk-append has written
 STAMP_PAGE_CAP = 4096  # bytes: a stamp's page, and walk-stamp's --page, at most -- EXPORT_NAME_CAP's figure
+IMAGE_PATH_CAP = 4096  # bytes: a capture's image in the image-path class at most
+URL_CAP = 2048  # characters: a capture's image that is a URL by shape at most
+URL_PREFIX = "https://"  # what a capture's image that is a URL by shape opens with
 
 # Every pattern that tests a whole value is used with fullmatch and is ASCII; digits are [0-9].
 UNIT_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", re.ASCII)
@@ -343,13 +507,22 @@ NON_STRING_RE = re.compile(
     r"|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}", re.ASCII)
 PAGE_PATH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*\.md", re.ASCII)
 OBJECT_ID_RE = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?", re.ASCII)
+# One entry of `git ls-tree -z`, its NUL set aside: <mode> SP <type> SP <object id> TAB <path>. moved --records holds
+# the mode and the type to the sets below, and the path to the ones it asked for.
+LS_TREE_RE = re.compile(rb"([0-9]{6}) ([a-z]+) ([0-9a-f]{40}(?:[0-9a-f]{24})?)\t([^\0]*)", re.ASCII)
+LS_TREE_MODES = (b"100644", b"100755", b"120000", b"040000", b"160000")  # a file, a link, a tree, a submodule
+LS_TREE_TYPES = (b"blob", b"tree", b"commit")
 BRANCH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/@+-]*", re.ASCII)  # read-only-repos section 3's class
 STAMP_AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)  # STAMP_AT: --at
-STEP_N_RE = re.compile(r"[1-9][0-9]{0,8}", re.ASCII)  # a step number: a walkthrough's `- n:`, and --n
+STEP_N_RE = re.compile(r"[1-9][0-9]{0,8}", re.ASCII)  # a step number: a walkthrough's `- n:`, --n and --after
 JSON_KEY_RE = re.compile(r"[a-z_][a-z0-9_]{0,31}", re.ASCII)  # a key of a target or an expect walk-new writes
+DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}", re.ASCII)  # a not-done step's target in a record: _digest's
+# IMAGE_PATH: a capture's image as a path, with no empty, . or .. segment and at most IMAGE_PATH_CAP bytes besides.
+IMAGE_PATH_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*\.(png|jpg|jpeg|gif|webp|svg)", re.ASCII)
 SINGLE_FLAGS = ("--repo", "--base", "--status", "--page-path", "--own-moves", "--from", "--walkthrough",
                 "--block", "--commit", "--out", "--manifest", "--whole", "--page", "--blob", "--at", "--n",
-                "--answer")  # each taken once: a second refuses the run
+                "--answer", "--record", "--roles", "--covers", "--after", "--records", "--left", "--right",
+                "--left-record")  # each taken once: a second refuses the run
 # backlog-run.md section 3's X: the characters its relative-path and absolute-path classes, and export's names, refuse.
 X_RE = re.compile(r"[\x00-\x1f\x7f-\x9f  ‪-‮⁦-⁩]")
 
@@ -366,12 +539,16 @@ WALK_REASONS = ("block-scalar", "anchor", "alias", "tag", "tab", "control", "enc
                 "capture")
 # Why walk-check reads a stamp as out of its form; the file stays in shape.
 STAMP_REASONS = ("form", "keys", "page", "blob", "at")
+# Why a record in its shape is out of walk-new's form, evidence-contract section 4's *The record*: --selftest holds
+# this tuple to that paragraph.
+FORM_REASONS = ("rewrite", "line", "class", "result", "digest", "number")
 ACTIONS = ("navigate", "click", "type", "select", "wait")  # evidence-contract section 4's closed vocabulary
 OUTCOMES = ("confirmed", "differs", "blocked")
 TOP_KEYS = ("walkthrough", "stamp", "preconditions", "steps", "captures")
+RECORD_TOP_KEYS = ("walkthrough", "preconditions", "steps")  # a record's: captures: and stamp: are top-key there
 STEP_KEYS = ("n", "action", "target", "expect", "result")
 RESULT_KEYS = ("outcome", "observed", "note")
-CAPTURE_KEYS = ("slot", "after_step", "shows")
+CAPTURE_KEYS = ("slot", "after_step", "shows", "image")
 
 # The fixed <why> of every exit 2; none carries a value from the command line, the backlog or a ref.
 WHY_USAGE = "usage: an unknown subcommand or flag, a flag without its value, or a flag given twice"
@@ -432,6 +609,28 @@ WHY_STEPS_FILE = "the --from file is outside its class"
 WHY_WALK_WRITE = "the walkthrough could not be written; it is as it was"
 WHY_WALK_RACED = ("a write of the walkthrough did not read back as written: another writer's bytes, or a failed "
                   "read; the walkthrough's state is unknown")
+# The record's, under --record: the walkthrough's texts, naming the record.
+WHY_AFTER = "--after is outside the step-number class"
+WHY_ROLES_PATH = "--roles is outside the absolute-path class"
+WHY_COVERS_PATH = "--covers is outside the absolute-path class"
+WHY_RECORD_DIR = "<top>/.dev-workflows/records is not a real directory (absent, or a symbolic link)"
+WHY_RECORD_FILE = "the record is not a regular file (absent, a symbolic link, or another kind of file)"
+WHY_RECORD_READ = "the record could not be read"
+WHY_ROLES = "the --roles file is outside its class"
+WHY_COVERS = "the --covers file is outside its class"
+WHY_COVERS_COST = "the --covers test would compare more than 64 MiB of text, so it was not run"
+WHY_RECORD_WRITE = "the record could not be written; it is as it was"
+WHY_RECORD_RACED = ("a write of the record did not read back as written: another writer's bytes, or a failed read; "
+                    "the record's state is unknown")
+WHY_RECORDS = ("git could not tell which refs hold a record: its ls-tree of the base or a ref answered outside its "
+               "form, or it printed a ref's object id outside the object-id class")
+WHY_LEFT_PATH = "--left is outside the absolute-path class"
+WHY_RIGHT_PATH = "--right is outside the absolute-path class"
+WHY_LEFT_RECORD = "--left-record is outside the unit-id class"
+WHY_LEFT = "the --left file is outside its class"
+WHY_RIGHT = "the --right file is outside its class"
+WHY_LEFT_ID = "the --left file holds a record_step, and no --id names the record it is taken from"
+WHY_RECORD_UNIT = "under --record, the --from file's unit is not --id: a record's unit is the id that names it"
 
 _IO = {"git": 0, "reads": 0, "writes": 0}  # what a run did, for --selftest's "nothing read or written"
 
@@ -1121,7 +1320,69 @@ def _base_moves(top, base_oid, own, ids):
     return {uid for uid in differ if all(tip[uid] != at.get(uid) for at in at_forks)}
 
 
-def cmd_moved(top, base, ids, own_moves=False):
+def _records(top, members, refs, ids):
+    """moved --records' member, and what it could not read: which of `members` -- the base, and the local <base> where
+    moved reads it, each a (name, object id) -- and which of `refs` -- the first EXAMINE_CAP refs moved lists past its
+    drops, each an (object id, short name), newest first -- hold each id's record, .dev-workflows/records/<id>.yml: any
+    entry the tree holds at that path, a file, a link, a tree or a submodule's entry, its object never read. A ref `git
+    merge-base --is-ancestor <oid> <base>` finds merged into the base (exit 0) is left out, the base's own read
+    covering what it holds; examined counts the refs left. Each member and each ref left is read by one `git ls-tree -z
+    --full-tree <oid> -- <path>...`, every id's path in that one call, each id in the unit-id class; a ref holding a
+    record carries ahead, false only where `git merge-base --is-ancestor <oid> HEAD` exits 0. A member or a ref whose
+    ls-tree exits other than 0, or does not answer, is a tree git cannot read here -- as in a treeless clone, whether
+    or not its promisor could answer, since git is run with GIT_NO_LAZY_FETCH and fetches nothing -- so its records
+    are unknown, never "no record": it is named in no entry of the member, it is returned among those unread, and the
+    read goes on (R11b). NotRun where a ref's object id is outside its class, or where an ls-tree answers outside its
+    form: an entry not <mode> SP <type> SP <object id> TAB <path> NUL, its mode or type outside its set, its path one
+    not asked for or given twice, or bytes after the last NUL. (the member, the names of the members unread, in
+    `members`' order, the indices in `refs` of the refs unread, in `refs`' order)"""
+    base_oid = members[0][1]
+    read, at = [], []
+    for i, (oid, name) in enumerate(refs):
+        if not OBJECT_ID_RE.fullmatch(oid):
+            raise NotRun(WHY_RECORDS)
+        merged = _git(top, "merge-base", "--is-ancestor", oid, base_oid)
+        if merged is not None and merged[0] == 0:
+            continue
+        read.append((name, oid))
+        at.append(i)
+    paths = {("%s/%s.yml" % (RECORD_TREE, uid)).encode("ascii"): uid for uid in ids}
+    by_base, by_ref, members_unread, refs_unread = {}, {}, [], []
+    for k, (name, oid) in enumerate(members + read):
+        r = _git(top, "ls-tree", "-z", "--full-tree", oid, "--", *(p.decode("ascii") for p in paths))
+        if r is None or r[0] != 0:  # a tree git cannot read here: its records unknown, and the read goes on
+            if k < len(members):
+                members_unread.append(name)
+            else:
+                refs_unread.append(at[k - len(members)])
+            continue
+        entries = r[1].split(b"\0")
+        if entries[-1] != b"":  # bytes after the last NUL, or an entry with none
+            raise NotRun(WHY_RECORDS)
+        held = set()
+        for entry in entries[:-1]:
+            m = LS_TREE_RE.fullmatch(entry)
+            if (m is None or m.group(1) not in LS_TREE_MODES or m.group(2) not in LS_TREE_TYPES
+                    or m.group(4) not in paths or paths[m.group(4)] in held):
+                raise NotRun(WHY_RECORDS)
+            held.add(paths[m.group(4)])  # the path resolved against the set asked for, never an id parsed out of it
+        holds = [uid for uid in ids if uid in held]
+        if not holds:
+            continue
+        if k < len(members):
+            for uid in holds:
+                by_base.setdefault(uid, []).append(name)
+            continue
+        behind = _git(top, "merge-base", "--is-ancestor", oid, "HEAD")
+        ahead = behind is None or behind[0] != 0
+        for uid in holds:
+            by_ref.setdefault(uid, []).append({"ref": name, "ahead": ahead})
+    return ({"base": {uid: by_base[uid] for uid in ids if uid in by_base},
+             "refs": {uid: by_ref[uid] for uid in ids if uid in by_ref}, "examined": len(read)},
+            members_unread, refs_unread)
+
+
+def cmd_moved(top, base, ids, own_moves=False, records=False):
     _require_top(top)
     data, _ = _read_backlog(top)
     try:
@@ -1177,6 +1438,7 @@ def cmd_moved(top, base, ids, own_moves=False):
             moved[uid] = [base_name]
     base_moved = {uid: list(names) for uid, names in moved.items()}
     base_unreadable = list(unreadable)
+    members = [(base_name, base_oid)]
     # A local <base> holding commits origin/<base> lacks -- one that is no ancestor of it, read only where the base
     # resolved as origin/<base> and HEAD is not on the local <base> -- is read as the base is, so a move made there and
     # not pushed is seen. A local <base> that is an ancestor of origin/<base> holds nothing origin/<base> lacks.
@@ -1187,6 +1449,8 @@ def cmd_moved(top, base, ids, own_moves=False):
             behind = _git(top, "merge-base", "--is-ancestor", local_oid, base_oid)
             by_local = UNKNOWN if behind is None or behind[0] not in (0, 1) else (
                 set() if behind[0] == 0 else _base_moves(top, local_oid, own, ids))
+            if behind is None or behind[0] != 0:  # read, as the base is: its records too
+                members.append((base, local_oid))
             if by_local is UNKNOWN:
                 unreadable.append(base)
                 base_unreadable.append(base)
@@ -1194,7 +1458,8 @@ def cmd_moved(top, base, ids, own_moves=False):
                 for uid in by_local:
                     moved.setdefault(uid, []).append(base)
                     base_moved.setdefault(uid, []).append(base)
-    for oid, name in remaining:
+    unread = []  # the index in remaining of each ref unreadable names
+    for k, (oid, name) in enumerate(remaining):
         if examined == EXAMINE_CAP or kept == READ_REFS_CAP:
             break
         examined += 1
@@ -1212,14 +1477,25 @@ def cmd_moved(top, base, ids, own_moves=False):
             at_base = _statuses(_read_blob(top, mb_entry), ids)
         if theirs is None or at_base is None:
             unreadable.append(name)
+            unread.append(k)
             continue
         for uid, status in theirs.items():
             if status != own[uid] and status != at_base.get(uid):
                 moved.setdefault(uid, []).append(name)
-    return 0, {"moved": {uid: moved[uid] for uid in ids if uid in moved}, "unreadable": unreadable,
-               "base": {"moved": {uid: base_moved[uid] for uid in ids if uid in base_moved},
-                        "unreadable": base_unreadable},
-               "read": kept, "more": len(remaining) - examined, "names_outside_class": outside}
+    found = None
+    if records:  # the first EXAMINE_CAP refs past the drops, whether or not the kept cap stopped the loop above
+        found, members_unread, refs_unread = _records(top, members, remaining[:EXAMINE_CAP], ids)
+        # R11b: a base member or a ref whose tree git cannot read here is unreadable, as moved lists one it cannot
+        # answer for -- the base, then the local <base>, then each ref, newest first, each once.
+        base_unreadable = [n for n in dict.fromkeys((base_name, base)) if n in base_unreadable or n in members_unread]
+        unreadable = base_unreadable + [remaining[k][1] for k in sorted(set(unread) | set(refs_unread))]
+    got = {"moved": {uid: moved[uid] for uid in ids if uid in moved}, "unreadable": unreadable,
+           "base": {"moved": {uid: base_moved[uid] for uid in ids if uid in base_moved},
+                    "unreadable": base_unreadable},
+           "read": kept, "more": len(remaining) - examined, "names_outside_class": outside}
+    if found is not None:
+        got["records"] = found
+    return 0, got
 
 
 # ---- edit ----
@@ -1828,11 +2104,13 @@ class _WFrame:
 
 
 class _WStep:
-    """A step: its number, its first and last line, its dash's and its keys' indent, and its _WResult or None."""
-    __slots__ = ("n", "first", "last", "dash", "col", "result")
+    """A step: its number, its first and last line, its dash's and its keys' indent, its _WResult or None, and its
+    keys, each to its _WItem, once it closes."""
+    __slots__ = ("n", "first", "last", "dash", "col", "result", "keys")
 
     def __init__(self, n, first, dash, col):
         self.n, self.first, self.last, self.dash, self.col, self.result = n, first, first, dash, col, None
+        self.keys = {}
 
 
 class _WResult:
@@ -1842,7 +2120,7 @@ class _WResult:
 
 class _Walk:
     """A walkthrough in shape: its lines' texts, its top-level items, its walkthrough: block's keys, its steps, and
-    its captures as (slot value, after_step value) pairs, None where absent."""
+    its captures, each its keys to their values, block or flow."""
     __slots__ = ("texts", "top", "wt", "steps", "captures")
 
 
@@ -2035,12 +2313,13 @@ def _scalar_value(value):
 
 class _WalkReader:
     """The structure of one walkthrough, a line at a time, on the backlog's line functions: a stack of open blocks,
-    each with its role, and the steps and captures as they close."""
+    each with its role, and the steps and captures as they close. `top_keys` are the top-level keys it takes: a
+    walkthrough's, or a record's."""
 
-    def __init__(self):
+    def __init__(self, top_keys=TOP_KEYS):
         self.root = _WFrame(0, "map", "root")
         self.stack, self.placed, self.prev_n = [self.root], 0, 0
-        self.steps, self.captures, self.wt = [], [], None
+        self.steps, self.captures, self.wt, self.top_keys = [], [], None, top_keys
 
     def line(self, n, line, i, seq):
         while self.stack[-1].indent > i:
@@ -2077,11 +2356,10 @@ class _WalkReader:
         elif frame.role == "result":
             _result_check({k: (it.line, it.value) for k, it in keys.items()}, frame.owner.line)
         elif frame.role == "capture":
-            self.captures.append((keys["slot"].value if "slot" in keys else None,
-                                  keys["after_step"].value if "after_step" in keys else None))
+            self.captures.append({k: it.value for k, it in keys.items()})
         elif frame.role == "step":
             step = frame.step
-            step.last = frame.end
+            step.last, step.keys = frame.end, keys
             if "action" not in keys:
                 raise WalkOut(step.first, "action")
             item = keys.get("result")
@@ -2167,7 +2445,7 @@ class _WalkReader:
         role, key, value = frame.role, item.key, item.value
         if role == "root":
             self._top_done()
-            if key not in TOP_KEYS:
+            if key not in self.top_keys:
                 raise WalkOut(n, "top-key")
         elif role == "step" and key not in STEP_KEYS:
             raise WalkOut(n, "step-key")
@@ -2239,7 +2517,7 @@ class _WalkReader:
                     if key in seen:
                         raise WalkOut(n, "duplicate-key")
                     seen[key] = v
-                self.captures.append((seen.get("slot"), seen.get("after_step")))
+                self.captures.append(seen)
             elif got[1] not in CAPTURE_KEYS or not _scalar_value(got[2]):
                 raise WalkOut(n, "capture")
         if got[0] == "value":
@@ -2261,6 +2539,15 @@ def read_walk(data):
     """The walkthrough, a _Walk, where `data` is in evidence-contract section 4's shape; Out at the first line out of
     it, its reason one of WALK_REASONS."""
     reader = _WalkReader()
+    texts, last = _read_lines(data, WALK_CAP, reader)
+    reader.end(last)
+    return reader.walk(texts)
+
+
+def read_record(data):
+    """The record, a _Walk, where `data` is in a record's shape: a walkthrough's, less captures: and stamp:, each
+    top-key there, so that holding text alone is a property of the shape; Out at the first line out of it."""
+    reader = _WalkReader(RECORD_TOP_KEYS)
     texts, last = _read_lines(data, WALK_CAP, reader)
     reader.end(last)
     return reader.walk(texts)
@@ -2311,8 +2598,36 @@ def _stamp_state(w):
     return {"state": "ok", "page": page.text, "blob": blob.text, "reason": None}
 
 
+def _image_class(s):
+    """The class a capture's image is in, walk-new's test of one and walk-check's alike: "path" where it is in
+    IMAGE_PATH -- ASCII, its extension lowercase, with no empty, . or .. segment, at most IMAGE_PATH_CAP bytes; "url"
+    where it is a URL by shape -- one line opening URL_PREFIX, at most URL_CAP characters, holding no whitespace, no
+    character X_RE names and no lone surrogate (_one_line's test); None where it is in neither, or is no string.
+    backlog-run.md section 11's URL stays the one test of a URL a page may reference: this is not it."""
+    if not isinstance(s, str):
+        return None
+    if (IMAGE_PATH_RE.fullmatch(s) and len(s) <= IMAGE_PATH_CAP
+            and all(seg not in ("", ".", "..") for seg in s.split("/"))):
+        return "path"
+    if (s.startswith(URL_PREFIX) and _one_line(s, URL_CAP) and X_RE.search(s) is None
+            and not any(ch.isspace() for ch in s)):
+        return "url"
+    return None
+
+
+def _image_kind(value):
+    """(kind, text) of a capture's image value on read: its text as YAML reads the scalar, and the kind _image_class
+    gives it -- "none" where it is in neither class, empty, or a double-quoted scalar holding an escape YAML does not
+    define."""
+    text = _yaml_text(value.kind, value.text) if value.kind in ("plain", "squote", "dquote") else None
+    return (_image_class(text) or "none"), text
+
+
 def _walk_report(w):
-    """walk-check's object for a walkthrough in shape: counts, step numbers and values in their classes only."""
+    """walk-check's object for a walkthrough in shape: counts, step numbers and values in their classes only. Where a
+    capture holds image, its slot's entry gains image_kind -- and image, printed, where that is path -- and the
+    object images_outside_class, the captures whose image is none, one whose slot is outside its class among them;
+    where none holds image, neither key is printed, so the object is what it was before the key."""
     outcomes = {o: [] for o in OUTCOMES + ("none",)}
     no_observed, no_note = [], []
     for s in w.steps:
@@ -2322,18 +2637,32 @@ def _walk_report(w):
             no_observed.append(s.n)
         if r is not None and r.outcome == "blocked" and _no_text(r.note):
             no_note.append(s.n)
-    slots, outside = [], 0
-    for slot, after in w.captures:
+    slots, outside, images, images_outside = [], 0, False, 0
+    for c in w.captures:
+        slot, after, image = c.get("slot"), c.get("after_step"), c.get("image")
+        kind = path = None
+        if image is not None:  # R12: the image keys, where a capture holds image
+            images = True
+            kind, path = _image_kind(image)
+            images_outside += kind == "none"
         text = _scalar_text(slot) if slot is not None and slot.kind != "empty" else None
         if text is None or not _unit_id(text):
             outside += 1
             continue
         step = _scalar_text(after) if after is not None and after.kind != "empty" else None
-        slots.append({"slot": text, "after_step": int(step) if step and STEP_N_RE.fullmatch(step) else None})
+        entry = {"slot": text, "after_step": int(step) if step and STEP_N_RE.fullmatch(step) else None}
+        if kind == "path":  # in IMAGE_PATH, so printed; a URL never is
+            entry["image"] = path
+        if kind is not None:
+            entry["image_kind"] = kind
+        slots.append(entry)
     wid, unit = w.wt["id"].value.text, w.wt["unit"].value.text
-    return {"shape": "ok", "id": wid if _unit_id(wid) else None, "unit": unit if _unit_id(unit) else None,
-            "steps": [s.n for s in w.steps], "outcomes": outcomes, "differs_no_observed": no_observed,
-            "blocked_no_note": no_note, "stamp": _stamp_state(w), "slots": slots, "slots_outside_class": outside}
+    report = {"shape": "ok", "id": wid if _unit_id(wid) else None, "unit": unit if _unit_id(unit) else None,
+              "steps": [s.n for s in w.steps], "outcomes": outcomes, "differs_no_observed": no_observed,
+              "blocked_no_note": no_note, "stamp": _stamp_state(w), "slots": slots, "slots_outside_class": outside}
+    if images:
+        report["images_outside_class"] = images_outside
+    return report
 
 
 # ---- the walkthroughs: the escape ----
@@ -2400,65 +2729,393 @@ def _one_line(value, cap, empty_ok=True):
     return True
 
 
+# ---- the record: the normalisation and the form ----
+
+def _norm(s):
+    """A label as the normalisation compares it: NFKC, case-folded, NFKC again, each run of whitespace one space and
+    none at either end. The expression is the rule."""
+    return " ".join(unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", s).casefold()).split())
+
+
+def _norm_key(action, target):
+    """The bytes a step is compared and digested by -- the one implementation of the normalisation: the action as it
+    stands, and the target normalised, a mapping's keys sorted and its `value` set aside, as one compact JSON list in
+    UTF-8."""
+    t = _norm(target) if isinstance(target, str) else {k: _norm(v) for k, v in target.items() if k != "value"}
+    return json.dumps([action, t], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _digest(action, target):
+    """A not-done step's target in a record: sha256: and the lowercase hexadecimal SHA-256 of its _norm_key."""
+    return "sha256:" + hashlib.sha256(_norm_key(action, target)).hexdigest()
+
+
+class _FormOut(Exception):
+    """A record's line out of walk-new's form: (line, reason), the reason one of FORM_REASONS."""
+
+    def __init__(self, line, reason):
+        assert reason in FORM_REASONS, reason
+        Exception.__init__(self, line, reason)
+        self.line, self.reason = line, reason
+
+
+class _Form:
+    """A record's lines in file order, taken one at a time by the form check."""
+
+    def __init__(self, w):
+        self.texts, self.k = w.texts, 0
+        self.count = len(w.texts) - 1 if w.texts[-1] == "" else len(w.texts)  # a last \n opens no line
+        self.crlf = w.texts[0].endswith("\r")  # the file's line ending, its first line's
+
+    def _text(self, k):
+        """Line k's (0-based) text, its line ending set aside, and whether it ends in the file's line ending -- a
+        line with none never does."""
+        raw = self.texts[k]
+        ended = k < len(self.texts) - 1
+        cr = ended and raw.endswith("\r")
+        return (raw[:-1] if cr else raw), ended and cr == self.crlf
+
+    def take(self, *keys):
+        """The next line, (n, text, key, value), its line ending set aside: key and value its mapping's, or, for a
+        `- ` line, "-" and its value, or "- " and its first key, and that key's value. _FormOut(0, line) at the file's
+        end, and (line) where it is blank, a comment, or none of `keys` -- any `- ` line where `keys` holds "- *" --
+        then (rewrite) where its line ending is not the file's."""
+        if self.k == self.count:
+            raise _FormOut(0, "line")
+        n, (text, ended) = self.k + 1, self._text(self.k)
+        self.k += 1
+        rest = text.lstrip(" ")
+        if not rest or rest[0] == "#":
+            raise _FormOut(n, "line")
+        col, key, value = len(text) - len(rest), None, None
+        try:
+            if rest == "-" or rest.startswith("- "):
+                got = _seq(n, text, col)
+                key, value = ("-", got[1]) if got[0] == "value" else ("- " + got[1], got[2])
+            else:
+                got = _mapping(n, text, col)
+                if got is not None:
+                    key, value = got
+        except Out:  # the shape read this line already, so none raises; a line that would is no key here
+            key = None
+        if key not in keys and not ("- *" in keys and key is not None and key.startswith("-")):
+            raise _FormOut(n, "line")
+        if not ended:
+            raise _FormOut(n, "rewrite")
+        return n, text, key, value
+
+    def item(self):
+        """Whether a next line stands and opens a `- ` item."""
+        if self.k == self.count:
+            return False
+        rest = self._text(self.k)[0].lstrip(" ")
+        return rest == "-" or rest.startswith("- ")
+
+    def end(self):
+        """_FormOut(line) where a line is left after the last step."""
+        if self.k < self.count:
+            raise _FormOut(self.k + 1, "line")
+
+
+def _form_line(n, text, written):
+    """_FormOut(rewrite) unless the line is what the walk verbs would write for its values."""
+    if text != written:
+        raise _FormOut(n, "rewrite")
+
+
+def _form_text(n, value, cap, empty_ok=True):
+    """The text of a one-line string value, held to the class its writing verb holds it to; _FormOut(class) where it
+    is no string -- empty, a collection, or a plain token YAML reads as no string (null, ~, a boolean, a number, a
+    date: NON_STRING_RE's) -- or outside that class, and (rewrite) where it is a double-quoted scalar holding an
+    escape YAML does not define."""
+    if value is None or value.kind not in ("plain", "squote", "dquote") or (
+            value.kind == "plain" and (value.text in NULL_WORDS or NON_STRING_RE.fullmatch(value.text))):
+        raise _FormOut(n, "class")
+    text = _yaml_text(value.kind, value.text)
+    if text is None:
+        raise _FormOut(n, "rewrite")
+    if not _one_line(text, cap, empty_ok) or not (empty_ok or text.strip()):
+        raise _FormOut(n, "class")
+    return text
+
+
+def _flow_loose(text):
+    """[(key, _Value)] of a one-level flow mapping `_flow` admitted that _flow_pairs does not read -- a key quoted, a
+    `:` with no space after a quoted key, a trailing comma -- each key as its quotes give it; None where an entry has
+    no `:`, a key holds an escape YAML does not define, or a value is itself a collection."""
+    if not (text.startswith("{") and text.endswith("}")):
+        return None
+    end, pairs = len(text) - 1, []
+
+    def skip(i):
+        while i < end and text[i] == " ":
+            i += 1
+        return i
+    i = skip(1)
+    while i < end:
+        if text[i] in "'\"":
+            j = _quoted(text, i)
+            if j is None or j > end:
+                return None
+            key = _yaml_text("squote" if text[i] == "'" else "dquote", text[i:j])
+        else:
+            j = i
+            while j < end and text[j] not in ",[]{}" and not (text[j] == ":" and text[j + 1:j + 2] in (" ", ",", "}")):
+                j += 1
+            key = text[i:j].rstrip(" ")
+        j = skip(j)
+        if key is None or j >= end or text[j] != ":":
+            return None
+        j = skip(j + 1)
+        c = text[j] if j < end else ""
+        if c in ("", ","):
+            value = _Value("empty", j, j, "")
+        elif c in "'\"":
+            k = _quoted(text, j)
+            if k is None or k > end:
+                return None
+            value, j = _Value("squote" if c == "'" else "dquote", j, k, text[j:k]), k
+        elif c in "[]{}":
+            return None
+        else:
+            k = j
+            while k < end and text[k] not in ",[]{}":
+                k += 1
+            if k < end and text[k] != ",":
+                return None
+            body = text[j:k].rstrip(" ")
+            value, j = _Value("plain", j, j + len(body), body), k
+        pairs.append((key, value))
+        j = skip(j)
+        if j == end:
+            return pairs
+        if text[j] != ",":
+            return None
+        i = skip(j + 1)
+    return pairs  # {} or a trailing comma
+
+
+def _form_map(n, value, item):
+    """A target's or an expect's mapping, {key: text}, in the file's order, held to walk-new's class: _FormOut(rewrite)
+    where it is a block under its key, and (class) where it is null, no mapping walk-new writes, a key outside its
+    class, or a value no string in its class."""
+    if value.kind == "empty":
+        raise _FormOut(n, "rewrite" if item.child is not None else "class")
+    # A mapping walk-new would write otherwise -- a key quoted, no space after a `:`, a trailing comma -- is read by
+    # _flow_loose, so that it is held to the class first and then, rewritten, does not give the line's bytes.
+    pairs = _flow_pairs(value.text) if value.kind == "flow" else None
+    if pairs is None and value.kind == "flow":
+        pairs = _flow_loose(value.text)
+    if pairs is None:
+        raise _FormOut(n, "class")
+    got = {}
+    for key, v in pairs:
+        if not JSON_KEY_RE.fullmatch(key) or key in STATUS_RESERVED:
+            raise _FormOut(n, "class")
+        got[key] = _form_text(n, v, STEP_TEXT_CAP)
+    return got
+
+
+def _record_form(w, values=None):
+    """None where the record `w`, in a record's shape, is in walk-new's form, line for line; otherwise (line, reason),
+    its first line out of the form -- line 0 where the file ends before a line the form needs -- and the reason, one
+    of FORM_REASONS. Each line is parsed into its values, each value held to its writing verb's class, and the line
+    written again as walk-new, walk-append or walk-record would write those values, which must give its bytes. A dict
+    `values` is given what those lines hold, decoded, for walk-new to write again, and is read only where the form is
+    written: role, environment and preconditions, and steps, each recorded step's n to (its outcome, its action,
+    target and expect -- for a blocked step, its target the digest and its expect None, since it holds none)."""
+    f, got = _Form(w), {} if values is None else values
+    try:
+        n, text, _, _ = f.take("walkthrough")
+        _form_line(n, text, "walkthrough:")
+        for name in ("id", "unit"):  # each written plain, so each in --walkthrough's class
+            n, text, _, value = f.take(name)
+            if value.kind != "plain" or not _walkthrough(value.text):
+                raise _FormOut(n, "class")
+            _form_line(n, text, "  %s: %s" % (name, value.text))
+        for name in ("role", "environment"):
+            n, text, _, value = f.take(name)
+            got[name] = _form_text(n, value, STEP_TEXT_CAP)
+            _form_line(n, text, "  %s: %s" % (name, _dq(got[name])))
+        n, text, _, value = f.take("preconditions")
+        got["preconditions"] = []
+        if value.kind == "flow" and value.text[0] == "[":  # walk-new writes [] alone in flow
+            _form_line(n, text, "preconditions: []")
+        elif value.kind != "empty":
+            raise _FormOut(n, "class")
+        else:
+            _form_line(n, text, "preconditions:")
+            at = n
+            while f.item():
+                n, text, key, value = f.take("- *")
+                if key != "-":  # a mapping, which no --from's preconditions hold
+                    raise _FormOut(n, "class")
+                got["preconditions"].append(_form_text(n, value, STEP_TEXT_CAP))
+                _form_line(n, text, "  - " + _dq(got["preconditions"][-1]))
+            if n == at:  # no item: null, which no --from holds
+                raise _FormOut(at, "class")
+        n, text, _, _ = f.take("steps")
+        _form_line(n, text, "steps:")
+        got["steps"] = {}
+        for k, s in enumerate(w.steps, 1):
+            _form_step(f, k, s, got["steps"])
+        f.end()
+    except _FormOut as e:
+        return e.line, e.reason
+    return None
+
+
+def _form_step(f, k, s, steps):
+    """The k-th step `s` in walk-new's form, its result as walk-record writes one, a blocked step in the digest form
+    and no other step in it; _FormOut at its first line not so. `steps` is given s.n's (outcome, step) once the step
+    is in its form: its action, target and expect, decoded -- a blocked step's target its digest, its expect None."""
+    n, text, _, _ = f.take("- n")
+    if n != s.first:
+        raise _FormOut(n, "line")
+    _form_line(n, text, "  - n: %d" % s.n)
+    if s.n != k or k > STEPS_CAP:  # 1 to k, k at most 200, as no walk verb writes more
+        raise _FormOut(n, "number")
+    if s.result is None:
+        raise _FormOut(n, "result")
+    blocked = s.result.outcome == "blocked"
+    n, text, _, value = f.take("action")
+    action = _scalar_text(value)
+    _form_line(n, text, "    action: " + action)
+    n, text, _, value = f.take("target")
+    if value.kind == "empty" or (value.kind == "flow" and value.text[0] == "{"):
+        target = _form_map(n, value, s.keys["target"])
+    else:
+        target = _form_text(n, value, STEP_TEXT_CAP)
+    digest = isinstance(target, str) and DIGEST_RE.fullmatch(target) is not None
+    if blocked and not digest:
+        raise _FormOut(n, "digest")
+    if digest and not blocked:  # the digest form's target is the blocked step's alone (m14)
+        raise _FormOut(n, "class" if "expect" in s.keys else "digest")
+    _form_line(n, text, "    target: " + (_dq(target) if isinstance(target, str) else _flow_map(target)))
+    n, text, key, value = f.take("expect", "result")
+    if blocked == (key == "expect"):  # an expect on a blocked step, or none on another
+        raise _FormOut(n, "digest")
+    expect = None
+    if key == "expect":
+        expect = _form_map(n, value, s.keys["expect"])
+        if "kind" not in expect:
+            raise _FormOut(n, "class")
+        _form_line(n, text, "    expect: " + _flow_map(expect))
+        n, text, key, value = f.take("result")
+    if value.kind != "flow":  # a result in block form
+        raise _FormOut(n, "result")
+    answer = {"outcome": s.result.outcome}
+    for name, outcome in (("observed", "differs"), ("note", "blocked")):
+        if s.result.outcome == outcome:  # walk-record's answer class: required there, a text, not whitespace alone
+            answer[name] = _form_text(n, getattr(s.result, name), ANSWER_TEXT_CAP, False)
+    _form_line(n, text, _result_line(4, answer, ""))
+    steps[s.n] = (s.result.outcome, {"action": action, "target": target, "expect": expect})
+
+
 # ---- the walkthroughs on disk ----
 
-def _walk_dir(dfd, create=False):
-    """A descriptor of walkthroughs in the open .dev-workflows `dfd`: a real directory by lstat, opened without
-    following a link; with `create`, made first where absent, mode 0777 less the umask. NotRun otherwise."""
+class _Place:
+    """Where a walk verb reads and writes, under .dev-workflows: a walkthrough under walkthroughs, or, under --record,
+    a record under records -- its directory, its fixed exit-2 texts, and its shape's reader."""
+    __slots__ = ("dir", "why_dir", "why_file", "why_read", "why_write", "why_raced", "read")
+
+    def __init__(self, *fields):
+        for name, value in zip(self.__slots__, fields):
+            setattr(self, name, value)
+
+
+WALK_PLACE = _Place(WALK_DIR, WHY_WALK_DIR, WHY_WALK_FILE, WHY_WALK_READ, WHY_WALK_WRITE, WHY_WALK_RACED, read_walk)
+RECORD_PLACE = _Place(RECORD_DIR, WHY_RECORD_DIR, WHY_RECORD_FILE, WHY_RECORD_READ, WHY_RECORD_WRITE,
+                      WHY_RECORD_RACED, read_record)
+
+
+def _walk_dir(dfd, create=False, place=WALK_PLACE):
+    """A descriptor of the place's directory -- walkthroughs, or records -- in the open .dev-workflows `dfd`: a real
+    directory by lstat, opened without following a link; with `create`, made first where absent, mode 0777 less the
+    umask. NotRun otherwise."""
     try:
-        st = os.stat(WALK_DIR, dir_fd=dfd, follow_symlinks=False)
+        st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
     except FileNotFoundError:
         if not create:
-            raise NotRun(WHY_WALK_DIR)
+            raise NotRun(place.why_dir)
         try:
-            os.mkdir(WALK_DIR, 0o777, dir_fd=dfd)
+            os.mkdir(place.dir, 0o777, dir_fd=dfd)
         except FileExistsError:  # made meanwhile: tested below as any other
             pass
         except OSError:
-            raise NotRun(WHY_WALK_WRITE)
+            raise NotRun(place.why_write)
         try:
-            st = os.stat(WALK_DIR, dir_fd=dfd, follow_symlinks=False)
+            st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
         except OSError:
-            raise NotRun(WHY_WALK_DIR)
+            raise NotRun(place.why_dir)
     except OSError:
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     if not stat.S_ISDIR(st.st_mode):
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     try:
-        wfd = os.open(WALK_DIR, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+        wfd = os.open(place.dir, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
                       dir_fd=dfd)
     except OSError:
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     fst = os.fstat(wfd)
     if not stat.S_ISDIR(fst.st_mode) or (fst.st_dev, fst.st_ino) != (st.st_dev, st.st_ino):
         os.close(wfd)
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     return wfd
 
 
-def _walk_probe(dfd):
-    """NotRun(WHY_WALK_DIR) where walkthroughs in the open .dev-workflows `dfd` is there and no real directory."""
+def _walk_probe(dfd, place=WALK_PLACE):
+    """NotRun(the place's why_dir) where its directory in the open .dev-workflows `dfd` is there and no real
+    directory."""
     try:
-        st = os.stat(WALK_DIR, dir_fd=dfd, follow_symlinks=False)
+        st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
     except FileNotFoundError:
         return
     except OSError:
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
     if not stat.S_ISDIR(st.st_mode):
-        raise NotRun(WHY_WALK_DIR)
+        raise NotRun(place.why_dir)
 
 
-def _walk_read_at(wfd, wid):
-    return _read_file_at(wfd, wid + ".yml", WALK_CAP, WHY_WALK_FILE, WHY_WALK_READ)
-
-
-def _walk_read(top, wid):
-    """(bytes, mode) of <top>'s walkthrough <id>, as _read_file_at reads a file, to WALK_CAP."""
+def _nothing_at(top, wid, place):
+    """Whether nothing stands at the place's file <id>.yml, by lstat: its directory absent, or, that a real directory,
+    no entry of that name in it. Anything else that stands there -- a link, one to nothing among them, a FIFO, a
+    directory, or the directory itself a link or a file -- is the reader's to refuse, with its own line."""
     dfd = _open_dir(top)
     try:
-        wfd = _walk_dir(dfd)
         try:
-            got = _walk_read_at(wfd, wid)
+            st = os.stat(place.dir, dir_fd=dfd, follow_symlinks=False)
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+        if not stat.S_ISDIR(st.st_mode):
+            return False
+        wfd = _walk_dir(dfd, False, place)
+        try:
+            os.stat(wid + ".yml", dir_fd=wfd, follow_symlinks=False)
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+        finally:
+            os.close(wfd)
+        return False
+    finally:
+        os.close(dfd)
+
+
+def _walk_read_at(wfd, wid, place=WALK_PLACE):
+    return _read_file_at(wfd, wid + ".yml", WALK_CAP, place.why_file, place.why_read)
+
+
+def _walk_read(top, wid, place=WALK_PLACE):
+    """(bytes, mode) of <top>'s walkthrough <id>, or its record, as _read_file_at reads a file, to WALK_CAP."""
+    dfd = _open_dir(top)
+    try:
+        wfd = _walk_dir(dfd, False, place)
+        try:
+            got = _walk_read_at(wfd, wid, place)
         finally:
             os.close(wfd)
     finally:
@@ -2467,14 +3124,14 @@ def _walk_read(top, wid):
     return got
 
 
-def _write_walk(top, wid, data, mode, expect):
-    """Replace the walkthrough with `data` by _replace_at, its last look _walk_read_at's. _Changed where the
-    walkthrough no longer holds `expect`; OSError or NotRun where it cannot write."""
+def _write_walk(top, wid, data, mode, expect, place=WALK_PLACE):
+    """Replace the walkthrough, or the record, with `data` by _replace_at, its last look _walk_read_at's. _Changed
+    where the file no longer holds `expect`; OSError or NotRun where it cannot write."""
     dfd = _open_dir(top)
     try:
-        wfd = _walk_dir(dfd)
+        wfd = _walk_dir(dfd, False, place)
         try:
-            _replace_at(wfd, wid + ".yml", data, mode, expect, lambda: _walk_read_at(wfd, wid)[0])
+            _replace_at(wfd, wid + ".yml", data, mode, expect, lambda: _walk_read_at(wfd, wid, place)[0])
         finally:
             with contextlib.suppress(OSError):
                 os.close(wfd)
@@ -2483,14 +3140,14 @@ def _write_walk(top, wid, data, mode, expect):
             os.close(dfd)
 
 
-def _create_walk(top, wid, data):
-    """Create the walkthrough holding `data`, exclusively: a new file beside it, mode 0666 less the umask, written and
-    synced, linked to the walkthrough's name -- which fails where any entry has that name -- then removed. Makes
-    walkthroughs where it is absent. False where the name is taken; NotRun where it cannot write."""
+def _create_walk(top, wid, data, place=WALK_PLACE):
+    """Create the walkthrough, or the record, holding `data`, exclusively: a new file beside it, mode 0666 less the
+    umask, written and synced, linked to its name -- which fails where any entry has that name -- then removed. Makes
+    the place's directory where it is absent. False where the name is taken; NotRun where it cannot write."""
     dfd = _open_dir(top)
     tmpname = wfd = None
     try:
-        wfd = _walk_dir(dfd, create=True)
+        wfd = _walk_dir(dfd, True, place)
         tmpname = ".%s.yml.%d.%s.tmp" % (wid, os.getpid(), os.urandom(4).hex())
         fd = os.open(tmpname, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o666, dir_fd=wfd)
         try:
@@ -2509,7 +3166,7 @@ def _create_walk(top, wid, data):
             os.fsync(wfd)
         return True
     except OSError:
-        raise NotRun(WHY_WALK_WRITE)
+        raise NotRun(place.why_write)
     finally:
         if tmpname is not None:
             with contextlib.suppress(OSError):
@@ -2587,24 +3244,125 @@ def _flow_object(value):
         for k, v in value.items())
 
 
-def _steps_spec(path, new):
-    """walk-new's --from object, `new`, or walk-append's, held to its class; NotRun(WHY_STEPS_FILE) otherwise."""
+def _step_class(s):
+    """Whether `s` is a step walk-new writes: action one of the five, target a string or an object, expect an object
+    holding kind, and no other key."""
+    return (isinstance(s, dict) and set(s) == {"action", "target", "expect"} and s["action"] in ACTIONS
+            and (_one_line(s["target"], STEP_TEXT_CAP) or _flow_object(s["target"]))
+            and _flow_object(s["expect"]) and "kind" in s["expect"])
+
+
+def _record_step(s):
+    """Whether `s` is a step a recorded step stands for: {"record_step": <n>}, that key alone, n a JSON integer --
+    never a boolean -- in the step-number class. Which step it names, and whether that one may be written, is the
+    record's to say (_from_record)."""
+    return (isinstance(s, dict) and set(s) == {"record_step"} and type(s["record_step"]) is int
+            and STEP_N_RE.fullmatch(str(s["record_step"])) is not None)
+
+
+def _steps_class(steps, record_step=False):
+    """Whether `steps` is a list of 1 to STEPS_CAP steps, each a full step walk-new writes or, where `record_step`,
+    a {"record_step": <n>}: walk-new's --from's, walk-append's and align's."""
+    return isinstance(steps, list) and 1 <= len(steps) <= STEPS_CAP and all(
+        _step_class(s) or (record_step and _record_step(s)) for s in steps)
+
+
+def _head_class(head):
+    """Whether walk-new's role, environment and preconditions are in its class: two strings it writes and a list of
+    them."""
+    return (_one_line(head["role"], STEP_TEXT_CAP) and _one_line(head["environment"], STEP_TEXT_CAP)
+            and isinstance(head["preconditions"], list)
+            and all(_one_line(p, STEP_TEXT_CAP) for p in head["preconditions"]))
+
+
+def _captures_class(captures, count):
+    """Whether --from's captures are in walk-new's class: a list, each entry an object holding CAPTURE_KEYS alone --
+    slot in the unit-id class, each slot once; after_step a JSON integer, never a boolean, from 1 to `count`, the
+    steps the file will hold; shows a string walk-new writes that is not blank; image in one of _image_class's
+    classes."""
+    if not isinstance(captures, list):
+        return False
+    slots = set()
+    for c in captures:
+        if not (isinstance(c, dict) and set(c) == set(CAPTURE_KEYS)
+                and isinstance(c["slot"], str) and _unit_id(c["slot"]) and c["slot"] not in slots
+                and type(c["after_step"]) is int and 1 <= c["after_step"] <= count
+                and _one_line(c["shows"], STEP_TEXT_CAP, False) and c["shows"].strip()
+                and _image_class(c["image"]) is not None):
+            return False
+        slots.add(c["slot"])
+    return True
+
+
+def _steps_spec(path, new, capture=False):
+    """walk-new's --from object, `new`, or walk-append's, held to its class; NotRun(WHY_STEPS_FILE) otherwise. With
+    `capture` -- walk-new's without --record, and no other verb's -- it also takes captures, [] the same as none; a
+    step {"record_step": <n>}; and "from_record": true in place of role, environment and preconditions. Every test
+    here is of --from alone: the record those name is read after it, by _from_record."""
     spec = _read_json(path, STEPS_FILE_CAP, WHY_STEPS_FILE)
-    keys = {"unit", "role", "environment", "preconditions", "steps"} if new else {"steps"}
-    if not isinstance(spec, dict) or set(spec) != keys:
+    from_record = capture and isinstance(spec, dict) and "from_record" in spec
+    keys = ({"unit", "from_record", "steps"} if from_record
+            else {"unit", "role", "environment", "preconditions", "steps"} if new else {"steps"})
+    if capture and isinstance(spec, dict) and "captures" in spec:
+        keys = keys | {"captures"}
+    if not isinstance(spec, dict) or set(spec) != keys or (from_record and spec["from_record"] is not True):
         raise NotRun(WHY_STEPS_FILE)
     steps = spec["steps"]
-    ok = isinstance(steps, list) and 1 <= len(steps) <= STEPS_CAP and all(
-        isinstance(s, dict) and set(s) == {"action", "target", "expect"} and s["action"] in ACTIONS
-        and (_one_line(s["target"], STEP_TEXT_CAP) or _flow_object(s["target"]))
-        and _flow_object(s["expect"]) and "kind" in s["expect"] for s in steps)
+    ok = _steps_class(steps, capture)
     if ok and new:
         ok = (isinstance(spec["unit"], str) and _walkthrough(spec["unit"])  # written plain, as --id is
-              and _one_line(spec["role"], STEP_TEXT_CAP) and _one_line(spec["environment"], STEP_TEXT_CAP)
-              and isinstance(spec["preconditions"], list)
-              and all(_one_line(p, STEP_TEXT_CAP) for p in spec["preconditions"]))
+              and (from_record or _head_class(spec)))
+    if ok and "captures" in keys:
+        ok = _captures_class(spec["captures"], len(steps))
     if not ok:
         raise NotRun(WHY_STEPS_FILE)
+    return spec
+
+
+def _record_answer(spec, path):
+    """Under --record, the one step --from holds and the answer --answer gives it: --from holding more than one step,
+    or a step whose string target is in the digest class, which is the digest form's alone (m14), is outside its class,
+    NotRun(WHY_STEPS_FILE); then the answer, held as walk-record holds one."""
+    steps = spec["steps"]
+    if len(steps) != 1 or (isinstance(steps[0]["target"], str) and DIGEST_RE.fullmatch(steps[0]["target"])):
+        raise NotRun(WHY_STEPS_FILE)
+    return _answer(path)
+
+
+def _roles_spec(path):
+    """walk-check --record's --roles: a JSON list of 1 to 64 strings, each one a walk verb writes, at most 500
+    characters on one line; NotRun(WHY_ROLES) otherwise."""
+    roles = _read_json(path, STEPS_FILE_CAP, WHY_ROLES)
+    if not (isinstance(roles, list) and 1 <= len(roles) <= ROLES_CAP
+            and all(_one_line(r, STEP_TEXT_CAP) for r in roles)):
+        raise NotRun(WHY_ROLES)
+    return roles
+
+
+def _line_number(v):
+    """A line or step number in a JSON file: an integer -- never a boolean -- from 1 to 999,999,999."""
+    return type(v) is int and 1 <= v <= 999999999
+
+
+def _cover_entry(e):
+    """Whether `e` is a coverage entry: {"line", "steps"}, the steps 1-based indices, at least one; or {"line",
+    "uncoverable"}, the why a text on one line, at most 2,000 characters, more than whitespace."""
+    if not isinstance(e, dict) or "line" not in e or not _line_number(e["line"]):
+        return False
+    if set(e) == {"line", "steps"}:
+        return isinstance(e["steps"], list) and len(e["steps"]) >= 1 and all(_line_number(k) for k in e["steps"])
+    return (set(e) == {"line", "uncoverable"} and _one_line(e["uncoverable"], ANSWER_TEXT_CAP, False)
+            and bool(e["uncoverable"].strip()))
+
+
+def _covers_spec(path):
+    """walk-check --record's --covers: {"steps": [<a step walk-new writes>...], at most 200, "coverage": [<entry>...]},
+    the held composer return's steps and coverage; NotRun(WHY_COVERS) otherwise."""
+    spec = _read_json(path, STEPS_FILE_CAP, WHY_COVERS)
+    if not (isinstance(spec, dict) and set(spec) == {"steps", "coverage"} and isinstance(spec["steps"], list)
+            and len(spec["steps"]) <= STEPS_CAP and all(_step_class(s) for s in spec["steps"])
+            and isinstance(spec["coverage"], list) and all(_cover_entry(e) for e in spec["coverage"])):
+        raise NotRun(WHY_COVERS)
     return spec
 
 
@@ -2615,14 +3373,49 @@ def _flow_map(obj):
     return "{ " + ", ".join("%s: %s" % (k, _dq(v)) for k, v in obj.items()) + " }" if obj else "{}"
 
 
-def _step_lines(n, step, dash, col, eol):
+def _result_line(col, answer, eol):
+    """A step's result as walk-record writes one, at `col`: `result: { outcome: <o> }`, with `, observed: "<e>"` or
+    `, note: "<e>"` before its }."""
+    extra = "".join(", %s: %s" % (k, _dq(answer[k])) for k in ("observed", "note") if k in answer)
+    return " " * col + "result: { outcome: " + answer["outcome"] + extra + " }" + eol
+
+
+def _step_lines(n, step, dash, col, eol, answer=None):
     """A step's lines, its dash at `dash` and its keys at `col`: `- n: <n>`, then action plain, target double-quoted
-    or a flow mapping, and expect a flow mapping."""
+    or a flow mapping, and expect a flow mapping. With an `answer` -- a record's step -- its result follows, and a
+    blocked step is the digest form: action, its _digest as its target, no expect."""
     pad, target = " " * col, step["target"]
-    return [" " * dash + "-" + " " * (col - dash - 1) + "n: %d" % n + eol,
-            pad + "action: " + step["action"] + eol,
-            pad + "target: " + (_dq(target) if isinstance(target, str) else _flow_map(target)) + eol,
-            pad + "expect: " + _flow_map(step["expect"]) + eol]
+    opener = " " * dash + "-" + " " * (col - dash - 1) + "n: %d" % n + eol
+    action = pad + "action: " + step["action"] + eol
+    if answer is None:
+        return [opener, action,
+                pad + "target: " + (_dq(target) if isinstance(target, str) else _flow_map(target)) + eol,
+                pad + "expect: " + _flow_map(step["expect"]) + eol]
+    if answer["outcome"] == "blocked":
+        lines = [opener, action, pad + "target: " + _dq(_digest(step["action"], target)) + eol]
+    else:
+        lines = _step_lines(n, step, dash, col, eol)
+    return lines + [_result_line(col, answer, eol)]
+
+
+def _answered(w, n, step, answer):
+    """Whether the record `w`'s step n holds `step` and `answer` as --record writes them, read back from its lines:
+    the outcome, its observed text or note decoded to the answer's, and a blocked step's target its digest, with no
+    expect, where every other step holds one."""
+    s = next((x for x in w.steps if x.n == n), None)
+    if s is None or s.result is None or s.result.outcome != answer["outcome"]:
+        return False
+    for key in ("observed", "note"):
+        value = getattr(s.result, key)
+        if (value is None) != (key not in answer):
+            return False
+        if value is not None and (value.kind != "dquote" or _dq_text(value.text) != answer[key]):
+            return False
+    if answer["outcome"] != "blocked":
+        return "expect" in s.keys
+    target = s.keys.get("target")
+    return ("expect" not in s.keys and target is not None and target.value.kind == "dquote"
+            and _dq_text(target.value.text) == _digest(step["action"], step["target"]))
 
 
 def _lines_of(texts):
@@ -2664,25 +3457,25 @@ def _kept(old, new, gone, added):
     return [old[k] for k in range(len(old)) if k not in gone] == [new[k] for k in range(len(new)) if k not in added]
 
 
-def _walk_load(top, wid):
-    """(bytes, mode, _Walk) of the walkthrough; (bytes, mode, Out) where it is out of shape."""
-    data, mode = _walk_read(top, wid)
+def _walk_load(top, wid, place=WALK_PLACE):
+    """(bytes, mode, _Walk) of the walkthrough, or the record; (bytes, mode, Out) where it is out of its shape."""
+    data, mode = _walk_read(top, wid, place)
     try:
-        return data, mode, read_walk(data)
+        return data, mode, place.read(data)
     except Out as o:
         return data, mode, o
 
 
-def _walk_write(top, wid, data, mode, lines, edits, check):
-    """Write the walkthrough's edit: the new lines, checked before anything is written -- every line the edit does
-    not write kept, and `check(new _Walk)` true -- then written by _write_walk, and read back. (new data, new _Walk),
-    or the refusal (exit 3) as (code, object)."""
+def _walk_write(top, wid, data, mode, lines, edits, check, place=WALK_PLACE):
+    """Write the walkthrough's edit, or the record's: the new lines, checked before anything is written -- every line
+    the edit does not write kept, and `check(new _Walk)` true -- then written by _write_walk, and read back. (new
+    data, new _Walk), or the refusal (exit 3) as (code, object)."""
     new, gone, added = _splice(lines, edits, _eol(lines))
     new_data = "".join(new).encode("utf-8")
     if len(new_data) > WALK_CAP:
         return _refuse("too-large")
     try:
-        after = read_walk(new_data)
+        after = place.read(new_data)
     except Out:
         raise NotRun(WHY_INTERNAL)
     if not _kept(lines, new, gone, added) or not check(after):
@@ -2690,26 +3483,95 @@ def _walk_write(top, wid, data, mode, lines, edits, check):
     if new_data == data:  # the walkthrough already holds it: nothing is written
         return new_data, after
     try:
-        _write_walk(top, wid, new_data, mode, data)
+        _write_walk(top, wid, new_data, mode, data, place)
     except _Changed:
         return _refuse("changed-while-reading")
     except OSError:
-        raise NotRun(WHY_WALK_WRITE)
+        raise NotRun(place.why_write)
     try:
-        landed = _walk_read(top, wid)[0]
-        back = read_walk(landed)
+        landed = _walk_read(top, wid, place)[0]
+        back = place.read(landed)
     except Exception:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     if landed != new_data:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     return new_data, back
 
 
-def cmd_walk_check(top, wid):
+def cmd_walk_check(top, wid, record=False, roles_path=None, covers_path=None):
+    if record:
+        return _record_check(top, wid, roles_path, covers_path)
     data, _, w = _walk_load(top, wid)
     if isinstance(w, Out):
         return 0, {"shape": "out", "line": w.line, "reason": w.reason}
     return 0, _walk_report(w)
+
+
+def _record_values(target, expect):
+    """A step's string values the covers test compares: its target's -- the string, or each value of the mapping --
+    and its expect's, `kind` aside."""
+    return ([target] if isinstance(target, str) else list(target.values())) + [
+        v for k, v in expect.items() if k != "kind"]
+
+
+def _covers(w, spec):
+    """--covers' answer for the record `w`, in its form: the 1-based coverage entries that fail -- whose line is no
+    differs step's result: line, or one of whose steps holds a value, `kind` aside, that stands in none of that
+    differs step's own target values, expect values (`kind` aside) or decoded observed text, each compared whole as
+    its own string -- and each differs step whose result: line no entry names. NotRun(WHY_COVERS_COST) where the
+    pairs it compares would pass COVERS_WORK_CAP: each pair counts its recorded step's joined text times the composed
+    step's values, before it is compared."""
+    differs = {s.result.line: s for s in w.steps if s.result.outcome == "differs"}
+    joined, memo, failing, work = {}, {}, [], 0
+    for j, entry in enumerate(spec["coverage"], 1):
+        s = differs.get(entry["line"])
+        ok = s is not None
+        for k in entry.get("steps", ()) if ok else ():
+            if k > len(spec["steps"]):
+                ok = False
+                break
+            if s.n not in joined:  # each value is one line, so \n joins them without a value standing across two
+                target = s.keys["target"].value
+                own = ({key: _dq_text(v.text) for key, v in _flow_pairs(target.text)} if target.kind == "flow"
+                       else _dq_text(target.text))
+                expect = {key: _dq_text(v.text) for key, v in _flow_pairs(s.keys["expect"].value.text)}
+                joined[s.n] = "\n".join(_record_values(own, expect) + [_dq_text(s.result.observed.text)])
+            if (k, s.n) not in memo:
+                step = spec["steps"][k - 1]
+                values = _record_values(step["target"], step["expect"])
+                work += len(joined[s.n]) * len(values)
+                if work > COVERS_WORK_CAP:
+                    raise NotRun(WHY_COVERS_COST)
+                memo[(k, s.n)] = all(v in joined[s.n] for v in values)
+            if not memo[(k, s.n)]:
+                ok = False
+                break
+        if not ok:
+            failing.append(j)
+    named = {entry["line"] for entry in spec["coverage"]}
+    without = [s.n for s in differs.values() if s.result.line not in named]
+    return {"state": "ok" if not failing and not without else "fail", "entries": failing,
+            "differs_without_entry": without}
+
+
+def _record_check(top, wid, roles_path, covers_path):
+    """walk-check --record: the record's shape, as walk-check prints a walkthrough's; then, in shape, its form, and,
+    where that is written, role_in_roles and covers as asked."""
+    data, _, w = _walk_load(top, wid, RECORD_PLACE)
+    roles = None if roles_path is None else _roles_spec(roles_path)
+    covers = None if covers_path is None else _covers_spec(covers_path)
+    if isinstance(w, Out):
+        return 0, {"shape": "out", "line": w.line, "reason": w.reason}
+    report, form = _walk_report(w), _record_form(w)
+    report["form"] = ({"state": "written", "line": None, "reason": None} if form is None
+                      else {"state": "out", "line": form[0], "reason": form[1]})
+    if form is not None:
+        return 0, report
+    if roles is not None:  # the role whole, as text, never printed
+        report["role_in_roles"] = _dq_text(w.wt["role"].value.text) in roles
+    if covers is not None:
+        report["covers"] = _covers(w, covers)
+    return 0, report
 
 
 def cmd_walk_stamp(top, wid, page, blob, at):
@@ -2747,8 +3609,7 @@ def cmd_walk_record(top, wid, n, answer_path):
         return _refuse("step-absent")
     lines = _lines_of(w.texts)
     outcome = answer["outcome"]
-    extra = "".join(", %s: %s" % (k, _dq(answer[k])) for k in ("observed", "note") if k in answer)
-    line = " " * step.col + "result: { outcome: " + outcome + extra + " }" + _eol(lines)
+    line = _result_line(step.col, answer, _eol(lines))
     if step.result is not None:
         edit = (step.result.line - 1, step.result.last, [line])
     else:
@@ -2774,13 +3635,113 @@ def cmd_walk_record(top, wid, n, answer_path):
     return 0, {"n": n, "line": next(x for x in got[1].steps if x.n == n).result.line}
 
 
-def cmd_walk_new(top, wid, from_path):
+def _unit_refused(w, unit):
+    """record-form, line null and reason unit -- a word no shape or form reason is -- where the record `w`'s unit is
+    not `unit`; None where it is. A record's unit is the unit's id, the id that names it; its own id is compared with
+    no name, the form holding it to its class alone."""
+    return None if w.wt["unit"].value.text == unit else _refuse("record-form", None, "unit")
+
+
+def _record_in_form(top, wid, unit):
+    """The record <id> read as walk-check --record reads it, held to its form and its unit to `unit`: (None, its
+    _Walk, the values _record_form read from it), or the refusal (exit 3) as (code, object, None) -- record-absent,
+    nothing at the record's path by lstat; record-form, the record out of its shape (walk-check's line and reason) or
+    its form (walk-check --record's), or holding another unit (_unit_refused) -- in that order. Anything else standing
+    at the path is refused, exit 2, by the reader."""
+    if _nothing_at(top, wid, RECORD_PLACE):
+        return _refuse("record-absent") + (None,)
+    _, _, w = _walk_load(top, wid, RECORD_PLACE)  # anything else standing there is refused, exit 2, by the reader
+    if isinstance(w, Out):
+        return _refuse("record-form", w.line, w.reason) + (None,)
+    values = {}
+    form = _record_form(w, values)
+    if form is not None:
+        return _refuse("record-form", form[0], form[1]) + (None,)
+    other = _unit_refused(w, unit)
+    if other is not None:
+        return other + (None,)
+    return None, w, values
+
+
+def _taken_steps(steps, values):
+    """`steps` with each {"record_step": <n>} replaced by the record's step n, from its form's `values` -- its
+    action, target and expect, n a confirmed step: (None, the steps), or the refusal (exit 3) record-step, as (code,
+    object), where one names no recorded step or one whose outcome is not confirmed."""
+    taken = []
+    for s in steps:
+        if "record_step" in s:
+            outcome, s = values["steps"].get(s["record_step"], (None, None))
+            if outcome != "confirmed":  # no recorded step, or one differs or blocked
+                return _refuse("record-step")
+        taken.append(s)
+    return None, taken
+
+
+def _from_record(top, wid, spec):
+    """walk-new's --from, `spec`, with each record_step and from_record taken from the record <id>: (None, the spec
+    resolved), or the refusal (exit 3) as (code, object) -- record-absent, nothing at the record's path; record-form,
+    the record out of its shape (walk-check's line and reason) or its form (walk-check --record's), or holding a unit
+    not --from's (line null, reason unit, a word no shape or form reason is); record-step, a record_step naming no
+    recorded step, or one whose outcome is not confirmed -- in that order. Each value is the form's own read of the
+    record's lines, decoded, never a line copied: from_record's role, environment and preconditions, and a
+    record_step's action, target and expect, its result dropped; and each is held to walk-new's class, as though it
+    had come in --from, before walk-new's own writer writes it."""
+    code, w, values = _record_in_form(top, wid, spec["unit"])  # another unit's record: record-form, unit
+    if code is not None:
+        return code, w
+    code, steps = _taken_steps(spec["steps"], values)
+    if code is not None:
+        return code, steps
+    head = values if spec.get("from_record") else spec
+    resolved = {"unit": spec["unit"], "role": head["role"], "environment": head["environment"],
+                "preconditions": head["preconditions"], "steps": steps}
+    if "captures" in spec:
+        resolved["captures"] = spec["captures"]
+    if not (_head_class(resolved) and all(_step_class(s) for s in steps)):  # the form's class is walk-new's
+        raise NotRun(WHY_INTERNAL)
+    return None, resolved
+
+
+def _capture_line(c):
+    """A capture as walk-new writes one: `  - { slot: "<slot>", after_step: <n>, shows: "<shows>", image: "<image>" }`,
+    each text as walk-record writes one and after_step plain digits."""
+    return "  - { slot: %s, after_step: %d, shows: %s, image: %s }\n" % (
+        _dq(c["slot"]), c["after_step"], _dq(c["shows"]), _dq(c["image"]))
+
+
+def _captured(w, captures):
+    """Whether the walkthrough `w` holds exactly `captures`, read back from its lines: each capture's keys
+    CAPTURE_KEYS, its slot, shows and image decoded to the ones asked, its after_step their number; and walk-check
+    counting no slot and no image outside its class."""
+    if len(w.captures) != len(captures):
+        return False
+    for got, want in zip(w.captures, captures):
+        if set(got) != set(CAPTURE_KEYS) or got["after_step"].kind != "plain" or (
+                got["after_step"].text != str(want["after_step"])):
+            return False
+        if any(got[k].kind != "dquote" or _dq_text(got[k].text) != want[k] for k in ("slot", "shows", "image")):
+            return False
+    report = _walk_report(w)
+    return report["slots_outside_class"] == 0 and report.get("images_outside_class", 0) == 0
+
+
+def cmd_walk_new(top, wid, from_path, record=False, answer_path=None):
+    place = RECORD_PLACE if record else WALK_PLACE
     dfd = _open_dir(top)
     try:
-        _walk_probe(dfd)
+        _walk_probe(dfd, place)
     finally:
         os.close(dfd)
-    spec = _steps_spec(from_path, True)
+    spec = _steps_spec(from_path, True, not record)  # captures, record_step and from_record: not under --record
+    answer = _record_answer(spec, answer_path) if record else None
+    if record and spec["unit"] != wid:  # a record's unit is the id that names it: none written otherwise
+        raise NotRun(WHY_RECORD_UNIT)
+    if "from_record" in spec or any("record_step" in s for s in spec["steps"]):  # --from's class held first
+        code, got = _from_record(top, wid, spec)
+        if code is not None:
+            return code, got
+        spec = got
+    captures = spec.get("captures", [])
     lines = ["walkthrough:\n", "  id: %s\n" % wid, "  unit: %s\n" % spec["unit"],
              "  role: %s\n" % _dq(spec["role"]), "  environment: %s\n" % _dq(spec["environment"])]
     if spec["preconditions"]:
@@ -2789,51 +3750,163 @@ def cmd_walk_new(top, wid, from_path):
         lines.append("preconditions: []\n")
     lines.append("steps:\n")
     for k, step in enumerate(spec["steps"], 1):
-        lines += _step_lines(k, step, 2, 4, "\n")
+        lines += _step_lines(k, step, 2, 4, "\n", answer)
+    if captures:  # after the last step, under one captures:, in --from's order; [] writes none
+        lines += ["captures:\n"] + [_capture_line(c) for c in captures]
     data = "".join(lines).encode("utf-8")
     numbers = list(range(1, len(spec["steps"]) + 1))
     if len(data) > WALK_CAP:
         return _refuse("too-large")
     try:
-        w = read_walk(data)
+        w = place.read(data)
     except Out:
         raise NotRun(WHY_INTERNAL)
     if ([s.n for s in w.steps] != numbers or w.wt["id"].value.text != wid
-            or w.wt["unit"].value.text != spec["unit"] or w.captures or "stamp" in w.top):
+            or w.wt["unit"].value.text != spec["unit"] or not _captured(w, captures) or "stamp" in w.top
+            or (answer is None and any(s.result is not None for s in w.steps))):
         raise NotRun(WHY_INTERNAL)
-    if not _create_walk(top, wid, data):
+    if record and (_record_form(w) is not None or not _answered(w, 1, spec["steps"][0], answer)):
+        raise NotRun(WHY_INTERNAL)
+    if not _create_walk(top, wid, data, place):
         return _refuse("exists")
     try:
-        landed = _walk_read(top, wid)[0]
+        landed = _walk_read(top, wid, place)[0]
     except Exception:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     if landed != data:
-        raise NotRun(WHY_WALK_RACED)
+        raise NotRun(place.why_raced)
     return 0, {"created": True, "steps": numbers}
 
 
-def cmd_walk_append(top, wid, from_path):
-    data, mode, w = _walk_load(top, wid)
+def cmd_walk_append(top, wid, from_path, record=False, answer_path=None, after=None):
+    place = RECORD_PLACE if record else WALK_PLACE
+    data, mode, w = _walk_load(top, wid, place)
     spec = _steps_spec(from_path, False)
+    answer = _record_answer(spec, answer_path) if record else None
     if isinstance(w, Out):
         return _refuse("shape", w.line, w.reason)
-    if not w.steps:
+    if record:
+        form = _record_form(w)
+        if form is not None:  # a record out of its form is refused, never appended to
+            return _refuse("record-form", form[0], form[1])
+        other = _unit_refused(w, wid)  # another unit's record: its answers are never dropped or added to
+        if other is not None:
+            return other
+    kept = w.steps
+    if after is not None:  # --record's alone: the steps after recorded step <after> are dropped
+        at = next((k for k, s in enumerate(w.steps) if s.n == after), None)
+        if at is None:
+            return _refuse("step-absent")
+        kept = w.steps[:at + 1]
+    elif not w.steps:
         return _refuse("no-steps")
-    last, add = w.steps[-1], spec["steps"]
+    last, add, dropped = kept[-1], spec["steps"], [s.n for s in w.steps[len(kept):]]
     numbers = list(range(last.n + 1, last.n + 1 + len(add)))
-    if len(w.steps) + len(add) > STEPS_CAP or not STEP_N_RE.fullmatch(str(numbers[-1])):
+    if len(kept) + len(add) > STEPS_CAP or not STEP_N_RE.fullmatch(str(numbers[-1])):
         return _refuse("too-many-steps")
     lines = _lines_of(w.texts)
     eol = _eol(lines)
-    new = [line for k, step in zip(numbers, add) for line in _step_lines(k, step, last.dash, last.col, eol)]
+    new = [line for k, step in zip(numbers, add) for line in _step_lines(k, step, last.dash, last.col, eol, answer)]
     at_k = w.top["steps"].last
+    start = last.last if dropped else at_k  # in form, the dropped steps run from there to the steps block's end
 
-    def check(after):
-        return [s.n for s in after.steps] == [s.n for s in w.steps] + numbers
-    got = _walk_write(top, wid, data, mode, lines, [(at_k, at_k, new)], check)
+    def check(after_w):
+        return [s.n for s in after_w.steps] == [s.n for s in kept] + numbers and (answer is None or (
+            _record_form(after_w) is None and _answered(after_w, numbers[0], add[0], answer)))
+    got = _walk_write(top, wid, data, mode, lines, [(start, at_k, new)], check, place)
     if isinstance(got[0], int):
         return got
-    return 0, {"appended": numbers}
+    if answer is not None and not check(got[1]):  # the read-back, decoded
+        raise NotRun(place.why_raced)
+    return 0, {"appended": numbers} if after is None else {"appended": numbers, "dropped": dropped}
+
+
+# ---- align ----
+
+def _align_steps(path, why, record_step=False):
+    """One of align's lists: the JSON object the file names, at most STEPS_FILE_CAP bytes, read for its steps member
+    alone -- every other key ignored, so walk-new's --from serves unchanged -- held as walk-new holds its steps: 1 to
+    STEPS_CAP, each a full step or, where `record_step` (the left list's alone), a {"record_step": <n>}; NotRun(why)
+    otherwise."""
+    spec = _read_json(path, STEPS_FILE_CAP, why)
+    if not isinstance(spec, dict) or not _steps_class(spec.get("steps"), record_step):
+        raise NotRun(why)
+    return spec["steps"]
+
+
+def _alignment(left, right):
+    """R6's one answer for two lists of steps, left and right, each step {action, target, expect}: a left step whose
+    expect is None is a record's digest step. Two steps pair where their _norm_key bytes are equal; a digest step pairs
+    with a right step whose action is its stated action -- a line of its own, which its digest does not hold -- and
+    whose _digest is its target. The pairing has the length of a longest common subsequence, d[i][j] for the first i
+    left steps and the first j right ones. Its pairs are chosen backwards from the last: at each place, of the pairs
+    that can stand there in a longest pairing -- two steps that pair, both before the pair already chosen for the place
+    after it, with room before them for a pair at every earlier place -- the one with the earliest right-hand index,
+    then the latest left-hand index. No two of those candidates lie one after the other, or the pairing would be
+    longer, so the second rule decides only between candidates sharing a right-hand index. Two paired steps' expects
+    differ where the mappings of every key, kind included, each value _norm'd, are unequal; a digest pair is never
+    compared. Indices are 1-based, and the object holds them and counts alone."""
+    m, n = len(left), len(right)
+    lkeys = [None if s["expect"] is None else _norm_key(s["action"], s["target"]) for s in left]
+    rkeys = [_norm_key(s["action"], s["target"]) for s in right]
+    rdigests = [_digest(s["action"], s["target"]) for s in right]
+
+    def pairs_with(i, j):  # 0-based
+        if lkeys[i] is None:  # a record's digest step
+            return left[i]["action"] == right[j]["action"] and left[i]["target"] == rdigests[j]
+        return lkeys[i] == rkeys[j]
+    match = [[pairs_with(i, j) for j in range(n)] for i in range(m)]
+    d = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            d[i][j] = d[i - 1][j - 1] + 1 if match[i - 1][j - 1] else max(d[i - 1][j], d[i][j - 1])
+    # last[i][j]: the latest left index i' <= i that pairs with right index j, 0 where none does (both 1-based)
+    last = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            last[i][j] = i if match[i - 1][j - 1] else last[i - 1][j]
+    pairs, bi, bj = [], m + 1, n + 1
+    for place in range(d[m][n], 0, -1):
+        # The earliest right index whose latest pairing left index before bi leaves room for the places before it:
+        # d grows with i, so where that latest left index leaves no room, no earlier one does.
+        i, j = next((last[bi - 1][j], j) for j in range(1, bj)
+                    if last[bi - 1][j] and d[last[bi - 1][j] - 1][j - 1] >= place - 1)
+        pairs.append([i, j])
+        bi, bj = i, j
+    pairs.reverse()
+    digest = [p for p in pairs if left[p[0] - 1]["expect"] is None]
+    differ = [p for p in pairs if left[p[0] - 1]["expect"] is not None and (
+        {k: _norm(v) for k, v in left[p[0] - 1]["expect"].items()}
+        != {k: _norm(v) for k, v in right[p[1] - 1]["expect"].items()})]
+    lp, rp = {p[0] for p in pairs}, {p[1] for p in pairs}
+    return {"pairs": pairs, "expect_differs": differ, "digest_pairs": digest,
+            "left_unpaired": [k for k in range(1, m + 1) if k not in lp],
+            "right_unpaired": [k for k in range(1, n + 1) if k not in rp],
+            "last_pair": pairs[-1] if pairs else None, "left": m, "right": n}
+
+
+def cmd_align(top, right_path, left_path=None, wid=None, left_record=None):
+    """align: --left's list, or the record --left-record names, against --right's, by _alignment. --left is held to
+    its class, then --right; then, where --left holds a record_step, --id must be given and the record it names is
+    read, or the record --left-record names, its unit held to that id: record-absent, record-form, then record-step,
+    as walk-new reads one."""
+    left = None if left_path is None else _align_steps(left_path, WHY_LEFT, True)
+    right = _align_steps(right_path, WHY_RIGHT)
+    if left_record is not None:
+        code, got, values = _record_in_form(top, left_record, left_record)
+        if code is not None:
+            return code, got
+        left = [step for _, step in values["steps"].values()]  # by its form, its step numbers run 1 to k in order
+    elif any("record_step" in s for s in left):
+        if wid is None:
+            raise NotRun(WHY_LEFT_ID)
+        code, got, values = _record_in_form(top, wid, wid)
+        if code is not None:
+            return code, got
+        code, left = _taken_steps(left, values)
+        if code is not None:
+            return code, left
+    return 0, _alignment(left, right)
 
 
 def cmd_id_class(value):
@@ -2890,6 +3963,7 @@ def _args(argv):
     mp.add_argument("--base")
     mp.add_argument("--id", action="append")
     mp.add_argument("--own-moves", action="store_true")
+    mp.add_argument("--records", action="store_true")
     ep = sub.add_parser("edit", add_help=False, allow_abbrev=False)
     ep.add_argument("--repo")
     ep.add_argument("--id", action="append")
@@ -2905,12 +3979,22 @@ def _args(argv):
     xp.add_argument("--manifest")
     xp.add_argument("--whole", action="store_true")
     xp.add_argument("--path", action="append")
+    lp = sub.add_parser("align", add_help=False, allow_abbrev=False)
+    lp.add_argument("--repo")
+    lp.add_argument("--right")
+    lp.add_argument("--left")
+    lp.add_argument("--left-record", dest="left_record")
+    lp.add_argument("--id", action="append")
     for verb, flags in WALK_FLAGS.items():
         wp = sub.add_parser(verb, add_help=False, allow_abbrev=False)
         wp.add_argument("--repo")
         wp.add_argument("--id", action="append")
         for flag in flags:
             wp.add_argument(flag, dest=flag[2:] + "_arg")
+        if verb in RECORD_FLAGS:
+            wp.add_argument("--record", action="store_true")
+            for flag in RECORD_FLAGS[verb]:
+                wp.add_argument(flag, dest=flag[2:] + "_arg")
     ip = sub.add_parser("id-class", add_help=False, allow_abbrev=False)
     ip.add_argument("--id", action="append")
     a = ap.parse_args(argv)
@@ -2918,7 +4002,7 @@ def _args(argv):
         if not a.id or len(a.id) != 1:
             raise NotRun(WHY_USAGE)
         return cmd_id_class, (a.id[0],)
-    if a.verb not in ("check", "moved", "edit", "export") + tuple(WALK_FLAGS) or not a.repo:
+    if a.verb not in ("check", "moved", "edit", "export", "align") + tuple(WALK_FLAGS) or not a.repo:
         raise NotRun(WHY_USAGE)
     if a.verb in WALK_FLAGS:
         return _walk_args(a)
@@ -2937,6 +4021,14 @@ def _args(argv):
                   (a.from_status is None or _status(a.from_status), WHY_FROM),
                   (a.walkthrough is None or _walkthrough(a.walkthrough), WHY_WALKTHROUGH),
                   (a.block is None or _status(a.block), WHY_BLOCK)]
+    elif a.verb == "align":  # --right, and exactly one of --left and --left-record; --id with --left alone, once
+        if a.right is None or (a.left is None) == (a.left_record is None) or (
+                a.id is not None and (a.left is None or len(a.id) != 1)):
+            raise NotRun(WHY_USAGE)
+        checks = [(_abs_path(a.right), WHY_RIGHT_PATH),
+                  (a.left is None or _abs_path(a.left), WHY_LEFT_PATH),
+                  (a.left_record is None or _unit_id(a.left_record), WHY_LEFT_RECORD),
+                  (a.id is None or _unit_id(a.id[0]), WHY_ID)]
     else:
         if a.commit is None or a.out is None or a.manifest is None or not (a.whole or a.path):
             raise NotRun(WHY_USAGE)
@@ -2953,9 +4045,11 @@ def _args(argv):
     if a.verb == "check":
         return cmd_check, (a.repo,)
     if a.verb == "moved":
-        return cmd_moved, (a.repo, a.base, list(dict.fromkeys(a.id)), a.own_moves)
+        return cmd_moved, (a.repo, a.base, list(dict.fromkeys(a.id)), a.own_moves, a.records)
     if a.verb == "edit":
         return cmd_edit, (a.repo, a.id[0], a.status, a.page_path, a.from_status, a.walkthrough, a.block)
+    if a.verb == "align":
+        return cmd_align, (a.repo, a.right, a.left, a.id[0] if a.id else None, a.left_record)
     _fresh(a.out, WHY_OUT)
     _fresh(a.manifest, WHY_MANIFEST)
     if _same_place(a.out, a.manifest):
@@ -2966,12 +4060,20 @@ def _args(argv):
 # Each walk verb's flags besides --repo and --id, every one required.
 WALK_FLAGS = {"walk-check": (), "walk-stamp": ("--page", "--blob", "--at"), "walk-record": ("--n", "--answer"),
               "walk-new": ("--from",), "walk-append": ("--from",)}
+# The verbs that take the bare --record, and the flags each takes only with it: --answer required under it.
+RECORD_FLAGS = {"walk-check": ("--roles", "--covers"), "walk-new": ("--answer",),
+                "walk-append": ("--answer", "--after")}
 
 
 def _walk_args(a):
     """A walk verb's (function, arguments), every flag checked before anything is read."""
     got = {flag: getattr(a, flag[2:] + "_arg") for flag in WALK_FLAGS[a.verb]}
     if not a.id or len(a.id) != 1 or any(v is None for v in got.values()):
+        raise NotRun(WHY_USAGE)
+    record = getattr(a, "record", False)
+    opt = {flag: getattr(a, flag[2:] + "_arg") for flag in RECORD_FLAGS.get(a.verb, ())}
+    if (not record and any(v is not None for v in opt.values())) or (
+            record and "--answer" in opt and opt["--answer"] is None):
         raise NotRun(WHY_USAGE)
     wid = a.id[0]
     # walk-new writes the id plain, as edit writes --walkthrough, so it takes that class.
@@ -2984,6 +4086,10 @@ def _walk_args(a):
         checks += [(STEP_N_RE.fullmatch(got["--n"]) is not None, WHY_N), (_abs_path(got["--answer"]), WHY_ANSWER_PATH)]
     elif a.verb in ("walk-new", "walk-append"):
         checks.append((_abs_path(got["--from"]), WHY_STEPS_PATH))
+    for flag, test, why in (("--answer", _abs_path, WHY_ANSWER_PATH), ("--after", STEP_N_RE.fullmatch, WHY_AFTER),
+                            ("--roles", _abs_path, WHY_ROLES_PATH), ("--covers", _abs_path, WHY_COVERS_PATH)):
+        if opt.get(flag) is not None:
+            checks.append((bool(test(opt[flag])), why))
     for ok, why in checks:
         if not ok:
             raise NotRun(why)
@@ -2993,6 +4099,8 @@ def _walk_args(a):
             "walk-new": cmd_walk_new, "walk-append": cmd_walk_append}[a.verb]
     rest = {"walk-stamp": lambda: (got["--page"], got["--blob"], got["--at"]),
             "walk-record": lambda: (int(got["--n"]), got["--answer"])}.get(a.verb, lambda: tuple(got.values()))()
+    if record:  # --record, then the verb's record flags in its RECORD_FLAGS order, --after a number
+        rest += (True,) + tuple(int(v) if f == "--after" and v is not None else v for f, v in opt.items())
     return verb, (a.repo, wid) + rest
 
 
@@ -3040,6 +4148,7 @@ FH_PATH = os.path.join(HERE, os.pardir, "references", "finish-and-handoff.md")
 VIS_PATH = os.path.join(HERE, os.pardir, "references", "docs-workflow", "visibility.md")
 DW_PATH = os.path.join(HERE, os.pardir, "commands", "docs-write.md")
 DV_PATH = os.path.join(HERE, os.pardir, "commands", "docs-verify.md")
+DC_PATH = os.path.join(HERE, os.pardir, "commands", "docs-capture.md")
 BR_PATH = os.path.join(HERE, os.pardir, "references", "docs-iteration", "backlog-run.md")
 EC_PATH = os.path.join(HERE, os.pardir, "references", "docs-audit", "evidence-contract.md")
 UB_PATH = os.path.join(HERE, os.pardir, "references", "docs-iteration", "unit-brief.md")
@@ -3190,12 +4299,14 @@ def _ok(units=1, schema="1", duplicates=(), dup_out=0, ids_out=0):
             "duplicates_outside_class": dup_out, "ids_outside_class": ids_out}
 
 
-def _moved(top, *ids, base="main", own_moves=False):
+def _moved(top, *ids, base="main", own_moves=False, records=False):
     argv = ["moved", "--repo", top, "--base", base]
     for i in ids:
         argv += ["--id", i]
     if own_moves:
         argv.append("--own-moves")
+    if records:
+        argv.append("--records")
     return _call(argv)
 
 
@@ -3810,7 +4921,8 @@ def case_marker_phrase_pinned(tmp):
     and at its Phase 9, and /docs-verify at its Phase 0 and its Phases 1 and 4 -- and in docs-verify.md's one program
     of its own, the marker program that removes it at its Phase 6 and tests for it at its Phase 10. The phrase stands
     in that section directly before the marker, once, and in each of the three programs, so a reword of either side
-    turns the build red, not a run after its review; docs-write.md holds no program of its own that searches by it."""
+    turns the build red, not a run after its review; docs-write.md and docs-capture.md, which writes no page, hold no
+    program of their own that searches by it."""
     with open(os.path.join(HERE, os.pardir, "references", "docs-audit", "evidence-contract.md"), encoding="utf-8") as fh:
         ec = fh.read()
     sec = ec[ec.index("\n## 3. "):ec.index("\n## 4. ")]
@@ -3830,6 +4942,10 @@ def case_marker_phrase_pinned(tmp):
     _eq(dv.count('r"' + EC_MARKER_PHRASE + '`(\\[NEEDS CLARIFICATION: [^`]*\\])`"'), 1,
         "docs-verify's marker program searches by the phrase, byte for byte")
     _eq(dv.count("character for character: `("), 1, "docs-verify holds that one program searching by it, and no other")
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    _eq(dc.count(EC_MARKER_PHRASE), 0, "docs-capture holds no program of its own that searches by it")
+    _eq(dc.count("character for character: `("), 0, "nor one searching by another phrase")
 
 
 def case_edit_undo_failed_over_another_writer(tmp):
@@ -5992,6 +7108,29 @@ def case_export_blob_line_pinned(tmp):
     _true(err.startswith("backlog-lines: not run ("), "the line opens so")
 
 
+def case_capture_export_line_pinned(tmp):
+    """docs-capture.md's DOCS_CAPTURE_EXPORT stop in its first form -- /docs-capture's Phase 5, where export could not
+    run on a clone -- quotes the script's one stderr line by the opening every such line has, which main writes, as
+    docs-verify.md's DOCS_VERIFY_EXPORT does: the file is read as case_export_blob_line_pinned reads that one, on the
+    same crafted commit, whose tree lists a tree as a file, so the line and the script's text change together."""
+    top, oid = _src(tmp, {"a.txt": b"a\n"})
+    tree_oid = _fx(top, "rev-parse", oid + "^{tree}").strip()
+    raw = b"100644 a.txt\0" + bytes.fromhex(tree_oid)
+    crafted = _fx(top, "commit-tree", "-m", "a tree as a file",
+                  _fx_in(top, raw, "hash-object", "-t", "tree", "-w", "--literally", "--stdin").strip()).strip()
+    d, out, man = _xdir(tmp)
+    code, stdout, err = _export(top, crafted, out, man, "--whole")
+    _eq((code, stdout), (2, ""), "export could not run on the crafted commit")
+    with open(DC_PATH, encoding="utf-8") as fh:
+        stop = [ln for ln in fh.read().split("\n")
+                if "`DOCS_CAPTURE_EXPORT: backlog-lines.py export could not run" in ln]
+    _eq(len(stop), 1, "docs-capture.md gives the export stop's first form once")
+    _true("<its one stderr line, where it is one line opening backlog-lines: not run (" in stop[0],
+          "the stop quotes the line by its opening")
+    _true(err.startswith("backlog-lines: not run (") and err.count("\n") == 1 and err.endswith(")\n"),
+          "the line opens so, on one line")
+
+
 def case_walk_many_keys_read_in_time(tmp):
     """The reader's cost grows with the file, never with the square of a mapping's keys: 20,000 distinct keys in a
     block mapping, 20,000 in one flow mapping, and 5,000 steps whose results hold whitespace alone, each read within
@@ -6038,7 +7177,9 @@ def case_slot_comment_pinned(tmp):
     and the slot -- so a reword of either side turns the build red rather than leaving every slot unasked. Run from
     that file's own bytes on a fixture page, the program counts the lines that are the comment once the spaces, tabs
     and CR around it are set aside, so a slot inside an indented list item is found; it prints the count and exits 0
-    only where the count is one. No other command or reference
+    only where the count is one -- printing `filled` in place of 1 where the line after the comment, set aside so
+    too, opens with `![` and ends with `)`, an image already placed, and 1 where it holds more after the `)`, opens
+    otherwise, is blank, or no line follows. No other command or reference
     holds a program that matches it: docs-write.md and backlog-run.md hold the literal nowhere."""
     with open(UB_PATH, encoding="utf-8") as fh:
         ub = fh.read()
@@ -6057,19 +7198,36 @@ def case_slot_comment_pinned(tmp):
     _true(dv[at:end].startswith(literal + " + sys.argv[2] + \" -->\""), "the program builds the whole line from it")
     # The program, run from docs-verify.md's own bytes: a line matches where it is the comment once the spaces, tabs
     # and CR around it are set aside -- a slot inside a list item is indented -- and exactly one line must match; the
-    # count it prints tells no comment (0) from a comment on more than one line.
+    # count it prints tells no comment (0) from a comment on more than one line. A comment found once whose next line,
+    # set aside so too, is an image's reference -- opening with ![ and ending with ) -- prints filled, still exit 0; a
+    # next line holding text after the ), and a comment on the file's last line, print 1. So do a prose line ending in
+    # ), a line opening ! and not ![, text before an image, and an image a blank line below the comment: the image
+    # must open the next line.
     program = dv[start + len("python3 -I -c '"):end]
     page = os.path.join(tmp, "slots.md")
     with open(page, "w", encoding="utf-8", newline="") as fh:
         fh.write("---\nunit: U-1\n---\n1. Open it.\n\n   " + SLOT_COMMENT + "a -->\n\t" + SLOT_COMMENT + "b -->  \r\n"
                  + SLOT_COMMENT + "c -->\n" + SLOT_COMMENT + "d --> and text\n  " + SLOT_COMMENT + "e -->\n"
-                 + SLOT_COMMENT + "e -->\n")
+                 + SLOT_COMMENT + "e -->\n"
+                 + SLOT_COMMENT + "g -->\n![alt](../assets/x.png)\n"
+                 + "  " + SLOT_COMMENT + "h -->\n  ![a](b)  \r\n"
+                 + SLOT_COMMENT + "i -->\n![a](b) trailing\n"
+                 + SLOT_COMMENT + "k -->\nClick **Save** (top right)\n"
+                 + SLOT_COMMENT + "l -->\n!note (see below)\n"
+                 + SLOT_COMMENT + "m -->\n\n![a](b)\n"
+                 + SLOT_COMMENT + "n -->\nSee ![a](b)\n"
+                 + SLOT_COMMENT + "j -->")
     got = {}
-    for slot in ("a", "b", "c", "d", "e", "f"):
+    for slot in ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n"):
         ran = subprocess.run([sys.executable, "-I", "-c", program, page, slot], capture_output=True)
         got[slot] = (ran.returncode, ran.stdout.decode("utf-8", "replace").strip())
-    _eq(got, {"a": (0, "1"), "b": (0, "1"), "c": (0, "1"), "d": (1, "0"), "e": (1, "2"), "f": (1, "0")},
-        "indented, tab-led, CRLF and column-0 comments match; text beside one, or none, prints 0; two of one prints 2")
+    _eq(got, {"a": (0, "1"), "b": (0, "1"), "c": (0, "1"), "d": (1, "0"), "e": (1, "2"), "f": (1, "0"),
+              "g": (0, "filled"), "h": (0, "filled"), "i": (0, "1"), "j": (0, "1"),
+              "k": (0, "1"), "l": (0, "1"), "m": (0, "1"), "n": (0, "1")},
+        "indented, tab-led, CRLF and column-0 comments match; text beside one, or none, prints 0; two of one prints 2;"
+        " an image's line after one prints filled, indented and CRLF too; text after the image, or no next line, 1;"
+        " a prose line ending in ), a ! line not opening ![, an image a blank line below, and text before an image,"
+        " each 1")
     for path in (DW_PATH, BR_PATH):
         with open(path, encoding="utf-8") as fh:
             _eq(fh.read().count(literal), 0, "%s holds the literal nowhere" % os.path.basename(path))
@@ -6129,6 +7287,2751 @@ def case_shape_paragraph_pinned(tmp):
     _eq(sorted(words), sorted(REASONS), "the paragraph's reasons")
 
 
+# ---- the record ----
+
+RECORD_LEAD = "**The record.**"
+WRITTEN = {"state": "written", "line": None, "reason": None}
+REC_SPEC = {"unit": "U-001", "role": "customer", "environment": "staging", "preconditions": ["catalog seeded"],
+            "steps": [{"action": "navigate", "target": "/orders/new",
+                       "expect": {"kind": "heading", "text": "New order"}}]}
+REC_HEAD = ("walkthrough:\n"
+            "  id: U-001\n"
+            "  unit: U-001\n"
+            "  role: \"customer\"\n"
+            "  environment: \"staging\"\n"
+            "preconditions:\n"
+            "  - \"catalog seeded\"\n"
+            "steps:\n")
+REC_STEP2 = {"action": "click", "target": {"label": "Add item"}, "expect": {"kind": "visible", "label": "Item details"}}
+
+
+def _ec_record():
+    """EC section 4's record example, verbatim: the section's first ```yaml block after *The record*'s lead."""
+    sec = _ec_section(4)
+    return _yaml_blocks(sec[sec.index(RECORD_LEAD):])[0]
+
+
+def _rdir(top):
+    return os.path.join(top, BACKLOG_DIR, RECORD_DIR)
+
+
+def _rpath(top, wid="U-001"):
+    return os.path.join(_rdir(top), wid + ".yml")
+
+
+def _rput(top, data, wid="U-001"):
+    os.makedirs(_rdir(top), exist_ok=True)
+    with open(_rpath(top, wid), "wb") as fh:
+        fh.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+
+
+def _rget(top, wid="U-001"):
+    with open(_rpath(top, wid), "rb") as fh:
+        return fh.read()
+
+
+def _rstat(top, wid="U-001"):
+    st = os.stat(_rpath(top, wid))
+    return st.st_ino, st.st_mtime_ns
+
+
+def _rcall(verb, top, *args, wid="U-001"):
+    return _call([verb, "--repo", top, "--id", wid, "--record", *args])
+
+
+def _rcheck(top, *args, wid="U-001"):
+    code, out, err = _rcall("walk-check", top, *args, wid=wid)
+    _eq((code, err), (0, ""), "walk-check --record's exit and stderr")
+    return _obj(out)
+
+
+def _rok(steps, confirmed=(), differs=(), blocked=(), form=None):
+    """walk-check --record's object for U-001's record in its shape: today's, and form."""
+    return dict(_wok(steps, confirmed, differs, blocked, wid="U-001"), form=form or WRITTEN)
+
+
+def _rnew(top, tmp, spec, answer, name="new"):
+    return _rcall("walk-new", top, "--from", _json_file(tmp, spec, name + "-from.json"),
+                  "--answer", _json_file(tmp, answer, name + "-answer.json"))
+
+
+def _rappend(top, tmp, step, answer, *more, name="append"):
+    return _rcall("walk-append", top, "--from", _json_file(tmp, {"steps": [step]}, name + "-from.json"),
+                  "--answer", _json_file(tmp, answer, name + "-answer.json"), *more)
+
+
+def case_record_new_written(tmp):
+    """walk-new --record writes the record, records made where absent, from --from's one step and --answer's result in
+    one write: the walkthrough: block, the preconditions, step 1 and its result line, nothing else made; walk-check
+    --record reads it in shape and in form, step 1 confirmed."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _rnew(top, tmp, REC_SPEC, {"outcome": "confirmed"})
+    _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1]}))
+    _eq(_rget(top).decode("utf-8"),
+        "walkthrough:\n"
+        "  id: U-001\n"
+        "  unit: U-001\n"
+        "  role: \"customer\"\n"
+        "  environment: \"staging\"\n"
+        "preconditions:\n"
+        "  - \"catalog seeded\"\n"
+        "steps:\n"
+        "  - n: 1\n"
+        "    action: navigate\n"
+        "    target: \"/orders/new\"\n"
+        "    expect: { kind: \"heading\", text: \"New order\" }\n"
+        "    result: { outcome: confirmed }\n", "the record")
+    _eq(sorted(os.listdir(_rdir(top))), ["U-001.yml"], "no file left beside it")
+    _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), "no walkthroughs made")
+    _eq(_rcheck(top), _rok([1], confirmed=[1]))
+
+
+def case_record_append_differs_escaped(tmp):
+    """walk-append --record writes step 2 and its differs result in one write, the observed text on one line with
+    \\", \\\\ and \\u202E escaped and nothing raw; the record stays in form."""
+    top = os.path.join(tmp, "top")
+    _rput(top, REC_HEAD + "  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
+          "    expect: { kind: \"heading\", text: \"New order\" }\n    result: { outcome: confirmed }\n")
+    before = _rget(top).decode("utf-8")
+    code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "differs", "observed": "a \"b\" \\ c \u202e"})
+    _eq((code, err, _obj(out)), (0, "", {"appended": [2]}))
+    line = "    result: { outcome: differs, observed: \"a \\\"b\\\" \\\\ c \\u202E\" }\n"
+    _eq(_rget(top).decode("utf-8"), before + "  - n: 2\n    action: click\n    target: { label: \"Add item\" }\n"
+        "    expect: { kind: \"visible\", label: \"Item details\" }\n" + line, "step 2 and its result")
+    _true("\u202e" not in _rget(top).decode("utf-8"), "nothing raw")
+    _eq(_rcheck(top), _rok([1, 2], confirmed=[1], differs=[2]))
+
+
+def case_record_not_done_digest(tmp):
+    """A step answered not done is written in the digest form, by walk-new --record and by walk-append --record alike:
+    its action, the digest of its normalised action and target as its target, no expect, and its result; none of
+    its skeleton text -- the target's label and value, the expect -- is in the file."""
+    step = {"action": "click", "target": {"label": "  Add\u00a0  ITEM ", "value": "x"},
+            "expect": {"kind": "visible", "label": "Item"}}
+    blocked = {"outcome": "blocked", "note": "not mine"}
+    lines = ("    action: click\n"
+             "    target: \"sha256:ab5008a6aff32ec7f0bc5d5ad148fe6be30d12e133e2d2901f111e4e091a0966\"\n"
+             "    result: { outcome: blocked, note: \"not mine\" }\n")
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _rnew(top, tmp, dict(REC_SPEC, steps=[step]), blocked)
+    _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1]}), "walk-new")
+    _eq(_rget(top).decode("utf-8"), REC_HEAD + "  - n: 1\n" + lines, "walk-new: the digest form")
+    code, out, err = _rappend(top, tmp, step, blocked)
+    _eq((code, err, _obj(out)), (0, "", {"appended": [2]}), "walk-append")
+    _eq(_rget(top).decode("utf-8"), REC_HEAD + "  - n: 1\n" + lines + "  - n: 2\n" + lines, "walk-append")
+    data = _rget(top)
+    _true(b"ITEM" not in data and b"Item" not in data and b"expect" not in data, "no skeleton text")
+    _eq(_rcheck(top), _rok([1, 2], blocked=[1, 2]))
+
+
+DIGEST_VECTORS = (  # the plan's seven, each checked with sha256sum at plan time
+    ("click", {"value": "x", "label": "  Add\u00a0  ITEM "}, "[\"click\",{\"label\":\"add item\"}]",
+     "ab5008a6aff32ec7f0bc5d5ad148fe6be30d12e133e2d2901f111e4e091a0966"),
+    ("navigate", "/Orders/New", "[\"navigate\",\"/orders/new\"]",
+     "9c58b25488d2d62f6e1f00e17c567922971fdcd17f595a18ff280ac00dc85164"),
+    ("type", {"label": "Stra\u00dfe", "value": "Main St"}, "[\"type\",{\"label\":\"strasse\"}]",
+     "865bbf925944f61dfdec8cb73da035d5ccba5f6384c7699bbfd2fb1c90552e33"),
+    ("click", {"label": "\ufb01le"}, "[\"click\",{\"label\":\"file\"}]",
+     "dc24458f99e8ea24ab7ed2bb8b526e2281bec702693c1887ba0cfc71388d79f3"),
+    ("navigate", "/admin/orders", "[\"navigate\",\"/admin/orders\"]",
+     "84e4ae5afe9566c4b1d430d1602099807d9d88a746b36f435103de28e64bfb10"),
+    ("select", {"role": "Combo Box", "label": "Gr\u00f6\u00dfe\u00a0 \u00c4ndern", "value": "L"},
+     "[\"select\",{\"label\":\"gr\u00f6sse \u00e4ndern\",\"role\":\"combo box\"}]",
+     "2e4fff3a3841e8fddd644cb24bfa9b850765ebc24f98f27f0b6ffa9fdbff9d03"),
+    ("click", {"label": "\u01f0"}, "[\"click\",{\"label\":\"\u01f0\"}]",
+     "43c37b45de0056a8f84bb8a8fe1694c1272b1f7ddd649ae1f7e9a9948ae58efb"))
+
+
+def case_record_digest_vectors(tmp):
+    """The normalisation's seven vectors: the bytes hashed, and the digest. Vector 6 pins ensure_ascii=False, UTF-8,
+    the key sort, two keys and a no-break space; vector 7 the second NFKC pass."""
+    for k, (action, target, hashed, hexd) in enumerate(DIGEST_VECTORS, 1):
+        _eq(_norm_key(action, target), hashed.encode("utf-8"), "vector %d: the bytes" % k)
+        _eq(_digest(action, target), "sha256:" + hexd, "vector %d: the digest" % k)
+        _true(DIGEST_RE.fullmatch(_digest(action, target)) is not None, "vector %d: the digest class" % k)
+
+
+def case_record_answer_rules(tmp):
+    """Under --record, walk-new and walk-append each refuse, exit 2, nothing written: no --answer; --from holding two
+    steps; an answer outside walk-record's class (differs with no observed); a step whose string target is in the
+    digest class, which is the digest form's alone (m14). walk-new --record also refuses a --from whose unit is not
+    --id, WHY_RECORD_UNIT, nothing made -- after the answer's class: with both wrong, WHY_ANSWER."""
+    digest_step = dict(REC_SPEC["steps"][0], target="sha256:" + "0" * 64)
+    one = REC_SPEC["steps"][0]
+    rec = REC_HEAD + ("  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
+                      "    expect: { kind: \"heading\", text: \"New order\" }\n    result: { outcome: confirmed }\n")
+    for name, steps, answer, why in (("no-answer", [one], None, WHY_USAGE),
+                                     ("two-steps", [one, REC_STEP2], {"outcome": "confirmed"}, WHY_STEPS_FILE),
+                                     ("no-observed", [one], {"outcome": "differs"}, WHY_ANSWER),
+                                     ("digest-target", [digest_step], {"outcome": "confirmed"}, WHY_STEPS_FILE)):
+        more = [] if answer is None else ["--answer", _json_file(tmp, answer, name + "-a.json")]
+        top = os.path.join(tmp, name + "-new")
+        os.makedirs(os.path.join(top, BACKLOG_DIR))
+        code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, steps=steps),
+                                                                      name + "-new.json"), *more)
+        _refused(code, out, err, why)
+        _eq(_IO["writes"], 0, name + ": walk-new wrote nothing")
+        _true(not os.path.lexists(_rdir(top)), name + ": walk-new made nothing")
+        top = os.path.join(tmp, name + "-append")
+        _rput(top, rec)
+        before = _rstat(top)
+        code, out, err = _rcall("walk-append", top, "--from", _json_file(tmp, {"steps": steps}, name + "-app.json"),
+                                *more)
+        _refused(code, out, err, why)
+        _eq((_rget(top), _rstat(top), _IO["writes"]), (rec.encode("utf-8"), before, 0), name + ": walk-append")
+    for wid, unit in (("U-001", "U-002"), ("U-002", "U-001")):  # a record's unit is the id that names it
+        top = os.path.join(tmp, "unit-" + wid)
+        os.makedirs(os.path.join(top, BACKLOG_DIR))
+        code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, unit=unit), wid + ".json"),
+                                "--answer", _json_file(tmp, {"outcome": "confirmed"}, wid + "-a.json"), wid=wid)
+        _refused(code, out, err, WHY_RECORD_UNIT)
+        _eq(_IO["writes"], 0, wid + ": nothing written")
+        _true(not os.path.lexists(_rdir(top)), wid + ": nothing made")
+    code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, unit="U-001"), "both.json"),
+                            "--answer", _json_file(tmp, {"outcome": "differs"}, "both-a.json"), wid="U-002")
+    _refused(code, out, err, WHY_ANSWER)  # the answer's class is tested before the unit
+
+
+def case_record_shape_refuses_captures_stamp(tmp):
+    """A record's shape is a walkthrough's less two keys: a captures: or a stamp: is out of it, top-key, at its line
+    -- though the same file is a walkthrough in shape -- and walk-append --record refuses it, shape, untouched."""
+    stamp = "stamp:\n  page: docs/a.md\n  blob: %s\n  at: \"%s\"\n" % (OID_A, AT_1)
+    for name, extra in (("captures", "captures: []\n"), ("stamp", stamp)):
+        data = _ec_record() + extra
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        out_of = {"shape": "out", "line": _line_of(data, extra.split("\n")[0]), "reason": "top-key"}
+        _eq(_rcheck(top), out_of, name)
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"})
+        _eq((code, err, _obj(out)), (3, "", {"refused": "shape", "line": out_of["line"], "reason": "top-key"}),
+            name + ": walk-append")
+        _eq(_rget(top), data.encode("utf-8"), name + ": untouched")
+        _wput(top, data, "U-001")
+        _eq(_wcheck(top, "U-001")["shape"], "ok", name + ": a walkthrough in shape")
+
+
+def case_record_form_reasons(tmp):
+    """Hand-edited records, each in a record's shape, at least one for every kind of line the form holds -- the
+    walkthrough: line, id, role, the preconditions, a precondition, steps:, a step's opener, action, target, expect
+    and result, a line after the last step, the last line's ending -- and for each half of each reason: walk-check
+    --record prints the form out, at the first line out of it, with its reason; walk-append --record refuses it, exit
+    3, record-form, the line and the reason, the file untouched. A line given as a number is that line."""
+    rec = _ec_record()
+    head, tail = rec.split("steps:\n", 1)
+    target1 = "    target: \"/orders/new\""
+    long_target = "    target: \"/" + "x" * 500 + "\""
+    digest_target = "    target: \"sha256:" + "0" * 64 + "\""
+    expect1 = "    expect: { kind: \"heading\", text: \"New order\" }"
+    digest3 = "\"sha256:84e4ae5afe9566c4b1d430d1602099807d9d88a746b36f435103de28e64bfb10\""
+    observed2 = "observed: \"the panel is titled Line item details\""
+    target2 = "    target: { label: \"Add item\" }"
+    many = REC_HEAD + "".join("  - n: %d\n    action: wait\n    target: \"s\"\n    expect: { kind: \"visible\" }\n"
+                              "    result: { outcome: confirmed }\n" % k for k in range(1, STEPS_CAP + 2))
+    for name, data, at, reason in (
+            ("walkthrough-comment", rec.replace("walkthrough:\n", "walkthrough: # c\n", 1), 1, "rewrite"),
+            ("id-null", rec.replace("  id: U-001\n", "  id: null\n"), 2, "class"),
+            ("role-plain", rec.replace("  role: \"customer\"", "  role: customer"), 4, "rewrite"),
+            ("role-block", rec.replace("  role: \"customer\"\n", "  role:\n    name: customer\n"), 4, "class"),
+            ("preconditions-flow", rec.replace("preconditions:\n  - \"catalog seeded\"\n", "preconditions: [\"a\"]\n"),
+             6, "rewrite"),
+            ("precondition-plain", rec.replace("  - \"catalog seeded\"", "  - catalog seeded"), 7, "rewrite"),
+            ("steps-comment", rec.replace("steps:\n", "steps: # x\n"), 8, "rewrite"),
+            ("action-quoted", rec.replace("    action: navigate\n" + target1, "    action: \"navigate\"\n" + target1),
+             10, "rewrite"),
+            ("target-null", rec.replace(target1, "    target: null"), 11, "class"),
+            ("expect-spacing", rec.replace(expect1, "    expect: {kind: \"heading\", text: \"New order\"}"), 12,
+             "rewrite"),
+            ("expect-no-kind", rec.replace(expect1, "    expect: { text: \"New order\" }"), 12, "class"),
+            ("expect-key-class", rec.replace(expect1, "    expect: { kind: \"heading\", Text: \"New order\" }"), 12,
+             "class"),
+            ("no-expect", rec.replace(expect1 + "\n", ""), 12, "digest"),
+            ("result-spacing", rec.replace("    result: { outcome: confirmed }", "    result: {outcome: confirmed}"),
+             13, "rewrite"),
+            ("quoted-key", rec.replace(target2, "    target: { \"label\": \"Add item\" }"), 16, "rewrite"),
+            ("target-block", rec.replace(target2 + "\n", "    target:\n      label: \"Add item\"\n"), 16, "rewrite"),
+            ("observed-blank", rec.replace(observed2, "observed: \"  \""), 18, "class"),
+            ("blocked-text-target", rec.replace(digest3, "\"/admin/orders\""), 21, "digest"),
+            ("undefined-escape", rec.replace(digest3, digest3[:-1] + "\\q\""), 21, "rewrite"),
+            ("no-final-ending", rec[:-1], 22, "rewrite"),
+            ("comment-after", rec + "# x\n", 23, "line"),
+            ("blank-after", rec + "\n", 23, "line"),
+            ("201-steps", many, _line_of(many, "  - n: %d" % (STEPS_CAP + 1)), "number"),
+            ("six-spaces", head + "steps:\n" + "".join("  " + ln + "\n" for ln in tail.split("\n")[:-1]),
+             "    - n: 1", "rewrite"),
+            ("comment", rec.replace(target1 + "\n", "    # by hand\n" + target1 + "\n"), "    # by hand", "line"),
+            ("raw-bidi", rec.replace("/orders/new", "/orders/\u202enew"), "    target: \"/orders/\u202enew\"",
+             "rewrite"),
+            ("block-result", rec.replace("    result: { outcome: confirmed }\n",
+                                         "    result:\n      outcome: confirmed\n"), "    result:", "result"),
+            ("no-result", rec.replace("    result: { outcome: confirmed }\n", ""), "  - n: 1", "result"),
+            ("blocked-expect", rec.replace("    result: { outcome: blocked", "    expect: { kind: \"visible\" }\n"
+                                           "    result: { outcome: blocked"), "    expect: { kind: \"visible\" }",
+             "digest"),
+            ("numbers", rec[:rec.index("  - n: 2\n")] + rec[rec.index("  - n: 3\n"):], "  - n: 3", "number"),
+            ("long-target", rec.replace(target1, long_target), long_target, "class"),
+            ("digest-confirmed", rec.replace(target1, digest_target), digest_target, "class")):
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        got = _rcheck(top)
+        line = at if isinstance(at, int) else _line_of(data, at)
+        _eq((got["shape"], got["form"]), ("ok", {"state": "out", "line": line, "reason": reason}), name)
+        before = _rstat(top)
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, name=name)
+        _eq((code, err, _obj(out)), (3, "", {"refused": "record-form", "line": line, "reason": reason}), name)
+        _eq((_rget(top), _rstat(top), _IO["writes"]), (data.encode("utf-8"), before, 0), name + ": untouched")
+
+
+def case_record_roles(tmp):
+    """walk-check --record --roles prints whether the record's role is one of the roles, whole, as text, and never
+    the role; a roles file outside its class -- no list, none, 65, one above 500 characters or on two lines, no
+    string -- is exit 2; a record out of form prints no role_in_roles."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    roles = _json_file(tmp, ["customer", "admin"], "roles.json")
+    _eq(_rcheck(top, "--roles", roles)["role_in_roles"], True, "customer")
+    _rput(top, _ec_record().replace("  role: \"customer\"", "  role: \"Customer\""))
+    code, out, err = _rcall("walk-check", top, "--roles", roles)
+    _eq((code, err, _obj(out)["role_in_roles"]), (0, "", False), "Customer")
+    _true("ustomer" not in out, "the role is never printed")
+    for k, bad in enumerate(("customer", [], ["a"] * 65, ["x" * 501], ["a\nb"], [1], {"roles": ["a"]})):
+        code, out, err = _rcall("walk-check", top, "--roles", _json_file(tmp, bad, "bad-%d.json" % k))
+        _refused(code, out, err, WHY_ROLES)
+    _eq(_rcheck(top, "--roles", _json_file(tmp, ["a"] * 64, "max.json"))["role_in_roles"], False, "64 roles")
+    _rput(top, _ec_record().replace("  unit: U-001\n", "  unit: U-001  # by hand\n"))
+    got = _rcheck(top, "--roles", roles)
+    _eq((got["form"]["state"], "role_in_roles" in got), ("out", False), "out of form")
+
+
+def case_record_covers(tmp):
+    """walk-check --record --covers holds each coverage entry to the one differs step whose result: line it names:
+    every value of each step it names, kind aside, standing in that step's own target and expect values or its
+    observed text; and names each differs step no entry names. It prints none of the record's text."""
+    rec = _ec_record()
+    top = os.path.join(tmp, "top")
+    _rput(top, rec)
+    line2 = _line_of(rec, "    result: { outcome: differs, observed: \"the panel is titled Line item details\" }")
+    line1 = _line_of(rec, "    result: { outcome: confirmed }")
+    ok_step = {"action": "click", "target": {"label": "Line item details"}, "expect": {"kind": "visible"}}
+    new_step = {"action": "click", "target": {"label": "Line item details"},
+                "expect": {"kind": "heading", "text": "New order"}}
+    ok = {"state": "ok", "entries": [], "differs_without_entry": []}
+    for name, cover, want in (
+            ("ok", {"steps": [ok_step], "coverage": [{"line": line2, "steps": [1]}]}, ok),
+            ("another-steps-value", {"steps": [new_step], "coverage": [{"line": line2, "steps": [1]}]},
+             {"state": "fail", "entries": [1], "differs_without_entry": []}),
+            ("confirmed-line", {"steps": [ok_step], "coverage": [{"line": line1, "steps": [1]}]},
+             {"state": "fail", "entries": [1], "differs_without_entry": [2]}),
+            ("no-entry", {"steps": [ok_step], "coverage": []},
+             {"state": "fail", "entries": [], "differs_without_entry": [2]}),
+            ("no-such-step", {"steps": [ok_step], "coverage": [{"line": line2, "steps": [2]}]},
+             {"state": "fail", "entries": [1], "differs_without_entry": []}),
+            ("uncoverable", {"steps": [], "coverage": [{"line": line2, "uncoverable": "no verb says it"}]}, ok),
+            ("uncoverable-confirmed-line", {"steps": [ok_step], "coverage": [{"line": line1, "uncoverable": "x"},
+                                                                           {"line": line2, "steps": [1]}]},
+             {"state": "fail", "entries": [1], "differs_without_entry": []})):
+        code, out, err = _rcall("walk-check", top, "--covers", _json_file(tmp, cover, name + ".json"))
+        _eq((code, err), (0, ""), name)
+        _eq(_obj(out)["covers"], want, name)
+        _true("Line item" not in out and "New order" not in out, name + ": no text printed")
+    # The work cap: one differs step whose target holds 140 values of 500 characters, about 70,000 characters
+    # joined; a composed step of 900 values is under 64 MiB and compared, one of 1,000 is over and refused, exit 2,
+    # before any comparing, so quickly. The cap holds the pairs' running total, not each pair's: one composed step of
+    # 600 values is under it, two of 600 against the same recorded step are over it together.
+    big = REC_HEAD + ("  - n: 1\n    action: click\n    target: { " + ", ".join("k%d: \"%s\"" % (i, "x" * 500)
+                                                                         for i in range(140))
+                      + " }\n    expect: { kind: \"v\" }\n    result: { outcome: differs, observed: \"y\" }\n")
+    top = os.path.join(tmp, "cost")
+    _rput(top, big)
+    for values, count, want in ((900, 1, 0), (1000, 1, 2), (600, 1, 0), (600, 2, 2)):
+        name = "%d steps of %d values" % (count, values)
+        step = {"action": "click", "target": {"k%d" % i: "x" for i in range(values)}, "expect": {"kind": "v"}}
+        cover = {"steps": [step] * count,
+                 "coverage": [{"line": _line_of(big, "    result: { outcome: differs, observed: \"y\" }"),
+                               "steps": list(range(1, count + 1))}]}
+        started = time.monotonic()
+        code, out, err = _rcall("walk-check", top, "--covers",
+                                _json_file(tmp, cover, "cost-%d-%d.json" % (count, values)))
+        _true(time.monotonic() - started < 10, name + ": answered within 10 seconds")
+        if want:
+            _refused(code, out, err, WHY_COVERS_COST)
+        else:
+            _eq((code, err, _obj(out)["covers"]), (0, "", ok), name + ": under the cap")
+    for k, bad in enumerate(({"steps": [], "coverage": [{"line": 0, "steps": [1]}]},
+                             {"steps": [], "coverage": [{"line": line2, "steps": []}]},
+                             {"steps": [], "coverage": [{"line": True, "steps": [1]}]},
+                             {"steps": [], "coverage": [{"line": line2}]},
+                             {"steps": [dict(ok_step, action="hover")], "coverage": []}, {"steps": []})):
+        code, out, err = _rcall("walk-check", top, "--covers", _json_file(tmp, bad, "bad-%d.json" % k))
+        _refused(code, out, err, WHY_COVERS)
+
+
+def case_record_after_drops(tmp):
+    """walk-append --record --after <n> writes the new step after recorded step <n>, numbered <n> + 1, dropping every
+    step after <n>, and prints them; --after the last drops none; --after a step the record lacks is refused, exit 3,
+    step-absent, untouched."""
+    def step(k):
+        return ("  - n: %d\n    action: wait\n    target: \"s%d\"\n    expect: { kind: \"visible\" }\n"
+                "    result: { outcome: confirmed }\n" % (k, k))
+    save = {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "visible"}}
+    new3 = ("  - n: 3\n    action: click\n    target: { label: \"Save\" }\n    expect: { kind: \"visible\" }\n"
+            "    result: { outcome: confirmed }\n")
+    top = os.path.join(tmp, "top")
+    data = REC_HEAD + step(1) + step(2) + step(3) + step(4)
+    _rput(top, data)
+    _eq(_rcheck(top)["form"], WRITTEN, "four steps in form")
+    code, out, err = _rappend(top, tmp, save, {"outcome": "confirmed"}, "--after", "9")
+    _eq((code, err, _obj(out)), (3, "", {"refused": "step-absent", "line": None, "reason": None}), "--after 9")
+    _eq(_rget(top), data.encode("utf-8"), "--after 9: untouched")
+    code, out, err = _rappend(top, tmp, save, {"outcome": "confirmed"}, "--after", "2")
+    _eq((code, err, _obj(out)), (0, "", {"appended": [3], "dropped": [3, 4]}), "--after 2")
+    _eq(_rget(top).decode("utf-8"), REC_HEAD + step(1) + step(2) + new3, "steps 1 to 3")
+    _eq(_rcheck(top), _rok([1, 2, 3], confirmed=[1, 2, 3]))
+    code, out, err = _rappend(top, tmp, save, {"outcome": "confirmed"}, "--after", "3")
+    _eq((code, err, _obj(out)), (0, "", {"appended": [4], "dropped": []}), "--after the last")
+
+
+def case_record_crlf_in_form(tmp):
+    """A record checked out with CRLF line endings under core.autocrlf is in shape and in form, the form taking the
+    file's line ending; walk-append --record writes CRLF lines into it; one line ending LF in a CRLF file is out of
+    form, rewrite."""
+    rec = _ec_record()
+    top = _repo(tmp, MINI)
+    _rput(top, rec)
+    _fx(top, "add", "-A")
+    _fx(top, "commit", "-qm", "record")
+    os.remove(_rpath(top))
+    _fx(top, "-c", "core.autocrlf=true", "checkout", "--", ".dev-workflows/records/U-001.yml")
+    _eq(_rget(top), rec.replace("\n", "\r\n").encode("utf-8"), "checked out with CRLF")
+    _eq(_rcheck(top), _rok([1, 2, 3], confirmed=[1], differs=[2], blocked=[3]))
+    code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"})
+    _eq((code, err, _obj(out)), (0, "", {"appended": [4]}))
+    added = ("  - n: 4\n    action: click\n    target: { label: \"Add item\" }\n"
+             "    expect: { kind: \"visible\", label: \"Item details\" }\n    result: { outcome: confirmed }\n")
+    _eq(_rget(top), (rec + added).replace("\n", "\r\n").encode("utf-8"), "CRLF lines written")
+    mixed = rec.replace("\n", "\r\n").replace("  unit: U-001\r\n", "  unit: U-001\n")
+    _rput(top, mixed)
+    _eq(_rcheck(top)["form"], {"state": "out", "line": 3, "reason": "rewrite"}, "one LF line")
+
+
+def case_record_symlink_refused(tmp):
+    """A symbolic link at records, or at the record, is refused, never followed: exit 2, nothing read or written,
+    the link's target untouched."""
+    elsewhere = os.path.join(tmp, "elsewhere")
+    _rput(elsewhere, _ec_record())
+    answer = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    steps = _json_file(tmp, {"steps": [REC_STEP2]}, "steps.json")
+    new = _json_file(tmp, REC_SPEC, "new.json")
+    for name, why in (("file", WHY_RECORD_FILE), ("dir", WHY_RECORD_DIR)):
+        top = os.path.join(tmp, name)
+        os.makedirs(_rdir(top))
+        if name == "file":
+            os.symlink(_rpath(elsewhere), _rpath(top))
+        else:
+            os.rmdir(_rdir(top))
+            os.symlink(_rdir(elsewhere), _rdir(top))
+        argvs = [["walk-check"], ["walk-check", "--roles", answer],
+                 ["walk-append", "--from", steps, "--answer", answer]]
+        if name == "dir":
+            argvs.append(["walk-new", "--from", new, "--answer", answer])
+        for argv in argvs:
+            code, out, err = _rcall(argv[0], top, *argv[1:])
+            _refused(code, out, err, why)
+            _eq((_IO["reads"], _IO["writes"]), (0, 0), "%s %s: nothing read or written" % (name, argv[0]))
+    _eq(_rget(elsewhere), _ec_record().encode("utf-8"), "the link's target")
+    _eq(os.listdir(_rdir(elsewhere)), ["U-001.yml"], "nothing made there")
+
+
+def case_record_new_exists(tmp):
+    """walk-new --record where a record stands is refused, exit 3, exists, the record's bytes and inode unchanged."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    before = _rstat(top)
+    code, out, err = _rnew(top, tmp, REC_SPEC, {"outcome": "confirmed"})
+    _eq((code, err, _obj(out)), (3, "", {"refused": "exists", "line": None, "reason": None}))
+    _eq((_rget(top), _rstat(top)), (_ec_record().encode("utf-8"), before), "the record stands")
+    _eq(os.listdir(_rdir(top)), ["U-001.yml"], "no file left beside it")
+
+
+def case_record_append_absent(tmp):
+    """walk-append --record where no record stands is exit 2, its line naming the record -- or records, where that
+    is absent -- and nothing is made. A record whose steps: holds no step is in its form, steps [], and walk-append
+    --record refuses it, exit 3, no-steps, or step-absent under --after, untouched; steps: [] is out of form,
+    rewrite. A record in its form whose unit is not --id is refused, exit 3, record-form, line null and reason unit,
+    before step-absent and no-steps, untouched; one both out of form and another unit's, by the form's line and
+    reason."""
+    for name, why in (("no-file", WHY_RECORD_FILE), ("no-dir", WHY_RECORD_DIR)):
+        top = os.path.join(tmp, name)
+        os.makedirs(_rdir(top) if name == "no-file" else os.path.join(top, BACKLOG_DIR))
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, name=name)
+        _refused(code, out, err, why)
+        _eq(_IO["writes"], 0, name + ": nothing written")
+        _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR))), ["records"] if name == "no-file" else [], name)
+        if name == "no-file":
+            _eq(os.listdir(_rdir(top)), [], name + ": nothing made")
+    top = os.path.join(tmp, "no-step")
+    _rput(top, REC_HEAD)
+    _eq(_rcheck(top), _rok([]), "no step: in form")
+    for more, why in (((), "no-steps"), (("--after", "1"), "step-absent")):
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, *more, name=why)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", {"refused": why, "line": None, "reason": None}, 0), why)
+        _eq(_rget(top), REC_HEAD.encode("utf-8"), why + ": untouched")
+    _rput(top, REC_HEAD.replace("steps:\n", "steps: []\n"))
+    _eq(_rcheck(top)["form"], {"state": "out", "line": 8, "reason": "rewrite"}, "steps: []")
+    unit = {"refused": "record-form", "line": None, "reason": "unit"}
+    one = REC_HEAD + ("  - n: 1\n    action: navigate\n    target: \"/orders/new\"\n"
+                      "    expect: { kind: \"heading\", text: \"New order\" }\n    result: { outcome: confirmed }\n")
+    both = one.replace("    target: \"/orders/new\"\n", "    # by hand\n    target: \"/orders/new\"\n")
+    top = os.path.join(tmp, "unit-form")
+    _rput(top, both.replace("  unit: U-001\n", "  unit: U-002\n"))
+    code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, name="unit-form")
+    _eq((code, err, _obj(out), _IO["writes"]),
+        (3, "", {"refused": "record-form", "line": _line_of(both, "    # by hand"), "reason": "line"}, 0),
+        "out of form and another unit's: the form first")
+    for name, data, more in (("unit", one, ()), ("unit-after", one, ("--after", "9")), ("unit-no-step", REC_HEAD, ())):
+        top = os.path.join(tmp, name)
+        other = data.replace("  unit: U-001\n", "  unit: U-002\n")
+        _rput(top, other)
+        _eq(_rcheck(top)["form"], WRITTEN, name + ": in form")
+        before = _rstat(top)
+        code, out, err = _rappend(top, tmp, REC_STEP2, {"outcome": "confirmed"}, *more, name=name)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", unit, 0), name + ": record-form, unit")
+        _eq((_rget(top), _rstat(top)), (other.encode("utf-8"), before), name + ": untouched")
+
+
+def case_record_bad_args(tmp):
+    """--answer, --roles, --covers or --after without --record, --after outside the step-number class, --record twice
+    or with a value, --record on walk-record or walk-stamp, a record flag on a verb that does not take it, and a file
+    flag outside the absolute-path class: exit 2, the flag named, nothing read, run or written."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    before = _rstat(top)
+    a = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    f = _json_file(tmp, {"steps": [REC_STEP2]}, "from.json")
+
+    def argv(verb, *rest):
+        return [verb, "--repo", top, "--id", "U-001"] + list(rest)
+    for args, why in (
+            (argv("walk-new", "--from", f, "--answer", a), WHY_USAGE),
+            (argv("walk-append", "--from", f, "--answer", a), WHY_USAGE),
+            (argv("walk-append", "--from", f, "--after", "1"), WHY_USAGE),
+            (argv("walk-check", "--roles", a), WHY_USAGE),
+            (argv("walk-check", "--covers", a), WHY_USAGE),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--after", "0"), WHY_AFTER),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--after", "01"), WHY_AFTER),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--after", "x"), WHY_AFTER),
+            (argv("walk-check", "--record", "--record"), WHY_USAGE),
+            (argv("walk-check", "--record=1"), WHY_USAGE),
+            (argv("walk-check", "--record", "--roles", a, "--roles", a), WHY_USAGE),
+            (argv("walk-record", "--record", "--n", "1", "--answer", a), WHY_USAGE),
+            (argv("walk-stamp", "--record", "--page", "docs/a.md", "--blob", OID_A, "--at", AT_1), WHY_USAGE),
+            (argv("walk-new", "--record", "--from", f, "--answer", a, "--after", "1"), WHY_USAGE),
+            (argv("walk-new", "--record", "--from", f, "--answer", a, "--roles", a), WHY_USAGE),
+            (argv("walk-append", "--record", "--from", f, "--answer", a, "--covers", a), WHY_USAGE),
+            (argv("walk-new", "--record", "--from", f, "--answer", "relative.json"), WHY_ANSWER_PATH),
+            (argv("walk-check", "--record", "--roles", "relative.json"), WHY_ROLES_PATH),
+            (argv("walk-check", "--record", "--covers", "relative.json"), WHY_COVERS_PATH)):
+        code, out, err = _call(args)
+        _refused(code, out, err, why)
+        _eq(dict(_IO), {"git": 0, "reads": 0, "writes": 0}, "%r: nothing read, run or written" % (args[5:],))
+    _eq((_rget(top), _rstat(top)), (_ec_record().encode("utf-8"), before), "untouched")
+
+
+def case_record_ec_example_in_shape(tmp):
+    """EC section 4's record example, read from the reference itself, is in a record's shape and in form: three
+    steps, confirmed, differs and blocked."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    _eq(_rcheck(top), _rok([1, 2, 3], confirmed=[1], differs=[2], blocked=[3]))
+
+
+def case_record_form_paragraph_pinned(tmp):
+    """EC section 4's *The record* paragraph names, in its parenthesised reasons, exactly the form reasons the record
+    reader gives, each once."""
+    sec = _ec_section(4)
+    _eq(sec.count(RECORD_LEAD), 1, "the paragraph's lead, once")
+    para = sec[sec.index(RECORD_LEAD):].split("\n\n", 1)[0]
+    words = [w for group in re.findall(r"\((`[a-z][a-z-]*`(?:, `[a-z][a-z-]*`)*)\)", para)
+             for w in re.findall(r"`([a-z][a-z-]*)`", group)]
+    _eq(sorted(words), sorted(FORM_REASONS), "the paragraph's form reasons")
+    _eq(len(set(words)), len(words), "no reason twice")
+
+
+def case_walk_unchanged_without_record(tmp):
+    """Without --record, walk-new, walk-append and walk-check print and write what they did before the record: each
+    stdout and the file's bytes equal literals taken from the script before it."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _wcall("walk-new", top, "--from", _json_file(tmp, NEW_SPEC, "new.json"), wid="U-001")
+    _eq((code, out, err), (0, '{\n  "created": true,\n  "steps": [\n    1,\n    2,\n    3\n  ]\n}\n', ""), "walk-new")
+    add = {"steps": [{"action": "type", "target": {"label": "Qty"}, "expect": {"kind": "value", "text": "2"}}]}
+    code, out, err = _wcall("walk-append", top, "--from", _json_file(tmp, add, "add.json"), wid="U-001")
+    _eq((code, out, err), (0, '{\n  "appended": [\n    4\n  ]\n}\n', ""), "walk-append")
+    code, out, err = _wcall("walk-check", top, wid="U-001")
+    _eq((code, out, err), (0, '{\n  "shape": "ok",\n  "id": "U-001",\n  "unit": "U-001",\n  "steps": [\n    1,\n'
+                              '    2,\n    3,\n    4\n  ],\n  "outcomes": {\n    "confirmed": [],\n    "differs": [],\n'
+                              '    "blocked": [],\n    "none": [\n      1,\n      2,\n      3,\n      4\n    ]\n  },\n'
+                              '  "differs_no_observed": [],\n  "blocked_no_note": [],\n  "stamp": {\n    "state": '
+                              '"none",\n    "page": null,\n    "blob": null,\n    "reason": null\n  },\n  "slots": '
+                              '[],\n  "slots_outside_class": 0\n}\n', ""), "walk-check")
+    _eq(_wget(top, "U-001"),
+        b'walkthrough:\n  id: U-001\n  unit: U-001\n  role: "customer \\"admin\\""\n  environment: "staging \\u202E"\n'
+        b'preconditions:\n  - "catalog seeded"\n  - "signed in as \\"customer\\""\nsteps:\n  - n: 1\n'
+        b'    action: navigate\n    target: "/orders/new"\n    expect: { kind: "heading", text: "New order" }\n'
+        b'  - n: 2\n    action: click\n    target: { label: "Add \\"item\\"" }\n'
+        b'    expect: { kind: "visible", label: "Item details" }\n  - n: 3\n    action: wait\n    target: ""\n'
+        b'    expect: { kind: "visible" }\n  - n: 4\n    action: type\n    target: { label: "Qty" }\n'
+        b'    expect: { kind: "value", text: "2" }\n', "the walkthrough's bytes")
+    _true(not os.path.lexists(_rdir(top)), "no records made")
+
+
+# ---- a capture's image, and a recorded walk's steps ----
+
+IMAGE_LEAD = "**A capture's image.**"
+CAPTURE_KEYS_PHRASE = "its entries' keys among "
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight")
+# walk-check's stdout on EC section 4's first example as the script printed it before a capture could hold an image
+# (base 9bf68569d): where no capture holds image, the output is this, byte for byte.
+EC_CHECK_OUT = ('{\n  "shape": "ok",\n  "id": "W-001",\n  "unit": "U-001",\n  "steps": [\n    1,\n    2\n  ],\n'
+                '  "outcomes": {\n    "confirmed": [],\n    "differs": [],\n    "blocked": [],\n    "none": [\n'
+                '      1,\n      2\n    ]\n  },\n  "differs_no_observed": [],\n  "blocked_no_note": [],\n'
+                '  "stamp": {\n    "state": "none",\n    "page": null,\n    "blob": null,\n    "reason": null\n'
+                '  },\n  "slots": [\n    {\n      "slot": "img-order-form",\n      "after_step": 2\n    }\n  ],\n'
+                '  "slots_outside_class": 0\n}\n')
+CAP = {"slot": "step-2", "after_step": 2, "shows": "the item panel, \"open\"", "image": "docs/assets/U-1/step-2.png"}
+CAP_SPEC = dict(REC_SPEC, unit="U-1", steps=[REC_SPEC["steps"][0], REC_STEP2],
+                captures=[CAP, {"slot": "step-2-2", "after_step": 2, "shows": "the panel's footer",
+                                "image": "https://cdn.example/a.png"}])
+CAP_TEXT = ("walkthrough:\n"
+            "  id: U-1\n"
+            "  unit: U-1\n"
+            "  role: \"customer\"\n"
+            "  environment: \"staging\"\n"
+            "preconditions:\n"
+            "  - \"catalog seeded\"\n"
+            "steps:\n"
+            "  - n: 1\n"
+            "    action: navigate\n"
+            "    target: \"/orders/new\"\n"
+            "    expect: { kind: \"heading\", text: \"New order\" }\n"
+            "  - n: 2\n"
+            "    action: click\n"
+            "    target: { label: \"Add item\" }\n"
+            "    expect: { kind: \"visible\", label: \"Item details\" }\n"
+            "captures:\n"
+            "  - { slot: \"step-2\", after_step: 2, shows: \"the item panel, \\\"open\\\"\", "
+            "image: \"docs/assets/U-1/step-2.png\" }\n"
+            "  - { slot: \"step-2-2\", after_step: 2, shows: \"the panel's footer\", "
+            "image: \"https://cdn.example/a.png\" }\n")
+CAP_SLOTS = [{"slot": "step-2", "after_step": 2, "image": "docs/assets/U-1/step-2.png", "image_kind": "path"},
+             {"slot": "step-2-2", "after_step": 2, "image_kind": "url"}]
+FROM_STEP2 = {"action": "click", "target": {"label": "Line item details"},
+              "expect": {"kind": "visible", "label": "Line item details"}}
+FROM_SPEC = {"unit": "U-001", "from_record": True, "steps": [{"record_step": 1}, FROM_STEP2]}
+# The walkthrough walk-new writes from FROM_SPEC and EC section 4's record example, and from the equivalent full JSON.
+FROM_TEXT = REC_HEAD + ("  - n: 1\n"
+                        "    action: navigate\n"
+                        "    target: \"/orders/new\"\n"
+                        "    expect: { kind: \"heading\", text: \"New order\" }\n"
+                        "  - n: 2\n"
+                        "    action: click\n"
+                        "    target: { label: \"Line item details\" }\n"
+                        "    expect: { kind: \"visible\", label: \"Line item details\" }\n")
+
+
+def _ec_captured():
+    """EC section 4's captured example, verbatim: the section's first ```yaml block after *A capture's image*'s
+    lead."""
+    sec = _ec_section(4)
+    return _yaml_blocks(sec[sec.index(IMAGE_LEAD):])[0]
+
+
+def _wnew(top, tmp, spec, name, wid="U-001"):
+    return _wcall("walk-new", top, "--from", _json_file(tmp, spec, name + ".json"), wid=wid)
+
+
+def case_walk_new_captures(tmp):
+    """walk-new writes --from's captures after steps:'s last step, under one captures:, in --from's order, each in its
+    one form, its texts as walk-record writes one; walk-check names each image's kind -- path, printed, and url,
+    never printed -- after the slot's own keys, and images_outside_class 0 after slots_outside_class. A URL holding a
+    quote and a bidirectional control is written escaped and reads back a URL; a URL of 2,048 characters and a path of
+    4,096 bytes are in their classes, and so is a path ending in each of the six extensions, its body holding each of
+    the characters the body takes besides letters and digits."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _wnew(top, tmp, CAP_SPEC, "cap", wid="U-1")
+    _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1, 2]}), "walk-new")
+    _eq(_wget(top, "U-1").decode("utf-8"), CAP_TEXT, "the walkthrough and its captures")
+    code, out, err = _wcall("walk-check", top, wid="U-1")
+    _eq((code, err), (0, ""), "walk-check")
+    got = _obj(out)
+    _eq(got, dict(_wok([1, 2], slots=CAP_SLOTS, wid="U-1", unit="U-1"), images_outside_class=0), "walk-check")
+    _eq([list(e) for e in got["slots"]], [["slot", "after_step", "image", "image_kind"],
+                                           ["slot", "after_step", "image_kind"]], "a slot's keys, in order")
+    _eq(list(got)[-2:], ["slots_outside_class", "images_outside_class"], "images_outside_class last")
+    _true("cdn.example" not in out, "a URL is never printed")
+    prefix = "https://cdn.example/"
+    url, long_url, long_path = prefix + "a\"b\u200e.png", prefix + "a" * (URL_CAP - len(prefix)), "a/" * 2045 + "bc.png"
+    _eq((len(long_url), len(long_path)), (2048, 4096), "the bounds' fixtures")
+    exts = ("png", "jpg", "jpeg", "gif", "webp", "svg")
+    paths = [long_path] + ["_d/a-1_b.c." + e for e in exts]
+    spec = dict(CAP_SPEC, captures=[dict(CAP, slot="q", image=url), dict(CAP, slot="l", image=long_url)]
+                + [dict(CAP, slot="p%d" % k, image=path) for k, path in enumerate(paths)])
+    code, out, err = _wnew(top, tmp, spec, "bounds", wid="U-2")
+    _eq((code, err), (0, ""), "the bounds: walk-new")
+    _true("image: \"https://cdn.example/a\\\"b\\u200E.png\" }\n" in _wget(top, "U-2").decode("utf-8"),
+          "a quote and a bidirectional control escaped")
+    code, out, err = _wcall("walk-check", top, wid="U-2")
+    got = _obj(out)
+    _eq(([e["image_kind"] for e in got["slots"]], [e.get("image") for e in got["slots"][2:]],
+         got["images_outside_class"]), (["url", "url"] + ["path"] * 7, paths, 0), "the bounds: walk-check")
+    _true("cdn.example" not in out, "the bounds: no URL printed")
+
+
+def case_walk_new_captures_refused(tmp):
+    """--from's captures outside their class are exit 2, the --from file's line, and nothing is made: a slot outside the
+    unit-id class, or given twice; an after_step past the steps written, 0, a boolean, a string or a float; an image
+    outside both classes -- a .. segment, leading or not, a . or empty segment, a first character . or -, a space or a
+    bidirectional control in a path, anything after its extension, an uppercase or another extension, http, https://
+    anywhere but at the start, a space, a no-break space, a line separator, a bidirectional control or a lone surrogate
+    in a URL, 2,049 characters, 4,097 bytes, a number; shows blank, empty, on two lines or above 500 characters; a key
+    missing or extra; an entry or the list no list or object. walk-new --record, walk-append and walk-append --record
+    refuse a captures key alike, the file as it was."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+
+    def caps(*c):
+        return dict(CAP_SPEC, captures=list(c))
+    for name, spec in (
+            ("slot", caps(dict(CAP, slot="../x"))), ("after-9", caps(dict(CAP, after_step=9))),
+            ("slot-twice", caps(CAP, dict(CAP, image="docs/b.png"))),
+            ("image-dotdot", caps(dict(CAP, image="../x.png"))), ("image-upper", caps(dict(CAP, image="docs/a.PNG"))),
+            ("image-http", caps(dict(CAP, image="http://x/a.png"))),
+            ("url-space", caps(dict(CAP, image="https://x/a b.png"))),
+            ("url-2049", caps(dict(CAP, image="https://x/" + "a" * (URL_CAP + 1 - len("https://x/"))))),
+            ("shows-blank", caps(dict(CAP, shows=" \u00a0 "))),
+            ("shows-empty", caps(dict(CAP, shows=""))), ("shows-501", caps(dict(CAP, shows="x" * 501))),
+            ("shows-two-lines", caps(dict(CAP, shows="a\nb"))), ("after-0", caps(dict(CAP, after_step=0))),
+            ("after-3", caps(dict(CAP, after_step=3))), ("after-bool", caps(dict(CAP, after_step=True))),
+            ("after-string", caps(dict(CAP, after_step="2"))), ("after-float", caps(dict(CAP, after_step=2.0))),
+            ("slot-65", caps(dict(CAP, slot="a" * 65))), ("slot-number", caps(dict(CAP, slot=1))),
+            ("image-dot", caps(dict(CAP, image="docs/./a.png"))), ("image-empty", caps(dict(CAP, image="docs//a.png"))),
+            ("image-absolute", caps(dict(CAP, image="/etc/x.png"))),
+            ("image-4097", caps(dict(CAP, image="a/" * 2045 + "bcd.png"))),
+            ("image-bmp", caps(dict(CAP, image="docs/a.bmp"))), ("image-number", caps(dict(CAP, image=1))),
+            ("url-bidi", caps(dict(CAP, image="https://x/\u202ea.png"))),
+            ("url-nbsp", caps(dict(CAP, image="https://x/\u00a0a.png"))),
+            ("url-line", caps(dict(CAP, image="https://x/a\u2028.png"))),
+            ("url-surrogate", caps(dict(CAP, image="https://x/\ud800.png"))),
+            ("url-upper", caps(dict(CAP, image="HTTPS://x/a.png"))),
+            ("image-inner-dotdot", caps(dict(CAP, image="docs/../x.png"))),
+            ("image-space", caps(dict(CAP, image="docs/a b.png"))),
+            ("image-bidi", caps(dict(CAP, image="docs/a\u202e.png"))),
+            ("image-dot-first", caps(dict(CAP, image=".hidden.png"))),
+            ("image-dash-first", caps(dict(CAP, image="-x.png"))),
+            ("image-after-extension", caps(dict(CAP, image="docs/a.pngx"))),
+            ("image-path-after-extension", caps(dict(CAP, image="docs/a.png/x"))),
+            ("image-upper-svg", caps(dict(CAP, image="docs/a.Svg"))),
+            ("url-not-first", caps(dict(CAP, image="x-https://y"))),
+            ("no-image", caps({k: v for k, v in CAP.items() if k != "image"})), ("extra", caps(dict(CAP, note="x"))),
+            ("entry-list", caps(["step-2"])), ("not-list", dict(CAP_SPEC, captures={"slot": "x"})),
+            ("null", dict(CAP_SPEC, captures=None))):
+        code, out, err = _wnew(top, tmp, spec, name, wid="U-1")
+        _refused(code, out, err, WHY_STEPS_FILE)
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": nothing made")
+    answer = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    code, out, err = _rcall("walk-new", top, "--from", _json_file(tmp, dict(REC_SPEC, captures=[CAP]), "rn.json"),
+                            "--answer", answer)
+    _refused(code, out, err, WHY_STEPS_FILE)
+    _true(not os.path.lexists(_rdir(top)), "walk-new --record: nothing made")
+    _wput(top, _ec_example())
+    _rput(top, _ec_record())
+    before = (_wstat(top), _rstat(top))
+    for name, verb, more in (("walk-append", _wcall, []), ("walk-append --record", _rcall, ["--answer", answer])):
+        for k, add in enumerate(({"steps": [REC_STEP2], "captures": [CAP]}, {"steps": [REC_STEP2], "captures": []})):
+            code, out, err = verb("walk-append", top, "--from", _json_file(tmp, add, "wa-%d.json" % k), *more,
+                                  wid="W-001" if verb is _wcall else "U-001")
+            _refused(code, out, err, WHY_STEPS_FILE)
+            _eq(_IO["writes"], 0, name + ": nothing written")
+    _eq((_wget(top), _rget(top), (_wstat(top), _rstat(top))),
+        (_ec_example().encode("utf-8"), _ec_record().encode("utf-8"), before), "the walkthrough and the record")
+
+
+def case_walk_check_image_outside_class(tmp):
+    """A hand-written capture's image outside both classes, /etc/x.png, is in shape, named none, counted in
+    images_outside_class and never printed. On read image is optional, a capture without one gaining no key; it is
+    read as YAML reads its scalar -- plain, single-quoted, or with an escape YAML defines -- and one empty, null, or
+    holding an escape YAML does not define is none; a capture whose slot is outside its class has no entry, its slot
+    counted as before, and its image, where none, counted in images_outside_class all the same. A CRLF file reads
+    alike."""
+    line = "  - { slot: img-order-form, after_step: 2, shows: \"the empty order form with the item panel open\" }\n"
+    _eq(_ec_example().count(line), 1, "EC section 4's capture line")
+    data = _ec_example().replace(line, line[:-3] + ", image: \"/etc/x.png\" }\n")
+    top = os.path.join(tmp, "one")
+    _wput(top, data)
+    code, out, err = _wcall("walk-check", top)
+    _eq((code, err, _obj(out)), (0, "", dict(_wok([1, 2], slots=[dict(EC_SLOTS[0], image_kind="none")]),
+                                            images_outside_class=1)), "/etc/x.png")
+    _true("/etc" not in out, "an image outside its class is never printed")
+    caps = ("  - { slot: s-1, after_step: 1, shows: \"x\", image: \"/etc/x.png\" }\n"
+            "  - slot: s-2\n    after_step: 2\n    image: docs/a.png\n"
+            "  - { slot: s-3, image: 'https://cdn.example/x.png' }\n"
+            "  - { slot: s-4, image: \"docs/a\\x2epng\" }\n"
+            "  - { slot: s-5, image: \"docs/a\\q.png\" }\n"
+            "  - { slot: s-6, image: null }\n"
+            "  - slot: s-7\n    image:\n"
+            "  - { slot: ../x, image: \"/etc/y.png\" }\n"
+            "  - { slot: ../y, image: docs/b.png }\n")
+    want = dict(_wok([1, 2], outside=2, slots=EC_SLOTS + [
+        {"slot": "s-1", "after_step": 1, "image_kind": "none"},
+        {"slot": "s-2", "after_step": 2, "image": "docs/a.png", "image_kind": "path"},
+        {"slot": "s-3", "after_step": None, "image_kind": "url"},
+        {"slot": "s-4", "after_step": None, "image": "docs/a.png", "image_kind": "path"},
+        {"slot": "s-5", "after_step": None, "image_kind": "none"},
+        {"slot": "s-6", "after_step": None, "image_kind": "none"},
+        {"slot": "s-7", "after_step": None, "image_kind": "none"}]), images_outside_class=5)
+    for name, text in (("lf", _ec_example() + caps), ("crlf", (_ec_example() + caps).replace("\n", "\r\n"))):
+        top = os.path.join(tmp, name)
+        _wput(top, text)
+        code, out, err = _wcall("walk-check", top)
+        _eq((code, err, _obj(out)), (0, "", want), name)
+        _true("/etc" not in out and "cdn.example" not in out and "\\q" not in out, name + ": nothing out printed")
+
+
+def case_walk_check_no_image_unchanged(tmp):
+    """Where no capture holds image, walk-check prints what it printed before the key: on EC section 4's first
+    example, a literal taken from the script before it, byte for byte; on captures: [], a block capture, and one
+    whose slot is outside its class, no image key at all."""
+    top = os.path.join(tmp, "top")
+    _wput(top, _ec_example())
+    _eq(_wcall("walk-check", top), (0, EC_CHECK_OUT, ""), "EC section 4's example")
+    head = "walkthrough:\n  id: W-001\n  unit: U-001\n"
+    for name, data in (("empty", head + "captures: []\n"), ("block", head + "captures:\n  - slot: a\n    shows: x\n"),
+                       ("outside", head + "captures:\n  - { slot: ../x, after_step: 1 }\n")):
+        _wput(top, data)
+        code, out, err = _wcall("walk-check", top)
+        _eq((code, err, _obj(out)["shape"]), (0, "", "ok"), name)
+        _true("image" not in out, name + ": no image key")
+
+
+def case_walk_new_from_record(tmp):
+    """walk-new --from holding from_record and a record_step takes, from EC section 4's record example, the record's
+    role, environment and preconditions and its confirmed step 1 -- action, target and expect, decoded from its lines,
+    its result dropped -- and writes the bytes walk-new writes from the equivalent full --from, no result: among them;
+    the record keeps its bytes and inode. A CRLF record reads as the same record and gives the same bytes. Escaped
+    texts come back as their texts, and three preconditions in the record's order; record_step without from_record,
+    twice, and from_record with no record_step and with captures, each take what they name and no more."""
+    full = dict(REC_SPEC, steps=[REC_SPEC["steps"][0], FROM_STEP2])
+    for name, data in (("lf", _ec_record()), ("crlf", _ec_record().replace("\n", "\r\n")), ("full", None)):
+        top = os.path.join(tmp, name)
+        os.makedirs(os.path.join(top, BACKLOG_DIR))
+        if data is not None:
+            _rput(top, data)
+        before = _rstat(top) if data is not None else None
+        code, out, err = _wnew(top, tmp, FROM_SPEC if data is not None else full, name)
+        _eq((code, err, _obj(out)), (0, "", {"created": True, "steps": [1, 2]}), name)
+        _eq(_wget(top, "U-001").decode("utf-8"), FROM_TEXT, name)
+        _true(b"result:" not in _wget(top, "U-001"), name + ": no result")
+        if data is not None:
+            _eq((_rget(top), _rstat(top)), (data.encode("utf-8"), before), name + ": the record untouched")
+            _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR, WALK_DIR))), ["U-001.yml"], name + ": one file")
+    escaped = REC_HEAD.replace("  role: \"customer\"", "  role: \"customer \\\"admin\\\" \\u202E\"").replace(
+        "  - \"catalog seeded\"", "  - \"z\"\n  - \"a \\\\ b\"\n  - \"m\"") + (
+        "  - n: 1\n    action: click\n    target: { label: \"Add \\\"item\\\"\", value: \"x\" }\n"
+        "    expect: { kind: \"visible\", text: \"\\u2066y\" }\n    result: { outcome: confirmed }\n")
+    step1 = {"action": "click", "target": {"label": "Add \"item\"", "value": "x"},
+             "expect": {"kind": "visible", "text": "\u2066y"}}
+    head = {"role": "r", "environment": "e", "preconditions": []}
+    capture = {"slot": "s", "after_step": 1, "shows": "x", "image": "docs/s.png"}
+    for name, record, spec, equal in (
+            ("escaped", escaped, {"unit": "U-001", "from_record": True, "steps": [{"record_step": 1}]},
+             dict(REC_SPEC, role="customer \"admin\" \u202e", preconditions=["z", "a \\ b", "m"], steps=[step1])),
+            ("step-twice", _ec_record(), dict(head, unit="U-001", steps=[{"record_step": 1}, {"record_step": 1}]),
+             dict(head, unit="U-001", steps=[REC_SPEC["steps"][0]] * 2)),
+            ("head-alone", _ec_record(), {"unit": "U-001", "from_record": True, "steps": [FROM_STEP2],
+                                          "captures": [capture]},
+             dict(REC_SPEC, steps=[FROM_STEP2], captures=[capture]))):
+        texts = []
+        for k, (got_spec, rec) in enumerate(((spec, record), (equal, None))):
+            top = os.path.join(tmp, "%s-%d" % (name, k))
+            os.makedirs(os.path.join(top, BACKLOG_DIR))
+            if rec is not None:
+                _rput(top, rec)
+                _eq(_rcheck(top)["form"], WRITTEN, name + ": the record in form")
+            code, out, err = _wnew(top, tmp, got_spec, "%s-%d" % (name, k))
+            _eq((code, err), (0, ""), "%s %d" % (name, k))
+            texts.append(_wget(top, "U-001"))
+        _eq(texts[0], texts[1], name + ": the bytes of the equivalent full --from")
+        _true(b"result:" not in texts[0], name + ": no result")
+
+
+def case_walk_new_record_step_refused(tmp):
+    """A record_step naming a differs step (2), a blocked one (3) or none (9) is exit 3, record-step, line and reason
+    null, nothing written, with from_record or without it. A record_step or a from_record outside its class -- 0, -1,
+    a boolean, a string, a float, ten digits, a second key, null; from_record false, 1, a string or null, or beside
+    role, environment or preconditions; record_step with no head -- is exit 2, --from read and the record not. walk-new
+    --record, walk-append and walk-append --record refuse record_step and from_record alike. With the walkthrough
+    already standing, the record's refusal still comes first, never exists, the walkthrough as it was."""
+    one = REC_SPEC["steps"][0]
+    head = {k: REC_SPEC[k] for k in ("role", "environment", "preconditions")}
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    before = _rstat(top)
+    step = {"refused": "record-step", "line": None, "reason": None}
+    for n in (2, 3, 9):
+        for k, spec in enumerate(({"unit": "U-001", "from_record": True, "steps": [{"record_step": n}]},
+                                  dict(head, unit="U-001", steps=[one, {"record_step": n}]))):
+            code, out, err = _wnew(top, tmp, spec, "step-%d-%d" % (n, k))
+            _eq((code, err, _obj(out), _IO["writes"]), (3, "", step, 0), "record_step %d (%d)" % (n, k))
+            _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), "%d: nothing made" % n)
+    for name, spec in (
+            ("step-0", {"record_step": 0}), ("step-negative", {"record_step": -1}),
+            ("step-bool", {"record_step": True}),
+            ("step-string", {"record_step": "1"}), ("step-float", {"record_step": 1.0}),
+            ("step-ten-digits", {"record_step": 1000000000}), ("step-null", {"record_step": None}),
+            ("step-two-keys", {"record_step": 1, "action": "click"})):
+        code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [spec]}, name)
+        _refused(code, out, err, WHY_STEPS_FILE)
+        _eq(_IO["reads"], 1, name + ": the record not read")
+    for name, spec in (
+            ("from-false", {"unit": "U-001", "from_record": False, "steps": [one]}),
+            ("from-one", {"unit": "U-001", "from_record": 1, "steps": [one]}),
+            ("from-string", {"unit": "U-001", "from_record": "true", "steps": [one]}),
+            ("from-null", {"unit": "U-001", "from_record": None, "steps": [one]}),
+            ("from-role", {"unit": "U-001", "from_record": True, "role": "customer", "steps": [one]}),
+            ("from-environment", {"unit": "U-001", "from_record": True, "environment": "staging", "steps": [one]}),
+            ("from-preconditions", {"unit": "U-001", "from_record": True, "preconditions": [], "steps": [one]}),
+            ("from-all", dict(REC_SPEC, from_record=True)),
+            ("no-head", {"unit": "U-001", "steps": [{"record_step": 1}]}),
+            ("no-unit", {"from_record": True, "steps": [one]})):
+        code, out, err = _wnew(top, tmp, spec, name)
+        _refused(code, out, err, WHY_STEPS_FILE)
+        _eq(_IO["reads"], 1, name + ": the record not read")
+    _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), "nothing made")
+    answer = _json_file(tmp, {"outcome": "confirmed"}, "answer.json")
+    other = os.path.join(tmp, "other")
+    os.makedirs(os.path.join(other, BACKLOG_DIR))
+    for k, spec in enumerate((dict(REC_SPEC, steps=[{"record_step": 1}]),
+                              {"unit": "U-001", "from_record": True, "steps": [one]})):
+        code, out, err = _rcall("walk-new", other, "--from", _json_file(tmp, spec, "rn-%d.json" % k),
+                                "--answer", answer)
+        _refused(code, out, err, WHY_STEPS_FILE)
+    _true(not os.path.lexists(_rdir(other)), "walk-new --record: nothing made")
+    _wput(top, _ec_example())
+    walk = _wstat(top)
+    for k, add in enumerate(({"steps": [{"record_step": 1}]}, {"steps": [one], "from_record": True})):
+        for verb, more, wid in ((_wcall, [], "W-001"), (_rcall, ["--answer", answer], "U-001")):
+            code, out, err = verb("walk-append", top, "--from", _json_file(tmp, add, "wa-%d.json" % k), *more, wid=wid)
+            _refused(code, out, err, WHY_STEPS_FILE)
+            _eq(_IO["writes"], 0, "walk-append: nothing written")
+    _eq((_wget(top), _rget(top), _wstat(top), _rstat(top)),
+        (_ec_example().encode("utf-8"), _ec_record().encode("utf-8"), walk, before), "the walkthrough and the record")
+    _wput(top, _ec_example(), "U-001")
+    standing = (_wget(top, "U-001"), _wstat(top, "U-001"))
+    code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [{"record_step": 9}]}, "standing")
+    _eq((code, err, _obj(out), _IO["writes"]), (3, "", step, 0), "standing: record-step, not exists")
+    _eq((_wget(top, "U-001"), _wstat(top, "U-001")), standing, "standing: the walkthrough as it was")
+
+
+def case_walk_new_record_absent(tmp):
+    """walk-new taking from the record where nothing stands at its path -- records absent, or no entry of that name in
+    it -- is exit 3, record-absent, line and reason null, nothing made, by from_record or a record_step alike. Anything
+    else standing there is the reader's to refuse, exit 2, with its own line, nothing read or written: a link, one to
+    nothing among them, a FIFO, a directory; records a link, one to nothing, or a file. --from's own class is tested
+    first: outside it, exit 2, where no record stands; and the name last: with the walkthrough already standing,
+    record-absent, never exists, the walkthrough as it was."""
+    absent = {"refused": "record-absent", "line": None, "reason": None}
+    head = {k: REC_SPEC[k] for k in ("role", "environment", "preconditions")}
+    one = REC_SPEC["steps"][0]
+    for name, spec in (("no-records", {"unit": "U-001", "from_record": True, "steps": [one]}),
+                       ("no-record", {"unit": "U-001", "from_record": True, "steps": [one]}),
+                       ("step-alone", dict(head, unit="U-001", steps=[{"record_step": 1}]))):
+        top = os.path.join(tmp, name)
+        os.makedirs(os.path.join(top, BACKLOG_DIR) if name == "no-records" else _rdir(top))
+        code, out, err = _wnew(top, tmp, spec, name)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", absent, 0), name)
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": no walkthroughs made")
+        _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR))), [] if name == "no-records" else [RECORD_DIR], name)
+        bad = dict(spec, captures=[dict(CAP, after_step=9)])
+        code, out, err = _wnew(top, tmp, bad, name + "-bad")
+        _refused(code, out, err, WHY_STEPS_FILE)
+        _wput(top, _ec_example(), "U-001")
+        standing = (_wget(top, "U-001"), _wstat(top, "U-001"))
+        code, out, err = _wnew(top, tmp, spec, name + "-standing")
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", absent, 0), name + ": standing, record-absent, not exists")
+        _eq((_wget(top, "U-001"), _wstat(top, "U-001")), standing, name + ": standing, the walkthrough as it was")
+    elsewhere = os.path.join(tmp, "elsewhere")
+    _rput(elsewhere, _ec_record())
+    nothing = os.path.join(tmp, "nothing")
+
+    def records_as(make):
+        def put(top):
+            os.rmdir(_rdir(top))
+            make(_rdir(top))
+        return put
+    for name, why, put in (
+            ("link", WHY_RECORD_FILE, lambda top: os.symlink(_rpath(elsewhere), _rpath(top))),
+            ("dangling", WHY_RECORD_FILE, lambda top: os.symlink(nothing, _rpath(top))),
+            ("fifo", WHY_RECORD_FILE, lambda top: os.mkfifo(_rpath(top))),
+            ("dir", WHY_RECORD_FILE, lambda top: os.mkdir(_rpath(top))),
+            ("records-link", WHY_RECORD_DIR, records_as(lambda p: os.symlink(_rdir(elsewhere), p))),
+            ("records-dangling", WHY_RECORD_DIR, records_as(lambda p: os.symlink(nothing, p))),
+            ("records-file", WHY_RECORD_DIR, records_as(lambda p: open(p, "wb").close()))):
+        top = os.path.join(tmp, name)
+        os.makedirs(_rdir(top))
+        put(top)
+        code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [one]}, name)
+        _refused(code, out, err, why)
+        _eq((_IO["reads"], _IO["writes"]), (1, 0), name + ": the record not read, nothing written")
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": nothing made")
+    _eq(_rget(elsewhere), _ec_record().encode("utf-8"), "the link's target")
+    _eq(os.listdir(_rdir(elsewhere)), ["U-001.yml"], "nothing made there")
+    # records readable and not searchable: whether a record stands there cannot be told, so it is no record-absent but
+    # the reader's refusal. Where the mode binds nobody (a superuser), the row has nothing to test.
+    top = os.path.join(tmp, "unsearchable")
+    _rput(top, _ec_record())
+    os.chmod(_rdir(top), 0o400)
+    try:
+        try:
+            os.stat(_rpath(top))
+            binds = False
+        except PermissionError:
+            binds = True
+        if binds:
+            code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [one]}, "unsearchable")
+            _refused(code, out, err, WHY_RECORD_FILE)
+    finally:
+        os.chmod(_rdir(top), 0o700)
+
+
+def case_walk_new_record_out_of_form(tmp):
+    """walk-new taking from a record out of its form is exit 3, record-form, with walk-check --record's line and
+    reason -- a comment line, line -- and from one out of its shape, with walk-check's -- a captures:, top-key; from a
+    record whose unit is not --from's, U-002, record-form with line null and reason unit, a word no shape or form
+    reason is. record-form comes before record-step, and before exists, with the walkthrough already standing; nothing
+    is written, the record keeps its bytes and the walkthrough its own."""
+    rec = _ec_record()
+    target1 = "    target: \"/orders/new\"\n"
+    comment = rec.replace(target1, "    # by hand\n" + target1)
+    shape = rec + "captures: []\n"
+    unit2 = rec.replace("  unit: U-001\n", "  unit: U-002\n")
+    head = {k: REC_SPEC[k] for k in ("role", "environment", "preconditions")}
+    for name, data, line, reason in (("comment", comment, _line_of(comment, "    # by hand"), "line"),
+                                     ("shape", shape, _line_of(shape, "captures: []"), "top-key"),
+                                     ("unit", unit2, None, "unit")):
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        before = _rstat(top)
+        for k, spec in enumerate(({"unit": "U-001", "from_record": True, "steps": [{"record_step": 1}]},
+                                  {"unit": "U-001", "from_record": True, "steps": [{"record_step": 9}]},
+                                  dict(head, unit="U-001", steps=[{"record_step": 9}]))):
+            code, out, err = _wnew(top, tmp, spec, "%s-%d" % (name, k))
+            _eq((code, err, _obj(out), _IO["writes"]),
+                (3, "", {"refused": "record-form", "line": line, "reason": reason}, 0), "%s %d" % (name, k))
+        _eq((_rget(top), _rstat(top)), (data.encode("utf-8"), before), name + ": the record untouched")
+        _true(not os.path.lexists(os.path.join(top, BACKLOG_DIR, WALK_DIR)), name + ": nothing made")
+        _wput(top, _ec_example(), "U-001")
+        standing = (_wget(top, "U-001"), _wstat(top, "U-001"))
+        code, out, err = _wnew(top, tmp, {"unit": "U-001", "from_record": True, "steps": [{"record_step": 1}]},
+                               name + "-standing")
+        _eq((code, err, _obj(out), _IO["writes"]),
+            (3, "", {"refused": "record-form", "line": line, "reason": reason}, 0), name + ": standing, not exists")
+        _eq((_wget(top, "U-001"), _wstat(top, "U-001")), standing, name + ": standing, the walkthrough as it was")
+    _eq(_rcheck(os.path.join(tmp, "unit"))["form"], WRITTEN, "U-002's record is in its form")
+    _true("unit" not in WALK_REASONS + FORM_REASONS, "unit is no shape or form reason")
+
+
+def case_walk_new_unchanged_without_new_keys(tmp):
+    """Without captures, record_step and from_record -- or with captures [] -- walk-new prints and writes what it did
+    before them: stdout and the file's bytes equal literals taken from the script before it (base 9bf68569d)."""
+    top = os.path.join(tmp, "top")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    one = ('{\n  "created": true,\n  "steps": [\n    1\n  ]\n}\n',
+           b'walkthrough:\n  id: U-002\n  unit: U-001\n  role: "customer"\n  environment: "staging"\n'
+           b'preconditions:\n  - "catalog seeded"\nsteps:\n  - n: 1\n    action: navigate\n'
+           b'    target: "/orders/new"\n    expect: { kind: "heading", text: "New order" }\n')
+    three = ('{\n  "created": true,\n  "steps": [\n    1,\n    2,\n    3\n  ]\n}\n',
+             b'walkthrough:\n  id: U-003\n  unit: U-001\n  role: "customer \\"admin\\""\n'
+             b'  environment: "staging \\u202E"\npreconditions: []\nsteps:\n  - n: 1\n    action: navigate\n'
+             b'    target: "/orders/new"\n    expect: { kind: "heading", text: "New order" }\n  - n: 2\n'
+             b'    action: click\n    target: { label: "Add \\"item\\"" }\n'
+             b'    expect: { kind: "visible", label: "Item details" }\n  - n: 3\n    action: wait\n'
+             b'    target: ""\n    expect: { kind: "visible" }\n')
+    empty = dict(NEW_SPEC, preconditions=[])
+    for wid, spec, (stdout, data) in (("U-002", REC_SPEC, one), ("U-003", empty, three),
+                                      ("U-002", dict(REC_SPEC, captures=[]), one),
+                                      ("U-003", dict(empty, captures=[]), three)):
+        if os.path.lexists(_wpath(top, wid)):
+            os.remove(_wpath(top, wid))
+        code, out, err = _wnew(top, tmp, spec, wid + str(len(spec)), wid=wid)
+        _eq((code, out, err), (0, stdout, ""), wid + " stdout")
+        _eq(_wget(top, wid), data, wid + " bytes")
+    _true(not os.path.lexists(_rdir(top)), "no records made")
+
+
+def case_walk_ec_captured_example_in_shape(tmp):
+    """EC section 4's captured example, read from the reference itself, is in shape, its one slot's image a path,
+    printed; and walk-new writes it byte for byte from the --from holding its values."""
+    _eq(_ec_text().count(IMAGE_LEAD), 1, "the paragraph's lead, once")
+    example = _ec_captured()
+    top = os.path.join(tmp, "top")
+    _wput(top, example, "U-002")
+    slot = {"slot": "step-1", "after_step": 1, "image": "docs/assets/U-002/step-1.png", "image_kind": "path"}
+    _eq(_wcheck(top, "U-002"), dict(_wok([1], slots=[slot], wid="U-002", unit="U-002"), images_outside_class=0))
+    spec = {"unit": "U-002", "role": "customer", "environment": "staging", "preconditions": [],
+            "steps": [{"action": "navigate", "target": "/orders/new",
+                       "expect": {"kind": "heading", "text": "New order"}}],
+            "captures": [{"slot": "step-1", "after_step": 1, "shows": "the empty order form",
+                          "image": "docs/assets/U-002/step-1.png"}]}
+    top = os.path.join(tmp, "new")
+    os.makedirs(os.path.join(top, BACKLOG_DIR))
+    code, out, err = _wnew(top, tmp, spec, "captured", wid="U-002")
+    _eq((code, err), (0, ""), "walk-new")
+    _eq(_wget(top, "U-002"), example.encode("utf-8"), "walk-new writes the captured example")
+
+
+def case_walk_capture_keys_pinned(tmp):
+    """EC section 4's *In shape* bullet names a capture's keys, exactly CAPTURE_KEYS, in order; its *Out of shape*
+    bullet counts them in words. *A capture's image* gives the two classes as the script holds them: IMAGE_PATH as
+    IMAGE_PATH_RE's pattern, anchored, its one regular expression; at most IMAGE_PATH_CAP bytes; a URL opening
+    URL_PREFIX, at most URL_CAP characters; each once."""
+    sec = _ec_section(4)
+    lines = sec[sec.index(WALK_LEAD):].split("\n")
+    bullet = next(ln for ln in lines if ln.startswith("- **In shape:**"))
+    _eq(bullet.count(CAPTURE_KEYS_PHRASE), 1, "the In shape bullet names the keys once")
+    span = bullet.split(CAPTURE_KEYS_PHRASE, 1)[1].split(";", 1)[0]
+    _eq(tuple(re.findall(r"`([a-z_]+)`", span)), CAPTURE_KEYS, "the In shape bullet's capture keys")
+    out = next(ln for ln in lines if ln.startswith("- **Out of shape**"))
+    _eq(out.count("with its keys among the %s (`capture`)" % NUMBER_WORDS[len(CAPTURE_KEYS)]), 1,
+        "the Out of shape bullet counts them")
+    para = sec[sec.index(IMAGE_LEAD):].split("\n\n", 1)[0]
+    _eq(re.findall(r"`(\^[^`]*\$)`", para), ["^" + IMAGE_PATH_RE.pattern + "$"], "IMAGE_PATH, as the script's")
+    for text in ("at most {:,} bytes".format(IMAGE_PATH_CAP), "opening `%s`" % URL_PREFIX,
+                 "at most {:,} characters".format(URL_CAP)):
+        _eq(para.count(text), 1, "the paragraph gives " + text)
+
+
+def case_capture_image_path_pinned(tmp):
+    """docs-capture.md's pre-placement test -- which /docs-capture runs at its Phase 8 on each image's placement path,
+    in the place of the walk's class test's ref, which needs a page -- holds IMAGE_PATH's pattern once in that file,
+    as one raw Python literal equal to IMAGE_PATH_RE.pattern. walk-new's class is the authority: run from the file's
+    own bytes on a path in the class, one holding a space, one whose extension is upper case, one climbing out by ..,
+    one with text after its extension and one over IMAGE_PATH_CAP bytes, the program agrees with _image_class, which
+    walk-new holds a capture's image to, and, on each within the cap, with IMAGE_PATH_RE -- printing the path and
+    exiting 0 where the class takes it, and printing class and exiting 1 where not; and a path holding an empty or a
+    . segment it prints made plain, in that class. The last two inputs catch a program that matches a prefix only, or
+    that drops the cap."""
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    literal = 'r"' + IMAGE_PATH_RE.pattern + '"'
+    _eq(dc.count(IMAGE_PATH_RE.pattern), 1, "docs-capture.md holds IMAGE_PATH's pattern once")
+    _eq(dc.count(literal), 1, "as one raw Python literal")
+    at = dc.index(literal)
+    start, end = dc.rfind("python3 -I -c '", 0, at), dc.find("'", at)
+    _true(start != -1 and "'" not in dc[start + len("python3 -I -c '"):at] and end != -1,
+          "the literal stands inside a python3 -I -c program")
+    program = dc[start + len("python3 -I -c '"):end]
+    long_path = "a/" * 2100 + "x.png"
+    _true(IMAGE_PATH_RE.fullmatch(long_path) is not None and len(long_path.encode("utf-8")) > IMAGE_PATH_CAP,
+          "the long path is in the pattern and over the cap, so the cap alone refuses it")
+    for path in ("docs/assets/U-1/step-1.png", "docs/a b.png", "docs/x.PNG", "../x.png", "docs/x.png.md", long_path):
+        takes = _image_class(path) == "path"
+        if path != long_path:
+            _eq(IMAGE_PATH_RE.fullmatch(path) is not None, takes,
+                "walk-new's class and IMAGE_PATH_RE agree on %r" % path)
+        ran = subprocess.run([sys.executable, "-I", "-c", program, path], capture_output=True)
+        _eq((ran.returncode, ran.stdout.decode("utf-8", "replace")), (0, path + "\n") if takes else (1, "class\n"),
+            "the pre-placement test on %r" % path[:40])
+    # A path it makes plain -- an empty or a . segment set aside -- comes out in walk-new's class, never as given.
+    for path, plain in (("docs//assets/U-1/step-1.png", "docs/assets/U-1/step-1.png"),
+                        ("./internal/x.png", "internal/x.png")):
+        ran = subprocess.run([sys.executable, "-I", "-c", program, path], capture_output=True)
+        _eq((ran.returncode, ran.stdout.decode("utf-8", "replace")), (0, plain + "\n"), "made plain: %r" % path)
+        _eq(_image_class(plain), "path", "and in walk-new's class")
+
+
+# ---- backlog-run.md section 11's image program: save ----
+
+# The name save gives its temporary file in the capture folder, before it links it to notes.md.
+SAVE_TMP = ".dc-notes-"
+SHOTS = ["01-form.png", "02-item.png"]
+
+
+def _image_program():
+    """backlog-run.md section 11's image program: the text between its python3 -I -c ' and the quote closing it, read
+    from the reference's own bytes, as case_slot_comment_pinned reads docs-verify.md's slot program, so every save
+    case runs the program the reference gives its commands, never a copy; it holds save's temporary name once."""
+    with open(BR_PATH, encoding="utf-8") as fh:
+        br = fh.read()
+    sec = br[br.index("\n## 11. Images\n"):br.index("\n## 12. ")]
+    lead = "python3 -I -c '"
+    start = sec.index(lead, sec.index("**The image program**")) + len(lead)
+    program = sec[start:sec.index("'", start)]
+    _eq(program.count('"' + SAVE_TMP + '"'), 1, "the image program holds save's temporary name once")
+    return program
+
+
+def _devino(path):
+    s = os.stat(path)
+    return "%d:%d" % (s.st_dev, s.st_ino)
+
+
+def _save_fixture(tmp, data=b"01. Open the order form.\n02. Add an item.\n"):
+    """A capture folder holding two screenshots, and the run's draft in a walk directory beside it: (the folder, the
+    draft, the folder's <dev>:<ino>, the draft's SHA-256)."""
+    folder, walk = os.path.join(tmp, "capture"), os.path.join(tmp, "walk")
+    os.makedirs(folder)
+    os.makedirs(walk)
+    for name in SHOTS:
+        with open(os.path.join(folder, name), "wb") as fh:
+            fh.write(b"\x89PNG\r\n\x1a\n")
+    draft = os.path.join(walk, "draft.md")
+    with open(draft, "wb") as fh:
+        fh.write(data)
+    return folder, draft, _devino(folder), hashlib.sha256(data).hexdigest()
+
+
+def _save(folder, draft, devino, digest):
+    """save, run from backlog-run.md's bytes as its command runs it, each value one argument: (exit, stdout,
+    stderr)."""
+    ran = subprocess.run([sys.executable, "-I", "-c", _image_program(), "save", folder, draft, devino, digest],
+                         capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
+    return ran.returncode, ran.stdout.decode("utf-8", "replace"), ran.stderr.decode("utf-8", "replace")
+
+
+SAVE_CALLS = ("fsync", "fstat", "read", "unlink")
+SAVE_EIO = OSError(errno.EIO, "failed (the self-test's)")
+
+
+def _save_in(folder, draft, devino, digest, link=None, opened=None, fail=None, before=None):
+    """save, run in this process from backlog-run.md's bytes: os.link replaced by `link` where one is given, and
+    `opened(path, flags)` called before each os.open the program makes. For each of SAVE_CALLS, `before`, {name: f},
+    calls f(n) before the program's n-th call of os.<name>, from 1, and `fail`, {name: (numbers, exception)}, makes
+    the calls of those numbers raise it. Each descriptor the program opened is closed after it. (exit, stdout)."""
+    real = {n: getattr(os, n) for n in ("link", "open") + SAVE_CALLS}
+    argv, fds, counts, code, out = sys.argv, [], dict.fromkeys(SAVE_CALLS, 0), None, io.StringIO()
+
+    def opener(path, flags, mode=0o777, *, dir_fd=None):
+        if opened:
+            opened(path, flags)
+        fd = real["open"](path, flags, mode, dir_fd=dir_fd)
+        fds.append(fd)
+        return fd
+
+    def counted(name):
+        def call(*args, **kwargs):
+            counts[name] += 1
+            if before and name in before:
+                before[name](counts[name])
+            if fail and name in fail and counts[name] in fail[name][0]:
+                raise fail[name][1]
+            return real[name](*args, **kwargs)
+        return call
+
+    try:
+        if link is not None:
+            os.link = link
+        os.open, sys.argv = opener, ["-c", "save", folder, draft, devino, digest]
+        for name in SAVE_CALLS:
+            setattr(os, name, counted(name))
+        with contextlib.redirect_stdout(out):
+            try:
+                exec(compile(_image_program(), BR_PATH, "exec"), {"__name__": "__main__"})
+            except SystemExit as e:
+                code = e.code
+    finally:
+        for name, f in real.items():
+            setattr(os, name, f)
+        sys.argv = argv
+        for fd in sorted(set(fds)):
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    return code, out.getvalue()
+
+
+def _link_raising(code, before=None):
+    """An os.link that raises `code`, having run `before` first where one is given."""
+    def link(*args, **kwargs):
+        if before:
+            before()
+        raise OSError(code, os.strerror(code))
+    return link
+
+
+def _save_left(folder):
+    """The folder's names besides its screenshots, in order."""
+    return sorted(n for n in os.listdir(folder) if n not in SHOTS)
+
+
+def case_image_save_writes(tmp):
+    """save writes the approved draft into the capture folder as notes.md, once: it prints saved and exits 0;
+    notes.md's bytes are the draft's, a regular file of one link, mode 0666 less the umask; and nothing else in the
+    folder changed -- no .dc-notes- file left beside it. A draft of exactly 1 MiB, the read's bound, is saved too."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    _eq(_save(folder, draft, devino, digest), (0, "saved\n", ""), "save")
+    notes = os.path.join(folder, "notes.md")
+    _eq(_bytes_of(notes), _bytes_of(draft), "notes.md holds the draft's bytes")
+    mask = os.umask(0)
+    os.umask(mask)
+    st = os.lstat(notes)
+    _eq((stat.S_ISREG(st.st_mode), st.st_nlink, stat.S_IMODE(st.st_mode)), (True, 1, 0o666 & ~mask),
+        "a regular file of one link, mode 0666 less the umask")
+    _eq(_save_left(folder), ["notes.md"], "notes.md alone added; no .dc-notes- file left")
+    sub = os.path.join(tmp, "bound")
+    os.makedirs(sub)
+    folder, draft, devino, digest = _save_fixture(sub, b"01. x\n" * 174762 + b"0123")
+    _eq((len(_bytes_of(draft)), _save(folder, draft, devino, digest)), (1048576, (0, "saved\n", "")),
+        "a draft of exactly 1 MiB")
+    _eq(_bytes_of(os.path.join(folder, "notes.md")), _bytes_of(draft), "its bytes saved whole")
+
+
+def case_image_save_refuses_existing(tmp):
+    """A notes.md already in the folder is never written over: save prints exists and exits 1, its bytes unchanged,
+    no .dc-notes- file left. A notes.md that is a link, its target absent, is refused alike, nothing followed: the
+    link stands and its target is never made."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    notes = os.path.join(folder, "notes.md")
+    with open(notes, "wb") as fh:
+        fh.write(b"01. The person's own line.\n")
+    _eq(_save(folder, draft, devino, digest), (1, "exists\n", ""), "save where a notes.md stands")
+    _eq(_bytes_of(notes), b"01. The person's own line.\n", "its bytes unchanged")
+    _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+    os.unlink(notes)
+    target = os.path.join(tmp, "elsewhere.md")
+    os.symlink(target, notes)
+    _eq(_save(folder, draft, devino, digest), (1, "exists\n", ""), "save where notes.md is a link")
+    _true(os.path.islink(notes) and not os.path.lexists(target), "the link stands, its target never made")
+    _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+
+
+def case_image_save_refuses_moved_folder(tmp):
+    """save holds the folder to the <dev>:<ino> it is given: another directory's prints moved and exits 1; so does the
+    folder replaced by a link to the very directory it was, which O_NOFOLLOW alone refuses, the device and inode
+    being that directory's; and so does the folder gone. A path whose last segment is empty, . or .. -- the link
+    with a / or a /. after it, which would carry it past O_NOFOLLOW, and the directory itself with a / after it --
+    prints moved before anything is opened. Nothing is written in either directory."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    other = os.path.join(tmp, "other")
+    os.makedirs(other)
+    _eq(_save(folder, draft, _devino(other), digest), (1, "moved\n", ""), "another directory's <dev>:<ino>")
+    _eq(_save(folder + "/", draft, devino, digest), (1, "moved\n", ""), "the folder with a / after it")
+    was = os.path.join(tmp, "capture-was")
+    os.rename(folder, was)
+    os.symlink(was, folder)
+    _eq(_save(folder, draft, devino, digest), (1, "moved\n", ""), "the folder replaced by a link to it")
+    for tail in ("/", "/."):
+        _eq(_save(folder + tail, draft, devino, digest), (1, "moved\n", ""), "the link with %s after it" % tail)
+    os.unlink(folder)
+    _eq(_save(folder, draft, devino, digest), (1, "moved\n", ""), "the folder gone")
+    _eq((_save_left(was), os.listdir(other)), ([], []), "nothing written in either directory")
+
+
+def case_image_save_hash_mismatch(tmp):
+    """save reads the draft once and holds it to the approved hash: a draft that is not the hashed bytes prints hash
+    and exits 1. A draft that is no regular file -- a link to a file holding the hashed bytes, a FIFO, which it never
+    blocks on, a directory, or nothing -- prints not-file and exits 1. A draft past 1 MiB, the read's bound, prints
+    hash though the hash given is its own; and any failure of the read, a MemoryError among them, prints not-file,
+    never a traceback. Nothing is written in any of them."""
+    folder, draft, devino, digest = _save_fixture(tmp)
+    _eq(_save(folder, draft, devino, hashlib.sha256(b"01. Other bytes.\n").hexdigest()), (1, "hash\n", ""),
+        "a draft that is not the hashed bytes")
+    big = b"01. x\n" * 174762 + b"01234"
+    with open(draft + ".big", "wb") as fh:
+        fh.write(big)
+    _eq((len(big), _save(folder, draft + ".big", devino, hashlib.sha256(big).hexdigest())),
+        (1048577, (1, "hash\n", "")), "a draft past 1 MiB, its own hash given")
+    _eq(_save_in(folder, draft, devino, digest, fail={"read": ((1,), MemoryError())}), (1, "not-file\n"),
+        "the read failing with a MemoryError")
+    real = draft + ".real"
+    os.rename(draft, real)
+    os.symlink(real, draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a link to the hashed bytes")
+    os.unlink(draft)
+    os.mkfifo(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a FIFO")
+    os.unlink(draft)
+    os.mkdir(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "a directory")
+    os.rmdir(draft)
+    _eq(_save(folder, draft, devino, digest), (1, "not-file\n", ""), "nothing")
+    _eq(_save_left(folder), [], "nothing written")
+
+
+def case_image_save_link_fallback(tmp):
+    """Where the file system takes no hard link, save creates notes.md exclusively instead. Run in this process from
+    backlog-run.md's bytes, os.link raising EPERM, EOPNOTSUPP, ENOTSUP -- EOPNOTSUPP's value on Linux, its own on
+    macOS -- or EXDEV: saved, exit 0, the bytes equal, no .dc-notes- file left. A notes.md placed meanwhile, before
+    the create: exists, exit 1, its bytes unchanged. After a good link, a temporary file already gone when save
+    removes it is no failure: saved. The read-back made to see other bytes -- another writer renaming a file over
+    notes.md after the fallback's create, and after a real link -- exits 3, printing nothing, notes.md left as it
+    stands and no .dc-notes- file left; so does a read-back that cannot open notes.md, a link renamed over it, which
+    it never follows and leaves standing; and so does one that finds no regular file, a FIFO renamed over the
+    notes.md of an empty draft, whose read would give the same no bytes. The temporary file's removal failing after
+    a good link exits 3 too, notes.md as it stands. And a failure before the link or within the fallback's create --
+    the temporary file's sync, the fstat of its descriptor, the fallback's own sync, a link failing with another
+    error -- exits 2, printing nothing, leaving no file of the program's own: no notes.md, no .dc-notes- file; and
+    where another writer renamed a file over the notes.md it created before its sync failed, it removes nothing but
+    its own, and theirs stands."""
+    k = [0]
+
+    def fixture():
+        k[0] += 1
+        sub = os.path.join(tmp, "arm-%d" % k[0])
+        os.makedirs(sub)
+        return _save_fixture(sub)
+
+    for name, code in (("EPERM", errno.EPERM), ("EOPNOTSUPP", errno.EOPNOTSUPP), ("ENOTSUP", errno.ENOTSUP),
+                       ("EXDEV", errno.EXDEV)):
+        folder, draft, devino, digest = fixture()
+        _eq(_save_in(folder, draft, devino, digest, link=_link_raising(code)), (0, "saved\n"), name)
+        _eq(_bytes_of(os.path.join(folder, "notes.md")), _bytes_of(draft), "the bytes equal")
+        _eq(_save_left(folder), ["notes.md"], "no .dc-notes- file left")
+    # Another hand removes the temporary file right after the link: its removal finds it gone, and save goes on.
+    real_link, real_unlink = os.link, os.unlink
+
+    def link_then_gone(src, dst, *, src_dir_fd=None, dst_dir_fd=None, follow_symlinks=True):
+        real_link(src, dst, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd, follow_symlinks=follow_symlinks)
+        real_unlink(src, dir_fd=src_dir_fd)
+    folder, draft, devino, digest = fixture()
+    _eq(_save_in(folder, draft, devino, digest, link=link_then_gone), (0, "saved\n"), "the temporary file gone")
+    _eq((_bytes_of(os.path.join(folder, "notes.md")), _save_left(folder)), (_bytes_of(draft), ["notes.md"]),
+        "the bytes equal, nothing else left")
+    # Its removal failing otherwise: exit 3, notes.md as it stands, the temporary file left where it could not go.
+    folder, draft, devino, digest = fixture()
+    _eq(_save_in(folder, draft, devino, digest, fail={"unlink": ((1,), SAVE_EIO)}), (3, ""),
+        "the temporary file's removal failing")
+    left = _save_left(folder)
+    _eq((_bytes_of(os.path.join(folder, "notes.md")), len(left), left[0].startswith(SAVE_TMP)),
+        (_bytes_of(draft), 2, True), "notes.md as it stands, the temporary file beside it")
+    folder, draft, devino, digest = fixture()
+    notes = os.path.join(folder, "notes.md")
+
+    def place():
+        with open(notes, "wb") as fh:
+            fh.write(b"01. Theirs.\n")
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM, place)), (1, "exists\n"),
+        "a notes.md placed before the create")
+    _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]), "its bytes unchanged, nothing left")
+    for link, what in ((_link_raising(errno.EPERM), "after the fallback's create"), (None, "after a real link")):
+        folder, draft, devino, digest = fixture()
+        notes = os.path.join(folder, "notes.md")
+
+        def replace(path, flags, folder=folder, notes=notes):
+            if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+                theirs = os.path.join(folder, "theirs.tmp")
+                with open(theirs, "wb") as fh:
+                    fh.write(b"01. Theirs.\n")
+                os.replace(theirs, notes)
+        _eq(_save_in(folder, draft, devino, digest, link=link, opened=replace), (3, ""), "the read-back " + what)
+        _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]),
+            "notes.md left as it stands, no .dc-notes- file left, " + what)
+    # The read-back itself failing: notes.md replaced by a link after the create, which O_NOFOLLOW will not open --
+    # though the link's target holds the approved bytes, so a read-back that followed it would pass.
+    folder, draft, devino, digest = fixture()
+    notes, target = os.path.join(folder, "notes.md"), os.path.join(folder, "..", "theirs.md")
+    with open(target, "wb") as fh:
+        fh.write(_bytes_of(draft))
+
+    def relink(path, flags):
+        if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+            os.symlink(target, notes + ".tmp")
+            os.replace(notes + ".tmp", notes)
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM), opened=relink), (3, ""),
+        "the read-back failing on a link")
+    _eq((os.readlink(notes), _bytes_of(target), _save_left(folder)), (target, _bytes_of(draft), ["notes.md"]),
+        "the link left as it stands, its target untouched, no .dc-notes- file left")
+    # The read-back finding no regular file: an empty draft, and a FIFO renamed over notes.md, which reads as no
+    # bytes, as the draft is.
+    sub = os.path.join(tmp, "empty")
+    os.makedirs(sub)
+    folder, draft, devino, digest = _save_fixture(sub, b"")
+    notes = os.path.join(folder, "notes.md")
+
+    def fifo(path, flags):
+        if path == "notes.md" and not flags & (os.O_WRONLY | os.O_RDWR):
+            os.mkfifo(notes + ".fifo")
+            os.replace(notes + ".fifo", notes)
+    _eq(_save_in(folder, draft, devino, digest, opened=fifo), (3, ""), "the read-back on a FIFO")
+    _eq((stat.S_ISFIFO(os.lstat(notes).st_mode), _save_left(folder)), (True, ["notes.md"]),
+        "the FIFO left as it stands, no .dc-notes- file left")
+    # The fstat calls: the folder's, the draft's, then the temporary file's descriptor, the third.
+    for link, fail, what in ((None, {"fsync": ((1,), SAVE_EIO)}, "the temporary file's sync failing"),
+                             (None, {"fstat": ((3,), SAVE_EIO)}, "the fstat of the temporary file failing"),
+                             (_link_raising(errno.EPERM), {"fsync": ((2,), SAVE_EIO)}, "the fallback's sync failing"),
+                             (_link_raising(errno.EMLINK), None, "a link failing with EMLINK")):
+        folder, draft, devino, digest = fixture()
+        _eq(_save_in(folder, draft, devino, digest, link=link, fail=fail), (2, ""), what)
+        _eq(_save_left(folder), [], "no file of its own left: " + what)
+    # The fallback's sync failing once another writer has renamed a file over the notes.md it created: what it
+    # removes is what it created, never theirs, which stands.
+    folder, draft, devino, digest = fixture()
+    notes = os.path.join(folder, "notes.md")
+
+    def theirs(n):
+        if n == 2:
+            with open(notes + ".tmp", "wb") as fh:
+                fh.write(b"01. Theirs.\n")
+            os.replace(notes + ".tmp", notes)
+    _eq(_save_in(folder, draft, devino, digest, link=_link_raising(errno.EPERM), fail={"fsync": ((2,), SAVE_EIO)},
+                 before={"fsync": theirs}), (2, ""), "the fallback's sync failing after another writer's rename")
+    _eq((_bytes_of(notes), _save_left(folder)), (b"01. Theirs.\n", ["notes.md"]),
+        "their notes.md stands, no .dc-notes- file left")
+
+
+# ---- docs-capture.md's notes form: the content test, the held return, and the draft's shape and change ----
+
+# A line of each program that stands once in docs-capture.md, by which _dc_program finds the program holding it.
+DC_CONTENT = 'got = got if got == ("jpeg"'
+DC_HELD = 'KINDS = ("missing-note"'
+DC_SHAPE = 'print(json.dumps({"hash": hashlib.sha256(raw).hexdigest(), "empty": empty}))'
+DC_CHANGE = 'cr = b"\\r" if x.endswith'
+DC_RETURN = 'def vals(s): return ([s["target"]]'
+# R24a's opening number, one grammar: the held-return program and the capture return test each hold it, as this text.
+R24A_OPENING = 'r" {0,3}[0-9]{1,9}[.)](?=[ \\t]|$)"'
+# A screenshot's opening bytes, by the format the content test reads them as.
+SNIFF = {"png": b"\x89PNG\r\n\x1a\n", "jpeg": b"\xff\xd8\xff\xe0", "gif87a": b"GIF87a", "gif89a": b"GIF89a",
+         "webp": b"RIFF\x24\x00\x00\x00WEBPVP8 ", "svg": b"<svg xmlns='http://www.w3.org/2000/svg'></svg>",
+         "text": b"This is not an image."}
+
+
+def _dc_program(anchor):
+    """docs-capture.md's program holding `anchor`, a line of it that stands once in the file: the text between the
+    python3 -I -c ' before it and the quote closing it, read from the command's own bytes, as
+    case_capture_image_path_pinned reads its pre-placement test, so every notes-form case runs the program the
+    command gives its run, never a copy."""
+    with open(DC_PATH, encoding="utf-8") as fh:
+        dc = fh.read()
+    _eq(dc.count(anchor), 1, "docs-capture.md holds %r once" % anchor[:40])
+    at, lead = dc.index(anchor), "python3 -I -c '"
+    start = dc.rfind(lead, 0, at)
+    _true(start != -1 and "'" not in dc[start + len(lead):at], "%r stands inside a python3 -I -c program" % anchor[:40])
+    return dc[start + len(lead):dc.index("'", at)]
+
+
+def _dc_run(anchor, *args):
+    """The program `anchor` finds, run as the command runs it, each value one argument: (exit, the JSON it printed,
+    or None where it printed nothing)."""
+    ran = subprocess.run([sys.executable, "-I", "-c", _dc_program(anchor), *args], capture_output=True,
+                         stdin=subprocess.DEVNULL, timeout=120)
+    out = ran.stdout.decode("utf-8", "replace")
+    return ran.returncode, (json.loads(out) if out.strip() else None)
+
+
+def _dc_walk(tmp, names, handed=None):
+    """A new walk directory under `tmp` holding handed.json: the capture's images `names`, each a copy's name such as
+    03.png, in number order; the reader's images `handed`, every one but an SVG's where it is None; and not_read, the
+    number of each other."""
+    walk = tempfile.mkdtemp(dir=tmp)
+    hd = [n for n in names if not n.endswith(".svg")] if handed is None else handed
+    with open(os.path.join(walk, "handed.json"), "w", encoding="utf-8") as fh:
+        json.dump({"capture": [{"number": int(n.split(".")[0]), "name": n} for n in names], "handed": hd,
+                   "not_read": [int(n.split(".")[0]) for n in names if n not in hd]}, fh)
+    return walk
+
+
+def _dc_return(notes=(), mismatches=(), unread=(), remarks="", status="DONE"):
+    """One capture-reader return as the command transcribes it into reader-<s>.json: `notes` (image, text) pairs,
+    `mismatches` (kind, image, line, why) and `unread` (image, why)."""
+    return {"status": status, "notes": [{"image": i, "text": t} for i, t in notes],
+            "mismatches": [{"kind": k, "image": i, "line": n, "why": w} for k, i, n, w in mismatches],
+            "unread": [{"image": i, "why": w} for i, w in unread], "remarks": remarks}
+
+
+def _dc_held(walk, mode, returns, notes=b""):
+    """The held-return program over `returns`, each written as reader-<s>.json in `walk`, in `mode`; in a check the
+    notes copy's bytes `notes` written as account.md and handed with their SHA-256: (exit, its JSON, draft.md's
+    bytes, or None where it wrote none)."""
+    files = []
+    for s, r in enumerate(returns, 1):
+        files.append(os.path.join(walk, "reader-%d.json" % s))
+        with open(files[-1], "w", encoding="utf-8") as fh:
+            json.dump(r, fh)
+    nf = ns = ""
+    if mode == "check":
+        nf, ns = os.path.join(walk, "account.md"), hashlib.sha256(notes).hexdigest()
+        with open(nf, "wb") as fh:
+            fh.write(notes)
+    code, obj = _dc_run(DC_HELD, mode, os.path.join(walk, "handed.json"), nf, ns, *files)
+    draft = os.path.join(walk, "draft.md")
+    return code, obj, (_bytes_of(draft) if os.path.exists(draft) else None)
+
+
+def _dc_unheld(code, obj, draft, word, what):
+    _eq((code, obj, draft), (1, {"held": False, "test": word}, None), what)
+
+
+def case_capture_reader_draft_held(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft. Three notes, one for each
+    of three images: held, draft.md holding 01., 02. and 03., each with its note, the hash of those bytes printed
+    and no line empty. A third image that is an SVG, its number in not_read: its line 03. alone, and empty names it.
+    Each refusal writes no draft.md: a note naming an image that is not one of the reader's -- the SVG's, or one the
+    capture does not hold -- is image; two notes for one image, an image both in notes and in unread, an image in
+    neither, and notes out of their images' order, are each once."""
+    names = ["01.png", "02.png", "03.png"]
+    three = _dc_return(notes=[("01.png", "The Orders list."), ("02.png", "The order form, empty."),
+                              ("03.png", "The saved order.")])
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [three])
+    want = b"01. The Orders list.\n02. The order form, empty.\n03. The saved order.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": []}, want),
+        "three notes")
+    svg = ["01.png", "02.png", "03.svg"]
+    two = _dc_return(notes=[("01.png", "The Orders list."), ("02.png", "The order form, empty.")])
+    code, obj, draft = _dc_held(_dc_walk(tmp, svg), "draft", [two])
+    want = b"01. The Orders list.\n02. The order form, empty.\n03.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": ["03"]}, want),
+        "an SVG in not_read: its line empty")
+    for image in ("03.svg", "04.png"):
+        bad = _dc_return(notes=[("01.png", "One."), ("02.png", "Two."), (image, "Three.")])
+        _dc_unheld(*_dc_held(_dc_walk(tmp, svg), "draft", [bad]), "image", "a note naming %s" % image)
+    once = (_dc_return(notes=[("01.png", "One."), ("01.png", "Again."), ("02.png", "Two."), ("03.png", "Three.")]),
+            _dc_return(notes=[("01.png", "One."), ("02.png", "Two."), ("03.png", "Three.")],
+                       unread=[("02.png", "The tool showed no picture.")]),
+            _dc_return(notes=[("01.png", "One."), ("03.png", "Three.")]),
+            _dc_return(notes=[("01.png", "One."), ("03.png", "Three."), ("02.png", "Two.")]))
+    for r, what in zip(once, ("two notes for one image", "an image in notes and in unread", "an image in neither",
+                              "notes out of their images' order")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [r]), "once", what)
+
+
+def case_capture_reader_check_held(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a check of a notes copy of four lines
+    against five images. A return holding one mismatch of each of the four kinds -- missing-note on an image no line
+    speaks of, its line null; extra-note on a line, its image null; order and content, each on an image and a line
+    -- is held: four kept, in order, nothing unchecked, no split, no line unnumbered. A kind outside the four is
+    kind; a line past the copy's last is line; two mismatches on one image are once. A line reading 03.text has no
+    opening number, R24a's number wanting a space, a tab or the line's end after it, so it is unnumbered."""
+    names = ["01.png", "02.png", "03.png", "04.png", "05.png"]
+    notes = b"01. The Orders list.\n02. The order form.\n09. An extra note.\n04. Saved.\n"
+    four = [("missing-note", "05.png", None, "No note speaks of it."), ("extra-note", None, 3, "No image shows it."),
+            ("order", "04.png", 4, "It stands after image 3's place."),
+            ("content", "02.png", 2, "The screen shows the form with an item.")]
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [_dc_return(mismatches=four)], notes),
+        (0, {"held": True, "mismatches": 4, "kept": [[1, 1], [1, 2], [1, 3], [1, 4]], "not_checked": [],
+             "split": False, "unnumbered": [], "unnumbered_more": 0}, None), "each of the four kinds held")
+    for word, bad, what in (
+            ("kind", [("other", "02.png", 2, "Something.")], "a kind outside the four"),
+            ("line", [("content", "02.png", 9, "Something.")], "a line past the notes copy"),
+            ("once", [("content", "02.png", 2, "Something."), ("order", "02.png", 1, "Something.")],
+             "two mismatches on one image")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "check", [_dc_return(mismatches=bad)], notes), word, what)
+    # R24a's opening number needs a space, a tab or the line's end after it: 03.text opens with none.
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [_dc_return()], notes + b"03.text\n"),
+        (0, {"held": True, "mismatches": 0, "kept": [], "not_checked": [], "split": False, "unnumbered": [5],
+             "unnumbered_more": 0}, None), "03.text, a line with no opening number")
+
+
+def case_capture_reader_text_class(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft: a note's text outside the
+    note class -- 501 characters, a U+202E, a C0 control, a line break, or a lone surrogate -- is class, each, and no
+    draft.md is written; 500 characters are held."""
+    names = ["01.png"]
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [_dc_return(notes=[("01.png", "x" * 500)])])
+    _eq((code, draft), (0, b"01. " + b"x" * 500 + b"\n"), "500 characters held")
+    for text, what in (("x" * 501, "501 characters"), ("a" + chr(0x202e) + "b", "a U+202E"),
+                       ("a" + chr(1) + "b", "a C0 control"), ("a\nb", "a line break"),
+                       ("a" + chr(0xd800) + "b", "a lone surrogate")):
+        _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [_dc_return(notes=[("01.png", text)])]), "class", what)
+
+
+def case_notes_draft_shape(tmp):
+    """docs-capture.md's shape program, run from the command's own bytes on a draft of three images, the third an
+    SVG: a file in shape prints the SHA-256 of its bytes and its empty line. A line missing is count, a line out of
+    order order, a 501-character text length, and a U+202E class, each at its line, exit 1. The file with CRLF
+    throughout, and with a leading byte-order mark, are each held, each hash the bytes' as they stand."""
+    walk = _dc_walk(tmp, ["01.png", "02.png", "03.svg"])
+    draft = os.path.join(walk, "draft.md")
+
+    def shape(data):
+        with open(draft, "wb") as fh:
+            fh.write(data)
+        return _dc_run(DC_SHAPE, draft, os.path.join(walk, "handed.json"))
+    for data, what in ((b"01. One.\n02. Two.\n03.\n", "in shape"), (b"01. One.\r\n02. Two.\r\n03.\r\n", "CRLF"),
+                       (b"\xef\xbb\xbf01. One.\n02. Two.\n03.\n", "a byte-order mark")):
+        _eq(shape(data), (0, {"hash": hashlib.sha256(data).hexdigest(), "empty": ["03"]}), what)
+    for data, line, reason in ((b"01. One.\n02. Two.\n", 3, "count"), (b"01. One.\n03.\n02. Two.\n", 2, "order"),
+                               (b"01. " + b"x" * 501 + b"\n02. Two.\n03.\n", 1, "length"),
+                               ("01. One.\n02. a" + chr(0x202e) + "b\n03.\n", 2, "class")):
+        _eq(shape(data if isinstance(data, bytes) else data.encode("utf-8")),
+            (1, {"line": line, "reason": reason}), reason)
+
+
+def case_notes_change_line(tmp):
+    """docs-capture.md's change program, run from the command's own bytes on a draft with a byte-order mark and CRLF
+    endings: 02's line replaced, its own number and line ending kept and every other byte equal, the new bytes' hash
+    and the line still empty printed. A number no image of the capture has, 09, is refused number, and a text out of
+    the note class is refused class, each leaving the draft's bytes as they were."""
+    walk = _dc_walk(tmp, ["01.png", "02.png", "03.svg"])
+    draft = os.path.join(walk, "draft.md")
+    old = b"\xef\xbb\xbf01. One.\r\n02. Two.\r\n03.\r\n"
+    with open(draft, "wb") as fh:
+        fh.write(old)
+    k = [0]
+
+    def change(number, text):
+        k[0] += 1
+        cf = os.path.join(walk, "change-%d.json" % k[0])
+        with open(cf, "w", encoding="utf-8") as fh:
+            json.dump({"number": number, "text": text}, fh)
+        return _dc_run(DC_CHANGE, draft, cf)
+    _eq(change("09", "Nine."), (1, {"refused": "number"}), "09, not an image")
+    _eq(change("02", "a" + chr(0x202e) + "b"), (1, {"refused": "class"}), "a text out of class")
+    _eq(_bytes_of(draft), old, "each refusal leaves the draft as it was")
+    new = b"\xef\xbb\xbf01. One.\r\n02. Add an item.\r\n03.\r\n"
+    _eq(change("02", "Add an item."), (0, {"hash": hashlib.sha256(new).hexdigest(), "empty": ["03"]}), "line 02")
+    _eq(_bytes_of(draft), new, "line 02 replaced, every other byte equal")
+
+
+def case_image_content_sniffed(tmp):
+    """docs-capture.md's content test, run from the command's own bytes under in-repo on eight copies: a PNG, a JPEG,
+    a GIF87a, a GIF89a and a WebP header each read as its format and handed over; a text file named .png, an SVG,
+    and a JPEG named .png each read as none, not handed over, in not_read -- the SVG's why svg, the others' content.
+    handed.json holds the three sets it prints."""
+    walk, idir = tempfile.mkdtemp(dir=tmp), tempfile.mkdtemp(dir=tmp)
+    shots = [("01.png", "01-a.png", "png"), ("02.jpg", "02-b.jpg", "jpeg"), ("03.gif", "03-c.gif", "gif87a"),
+             ("04.gif", "04-d.gif", "gif89a"), ("05.webp", "05-e.webp", "webp"), ("06.png", "06-x.png", "text"),
+             ("07.svg", "07-g.svg", "svg"), ("08.png", "08-h.png", "jpeg")]
+    for name, _, kind in shots:
+        with open(os.path.join(idir, name), "wb") as fh:
+            fh.write(SNIFF[kind] + b"\x00" * 32)
+    with open(os.path.join(walk, "folder.json"), "w", encoding="utf-8") as fh:
+        json.dump({"account": None, "form": "notes", "dev": 1, "ino": 2,
+                   "images": [{"number": int(n.split(".")[0]), "name": n, "file": f, "hint": None}
+                              for n, f, _ in shots]}, fh)
+    code, obj = _dc_run(DC_CONTENT, os.path.join(walk, "folder.json"), idir, "in-repo",
+                        os.path.join(walk, "handed.json"))
+    _eq(code, 0, "the content test ran")
+    _eq(obj["formats"], [["01-a.png", "png"], ["02-b.jpg", "jpeg"], ["03-c.gif", "gif"], ["04-d.gif", "gif"],
+                         ["05-e.webp", "webp"], ["06-x.png", "none"], ["07-g.svg", "none"], ["08-h.png", "none"]],
+        "each format, and none for a text file named .png, an SVG and a JPEG named .png")
+    _eq(obj["why"], [["06-x.png", "content"], ["07-g.svg", "svg"], ["08-h.png", "content"]], "why each is not read")
+    with open(os.path.join(walk, "handed.json"), encoding="utf-8") as fh:
+        hj = json.load(fh)
+    _eq((hj["handed"], hj["not_read"], len(hj["capture"])),
+        (["01.png", "02.jpg", "03.gif", "04.gif", "05.webp"], [6, 7, 8], 8), "the three sets")
+    _eq({k: obj[k] for k in ("capture", "handed", "not_read")}, hj, "printed as handed.json holds them")
+
+
+def case_capture_reader_slices_merged(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes over two slices of 52 images, 50 and
+    2. A draft: one note per image across the slices joins into draft.md, one line per image in number order. A
+    check: an extra-note both slices report on line 4 is kept, once; one only the first reports on line 5, which the
+    second slice's images bear out, is dropped; split is true. The same image in both slices' notes is once."""
+    names = ["%02d.png" % i for i in range(1, 53)]
+    first = _dc_return(notes=[(n, "Screen %s." % n[:2]) for n in names[:50]])
+    second = _dc_return(notes=[(n, "Screen %s." % n[:2]) for n in names[50:]])
+    code, obj, draft = _dc_held(_dc_walk(tmp, names), "draft", [first, second])
+    want = "".join("%s. Screen %s.\n" % (n[:2], n[:2]) for n in names).encode("utf-8")
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(), "empty": []}, want),
+        "a draft in two slices")
+    notes = b"".join(b"%02d. Screen %02d.\n" % (i, i) for i in range(1, 4)) + b"A note.\nAnother note.\n"
+    a = _dc_return(mismatches=[("extra-note", None, 4, "No image of mine shows it."),
+                               ("extra-note", None, 5, "No image of mine shows it.")])
+    b = _dc_return(mismatches=[("extra-note", None, 4, "No image of mine shows it.")])
+    _eq(_dc_held(_dc_walk(tmp, names), "check", [a, b], notes),
+        (0, {"held": True, "mismatches": 1, "kept": [[1, 1]], "not_checked": [], "split": True,
+             "unnumbered": [4, 5], "unnumbered_more": 0}, None), "line 4 kept once, line 5 dropped")
+    twice = _dc_return(notes=[(n, "Screen.") for n in names[50:]] + [("01.png", "Screen.")])
+    _dc_unheld(*_dc_held(_dc_walk(tmp, names), "draft", [first, twice]), "once", "one image in both slices' notes")
+
+
+def case_capture_reader_none_handed(tmp):
+    """docs-capture.md's held-return program, run from the command's own bytes in a draft with no reader file, the
+    capture's images three SVGs, none of them the reader's: held, draft.md holding 01., 02. and 03., every line
+    empty."""
+    code, obj, draft = _dc_held(_dc_walk(tmp, ["01.svg", "02.svg", "03.svg"]), "draft", [])
+    want = b"01.\n02.\n03.\n"
+    _eq((code, obj, draft), (0, {"held": True, "hash": hashlib.sha256(want).hexdigest(),
+                                 "empty": ["01", "02", "03"]}, want), "no reader file, three SVGs")
+
+
+def _dc_return_test(walk, form, account, ref, held):
+    """docs-capture.md's capture return test, run from the command's own bytes in `walk`, as its Phase 7 runs it:
+    `account` the account's copy's bytes, `ref` the folder.json or handed.json object, `held` the held return. (exit,
+    its JSON, captures.json as written or None, whether spec.json was written)."""
+    files = {"account.md": account, "ref.json": json.dumps(ref), "held.json": json.dumps(held),
+             "roles.json": '["customer"]', "role.json": '{"role": "customer"}',
+             "environment.json": '{"environment": "staging"}'}
+    for name, data in files.items():
+        with open(os.path.join(walk, name), "wb") as fh:
+            fh.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+    for name in ("spec.json", "captures.json"):
+        if os.path.exists(os.path.join(walk, name)):
+            os.unlink(os.path.join(walk, name))
+    p = [os.path.join(walk, n) for n in ("held.json", "account.md", "ref.json")]
+    code, obj = _dc_run(DC_RETURN, *p, form, os.path.join(walk, "spec.json"), os.path.join(walk, "captures.json"),
+                        "U-1", *[os.path.join(walk, n) for n in ("role.json", "roles.json", "environment.json")],
+                        hashlib.sha256(account).hexdigest())
+    caps, written = os.path.join(walk, "captures.json"), None
+    if os.path.exists(caps):
+        with open(caps, encoding="utf-8") as fh:
+            written = json.load(fh)
+    return code, obj, written, os.path.exists(os.path.join(walk, "spec.json"))
+
+
+def case_capture_return_notes_held(tmp):
+    """docs-capture.md's capture return test, run from the command's own bytes. In the notes form, an account of four
+    lines -- three numbered, and one stating a precondition alone, uncoverable -- against four images: the
+    composer's captures, given out of order, are held and slotted by step, then image number, step-1, step-2 and
+    step-2-2, the names the copies'; the fourth image, which no capture names, is unaligned. Each refusal writes
+    neither file: an after_step no step has, and one image in two captures, are captures; an image the capture does
+    not hold is image; a shows on no line of the copy is shows, and so is a shows taken from the uncoverable line,
+    since R24a holds a shows to a line a step covers; an extra key in a capture, and a shows of one space, are
+    captures; a line to cover given no entry is lines. A line of a no-break space alone is a line to cover, R24a's
+    whitespace being space and tab, and its quote is held. A list-form account is held, its capture this program's
+    own, and a list-form quote of a no-break space alone is coverage, its blankness every whitespace's. The program
+    holds R24a's opening number as the held-return program does, as one text."""
+    for anchor in (DC_RETURN, DC_HELD):
+        _eq(_dc_program(anchor).count(R24A_OPENING), 1, "R24a's opening number in the program holding %r" % anchor)
+    walk = tempfile.mkdtemp(dir=tmp)
+    account = (b"01. The Orders list; click New order\n02. The empty order form; click Save\n"
+               b"Signed in as a customer.\n03. The saved order, with its number\n")
+    handed = {"capture": [{"number": n, "name": "%02d.png" % n} for n in (1, 2, 3, 4)],
+              "handed": ["01.png", "02.png", "03.png", "04.png"], "not_read": []}
+    steps = [{"action": "click", "target": {"label": "New order"}, "expect": {"kind": "heading",
+                                                                              "label": "The empty order form"}},
+             {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "text", "label": "The saved order"}}]
+    coverage = [{"quote": "click New order", "line": 1, "steps": [1]}, {"quote": "click Save", "line": 2, "steps": [2]},
+                {"quote": "Signed in as a customer.", "line": 3, "uncoverable": "It states a precondition."},
+                {"quote": "The saved order", "line": 4, "steps": [2]}]
+    captures = [{"image": "03.png", "after_step": 2, "shows": "The saved order, with its number"},
+                {"image": "02.png", "after_step": 2, "shows": "The empty order form; click Save"},
+                {"image": "01.png", "after_step": 1, "shows": "The Orders list; click New order"}]
+    held = {"status": "DONE", "preconditions": ["Signed in as a customer."], "steps": steps, "coverage": coverage,
+            "captures": captures}
+    code, obj, written, spec = _dc_return_test(walk, "notes", account, handed, held)
+    _eq((code, obj), (0, {"held": True, "steps": 2, "uncoverable": [3], "outside": [],
+                          "taken": ["step-1", "step-2", "step-2-2"], "not_taken": [["04.png", "unaligned"]]}),
+        "the notes form held")
+    _eq(([(c["slot"], c["after_step"], c["name"]) for c in written["taken"]], spec),
+        ([("step-1", 1, "01.png"), ("step-2", 2, "02.png"), ("step-2-2", 2, "03.png")], True),
+        "slotted by step, then image number, from an out-of-order list")
+    for change, word, what in (
+            ({"captures": [dict(captures[0], after_step=3)] + captures[1:]}, "captures", "an after_step no step has"),
+            ({"captures": captures + [dict(captures[1], after_step=1)]}, "captures", "one image in two captures"),
+            ({"captures": [dict(captures[0], slot="step-9")] + captures[1:]}, "captures", "an extra key in a capture"),
+            ({"captures": [dict(captures[0], shows=" ")] + captures[1:]}, "captures", "a shows of one space"),
+            ({"captures": [dict(captures[0], image="05.png")] + captures[1:]}, "image", "an image not the capture's"),
+            ({"captures": [dict(captures[0], shows="The saved order, with its total")] + captures[1:]}, "shows",
+             "a shows on no line"),
+            ({"captures": [dict(captures[0], shows="Signed in as a customer.")] + captures[1:]}, "shows",
+             "a shows from the uncoverable line"),
+            ({"coverage": coverage[:2] + coverage[3:]}, "lines", "a line to cover with no entry")):
+        _eq(_dc_return_test(walk, "notes", account, handed, dict(held, **change)),
+            (1, {"held": False, "test": word}, None, False), what)
+    # R24a's whitespace is space and tab alone: a line of a no-break space is a line to cover, and its quote is held.
+    blank = {"quote": chr(0xa0), "line": 5, "uncoverable": "It holds no words."}
+    code, obj, _, _ = _dc_return_test(walk, "notes", account + chr(0xa0).encode("utf-8") + b"\n", handed,
+                                      dict(held, coverage=coverage + [blank]))
+    _eq((code, obj and obj.get("uncoverable")), (0, [3, 5]), "a line of a no-break space alone, its quote held")
+    account = b"1. Open Orders.\n   ![The list](01.png)\n2. Click Save.\n"
+    folder = {"account": "capture.md", "images": ["01.png"], "preamble": [], "outside": [],
+              "items": [{"number": 1, "first": 1, "last": 2, "lines": [1]}, {"number": 2, "first": 3, "last": 3,
+                                                                              "lines": [3]}],
+              "refs": [{"item": 1, "pos": 1, "line": 2, "alt": "The list", "name": "01.png"}]}
+    held = {"status": "DONE", "preconditions": [], "left_out": {"names": [], "urls": []},
+            "steps": [{"action": "click", "target": {"label": "Orders"}, "expect": {"kind": "visible",
+                                                                                    "label": "Orders"}},
+                      {"action": "click", "target": {"label": "Save"}, "expect": {"kind": "visible", "label": "Save"}}],
+            "coverage": [{"quote": "Open Orders.", "line": 1, "steps": [1]}, {"quote": "Click Save.", "line": 3,
+                                                                              "steps": [2]}]}
+    code, obj, written, spec = _dc_return_test(walk, "list", account, folder, held)
+    _eq((code, obj["taken"], written["taken"], spec),
+        (0, ["step-1"], [{"slot": "step-1", "after_step": 1, "shows": "The list", "item": 1, "pos": 1,
+                          "name": "01.png"}], True), "a list-form account held")
+    # In the list form a quote's blankness is every whitespace's: a quote of a no-break space alone is coverage.
+    nbsp = dict(held, coverage=[dict(held["coverage"][0], quote=chr(0xa0))] + held["coverage"][1:])
+    _eq(_dc_return_test(walk, "list", account, folder, nbsp), (1, {"held": False, "test": "coverage"}, None, False),
+        "a list-form quote of a no-break space alone")
+
+
+# ---- align ----
+
+# Where a ref's record stands in its tree, as the self-test names it apart from the script's own constants.
+REC_TREE_PATH = ".dev-workflows/records/"
+ALIGN_KEYS = ["pairs", "expect_differs", "digest_pairs", "left_unpaired", "right_unpaired", "last_pair", "left",
+              "right"]
+# EC section 4's record example's step 3, blocked: the digest of navigate /admin/orders, DIGEST_VECTORS' fifth.
+EC_DIGEST3 = "sha256:" + DIGEST_VECTORS[4][3]
+
+
+def _astep(action, target, expect=None):
+    """A full step walk-new takes, its expect {kind: visible} where none is given."""
+    return {"action": action, "target": target, "expect": expect if expect is not None else {"kind": "visible"}}
+
+
+def _align(tmp, top, right, left=None, wid=None, left_record=None, name="al"):
+    """align's (exit, stdout, stderr). `right` and `left` are each a list of steps, written as {"steps": ...}, or an
+    object, written as it stands."""
+    def put(obj, side):
+        return _json_file(tmp, obj if isinstance(obj, dict) else {"steps": obj}, "%s-%s.json" % (name, side))
+    argv = ["align", "--repo", top, "--right", put(right, "right")]
+    if left is not None:
+        argv += ["--left", put(left, "left")]
+    if wid is not None:
+        argv += ["--id", wid]
+    if left_record is not None:
+        argv += ["--left-record", left_record]
+    return _call(argv)
+
+
+def _aligned(tmp, top, right, **kw):
+    code, out, err = _align(tmp, top, right, **kw)
+    _eq((code, err), (0, ""), "align's exit and stderr")
+    return _obj(out)
+
+
+def _alignment_of(pairs, left, right, differs=(), digests=()):
+    """R6's object for `pairs` between a left list of `left` steps and a right one of `right`."""
+    lp, rp = {p[0] for p in pairs}, {p[1] for p in pairs}
+    return {"pairs": [list(p) for p in pairs], "expect_differs": [list(p) for p in differs],
+            "digest_pairs": [list(p) for p in digests],
+            "left_unpaired": [k for k in range(1, left + 1) if k not in lp],
+            "right_unpaired": [k for k in range(1, right + 1) if k not in rp],
+            "last_pair": list(pairs[-1]) if pairs else None, "left": left, "right": right}
+
+
+def _bare_top(tmp, name="top"):
+    top = os.path.join(tmp, name)
+    os.makedirs(top)
+    return top
+
+
+def case_align_wizard(tmp):
+    """A left list that stops part way through the skeleton: its Next pairs with the skeleton's first Next, the
+    earliest right-hand step that can stand there, so the steps after it stay unpaired and are asked. The object holds
+    R6's keys in R6's order; no git runs, the two lists are read, nothing else, and nothing is written."""
+    top = _bare_top(tmp)
+    nav, nxt = _astep("navigate", "/orders/new"), _astep("click", {"label": "Next"})
+    right = [nav, nxt, _astep("type", {"label": "Quantity"}), nxt, _astep("click", {"label": "Save"})]
+    code, out, err = _align(tmp, top, right, left=[nav, nxt])
+    _eq((code, err), (0, ""), "exit and stderr")
+    obj = _obj(out)
+    _eq(list(obj), ALIGN_KEYS, "the keys, in order")
+    _eq(obj, {"pairs": [[1, 1], [2, 2]], "expect_differs": [], "digest_pairs": [], "left_unpaired": [],
+              "right_unpaired": [3, 4, 5], "last_pair": [2, 2], "left": 2, "right": 5})
+    _eq(dict(_IO), {"git": 0, "reads": 2, "writes": 0}, "the two lists read, nothing else")
+    _eq(os.listdir(top), [], "nothing made")
+
+
+def case_align_tie_break_left_latest(tmp):
+    """Where one right-hand step can pair with either of two left-hand ones, the pair takes the latest left-hand one:
+    at the last place, and at a place before it."""
+    top = _bare_top(tmp)
+    a, b = _astep("click", {"label": "A"}), _astep("click", {"label": "B"})
+    obj = _aligned(tmp, top, [a], left=[a, a])
+    _eq(obj, _alignment_of([(2, 1)], 2, 1), "the last place")
+    _eq((obj["pairs"], obj["left_unpaired"], obj["right_unpaired"]), ([[2, 1]], [1], []), "the brief's values")
+    _eq(_aligned(tmp, top, [a, b], left=[a, a, b], name="before"), _alignment_of([(2, 1), (3, 2)], 3, 2),
+        "a place before the last")
+
+
+def case_align_fixed_choice(tmp):
+    """Two longest pairings, {x, z} and {y, z}: the one answer is y's, its first place taking the earliest right-hand
+    step, so every place is decided and the self-test holds one answer."""
+    top = _bare_top(tmp)
+    x, y, z = (_astep("click", {"label": t}) for t in "xyz")
+    obj = _aligned(tmp, top, [y, x, z], left=[x, y, z])
+    _eq(obj, _alignment_of([(2, 1), (3, 3)], 3, 3))
+    _eq((obj["pairs"], obj["left_unpaired"], obj["right_unpaired"], obj["last_pair"]),
+        ([[2, 1], [3, 3]], [1], [2], [3, 3]), "the brief's values")
+
+
+def case_align_normalisation_and_expect(tmp):
+    """Two steps pair where their normalised action and target are equal -- NFKC, case-folded, NFKC again, each run of
+    whitespace one space, a mapping target's value set aside. Two paired steps' expects differ where any key's
+    normalised value does, kind and value among them, or a key stands on one side alone; an expect equal once
+    normalised does not differ."""
+    top = _bare_top(tmp)
+    left = _astep("click", {"label": "add  item"}, {"kind": "visible", "label": "Item"})
+    right = _astep("click", {"label": " Add\u00a0Item", "value": "3"}, {"kind": "visible", "label": "Items"})
+    _eq(_aligned(tmp, top, [right], left=[left]), _alignment_of([(1, 1)], 1, 1, differs=[(1, 1)]), "the brief's pair")
+    click = {"label": "Add"}
+    for k, (name, lstep, rstep, pairs, differs) in enumerate((
+            ("expect equal once normalised", _astep("click", click, {"kind": "visible", "label": "ITEM  "}),
+             _astep("click", click, {"kind": "Visible", "label": " item"}), [(1, 1)], []),
+            ("kind alone", _astep("click", click, {"kind": "visible"}), _astep("click", click, {"kind": "hidden"}),
+             [(1, 1)], [(1, 1)]),
+            ("an expect's value", _astep("click", click, {"kind": "visible", "value": "1"}),
+             _astep("click", click, {"kind": "visible", "value": "2"}), [(1, 1)], [(1, 1)]),
+            ("a key on one side", _astep("click", click), _astep("click", click, {"kind": "visible", "label": "x"}),
+             [(1, 1)], [(1, 1)]),
+            ("a target key besides value", _astep("click", {"label": "Add", "role": "button"}),
+             _astep("click", click), [], []),
+            ("the action", _astep("click", click), _astep("type", click), [], []),
+            ("a string and a mapping", _astep("navigate", "x"), _astep("navigate", {"label": "x"}), [], []),
+            ("NFKC", _astep("click", {"label": "\ufb01le"}), _astep("click", {"label": "FILE"}), [(1, 1)], []),
+            ("a string target", _astep("navigate", " /Orders/New"), _astep("navigate", "/orders/new"), [(1, 1)],
+             []))):
+        _eq(_aligned(tmp, top, [rstep], left=[lstep], name="n%d" % k), _alignment_of(pairs, 1, 1, differs), name)
+
+
+def case_align_digest_pairs(tmp):
+    """--left-record on EC section 4's record example, LF and CRLF alike: its blocked step 3, in the digest form, pairs
+    with a skeleton step whose action is its action and whose digest is its target, and its expect is never compared;
+    its differs step 2 pairs as any step does, its expect compared. A skeleton step 3 that digests otherwise, takes
+    another action, or holds the digest's own text as its target pairs with nothing; nor does the skeleton's own step 3
+    where the record's blocked step states action click over that navigate step's digest, a record in its form. The
+    record keeps its bytes."""
+    right = [_astep("navigate", "/orders/new", {"kind": "heading", "text": "New order"}),
+             _astep("click", {"label": "Add item"}, {"kind": "visible", "label": "Line item details"}),
+             _astep("navigate", "/Admin/Orders")]
+    for name, data in (("lf", _ec_record()), ("crlf", _ec_record().replace("\n", "\r\n"))):
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        before = _rstat(top)
+        obj = _aligned(tmp, top, right, left_record="U-001", name=name)
+        _eq(obj, _alignment_of([(1, 1), (2, 2), (3, 3)], 3, 3, differs=[(2, 2)], digests=[(3, 3)]), name)
+        _true([3, 3] not in obj["expect_differs"], name + ": the digest pair is never compared")
+        _eq((_rget(top), _rstat(top), _IO["git"], _IO["writes"]), (data.encode("utf-8"), before, 0, 0),
+            name + ": the record untouched, no git run")
+        _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR))), [RECORD_DIR], name + ": nothing made")
+    top = os.path.join(tmp, "lf")
+    click3 = _ec_record().replace("    action: navigate\n    target: \"" + EC_DIGEST3,
+                                  "    action: click\n    target: \"" + EC_DIGEST3)
+    _true(click3 != _ec_record(), "step 3's action rewritten")
+    clicked = os.path.join(tmp, "click3")
+    _rput(clicked, click3)
+    _eq(_rcheck(clicked)["form"], WRITTEN, "a blocked step's stated action is not held to its digest: in form")
+    _eq(_aligned(tmp, clicked, right, left_record="U-001", name="click3"),
+        _alignment_of([(1, 1), (2, 2)], 3, 3, differs=[(2, 2)]), "its digest, but another stated action: no pair")
+    for k, (name, step3) in enumerate((("another path", _astep("navigate", "/admin/other")),
+                                       ("another action", _astep("click", "/admin/orders")),
+                                       ("the digest's text", _astep("navigate", EC_DIGEST3)))):
+        _eq(_aligned(tmp, top, right[:2] + [step3], left_record="U-001", name="d%d" % k),
+            _alignment_of([(1, 1), (2, 2)], 3, 3, differs=[(2, 2)]), name)
+
+
+def case_align_left_record(tmp):
+    """--left-record reads the record as walk-check --record does and holds it to its form: out of its form, exit 3,
+    record-form with walk-check --record's line and reason; out of its shape, record-form with walk-check's; nothing at
+    its path -- records absent, or no entry of that name -- record-absent, line and reason null. Anything else standing
+    there is exit 2, the reader's line. The --right file is held to its class first. A record in its form whose unit
+    is not --left-record's id is record-form, line null and reason unit, after the form; its own id is compared with
+    no name. Nothing is written, and the record keeps its bytes."""
+    rec = _ec_record()
+    right = [_astep("navigate", "/orders/new", {"kind": "heading", "text": "New order"})]
+    target1 = "    target: \"/orders/new\"\n"
+    comment = rec.replace(target1, "    # by hand\n" + target1)
+    shape = rec + "captures: []\n"
+    for name, data, line, reason in (("comment", comment, _line_of(comment, "    # by hand"), "line"),
+                                     ("shape", shape, _line_of(shape, "captures: []"), "top-key"),
+                                     ("shape-crlf", shape.replace("\n", "\r\n"), _line_of(shape, "captures: []"),
+                                      "top-key")):
+        top = os.path.join(tmp, name)
+        _rput(top, data)
+        before = _rstat(top)
+        code, out, err = _align(tmp, top, right, left_record="U-001", name=name)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", {"refused": "record-form", "line": line, "reason": reason},
+                                                     0), name)
+        _eq((_rget(top), _rstat(top)), (data.encode("utf-8"), before), name + ": the record untouched")
+        code, out, err = _align(tmp, top, [{"record_step": 1}], left_record="U-001", name=name + "-right")
+        _refused(code, out, err, WHY_RIGHT)
+        _eq(_IO["reads"], 1, name + ": the record not read before the --right file's class")
+    absent = {"refused": "record-absent", "line": None, "reason": None}
+    for name, make in (("no-records", lambda top: os.makedirs(os.path.join(top, BACKLOG_DIR))),
+                       ("no-record", lambda top: os.makedirs(_rdir(top)))):
+        top = os.path.join(tmp, name)
+        make(top)
+        code, out, err = _align(tmp, top, right, left_record="U-001", name=name)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", absent, 0), name)
+        _eq(sorted(os.listdir(os.path.join(top, BACKLOG_DIR))), [] if name == "no-records" else [RECORD_DIR],
+            name + ": nothing made")
+    elsewhere = os.path.join(tmp, "elsewhere")
+    _rput(elsewhere, rec)
+    for name, why, put in (("link", WHY_RECORD_FILE, lambda top: os.symlink(_rpath(elsewhere), _rpath(top))),
+                           ("dir", WHY_RECORD_FILE, lambda top: os.mkdir(_rpath(top))),
+                           ("records-link", WHY_RECORD_DIR,
+                            lambda top: (os.rmdir(_rdir(top)), os.symlink(_rdir(elsewhere), _rdir(top))))):
+        top = os.path.join(tmp, name)
+        os.makedirs(_rdir(top))
+        put(top)
+        code, out, err = _align(tmp, top, right, left_record="U-001", name=name)
+        _refused(code, out, err, why)
+        _eq(_IO["writes"], 0, name + ": nothing written")
+    _eq(_rget(elsewhere), rec.encode("utf-8"), "the link's target untouched")
+    unit = {"refused": "record-form", "line": None, "reason": "unit"}
+    top = os.path.join(tmp, "unit")
+    _rput(top, rec.replace("  unit: U-001\n", "  unit: U-002\n"))
+    before = _rstat(top)
+    code, out, err = _align(tmp, top, right, left_record="U-001", name="unit")
+    _eq((code, err, _obj(out), _IO["writes"]), (3, "", unit, 0), "another unit's record: record-form, unit")
+    _rput(top, comment.replace("  unit: U-001\n", "  unit: U-002\n"))
+    code, out, err = _align(tmp, top, right, left_record="U-001", name="unit-form")
+    form = {"refused": "record-form", "line": _line_of(comment, "    # by hand"), "reason": "line"}
+    _eq((code, _obj(out)), (3, form), "the form before the unit")
+    top = os.path.join(tmp, "id")
+    _rput(top, rec.replace("  id: U-001\n", "  id: U-002\n"))
+    _eq(_aligned(tmp, top, right, left_record="U-001", name="id"), _alignment_of([(1, 1)], 3, 1),
+        "the record's own id is compared with no name")
+
+
+def case_align_record_step_left(tmp):
+    """--left's {"record_step": <n>}, with --id, takes the record's step n -- its action, target and expect, decoded --
+    where n is a confirmed step, and otherwise is exit 3, record-step, line and reason null: 9, no step; 2, differs; 3,
+    blocked. The record is read only where a record_step stands, as --left-record reads it: record-absent, then
+    record-form -- its shape, its form, then its unit, which must be --id -- then record-step; --id with no record_step
+    reads none. walk-new's --from, with from_record, captures, unit and the rest,
+    serves as a left list unchanged, read for its steps alone."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    before = _rstat(top)
+    add = _astep("click", {"label": "Add item"}, {"kind": "visible", "label": "Item details"})
+    left = {"unit": "U-001", "from_record": True, "role": "ignored", "steps": [{"record_step": 1}, add],
+            "captures": [dict(CAP, after_step=1)]}
+    new_order = _astep("navigate", "/Orders/New", {"kind": "heading", "text": "New order"})
+    _eq(_aligned(tmp, top, [new_order, add], left=left, wid="U-001"), _alignment_of([(1, 1), (2, 2)], 2, 2),
+        "the record's step 1, its expect the skeleton's")
+    old_order = _astep("navigate", "/orders/new", {"kind": "heading", "text": "Old order"})
+    _eq(_aligned(tmp, top, [old_order], left=[{"record_step": 1}], wid="U-001", name="old"),
+        _alignment_of([(1, 1)], 1, 1, differs=[(1, 1)]), "the record's expect, compared")
+    step = {"refused": "record-step", "line": None, "reason": None}
+    for n in (9, 2, 3):
+        code, out, err = _align(tmp, top, [old_order], left=[add, {"record_step": n}], wid="U-001", name="s%d" % n)
+        _eq((code, err, _obj(out), _IO["writes"]), (3, "", step, 0), "record_step %d" % n)
+    _eq((_rget(top), _rstat(top)), (_ec_record().encode("utf-8"), before), "the record untouched")
+    other = os.path.join(tmp, "other")
+    os.makedirs(os.path.join(other, BACKLOG_DIR))
+    code, out, err = _align(tmp, other, [old_order], left=[{"record_step": 1}], wid="U-001", name="absent")
+    _eq((code, err, _obj(out)), (3, "", {"refused": "record-absent", "line": None, "reason": None}), "record-absent")
+    _eq(_aligned(tmp, other, [old_order], left=[add], wid="U-001", name="none"), _alignment_of([], 1, 1),
+        "--id with no record_step: no record read")
+    _eq(_IO["reads"], 2, "the two lists alone")
+    _rput(other, _ec_record().replace("  unit: U-001\n", "  unit: U-002\n"))
+    code, out, err = _align(tmp, other, [old_order], left=[{"record_step": 9}], wid="U-001", name="unit")
+    _eq((code, err, _obj(out), _IO["writes"]), (3, "", {"refused": "record-form", "line": None, "reason": "unit"}, 0),
+        "another unit's record: record-form, unit, before record-step")
+    comment = _ec_record().replace("    target: \"/orders/new\"\n", "    # by hand\n    target: \"/orders/new\"\n")
+    _rput(other, comment)
+    code, out, err = _align(tmp, other, [old_order], left=[{"record_step": 9}], wid="U-001", name="form")
+    _eq((code, err, _obj(out)), (3, "", {"refused": "record-form", "line": _line_of(comment, "    # by hand"),
+                                         "reason": "line"}), "record-form, before record-step")
+
+
+def case_align_nothing_pairs(tmp):
+    """Lists with no step in common pair nothing: pairs empty, last_pair null, every step unpaired. A record whose
+    steps: holds no step is in its form, and gives a left list of none."""
+    top = _bare_top(tmp)
+    a, b = _astep("click", {"label": "A"}), _astep("click", {"label": "B"})
+    obj = _aligned(tmp, top, [b, b], left=[a])
+    _eq(obj, {"pairs": [], "expect_differs": [], "digest_pairs": [], "left_unpaired": [1], "right_unpaired": [1, 2],
+              "last_pair": None, "left": 1, "right": 2})
+    top = os.path.join(tmp, "empty")
+    _rput(top, REC_HEAD)
+    _eq(_rcheck(top)["form"], WRITTEN, "a record of no step is in its form")
+    _eq(_aligned(tmp, top, [b], left_record="U-001", name="empty"), _alignment_of([], 0, 1), "no step on the left")
+
+
+def case_align_prints_no_text(tmp):
+    """align prints indices and counts alone: no target, expect, value, role, environment or precondition text of
+    either list or of the record reaches stdout, paired or unpaired, its expect differing or not. Stdout holds R6's
+    keys, null, digits and JSON's own marks, nothing else."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    left = [_astep("click", {"label": "Qzleft one"}, {"kind": "qzkind", "label": "Qzexpect one"}),
+            _astep("navigate", "/qz/left/two"), {"record_step": 1}]
+    right = [_astep("click", {"label": "QZLEFT  ONE", "value": "qzvalue"}, {"kind": "qzkind", "label": "Qzother"}),
+             _astep("type", {"label": "Qzright three"}, {"kind": "qzkind", "text": "qztext"}),
+             _astep("navigate", "/Admin/Orders", {"kind": "qzkind"}),
+             _astep("click", {"label": "Add item"}, {"kind": "visible", "label": "Qz details"})]
+    outs = []
+    for name, kw in (("left", {"left": left, "wid": "U-001"}), ("record", {"left_record": "U-001"})):
+        code, out, err = _align(tmp, top, right, name=name, **kw)
+        _eq((code, err), (0, ""), name)
+        outs.append(out)
+    _eq(_obj(outs[0])["expect_differs"], [[1, 1]], "a pair whose expect differs")
+    _eq(_obj(outs[1])["digest_pairs"], [[3, 3]], "a digest pair")
+    texts = ("qz", "orders", "add item", "details", "customer", "staging", "catalog", "seeded", "sha256", "84e4",
+             "heading", "visible", "navigate", "click", "type")
+    for name, out in zip(("left", "record"), outs):
+        _true(not any(t in out.lower() for t in texts), name + ": no text of the lists or the record")
+        rest = out
+        for key in sorted(ALIGN_KEYS + ["null"], key=len, reverse=True):  # pairs stands inside digest_pairs
+            rest = rest.replace(key, "")
+        _true(re.fullmatch(r"[\[\]{}\",:0-9 \n]*", rest) is not None, name + ": keys, null, digits and marks alone")
+
+
+def case_align_bad_args(tmp):
+    """Each is exit 2 with its fixed line, nothing written and no git run. Before anything is read: both --left and
+    --left-record, neither, no --right, --id with --left-record, a flag twice or as --flag=value, --record or --records
+    on align, a path outside the absolute-path class, --left-record or --id outside the unit-id class, --repo no
+    directory. Then each list held to its class: 201 steps or none, a step out of walk-new's -- a list value among
+    them --, a record_step on the right or one outside its class, no steps, a file above 1 MiB or not a regular file;
+    and a record_step with no --id, the record not read. --left is held to its class before --right. A list file of
+    exactly 1 MiB is in; one byte more is out."""
+    top = os.path.join(tmp, "top")
+    _rput(top, _ec_record())
+    step = _astep("click", {"label": "A"})
+    good = _json_file(tmp, {"steps": [step]}, "good.json")
+    base = ["align", "--repo", top, "--right", good]
+    for argv, why in (
+            (base + ["--left", good, "--left-record", "U-001"], WHY_USAGE),
+            (base, WHY_USAGE),
+            (["align", "--repo", top, "--left", good], WHY_USAGE),
+            (base + ["--left-record", "U-001", "--id", "U-001"], WHY_USAGE),
+            (base + ["--left", good, "--id", "U-001", "--id", "U-001"], WHY_USAGE),
+            (base + ["--left", good, "--left", good], WHY_USAGE),
+            (base + ["--right", good, "--left", good], WHY_USAGE),
+            (base + ["--left-record", "U-001", "--left-record", "U-001"], WHY_USAGE),
+            (base + ["--left=" + good], WHY_USAGE),
+            (base + ["--left", good, "--record"], WHY_USAGE),
+            (base + ["--left", good, "--records"], WHY_USAGE),
+            (["align", "--right", good, "--left", good], WHY_USAGE),
+            (base + ["--left", "good.json"], WHY_LEFT_PATH),
+            (["align", "--repo", top, "--right", "good.json", "--left", good], WHY_RIGHT_PATH),
+            (base + ["--left-record", "../x"], WHY_LEFT_RECORD),
+            (base + ["--left", good, "--id", "../x"], WHY_ID),
+            (["align", "--repo", good, "--right", good, "--left", good], WHY_REPO)):
+        code, out, err = _call(argv)
+        _refused(code, out, err, why)
+        _eq(dict(_IO), {"git": 0, "reads": 0, "writes": 0}, "%r: nothing read, run or written" % (argv[3:],))
+    big = _json_file(tmp, {"steps": [step], "pad": "x" * STEPS_FILE_CAP}, "big.json")
+    linked = os.path.join(tmp, "linked.json")
+    os.symlink(good, linked)
+    files = [("201 steps", {"steps": [step] * 201}), ("no step", {"steps": []}), ("no steps", {"unit": "U-001"}),
+             ("a list", [step]), ("steps an object", {"steps": {"action": "click"}}),
+             ("an action out of class", {"steps": [dict(step, action="hover")]}),
+             ("an expect with no kind", {"steps": [dict(step, expect={"label": "x"})]}),
+             ("a key besides", {"steps": [dict(step, note="x")]}),
+             ("a list value in a target", {"steps": [dict(step, target={"label": ["a", "b"]})]}),
+             ("a list value in an expect", {"steps": [dict(step, expect={"kind": "visible", "label": ["a"]})]}),
+             ("a list target", {"steps": [dict(step, target=["a"])]}),
+             ("a record_step of 0", {"steps": [{"record_step": 0}]}),
+             ("a record_step true", {"steps": [{"record_step": True}]}),
+             ("a record_step beside a key", {"steps": [{"record_step": 1, "action": "click"}]})]
+    for side, why in (("--left", WHY_LEFT), ("--right", WHY_RIGHT)):
+        for k, (name, obj) in enumerate(files + [("above 1 MiB", big), ("a link", linked)]):
+            path = obj if isinstance(obj, str) else _json_file(tmp, obj, "f%d.json" % k)
+            argv = ["align", "--repo", top, "--right", path if side == "--right" else good,
+                    "--left", path if side == "--left" else good, "--id", "U-001"]
+            code, out, err = _call(argv)
+            _refused(code, out, err, why)
+            _eq((_IO["git"], _IO["writes"]), (0, 0), "%s %s: no git run, nothing written" % (side, name))
+            _true(_IO["reads"] <= 2, "%s %s: the record not read" % (side, name))
+    for side, why in (("--left", WHY_LEFT), ("--right", WHY_RIGHT)):  # 1 MiB, 1,048,576 bytes, in; one byte more out
+        for size, ok in ((1048576, True), (1048577, False)):
+            head = json.dumps({"steps": [step], "pad": ""})
+            path = _json_file(tmp, json.dumps({"steps": [step], "pad": "x" * (size - len(head))}), "edge.json")
+            _eq(os.path.getsize(path), size, "the file's size")
+            argv = ["align", "--repo", top, "--right", path if side == "--right" else good,
+                    "--left", path if side == "--left" else good]
+            code, out, err = _call(argv)
+            if ok:
+                _eq((code, err, _obj(out)["pairs"]), (0, "", [[1, 1]]), "%s of %d bytes, in" % (side, size))
+            else:
+                _refused(code, out, err, why)
+    many = _json_file(tmp, {"steps": [step] * 201}, "many.json")
+    code, out, err = _call(["align", "--repo", top, "--right", many, "--left", many])
+    _refused(code, out, err, WHY_LEFT)
+    _eq(_IO["reads"], 1, "--left held to its class first")
+    rs = _json_file(tmp, {"steps": [{"record_step": 1}]}, "rs.json")
+    code, out, err = _call(["align", "--repo", top, "--right", rs, "--left", good])
+    _refused(code, out, err, WHY_RIGHT)
+    code, out, err = _call(["align", "--repo", top, "--right", good, "--left", rs])
+    _refused(code, out, err, WHY_LEFT_ID)
+    _eq(_IO["reads"], 2, "a record_step with no --id: the two lists read, the record not")
+
+
+# ---- moved --records ----
+
+def _records_repo(tmp):
+    """A repository whose branch docs/a drafts U-2 and adds U-2's record, .dev-workflows/records/U-2.yml, and whose
+    main, after docs/a was cut from it, adds U-1's; HEAD on main, no origin."""
+    top = _repo(tmp, _units(("U-1", "missing"), ("U-2", "missing")))
+    _fx(top, "switch", "-q", "-c", "docs/a")
+    _put(top, _units(("U-1", "missing"), ("U-2", "drafted")))
+    _rput(top, "a record\n", "U-2")
+    _fx(top, "add", "-A")
+    _fx(top, "commit", "-qm", "docs/a drafts U-2, its record")
+    _fx(top, "switch", "-q", "main")
+    _rput(top, "a record\n", "U-1")
+    _fx(top, "add", "-A")
+    _fx(top, "commit", "-qm", "U-1's record on main")
+    return top
+
+
+def _moved_records(top, *ids, base="main"):
+    """moved --records' records member, once every other key is checked against moved's stdout without the flag, byte
+    for byte, and records is checked to come last."""
+    code, out, err = _moved(top, *ids, base=base, records=True)
+    _eq((code, err), (0, ""), "moved --records' exit and stderr")
+    obj = _obj(out)
+    _eq(list(obj)[-1], "records", "records, after today's keys")
+    got = obj.pop("records")
+    code, plain, err = _moved(top, *ids, base=base)
+    _eq((code, err), (0, ""), "moved's exit and stderr")
+    _eq(json.dumps(obj, indent=2, ensure_ascii=True) + "\n", plain, "today's keys, byte for byte")
+    return got
+
+
+def _commit_record(top, uid, message, date=None):
+    """A commit on the branch HEAD is on that adds <uid>'s record."""
+    _rput(top, "a record\n", uid)
+    _fx(top, "add", "-A", date=date)
+    _fx(top, "commit", "-qm", message, date=date)
+
+
+def case_moved_records_base_and_refs(tmp):
+    """main, the base, holds U-1's record; docs/a, whose commit HEAD lacks, holds U-2's. With origin, the base is
+    origin/main, and the local main is a base member where moved reads it -- holding commits origin/main lacks, HEAD
+    not on it, or one git cannot place -- so a record either holds is named by it, origin/main first; a local main that
+    is an ancestor of origin/main, or that HEAD is on, is not read. R11b: where git reads docs/a's status and not its
+    records, docs/a stands in moved, which its status gives, and in unreadable at once."""
+    top = _records_repo(tmp)
+    _eq(_moved_records(top, "U-1", "U-2"),
+        {"base": {"U-1": ["main"]}, "refs": {"U-2": [{"ref": "docs/a", "ahead": True}]}, "examined": 1})
+    docs_a, real = _fx(top, "rev-parse", "docs/a").strip(), _git
+
+    def git(top_, *args):
+        if args == ("ls-tree", "-z", "--full-tree", docs_a, "--", REC_TREE_PATH + "U-1.yml", REC_TREE_PATH + "U-2.yml"):
+            return 128, b""
+        return real(top_, *args)
+    code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+    _eq((code, err, _obj(out)), (0, "", {
+        "moved": {"U-2": ["docs/a"]}, "unreadable": ["docs/a"], "base": {"moved": {}, "unreadable": []}, "read": 1,
+        "more": 0, "names_outside_class": 0, "records": {"base": {"U-1": ["main"]}, "refs": {}, "examined": 1}}),
+        "docs/a in moved and in unreadable at once")
+    four = (("U-1", "missing"), ("U-2", "missing"), ("U-3", "missing"), ("U-4", "missing"))
+    sub = os.path.join(tmp, "origin")
+    os.makedirs(sub)
+    top, other = _cloned(sub, _units(*four))
+    _fx(top, "branch", "w")
+    _rput(top, "a record\n", "U-1")
+    _commit_record(top, "U-3", "the local main: U-1's and U-3's records, unpushed")
+    _rput(other, "a record\n", "U-2")
+    _commit_record(other, "U-3", "origin: U-2's and U-3's records")
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "fetch", "-q", "origin")
+    _fx(top, "switch", "-q", "w")
+    _eq(_moved_records(top, "U-1", "U-2", "U-3", "U-4"),
+        {"base": {"U-1": ["main"], "U-2": ["origin/main"], "U-3": ["origin/main", "main"]}, "refs": {},
+         "examined": 0}, "a local main holding commits origin/main lacks")
+    local, remote = (_fx(top, "rev-parse", ref).strip() for ref in ("main", "origin/main"))
+    real = _git
+    for k, answer in enumerate(((128, b""), None)):  # one git cannot place is read, as moved reads it
+        def git(top_, *args, answer=answer):
+            return answer if args == ("merge-base", "--is-ancestor", local, remote) else real(top_, *args)
+        _eq(_with("_git", git, lambda: _moved_records(top, "U-1", "U-2", "U-3")),
+            {"base": {"U-1": ["main"], "U-2": ["origin/main"], "U-3": ["origin/main", "main"]}, "refs": {},
+             "examined": 0}, "a local main git cannot place, %d" % k)
+    _fx(top, "switch", "-q", "main")
+    _eq(_moved_records(top, "U-1", "U-2", "U-3"),
+        {"base": {"U-2": ["origin/main"], "U-3": ["origin/main"]}, "refs": {}, "examined": 0}, "HEAD on the local main")
+    sub = os.path.join(tmp, "behind")
+    os.makedirs(sub)
+    top, other = _cloned(sub, _units(*four))
+    _fx(top, "branch", "w")
+    _commit_record(other, "U-4", "origin: U-4's record")
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "pull", "-q", "--ff-only", "origin", "main")
+    _fx(other, "rm", "-q", REC_TREE_PATH + "U-4.yml")
+    _fx(other, "commit", "-qm", "origin: U-4's record removed")
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "fetch", "-q", "origin")
+    _fx(top, "switch", "-q", "w")
+    _eq(_moved_records(top, "U-4"), {"base": {}, "refs": {}, "examined": 0}, "a local main behind origin/main")
+
+
+def case_moved_records_ahead_false(tmp):
+    """refs/remotes/origin/<HEAD's branch> at HEAD's commit, which holds U-3's record: HEAD holds every commit it does,
+    so it is not ahead. Where HEAD is on main instead, both w and origin/w are ahead. `merge-base --is-ancestor <oid>
+    HEAD` exiting neither 0 nor 1, or not answering, is ahead."""
+    top = _repo(tmp, _units(("U-3", "missing")))
+    _fx(top, "switch", "-q", "-c", "w")
+    _commit_record(top, "U-3", "w: U-3's record")
+    _fx(top, "update-ref", "refs/remotes/origin/w", "HEAD")
+    _eq(_moved_records(top, "U-3"), {"base": {}, "refs": {"U-3": [{"ref": "origin/w", "ahead": False}]},
+                                     "examined": 1})
+    real = _git
+    for k, answer in enumerate(((128, b""), None)):
+        def git(top_, *args, answer=answer, **kw):
+            if args[:2] == ("merge-base", "--is-ancestor") and args[-1] == "HEAD":
+                return answer
+            return real(top_, *args, **kw)
+        _eq(_with("_git", git, lambda: _moved_records(top, "U-3")),
+            {"base": {}, "refs": {"U-3": [{"ref": "origin/w", "ahead": True}]}, "examined": 1}, "git answering %d" % k)
+    _fx(top, "switch", "-q", "main")
+    got = _moved_records(top, "U-3")
+    got["refs"]["U-3"].sort(key=lambda r: r["ref"])
+    _eq(got, {"base": {}, "refs": {"U-3": [{"ref": "origin/w", "ahead": True}, {"ref": "w", "ahead": True}]},
+              "examined": 2}, "HEAD on main")
+
+
+def case_moved_records_merged_ref_left_out(tmp):
+    """docs/m, merged into main, holds U-5's record, which main has since removed: the base's own read covers what it
+    holds, so docs/m is left out and examined counts it not. `merge-base --is-ancestor <oid> <base>` exiting neither 0
+    nor 1, or not answering, leaves it in."""
+    top = _repo(tmp, _units(("U-5", "missing")))
+    _fx(top, "switch", "-q", "-c", "docs/m")
+    _commit_record(top, "U-5", "docs/m: U-5's record")
+    _fx(top, "switch", "-q", "main")
+    _fx(top, "merge", "-q", "--no-ff", "-m", "merge docs/m", "docs/m")
+    _fx(top, "rm", "-q", REC_TREE_PATH + "U-5.yml")
+    _fx(top, "commit", "-qm", "main removes U-5's record")
+    _eq(_moved_records(top, "U-5"), {"base": {}, "refs": {}, "examined": 0})
+    oid = _fx(top, "rev-parse", "docs/m").strip()
+    real = _git
+    for k, answer in enumerate(((128, b""), None)):
+        def git(top_, *args, answer=answer, **kw):
+            if args[:3] == ("merge-base", "--is-ancestor", oid) and args[-1] != "HEAD":
+                return answer
+            return real(top_, *args, **kw)
+        _eq(_with("_git", git, lambda: _moved_records(top, "U-5")),
+            {"base": {}, "refs": {"U-5": [{"ref": "docs/m", "ahead": False}]}, "examined": 1}, "git answering %d" % k)
+
+
+def case_moved_records_unkept_ref_seen(tmp):
+    """docs/u's backlog is its merge base's, so moved does not keep it and read counts it not; its record is listed
+    all the same. Past moved's 20-kept cap, it reads the first 60 refs moved lists past its drops, merged ones left out
+    after the 60 are taken: a ref among them is listed; one past them is not. R11b: one among them whose tree git
+    cannot read, past where moved stopped, is listed unreadable by its own name."""
+    top = _repo(tmp, _units(("U-2", "missing")))
+    _fx(top, "switch", "-q", "-c", "docs/u")
+    _commit_record(top, "U-2", "docs/u: U-2's record, the backlog as it was")
+    _fx(top, "switch", "-q", "main")
+    code, out, err = _moved(top, "U-2")
+    _eq((code, _obj(out)["read"]), (0, 0), "moved does not keep docs/u")
+    _eq(_moved_records(top, "U-2"), {"base": {}, "refs": {"U-2": [{"ref": "docs/u", "ahead": True}]},
+                                     "examined": 1})
+    top = _repo(tmp, _units(("U-2", "missing")), "window")
+    main_oid = _fx(top, "rev-parse", "main").strip()
+    _branch_with(top, "kept", _units(("U-2", "drafted")))
+    _fx(top, "switch", "-q", "-c", "held")
+    _commit_record(top, "U-2", "held: U-2's record")
+    _fx(top, "switch", "-q", "main")
+    trees = {name: _fx(top, "rev-parse", name + "^{tree}").strip() for name in ("kept", "held")}
+    for name in ("kept", "held"):
+        _fx(top, "branch", "-q", "-D", name)
+    for k in range(62):  # r21 and r59 hold U-2's record, r00 to r20 are kept, each older than the one before it
+        tree = trees["held" if k in (21, 59) else "kept"]
+        commit = _fx(top, "commit-tree", tree, "-p", main_oid, "-m", "r%02d" % k, date=1700001000 - k).strip()
+        _fx(top, "update-ref", "refs/heads/r%02d" % k, commit)
+    for name in ("m0", "m1"):  # merged, at main's own commit, newer than every r: the first two of the 60
+        _fx(top, "update-ref", "refs/heads/" + name, main_oid)
+    res = _moved_ok(top, "U-2")
+    _eq((res["read"], res["more"]), (20, 64 - 22), "moved kept 20, and stopped")
+    _eq(_moved_records(top, "U-2"), {"base": {}, "refs": {"U-2": [{"ref": "r21", "ahead": True}]}, "examined": 58})
+    # R11b: r21's tree, past the point moved stopped and behind the two merged refs, cannot be read: it is named by
+    # itself, never by the ref at its place among those read, and listed though moved never examined it.
+    r21, real = _fx(top, "rev-parse", "r21").strip(), _git
+
+    def git(top_, *args):
+        if args == ("ls-tree", "-z", "--full-tree", r21, "--", REC_TREE_PATH + "U-2.yml"):
+            return 128, b""
+        return real(top_, *args)
+    code, out, err = _with("_git", git, lambda: _moved(top, "U-2", records=True))
+    _eq((code, err), (0, ""), "r21's ls-tree failing: the read goes on")
+    got = _obj(out)
+    _eq((got["unreadable"], got["read"], got["more"], got["records"]),
+        (["r21"], 20, 64 - 22, {"base": {}, "refs": {}, "examined": 58}), "r21 unreadable, by its own name")
+
+
+def case_moved_records_any_object(tmp):
+    """Any entry at a ref's .dev-workflows/records/<id>.yml counts as a record: a directory, a symbolic link, an
+    executable file, a submodule's entry, whose commit the repository lacks. A ref whose records is a file, or which
+    holds nothing at the path, holds none. In a blobless clone, its source moved away, a record whose blob the
+    clone lacks still counts, its entry being in the tree, and an absent path still holds none."""
+    top = _repo(tmp, _units(("U-1", "missing")))
+    rdir = os.path.join(top, BACKLOG_DIR, RECORD_DIR)
+    for k, (name, make) in enumerate((
+            ("docs/dir", lambda: (os.makedirs(os.path.join(rdir, "U-1.yml")),
+                                  open(os.path.join(rdir, "U-1.yml", "x"), "w").close())),
+            ("docs/link", lambda: (os.makedirs(rdir), os.symlink("elsewhere", os.path.join(rdir, "U-1.yml")))),
+            ("docs/exec", lambda: (_rput(top, "x\n", "U-1"), os.chmod(_rpath(top, "U-1"), 0o755))),
+            ("docs/gitlink", lambda: _fx(top, "update-index", "--add", "--cacheinfo",
+                                         "160000,%s,%sU-1.yml" % ("0123456789" * 4, REC_TREE_PATH))),
+            ("docs/file", lambda: open(rdir, "w").close()),
+            ("docs/other", lambda: _rput(top, "x\n", "U-9")))):
+        _fx(top, "switch", "-q", "-c", name, "main")
+        make()
+        if name != "docs/gitlink":  # the index alone holds a submodule's entry: add -A would drop it again
+            _fx(top, "add", "-A", date=1700000000 + k)
+        _fx(top, "commit", "-qm", name, date=1700000000 + k)
+        _fx(top, "switch", "-q", "main")
+        _true(not os.path.lexists(rdir), name + ": git took the records path away again")
+    _eq(_moved_records(top, "U-1"),
+        {"base": {}, "refs": {"U-1": [{"ref": "docs/gitlink", "ahead": True}, {"ref": "docs/exec", "ahead": True},
+                                      {"ref": "docs/link", "ahead": True}, {"ref": "docs/dir", "ahead": True}]},
+         "examined": 6})
+    clone, blob = _partial_clone(tmp, "blobless", "blob:none")
+    try:
+        _fx(clone, "cat-file", "-e", blob)
+        absent = False
+    except subprocess.CalledProcessError:
+        absent = True
+    _true(absent, "the blobless clone lacks the record's blob")
+    _eq(_moved_records(clone, "U-1", "U-9"),
+        {"base": {}, "refs": {"U-1": [{"ref": "origin/docs/x", "ahead": True}]}, "examined": 1},
+        "a blobless clone: the record counts by its entry; U-9's absent path holds none")
+
+
+def _partial_clone(tmp, name, filter_spec, keep=False):
+    """A clone at <tmp>/<name>, by file:// with --filter=<filter_spec>, of a repository whose main holds U-1 and U-9
+    and whose branch docs/x, cut from main, adds U-1's record and leaves the backlog as it was; the repository is then
+    moved away, so its promisor cannot answer, unless `keep`. (the clone, the record's blob id)"""
+    src = _repo(tmp, _units(("U-1", "missing"), ("U-9", "missing")), name + "-src")
+    _fx(src, "switch", "-q", "-c", "docs/x")
+    _commit_record(src, "U-1", "docs/x: U-1's record")
+    _fx(src, "switch", "-q", "main")
+    blob = _fx(src, "rev-parse", "docs/x:" + REC_TREE_PATH + "U-1.yml").strip()
+    _fx(src, "config", "uploadpack.allowFilter", "true")
+    top = os.path.join(tmp, name)
+    _fx(tmp, "-c", "protocol.file.allow=always", "clone", "-q", "--filter=" + filter_spec, "file://" + src, top)
+    _eq(_fx(top, "config", "--get", "remote.origin.partialclonefilter").strip(), filter_spec, name + "'s filter")
+    if not keep:
+        os.rename(src, src + "-gone")
+    return top, blob
+
+
+def case_moved_records_one_ls_tree_per_ref(tmp):
+    """Each base member and each ref read is asked by one `git ls-tree -z --full-tree <oid> -- <path>...`, every --id's
+    record path in it, in --id's order -- the base first, then each ref, newest first -- here three refs and two ids; no
+    cat-file reads a record. An ls-tree that answers outside its form is exit 2 with R11's line, stdout empty: bytes
+    after its last NUL, an entry with none, an empty entry, a mode or a type outside its set, an object id of another
+    length, a path not asked for -- one that only ends as an asked one does among them -- or given twice, an entry not
+    <mode> SP <type> SP <oid> TAB <path>. So is a ref whose object id git printed outside the object-id class, which no
+    ls-tree is then asked about. R11b: a ref whose ls-tree exits other than 0, or does not answer, is a tree git cannot
+    read here, never "no record": it is listed unreadable, as moved lists a ref it cannot answer for, is named in no
+    records entry, and the read goes on, exit 0 -- in unreadable once, its refs newest first, where moved lists one too;
+    and so is a treeless clone, a ref's tree absent locally, whether its promisor is moved away or could still answer,
+    since the script lets git fetch nothing: the tree is as absent after the run. A tree:2 clone holds the ref's backlog
+    and not its records/ tree: moved alone lists nothing, and --records lists the ref, which read counts not."""
+    top = _repo(tmp, _units(("U-1", "missing"), ("U-2", "missing")))
+    for k, name in enumerate(("r1", "r2", "r3")):
+        _fx(top, "switch", "-q", "-c", name, "main")
+        _commit_record(top, "U-%d" % (1 + k % 2), name, date=1700000000 + k)
+    _fx(top, "switch", "-q", "main")
+    oids = [_fx(top, "rev-parse", name).strip() for name in ("main", "r3", "r2", "r1")]
+    paths = (REC_TREE_PATH + "U-1.yml", REC_TREE_PATH + "U-2.yml")
+    real, calls = _git, []
+
+    def logged(top_, *args):
+        calls.append(args)
+        return real(top_, *args)
+    _with("_git", logged, lambda: _moved(top, "U-1", "U-2"))
+    plain = list(calls)
+    calls[:] = []
+    got = _with("_git", logged, lambda: _moved(top, "U-1", "U-2", records=True))
+    _eq(_IO["git"], len(calls), "_IO counts every git call")
+    _eq(calls[:len(plain)], plain, "moved's own calls first, as without the flag")
+    extra = calls[len(plain):]
+    _eq([c for c in extra if c[0] == "ls-tree"], [("ls-tree", "-z", "--full-tree", oid, "--") + paths for oid in oids],
+        "one ls-tree per base member and per ref read, every path in it")
+    _eq(sorted(c[:2] for c in extra if c[0] != "ls-tree"), [("merge-base", "--is-ancestor")] * 6,
+        "beside them, three merged tests and three ahead tests, and no cat-file")
+    _eq((got[0], _obj(got[1])["records"]),
+        (0, {"base": {}, "refs": {"U-1": [{"ref": "r3", "ahead": True}, {"ref": "r1", "ahead": True}],
+                                  "U-2": [{"ref": "r2", "ahead": True}]}, "examined": 3}))
+    held = real(top, "ls-tree", "-z", "--full-tree", oids[1], "--", *paths)[1]
+    blob = _fx(top, "rev-parse", "r3:" + paths[0]).strip()
+    _eq(held, ("100644 blob %s\t%s\0" % (blob, paths[0])).encode("ascii"), "r3's answer, in ls-tree -z's form")
+    plain_keys = {"moved": {}, "unreadable": [], "base": {"moved": {}, "unreadable": []}, "read": 0, "more": 0,
+                  "names_outside_class": 0}
+    for k, answer in enumerate((None, (128, b""), (1, held))):  # r3's records ls-tree alone: a tree git cannot read
+        def git(top_, *args, answer=answer):
+            return answer if args == ("ls-tree", "-z", "--full-tree", oids[1], "--") + paths else real(top_, *args)
+        code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+        _eq((code, err), (0, ""), "r3's ls-tree failing, %d: the read goes on" % k)
+        _eq(_obj(out), dict(plain_keys, unreadable=["r3"], records={
+            "base": {}, "refs": {"U-1": [{"ref": "r1", "ahead": True}], "U-2": [{"ref": "r2", "ahead": True}]},
+            "examined": 3}), "r3 unreadable, in no records entry, %d" % k)
+    # moved itself cannot read r2's backlog, so lists it; --records cannot read r3's, r2's or r1's tree: each is listed
+    # once, newest first, and read counts r2 alone, the one moved kept.
+
+    def lost(top_, *args):
+        if args[:3] == ("ls-tree", "-z", "--full-tree") and args[3] in oids[1:]:
+            if args[4:] == ("--",) + paths or args[3:] == (oids[2], "--", BACKLOG_PATH):
+                return None
+        return real(top_, *args)
+    code, out, err = _with("_git", lost, lambda: _moved(top, "U-1", "U-2"))
+    _eq((code, err, _obj(out)), (0, "", dict(plain_keys, unreadable=["r2"], read=1)), "moved alone lists r2")
+    code, out, err = _with("_git", lost, lambda: _moved(top, "U-1", "U-2", records=True))
+    _eq((code, err, _obj(out)), (0, "", dict(plain_keys, unreadable=["r3", "r2", "r1"], read=1, records={
+        "base": {}, "refs": {}, "examined": 3})), "each ref once, newest first")
+    for k, answer in enumerate(((0, held[:-1]), (0, held + b"x"), (0, held + b"x\0"),
+                                (0, held + held), (0, held.replace(b"U-1.yml", b"U-3.yml")),
+                                (0, held.replace(b"\t", b"\tx/")),  # ends as an asked path does, and is none of them
+                                (0, held.replace(b"U-1.yml", b"U-1.yml x")), (0, held.replace(b"100644", b"100664")),
+                                (0, held.replace(b"100644", b"10644")), (0, held.replace(b" blob ", b" blub ")),
+                                (0, held.replace(b"\t", b" ")), (0, held.replace(b"\t", b"x\t")),
+                                (0, held + b"\0"), (0, held.replace(blob.encode("ascii"), blob[:39].encode("ascii"))))):
+        def git(top_, *args, answer=answer):
+            return answer if args[:4] == ("ls-tree", "-z", "--full-tree", oids[1]) else real(top_, *args)
+        code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+        _refused(code, out, err, WHY_RECORDS)
+    calls[:] = []
+
+    def odd(top_, *args):
+        calls.append(args)
+        r = real(top_, *args)
+        if args[:1] == ("for-each-ref",):
+            return r[0], r[1].replace(oids[2].encode("ascii"), b"z" * 40, 1)
+        return r
+    code, out, err = _with("_git", odd, lambda: _moved(top, "U-1", "U-2", records=True))
+    _refused(code, out, err, WHY_RECORDS)
+    _true(not any(c[-1] == paths[-1] for c in calls), "no ls-tree asked for a record")
+    for name, keep in (("treeless", False), ("treeless-kept", True)):  # kept: its promisor could answer, is not asked
+        clone, _ = _partial_clone(tmp, name, "tree:0", keep=keep)
+        tree = _git(clone, "log", "-1", "--format=%T", "origin/docs/x")[1].decode("ascii").strip()
+        _true(OBJECT_ID_RE.fullmatch(tree) and _git(clone, "cat-file", "-e", tree)[0] != 0,
+              name + ": the clone lacks origin/docs/x's tree")
+        code, out, err = _moved(clone, "U-1", "U-9")
+        _eq((code, err, _obj(out)["unreadable"]), (0, "", ["origin/docs/x"]), name + ": moved alone runs")
+        _eq(_moved_records(clone, "U-1", "U-9"), {"base": {}, "refs": {}, "examined": 1},
+            name + ": origin/docs/x listed unreadable once, its record unknown, exit 0")
+        _true(_git(clone, "cat-file", "-e", tree)[0] != 0, name + ": nothing fetched, the tree still absent")
+    plain = {"moved": {}, "unreadable": [], "base": {"moved": {}, "unreadable": []}, "read": 0, "more": 0,
+             "names_outside_class": 0}
+    for name, keep in (("depth2", False), ("depth2-kept", True)):  # the backlog's tree held, records/ not
+        clone, _ = _partial_clone(tmp, name, "tree:2", keep=keep)
+        sub = _git(clone, "rev-parse", "--verify", "--quiet", "origin/docs/x:" + REC_TREE_PATH.rstrip("/"))
+        tree = sub[1].decode("ascii").strip() if sub and sub[0] == 0 else ""
+        _true(OBJECT_ID_RE.fullmatch(tree) and _git(clone, "cat-file", "-e", tree)[0] != 0,
+              name + ": the clone lacks origin/docs/x's records tree")
+        code, out, err = _moved(clone, "U-1", "U-9")
+        _eq((code, err, _obj(out)), (0, "", plain), name + ": moved alone reads the backlog, and lists nothing")
+        code, out, err = _moved(clone, "U-1", "U-9", records=True)
+        _eq((code, err, _obj(out)), (0, "", dict(plain, unreadable=["origin/docs/x"], records={
+            "base": {}, "refs": {}, "examined": 1})), name + ": --records lists origin/docs/x, read counting it not")
+        _true(_git(clone, "cat-file", "-e", tree)[0] != 0, name + ": nothing fetched, the records tree still absent")
+
+
+def case_moved_records_unreadable_base(tmp):
+    """R11b: a base member whose ls-tree exits other than 0, or does not answer, leaves the base's records unknown,
+    never "no record": it is listed in unreadable and in base's unreadable, as moved lists a base it cannot read -- the
+    base first, then the local <base>, then each ref, each once -- is named in no records entry, and the refs are still
+    read, exit 0. In a treeless clone whose base, docs/x, has a tree the clone lacks, moved itself lists the base,
+    whether its promisor is moved away or could answer, since the script lets git fetch nothing, and docs/y, made in the
+    clone, is read. Where git reads a base member's status and not its records -- origin/main's ls-tree of the records,
+    or the local main's, failing alone -- --records lists it, in its place whichever of the two lists each name: the
+    base before the local <base>, a member before a ref, which read counts only where moved kept it. A base member's
+    ls-tree answering outside its form stays exit 2. Where origin/main moved U-1 since w left it and git cannot read
+    its records, it stands in moved and base's moved, as its status gives, and in unreadable and base's unreadable."""
+    for name, keep in (("treeless", False), ("treeless-kept", True)):
+        clone, _ = _partial_clone(tmp, name, "tree:0", keep=keep)
+        _fx(clone, "switch", "-q", "-c", "docs/y")
+        _commit_record(clone, "U-9", "docs/y: U-9's record, made in the clone")
+        _fx(clone, "switch", "-q", "main")
+        tree = _git(clone, "log", "-1", "--format=%T", "origin/docs/x")[1].decode("ascii").strip()
+        _true(OBJECT_ID_RE.fullmatch(tree) and _git(clone, "cat-file", "-e", tree)[0] != 0,
+              name + ": the clone lacks the base's tree")
+        code, out, err = _moved(clone, "U-1", "U-9", base="docs/x")
+        _eq((code, err, _obj(out)["base"]), (0, "", {"moved": {}, "unreadable": ["origin/docs/x"]}),
+            name + ": moved alone lists the base unreadable")
+        _eq(_moved_records(clone, "U-1", "U-9", base="docs/x"),
+            {"base": {}, "refs": {"U-9": [{"ref": "docs/y", "ahead": True}]}, "examined": 1},
+            name + ": the base's record unknown, docs/y read")
+        _true(_git(clone, "cat-file", "-e", tree)[0] != 0, name + ": nothing fetched, the tree still absent")
+    four = (("U-1", "missing"), ("U-2", "missing"), ("U-3", "missing"), ("U-4", "missing"))
+    sub = os.path.join(tmp, "origin")
+    os.makedirs(sub)
+    top, other = _cloned(sub, _units(*four))
+    _fx(top, "branch", "w")
+    _rput(top, "a record\n", "U-1")
+    _commit_record(top, "U-3", "the local main: U-1's and U-3's records, unpushed")
+    _rput(other, "a record\n", "U-2")
+    _commit_record(other, "U-3", "origin: U-2's and U-3's records")
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "fetch", "-q", "origin")
+    _fx(top, "switch", "-q", "-c", "docs/r", "w")
+    _commit_record(top, "U-4", "docs/r: U-4's record")
+    _fx(top, "switch", "-q", "w")
+    ids = ("U-1", "U-2", "U-3", "U-4")
+    docs_r = {"U-4": [{"ref": "docs/r", "ahead": True}]}
+    _eq(_moved_records(top, *ids), {"base": {"U-1": ["main"], "U-2": ["origin/main"], "U-3": ["origin/main", "main"]},
+                                    "refs": docs_r, "examined": 1}, "every member read")
+    remote, local, ref = (_fx(top, "rev-parse", n).strip() for n in ("origin/main", "main", "docs/r"))
+    paths = tuple(REC_TREE_PATH + uid + ".yml" for uid in ids)
+    real = _git
+
+    def failing(answer, records_of, status_of=()):
+        def git(top_, *args):
+            if args[:3] == ("ls-tree", "-z", "--full-tree") and (
+                    (args[3] in records_of and args[4:] == ("--",) + paths)
+                    or (args[3] in status_of and args[4:] == ("--", BACKLOG_PATH))):
+                return answer
+            return real(top_, *args)
+        return git
+    for k, answer in enumerate((None, (128, b""))):
+        for what, records_of, status_of, lists, bases, records in (
+                ("origin/main's records", (remote,), (), ["origin/main"], ["origin/main"],
+                 {"base": {"U-1": ["main"], "U-3": ["main"]}, "refs": docs_r, "examined": 1}),
+                ("the local main's records", (local,), (), ["main"], ["main"],
+                 {"base": {"U-2": ["origin/main"], "U-3": ["origin/main"]}, "refs": docs_r, "examined": 1}),
+                ("every member's and docs/r's records", (remote, local, ref), (), ["origin/main", "main", "docs/r"],
+                 ["origin/main", "main"], {"base": {}, "refs": {}, "examined": 1}),
+                ("origin/main's records, and the local main's status, which moved lists", (remote,), (local,),
+                 ["origin/main", "main"], ["origin/main", "main"],
+                 {"base": {"U-1": ["main"], "U-3": ["main"]}, "refs": docs_r, "examined": 1})):
+            code, out, err = _with("_git", failing(answer, records_of, status_of),
+                                   lambda: _moved(top, *ids, records=True))
+            _eq((code, err), (0, ""), "%s, %d: the read goes on" % (what, k))
+            _eq(_obj(out), {"moved": {}, "unreadable": lists, "base": {"moved": {}, "unreadable": bases}, "read": 0,
+                            "more": 0, "names_outside_class": 0, "records": records}, "%s, %d" % (what, k))
+    for member in (remote, local):  # outside its form is git's anomaly, never a tree a clone lacks
+        code, out, err = _with("_git", failing((0, b"x"), (member,)), lambda: _moved(top, *ids, records=True))
+        _refused(code, out, err, WHY_RECORDS)
+    sub = os.path.join(tmp, "moving")  # origin/main drafts U-1, with its record, after w is cut from it
+    os.makedirs(sub)
+    top, other = _cloned(sub, _units(*four[:2]))
+    _fx(top, "branch", "w")
+    _rput(other, "a record\n", "U-1")
+    _commit_units(other, "origin drafts U-1, with its record", ("U-1", "drafted"), four[1])
+    _fx(other, "push", "-q", "origin", "main")
+    _fx(top, "fetch", "-q", "origin")
+    _fx(top, "switch", "-q", "w")
+    _eq(_moved_records(top, "U-1", "U-2"), {"base": {"U-1": ["origin/main"]}, "refs": {}, "examined": 0},
+        "origin/main read: it moved U-1 and holds its record")
+    moving = _fx(top, "rev-parse", "origin/main").strip()
+    asked = ("ls-tree", "-z", "--full-tree", moving, "--", REC_TREE_PATH + "U-1.yml", REC_TREE_PATH + "U-2.yml")
+    for k, answer in enumerate((None, (128, b""))):
+        def git(top_, *args, answer=answer):
+            return answer if args == asked else real(top_, *args)
+        code, out, err = _with("_git", git, lambda: _moved(top, "U-1", "U-2", records=True))
+        _eq((code, err, _obj(out)), (0, "", {
+            "moved": {"U-1": ["origin/main"]}, "unreadable": ["origin/main"],
+            "base": {"moved": {"U-1": ["origin/main"]}, "unreadable": ["origin/main"]}, "read": 0, "more": 0,
+            "names_outside_class": 0, "records": {"base": {}, "refs": {}, "examined": 0}}),
+            "origin/main in moved and base's moved, and in unreadable and base's unreadable, at once, %d" % k)
+
+
+def case_moved_records_bad_args(tmp):
+    """--records is a bare flag of moved alone: given twice, with a value, or to another verb, exit 2, nothing read,
+    run or written."""
+    top = _repo(tmp, MINI)
+    good = _json_file(tmp, {"steps": [_astep("click", {"label": "A"})]}, "good.json")
+    moved = ["moved", "--repo", top, "--base", "main", "--id", "U-001"]
+    for argv in (moved + ["--records", "--records"], moved + ["--records=x"], moved + ["--records", "x"],
+                 ["edit", "--repo", top, "--id", "U-001", "--status", "drafted", "--records"],
+                 ["check", "--repo", top, "--records"],
+                 ["align", "--repo", top, "--right", good, "--left", good, "--records"],
+                 ["walk-check", "--repo", top, "--id", "U-001", "--records"],
+                 ["id-class", "--id", "U-001", "--records"]):
+        code, out, err = _call(argv)
+        _refused(code, out, err, WHY_USAGE)
+        _eq(dict(_IO), {"git": 0, "reads": 0, "writes": 0}, "%r: nothing read, run or written" % (argv[:1] + argv[3:],))
+
+
+# moved's stdout without --records over _records_repo with a bad-shape branch, taken from the script at c973ad798,
+# before --records.
+MOVED_PLAIN = ('{\n  "moved": {\n    "U-2": [\n      "docs/a"\n    ]\n  },\n  "unreadable": [\n    "bad-shape"\n  ],\n'
+               '  "base": {\n    "moved": {},\n    "unreadable": []\n  },\n  "read": 2,\n  "more": 0,\n'
+               '  "names_outside_class": 0\n}\n')
+
+
+def case_moved_without_records_unchanged(tmp):
+    """Without --records, moved prints what it printed before the flag, byte for byte, over refs and a base that hold
+    records: no records key, every other key as it was."""
+    top = _records_repo(tmp)
+    _branch_with(top, "bad-shape", _units(("U-1", "missing"), ("U-2", "missing")).replace(
+        "    blocked_by: []\n", "    blocked_by: |\n", 1))
+    code, out, err = _moved(top, "U-1", "U-2")
+    _eq((code, out, err), (0, MOVED_PLAIN, ""), "stdout, byte for byte")
+    _true("records" not in out, "no records key")
+
+
 CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_block_scalar_out,
          case_quoted_multiline_out, case_flow_question_out,
          case_flow_multiline_out, case_continuation_out, case_nested_continuation_out,
@@ -6174,10 +10077,32 @@ CASES = (case_bf_sample_in_shape, case_crlf_ok, case_quoted_scalars_in, case_blo
          case_walk_changed_after_write, case_walk_counts, case_id_class_matches_walkthrough_flag,
          case_id_class_bad_args, case_walk_stamp_page_bounded, case_walk_flow_duplicate_key_out,
          case_walk_too_large_and_overflow, case_walk_whitespace_is_no_text, case_constants_assigned_once,
-         case_export_blob_line_pinned, case_walk_many_keys_read_in_time, case_walk_shape_paragraph_pinned,
+         case_export_blob_line_pinned, case_capture_export_line_pinned, case_walk_many_keys_read_in_time,
+         case_walk_shape_paragraph_pinned,
          case_slot_comment_pinned, case_states_definition_pinned,
          case_visibility_marker_pinned,
-         case_shape_paragraph_pinned, case_marker_phrase_pinned)
+         case_shape_paragraph_pinned, case_marker_phrase_pinned,
+         case_record_new_written, case_record_append_differs_escaped, case_record_not_done_digest,
+         case_record_digest_vectors, case_record_answer_rules, case_record_shape_refuses_captures_stamp,
+         case_record_form_reasons, case_record_roles, case_record_covers, case_record_after_drops,
+         case_record_crlf_in_form, case_record_symlink_refused, case_record_new_exists, case_record_append_absent,
+         case_record_bad_args, case_record_ec_example_in_shape, case_record_form_paragraph_pinned,
+         case_walk_unchanged_without_record,
+         case_walk_new_captures, case_walk_new_captures_refused, case_walk_check_image_outside_class,
+         case_walk_check_no_image_unchanged, case_walk_new_from_record, case_walk_new_record_step_refused,
+         case_walk_new_record_absent, case_walk_new_record_out_of_form, case_walk_new_unchanged_without_new_keys,
+         case_walk_ec_captured_example_in_shape, case_walk_capture_keys_pinned, case_capture_image_path_pinned,
+         case_image_save_writes, case_image_save_refuses_existing, case_image_save_refuses_moved_folder,
+         case_image_save_hash_mismatch, case_image_save_link_fallback,
+         case_capture_reader_draft_held, case_capture_reader_check_held, case_capture_reader_text_class,
+         case_notes_draft_shape, case_notes_change_line, case_image_content_sniffed,
+         case_capture_reader_slices_merged, case_capture_reader_none_handed, case_capture_return_notes_held,
+         case_align_wizard, case_align_tie_break_left_latest, case_align_fixed_choice,
+         case_align_normalisation_and_expect, case_align_digest_pairs, case_align_left_record,
+         case_align_record_step_left, case_align_nothing_pairs, case_align_prints_no_text, case_align_bad_args,
+         case_moved_records_base_and_refs, case_moved_records_ahead_false, case_moved_records_merged_ref_left_out,
+         case_moved_records_unkept_ref_seen, case_moved_records_any_object, case_moved_records_one_ls_tree_per_ref,
+         case_moved_records_unreadable_base, case_moved_records_bad_args, case_moved_without_records_unchanged)
 
 
 def selftest():

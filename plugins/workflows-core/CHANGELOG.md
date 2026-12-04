@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
-## [1.108.1] — 2026-11-30
+## [1.109.1] — 2026-12-04
 
 B59c, the last part of B59b (ORIGIN-CREDENTIAL), from B59b's final security re-check. Where the server refuses a credential that origin's URL carries in its user part — an expired or revoked token in `https://<token>@host/…`, or one a `url.<base>.insteadOf` setting injects — git prints it whole: `fatal: could not read Password for 'https://<token>@host': …`. Network git calls the family runs by hand showed that line raw. **What changes for you.** None of them shows git's raw output any more: where its plugin ships a copy of `redact_text`, the call prints git's output redacted, its exit status apart; where it ships none, it prints `git exited <n>` and a fixed reason, never a line of git's. A resumed `/design` or `/specify` that stops no longer leaves its session file modified behind it.
 
@@ -19,6 +19,40 @@ B59c, the last part of B59b (ORIGIN-CREDENTIAL), from B59b's final security re-c
 - **`references/read-only-repos.md` §3** and **`references/implementation-format.md` §5** state the rule for the calls they describe, which their callers write out.
 - **`references/session-hygiene.md` §6**, *A run that stops puts the file back*: the `--undo` call runs after point 3's comparison, where a stop's tail makes one, and before that tail's first write or `commit-artifacts`. Run before it, as it was, that comparison redacted the file again, printing the credential line a second time and leaving the file modified, which `specs-repo-git` §3.3's G1 then held every later preflight on.
 - **`skills/origin-url/SKILL.md`** and **`docs/reference/references.md`**: a skill can call it, as `docs-workflows`' `docs-frontmatter` now does.
+
+## [1.109.0] — 2026-12-02
+
+DOC-D-G1, sub-project 3, batch 2: the shared references register `/docs-workflows:docs-capture`, which `docs-workflows` 1.49.0 ships. **What changes for you.** A `/docs-capture` run files its cost entry, at the `documenting` stage, and its feedback under its documentation repository, as a `/docs-write` or `/docs-verify` run does; a branch it cuts takes the `docs/` prefix where nothing else names one, and the slug `docs-capture-<id>`; and its stash, its repository escalations and its scans' fixed refresh policy follow the family's rules, which now name it. The model routing names `skeleton-planner` and `capture-reader` on the Opus chain. Update with `docs-workflows` 1.49.0 (`.claude/rules/plugin-updates-coupling.md`, its 1.109.0 bullet). `dev-workflows` 4.72.6 and `product-workflows` 3.94.8 are released with it; they change pages and, in `dev-workflows`, one sentence of `/implement`'s rationale, and need none of these releases, nor they it.
+
+### Added
+
+- **`scripts/command-namespaces.json`** lists `docs-capture` under `docs-workflows`.
+- **`references/cost-emission.md`.** §7 gains `/docs-capture`'s row, `documenting`, `dev`, so thirty-two of the thirty-four commands with a §7 row cite the file from their terminal phase; §8 files its entry under `$SPECS_PATH/documentation/<docs-repo-slug>/`, beside the other six documentation runs that resolve no PRD folder.
+- **`references/feedback-emission.md` §2** files its feedback there too, the same seven; the automatic callers are thirty-two, and thirty-one of the thirty-seven callers ship from a sibling plugin.
+- **`references/branch-naming.md`** names `/docs-capture` among its consumers, once per run where it cuts a branch, its prefix row, `docs/`, and its §3 slug, `docs-capture-<id>`.
+- **`references/model-routing/classification.md` §9.2: the synthesis / planner row names `skeleton-planner` and `capture-reader`** beside `doc-planner`, on §2's Opus chain.
+
+### Changed
+
+- **`references/escalation-rules.md`.** Nine stash choices run *Stashing the user's changes*, `/docs-capture` Phase 4 through `docs-workflows:finish-and-handoff` §6.2 the ninth, with `/docs-write`'s and `/docs-verify`'s pathspec; *Repo missing* names its two checks, at its Phase 1 and its Phase 5; *Dirty working tree* and *Refresh blocked* name `/docs-capture` Phase 5 among the commands that reproduce a shorter list, a process's skeleton being, like a page, a claim about the product as it ships; and *Branch prefix undetected* names it among the branch-creating commands, whose fallback here is `docs/`. `reference-parts/escalation-rules/` is regenerated.
+- **`references/next-phase-offer.md`** *Not pipeline nodes* names `/docs-capture`, seven commands now; its part is regenerated.
+- **`references/followup-emission.md`** counts fifteen commands, `/docs-capture` among them; **`references/dependencies.md`** all ten of `docs-workflows`' commands and eight of its fifteen agents reading the shared corpus; **`references/components.md`** (the slug→clone maps it is not among) and **`references/read-only-repos.md`** (the commands that base a branch in a docs repository) name `/docs-capture`; and the agent **`code-scanner`** names it among its callers, for the evidence of one documented process, for its skeleton planner, one round.
+- **Pages.** The family map draws `/docs-capture` in the portal lane, between `/docs-audit` and `/docs-write`, and says what it commits; the agents, grounding, references, session-feedback and roles-and-phases pages name it.
+
+### Fixed — a GIT-G1 sentence made false by `/docs-capture`, truth only
+
+A truth edit under the maintainer's 2026-11-17 standing approval for DOC-D-G1, named in the pull request.
+
+- **G3, `references/specs-repo-git.md` §3.1.** `/docs-capture` joins the commands for which the specs repository holds only bookkeeping, which run on with `$SPECS_PATH` unset, beside `/docs-write` and `/docs-verify`.
+- **G1 and G2, the repository's `.claude/rules/workflows-core-git.md`** (not shipped in any plugin): `commit-artifacts` is consumed by thirty-eight commands of the family's forty-one, eight of `docs-workflows`' ten, its recipe returning the same thirty-eight; and twenty-one of the thirty-eight resolve or run inside an implementation repository, ten of them also resolving for docs grounding.
+
+## [1.108.1] — 2026-12-01
+
+A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again.
+
+### Fixed
+
+- **`scripts/run-folder.py`'s self-test**: two cases, `identity-earlier-raw` and `identity-earlier-newest`, wrote run folders stamped 2026-11-01 and 2026-11-20. `open` prunes a folder whose `run.json` was last updated more than `STALE_DAYS` (30) days before the run, so from 2026-12-01 the first case's folder was pruned before it was opened, `identity-earlier-raw` failed, and so did CI's "Self-test the run folder" step on every branch; the second case passed only because the folder it pruned was not the one it wanted, and would have failed from 2026-12-20. `identity-earlier-raw` now stamps its folder one day before the self-test runs, and `identity-earlier-newest` its two folders one and two days before. The script's own code is unchanged.
 
 ## [1.108.0] — 2026-11-29
 

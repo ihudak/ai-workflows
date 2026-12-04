@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
-## [4.72.5] — 2026-11-30
+## [4.72.7] — 2026-12-04
 
 B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** A fetch an expired or revoked token in origin's URL fails no longer prints that token: `/implement`'s Phase 1.4 fetches, `/conformance`'s three fetches and `code-handoff`'s base fetch, which `/vuln` and `/upgrade` run, read git's output only through `run-state.py redact-text`, the exit status printed apart, so the `origin read as last fetched — …` line, the run-state `branch_answer.lines`, the Phase 5 report and `/conformance`'s `### Scope` carry git's error with no credential in it. A resumed `/design` that stops before any new decision no longer leaves `_design-session.md` modified behind it.
 
@@ -14,6 +14,26 @@ B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What chan
 - **`commands/implement.md` Phase 1.4**, **`commands/conformance.md`** Phase 0 step 5.1 and Phase 1 (a) and (c), and **`references/code-handoff.md` §2.8.1**: each fetch holds git's output in a shell variable and prints it only through `run-state.py redact-text`, then its exit status; a failure quotes the redacted output's error line, or `git exited <n>` where it was not shown, and `couldn't find remote ref` is read from the redacted output.
 - **`references/upgrade/ecosystems.md`**: the `ls-remote` that finds a GitHub Action tag's commit discards its standard error, since an `insteadOf` setting can rewrite the public URL into one with a credential.
 - **`commands/design.md`** *Ending early* and Phase 8: the session file is put back after Phase 8's opening comparison, never before it, whose own redaction call wrote the file over again.
+
+## [4.72.6] — 2026-12-02
+
+DOC-D-G1, sub-project 3, batch 2: five pages name `docs-workflows` 1.49.0's `/docs-workflows:docs-capture`, and one sentence of `/implement`'s rationale, short since `docs-workflows` 1.45.0, is corrected. **What changes for you.** Nothing a run does or prints. Released with `docs-workflows` 1.49.0 and `workflows-core` 1.109.0; it needs neither, nor they it.
+
+### Fixed
+
+- **`commands/implement.md`, Phase 1.7, the `code-scanner` fan-out**: the sentence on why each scanner's refresh is pinned off said that one other `code-scanner` caller, `/docs-workflows:docs-write`, scans the repository it commits to; `/docs-workflows:docs-verify` has done so since `docs-workflows` 1.45.0, and `/docs-workflows:docs-capture` does too. It now names the three, each reading that repository by ref once it has branched. Rationale only: no step, question or line of the run changes.
+
+### Changed
+
+- **Pages.** The environment page's branch-naming ladder is applied by eleven commands that name branches outside the specs repository, `/docs-workflows:docs-capture` among them, and its `REPOS_PATH` paragraph names `/docs-capture` among the commands that match a docs profile's recorded `origin`; the model-routing page counts twenty-seven companion commands that classify themselves, thirty-three in all; the session-cost page files `/docs-capture` per documentation repository under `documenting`/`dev` and counts eight `docs-workflows` commands; the roles-and-phases page names `/docs-capture` in the Dev role and the `documenting` phase; and the workflow page names it among the commands that emit their own session bookkeeping, its Dev row pointing at *Cross-cutting commands* for the backlog and scaffold commands, where it listed them.
+
+## [4.72.5] — 2026-12-01
+
+A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again, in this plugin's copy.
+
+### Fixed
+
+- **`scripts/run-folder.py`'s self-test** (this plugin's copy of `workflows-core` 1.108.1's, which every plugin ships byte for byte, as CI's copied-scripts check requires): two cases, `identity-earlier-raw` and `identity-earlier-newest`, wrote run folders stamped 2026-11-01 and 2026-11-20. `open` prunes a folder whose `run.json` was last updated more than `STALE_DAYS` (30) days before the run, so from 2026-12-01 the first case's folder was pruned before it was opened, `identity-earlier-raw` failed, and so did CI's "Self-test the run folder" step on every branch; the second case passed only because the folder it pruned was not the one it wanted, and would have failed from 2026-12-20. `identity-earlier-raw` now stamps its folder one day before the self-test runs, and `identity-earlier-newest` its two folders one and two days before. The script's own code is unchanged.
 
 ## [4.72.4] — 2026-11-29
 

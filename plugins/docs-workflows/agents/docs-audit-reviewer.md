@@ -35,7 +35,7 @@ Before reviewing, `Read` this plugin's own two contract references — `${CLAUDE
 
 **`profile` and `preserved_priority_reasons[]` degrade rather than refuse.** Where one is absent, the part of the dimension that needed it is reported as not checked, with the reason, and the rest of that dimension still runs. Say which happened; an unstated degradation is indistinguishable from a clean pass.
 
-**One structural check precedes all four dimensions.** `backlog-format.md` §1 gives `schema_version` the opposite disposition from an unrecognised `status`: an unknown `status` is one unit's business, while an unknown `schema_version` is a claim about the whole file. This reviewer reads version `1`. A backlog carrying any other value is reported as a single BLOCKER naming the version, and no dimension is run over it — the field vocabulary below would be this reader's guess rather than the file's contract. In practice a run that met an unknown version wrote nothing and never reached this review, so meeting one here is itself the finding.
+**One structural check precedes all four dimensions.** `backlog-format.md` §1 gives `schema_version` the opposite disposition from an unrecognised `status`: an unknown `status` is one unit's business, while an unknown `schema_version` is a claim about the whole file. This reviewer reads version `1`, whose `status` values are those `backlog-format.md` §3 lists, `captured` among them; a value outside them is an unrecognised `status`. A backlog carrying any other version is reported as a single BLOCKER naming the version, and no dimension is run over it — the field vocabulary below would be this reader's guess rather than the file's contract. In practice a run that met an unknown version wrote nothing and never reached this review, so meeting one here is itself the finding.
 
 ## Review method
 
@@ -108,7 +108,7 @@ Return this exact shape (no preamble, no chatter):
 - NEVER report a path that could not be checked as a hallucinated surface, and never report an unresolved path as merely unchecked. They are different claims and the distinction is the whole of dimension 1.
 - NEVER report `surface: null` as an orphan, and NEVER apply the duplicate check to a `surface: null` unit — it shares no surface with anything.
 - NEVER treat `page_path: null` as a `visibility` violation. No page exists yet, and that is the state most units are in.
-- NEVER call the backlog corrupt over an unrecognised `status`. It is a value a later spec added: report the unit and leave it alone (`backlog-format.md` §3). `schema_version` takes the opposite disposition, and only that one.
+- NEVER call the backlog corrupt over an unrecognised `status`, and NEVER read `captured` as one: it is one of `backlog-format.md` §3's values. An unrecognised value is one a later spec added: report the unit and leave it alone (`backlog-format.md` §3). `schema_version` takes the opposite disposition, and only that one.
 - NEVER judge whether a documentation **page** is good, and never open one to decide a finding. Page prose is `doc-reviewer`'s, over a different diff; this reviewer's evidence is the backlog and the repositories it names.
 - NEVER judge whether the product should have a given page, or re-rank a unit yourself. An unsupported `priority_reason` is a finding; a `priority` you would have set differently is not.
 - NEVER re-derive the surface kinds, the page-type vocabulary, the prioritisation signals or the definition of done. They are `coverage-model.md`'s, cited by section.
