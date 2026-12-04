@@ -889,6 +889,7 @@ Run flags: [the `Run flags: …` line, repeated, whenever Phase 0 printed one �
 Docs repo: <resolved directory>  (resolved via: <the rung that answered>)   Top level: <top>
 Backlog:   <top>/.dev-workflows/docs-backlog.yml — schema_version 1, <n> units
 Profile:   <top>/.dev-workflows/docs-profile.yml[; content roots not taken: <each, and why>]
+Profile rewritten: [`.dev-workflows/docs-profile.yml`, rewritten without the user part by this run's redaction and committed by none of this run's commits — commit it — only where this run's redaction rewrote the profile, at Phase 0 step 6 or at the re-check on the run's branch, and `git -C '<top>' status --porcelain -- '.dev-workflows/docs-profile.yml'` still prints a line for it; omit this line otherwise]
 Base:      <base> | none resolved — §6.2 of the finish cut from where HEAD stood
 Unfinished: <Phase 0's line, or "none">
 
