@@ -429,9 +429,9 @@ Replace `@oldref` with `@newref` in the workflow YAML file.
 
 If pinned to a SHA (`uses: actions/checkout@abc1234`), also update the SHA to the **commit** at the new tag:
 ```bash
-git ls-remote https://github.com/<owner>/<repo>.git 'refs/tags/<tag>' 'refs/tags/<tag>^{}'
+git ls-remote https://github.com/<owner>/<repo>.git 'refs/tags/<tag>' 'refs/tags/<tag>^{}' 2>/dev/null
 ```
-Take the `refs/tags/<tag>^{}` line where it prints one: an annotated tag's own line carries the tag object's id, which is not a commit, and only the peeled `^{}` line carries the commit it points at. A lightweight tag prints only its own line, which is the commit.
+Its standard error is discarded: a `url.<base>.insteadOf` setting can rewrite that URL into one carrying a credential, and where the server refuses it, git prints the credential it carries whole. What it prints on its standard output is ref lines alone; where it prints none, the call failed or the tag does not exist. Take the `refs/tags/<tag>^{}` line where it prints one: an annotated tag's own line carries the tag object's id, which is not a commit, and only the peeled `^{}` line carries the commit it points at. A lightweight tag prints only its own line, which is the commit.
 
 ### Validation
 

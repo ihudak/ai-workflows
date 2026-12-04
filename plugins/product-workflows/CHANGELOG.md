@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [3.94.9] — 2026-12-04
+
+B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** A resumed `/specify` that stops before any new decision no longer leaves `_session.md` modified behind it, which held back every later run's preflight; nor does one re-pointed at an Epic leave the PRD folder's `_session.md` modified, on a stop or on a run that goes on, which now commits it with the specification. `/brd-split`'s and `/brd-reconcile`'s fetches no longer show git's output, which can print a credential origin's URL carries.
+
+### Fixed
+
+- **`commands/specify.md`** *Ending early* and Phase 8: the session file is put back after Phase 8's opening comparison, never before it, whose own redaction call wrote the file over again.
+- **`commands/specify.md`** Phase 0 step 4, Phase 2 Step A, *Next Epic*, *Ending early*, Phase 7 and Phase 8: the run notes each `_session.md` its redaction call wrote over. On a PRD address Phase 0 redacts the PRD folder's and Step A's re-point at an Epic redacts the Epic's, so a run that went on left the first modified and uncommitted, and a stop put back only one of the two. A stop now puts each back, and Phase 7's `deliverable_paths` declares each outside `feature_folder` that no earlier handoff declared, so the PRD folder's is committed with the specification, as `workflows-core` 1.109.1's `session-hygiene` §6 says. The *Next Epic* loop re-detects a prior run in the Epic it takes, as the first re-point does — its `_session.md` redacted before Phase 5 resumes from it, noted, and compared per §6 point 1 — where it read an in-progress Epic's file without redacting it.
+- **`commands/brd-split.md`** *Ground now*'s merge gate and **`commands/brd-reconcile.md`** step 6a and step 6c's *I've settled it — check again* answer: each fetch discards git's output, this plugin shipping no redaction of git's text.
+
 ## [3.94.8] — 2026-12-02
 
 DOC-D-G1, sub-project 3, batch 2: two pages name `docs-workflows` 1.49.0's `/docs-workflows:docs-capture`. **What changes for you.** Nothing a run does or prints: no command, agent or reference changes. Released with `docs-workflows` 1.49.0 and `workflows-core` 1.109.0; it needs neither, nor they it.

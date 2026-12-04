@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [0.13.10] — 2026-12-04
+
+B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** `/security-workflows:scan`'s fetches no longer show git's output, which can print a credential origin's URL carries: a failed fetch is reported as `git exited <n>`, or as timed out.
+
+### Fixed
+
+- **`commands/scan.md`** Phase 0 steps 5 and 6 and Phase 7.1: every fetch discards git's output, this plugin shipping no redaction of git's text, and prints its exit status alone; the Epic branch's fetch reads git's output with a `case` test alone, printing `origin has no such branch` for its `couldn't find remote ref`. The `--verify-fixes` message quotes `git exited <n>` where it quoted git's error.
+
 ## [0.13.9] — 2026-12-01
 
 A self-test that stopped passing on 2026-12-01. **What changes for you.** Nothing a run does changes; `scripts/run-folder.py --selftest` passes again, in this plugin's copy.
