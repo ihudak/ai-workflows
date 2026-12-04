@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.109.2] — 2026-12-04
+
+B60, LB14's share in this plugin. **What changes for you.** Nothing a run does: `grounding-format` §2.3 now says what `product-workflows` 3.95.0's `/brd-package` does with a token in the customer's naming that a grounding file keeps.
+
+### Fixed
+
+- **`references/grounding-format.md` §2.3**: the package's scan puts two such tokens to the operator to rule on as the customer's own — a model id quoted where the record shows whose it is, as before, and now a route or a path through a `references/` directory that the package's scanner cannot tell from the plugin's own — where it said the scan had no exemption for any token but the model id.
+
 ## [1.109.1] — 2026-12-04
 
 B59c, the last part of B59b (ORIGIN-CREDENTIAL), from B59b's final security re-check. Where the server refuses a credential that origin's URL carries in its user part — an expired or revoked token in `https://<token>@host/…`, or one a `url.<base>.insteadOf` setting injects — git prints it whole: `fatal: could not read Password for 'https://<token>@host': …`. Network git calls the family runs by hand showed that line raw. **What changes for you.** None of them shows git's raw output any more: where its plugin ships a copy of `redact_text`, the call prints git's output redacted, its exit status apart; where it ships none, it prints `git exited <n>` and a fixed reason, never a line of git's. A resumed `/design` or `/specify` that stops no longer leaves its session file modified behind it, nor, where it redacted two, either of them; one that goes on commits each with its deliverable.
