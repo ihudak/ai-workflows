@@ -996,6 +996,16 @@ of these resolutions:
 | `resolved-by: <SLICE-KEY>/[CG#n]` · `resolved-by: <SLICE-KEY>/[CD#n]` | a code- or design-grounding finding settled the defect (typically closing an `unsourced` entry — `commands/brd-interview.md` offers to write the `[CG#n]` form for one a verified finding of the slice building its row settles, and any other is written by hand), or a customer decision did — the answer to the question the defect raised, or to a rejected row's question that carries it (`commands/brd-interview.md`, *Round 1 is generated from the grounding*), frozen by `/brd-reconcile` |
 | `open` | none of the above has happened yet |
 
+**A resolution, once recorded, is never written back to `open`, save `withdrawn` through
+`/brd-reconcile`'s put-back** — `commands/brd-reconcile.md`, *Put back a withdrawal no answer still
+stands on*: a defect it resolved `withdrawn` on a withdrawal it recorded, where no answer that
+withdrawal rested on still stands and the cell still reads `withdrawn`, reading no answer to do it.
+The ordinary rules then apply to the open defect, so it may be resolved again, `resolved-by` among
+them. Beyond that one transition no resolution replaces another, and a later reading of an answer
+never un-records one: every reader of the log — the coverage ledger's `rejected: [DEF#n]` citation,
+`/brd-interview`'s test of which defects are still open to put to the customer — depends on a
+resolution staying as it was written.
+
 **`resolved-by` and `customer-amended` name their slice, each in one spelling.** Grounding, deciding
 and reconciling are all slice-only: each slice numbers its own `[CG#n]` and `[CD#n]` from 1 and
 keeps its own returned reviews, while this log is the parent's (below) — so once a BRD has two
@@ -1077,7 +1087,8 @@ to the slice's own grounding and grounding is slice-only. A consumer that must r
 while standing on a slice — `/brd-split`'s `rejected: [DEF#n]` resolution when it walks a slice's
 ledger (`commands/brd-split.md` Phase 4), `/brd-reconcile` writing the
 `customer-amended <SLICE-KEY> <date>`, `withdrawn` and `resolved-by: <SLICE-KEY>/[CD#n]` resolutions
-a returned customer review settles (`commands/brd-reconcile.md`), `/brd-interview` reading the open
+a returned customer review settles, and `open` back over a `withdrawn` it puts back
+(`commands/brd-reconcile.md`), `/brd-interview` reading the open
 entries its requirement-defect question source asks and writing, on the operator's confirmation, the
 `resolved-by: <SLICE-KEY>/[CG#n]` an `unsourced` entry takes where a verified finding of the slice
 settles it (`commands/brd-interview.md`, *Handoff*), or any reader

@@ -240,6 +240,11 @@ first question without one; it does not restart the round. This matters most for
 asking a customer the same question twice is not an inefficiency, it is an invitation to a different
 answer, and two customer answers to one question is a contradiction the decision register has no way
 to resolve — one `[CD#n]` record holds one `chosen` (`references/decision-register-format.md` §1).
+A `[C]` closed *answered by the customer* with nothing frozen, because every requirement defect it
+carried was withdrawn, is held for the customer again — its round open again — where
+`commands/brd-reconcile.md` puts one of those defects back (its *Put back a withdrawal no answer
+still stands on*); that asks no question twice, since no `[CD#n]` answers it, and the answer the next
+package fetches is the first the register records for it.
 
 **Round numbers are permanent and contiguous, and every decision records the round that produced
 it.** That is what makes it answerable later what was known at the time a position was taken — a
