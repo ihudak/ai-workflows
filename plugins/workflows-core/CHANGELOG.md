@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.109.3] — 2026-12-04
+
+B61, REVIEW-OWN-WRITES's share in this plugin. **What changes for you.** Nothing a run does: `phase-handoff` §3.4's `/brd-reconcile` rows now say what `product-workflows` 3.96.0's `/brd-reconcile` does on a re-run that adopts a stopped run's pass.
+
+### Fixed
+
+- **`references/phase-handoff.md` §3.4**, with its generated `require-on-main` file: the `/brd-reconcile` prompt row takes the case a re-run given `@<review-file>` makes before its gate — every unfinished pass over that review adopted, one over any other file, or any on a run given no file, stopping it with `BRD_RECONCILE_INTERRUPTED_PASS`, a prompt differing from HEAD's only by banners whose `- **Banner:**` lines chain from HEAD's blob to the working copy's not gated, and a pass naming its `--sent` folder making the run a `--sent` run with no redundancy check, which §3.7 now says too; the defect-log row's exception, which named a `--contract @<record>` run alone, names that re-run too, and takes each cell an adopted pass's `- **Resolved:**` line records, `customer-amended` and `withdrawn` among them, whatever row its entry is raised on, a pass recording none keeping the `resolved-by` tie to its frozen records; and the contract row cites that command's *The passes a re-run adopts*, where the test now lives.
+
+Released with `product-workflows` 3.96.0; see `.claude/rules/plugin-updates-coupling.md`.
+
 ## [1.109.2] — 2026-12-04
 
 B60, LB14's share in this plugin. **What changes for you.** Nothing a run does: `grounding-format` §2.3 now says what `product-workflows` 3.95.0's `/brd-package` does with a token in the customer's naming that a grounding file keeps.
