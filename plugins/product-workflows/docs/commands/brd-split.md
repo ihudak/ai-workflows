@@ -231,10 +231,12 @@ allocated ledger satisfies the front of two of them and only one is the run the 
   it pushes then. A child is **in step** where its `brd-link.md` `claims:`, the rows of
   its `brd/brd-inventory.md`, and the parent's rows reading `covered-by: <that child>` name the same
   `[BR#n]` ids — the same test [`/prd-ground`](prd-ground.md) applies before grounding a slice. A
-  child missing its inventory or ledger is not out of step: it is reported, never reconciled, since
-  re-seeding a lost ledger would overwrite what that child's own walk settled — and never offered a
-  row either, by any walk or re-cut of the run, which names it beside each list it is left out of,
-  with the file it is missing or cannot read; [`/prd-ground`](prd-ground.md) on that child names the repair. A
+  child missing its inventory or ledger, or holding a ledger, an inventory or a `claims:` list the
+  bundled row script refuses — the extent the coverage-ledger-format reference defines as
+  unreconcilable — is not out of step: it is reported, never reconciled, since re-seeding a lost ledger would overwrite
+  what that child's own walk settled — and never offered a row either, by any walk or re-cut of the
+  run, which names it beside each list it is left out of, with the file it is missing or cannot read,
+  or what the script said of it; [`/prd-ground`](prd-ground.md) on that child names the repair. A
   **bare** re-run builds no candidate set at all, so on a fully allocated parent it is this path
   **where no child is standing empty or out of step** — where one is, it takes the third path below,
   which is exactly what keeps a bare run the reachable fix the stops naming it promise.
@@ -381,6 +383,20 @@ reads was already independently verified by `/prd-ground`'s own agents.
   that turns a re-run into the idea-route refusal above. Where that folder holds its PRD under its
   file name from before the artifact filenames lost their keys, the stop prints the rename of that file to `prd.md` — the commands, and the frontmatter fields it then takes, with the ARD's own rename where that file is under its old name too — in place of `/create-prd`, which reads `prd.md` alone and would write a second PRD.
 - **`$SPECS_PATH`** (required) — if unset, the run stops naming `SPECS_PATH`.
+- **`python3`** — for two bundled scripts, standard library only. `scripts/split-rows.py` makes
+  every table row and `claims:` entry the run writes and, after its opening checks, every read of a
+  ledger or inventory row it shows you or works from — those checks' reads of dispositions, claims
+  and ids are the run's own: a new slice's three files, each ledger `disposition` it sets — refusing a
+  row that does not read what the run expected, and `unallocated` always — a child's reconcile, the
+  bulk offer's cut first lines and ranges, and a closing check of this BRD's ledger against every
+  child. It splits each row by the one rule `scripts/ledger-evidence.py` splits a ledger by, so an
+  empty cell keeps its column, and writes each file whole through a temporary file, so a failed write
+  leaves the file as it was. `scripts/bounded.py` caps the specs-repo fetch *Ground now* makes. The
+  run holds each existing child's ledger, inventory and `claims:` list to the first while it
+  enumerates the children, marking a
+  child whose files it refuses unreconcilable, and proves the script can run before any proposal or
+  walk, on every path but the no-op, stopping with `BRD_SPLIT_ROWS_SCRIPT` where it cannot — or where the script refuses a file, or refuses its
+  input a second time — every write already taken staying written and nothing handed off.
 - **`$REPOS_PATH`** (*Ground now* only) — resolved as [`/prd-ground`](prd-ground.md) resolves it,
   to list the clones once for every child; where no entry resolves, the run asks for it, passes the path you type to each child run as `--repos-path` — each entry's real path; a path containing whitespace is refused and asked for again, since it cannot pass to a child run — so no child asks again, and *Cancel* there
   drops the continuation, not the split.
@@ -522,12 +538,18 @@ with a "nothing to commit" report on the no-op path, and on a reconcile-path run
   opposite of the ordinary case.
 
   Three things keep it an offer rather than a mode. It **states what it will write** before you
-  answer — the disposition spelled out, the count, every `[BR#n]` with the first line of its text
-  (and, with several slices standing, the slice each goes to), and, on an ordinary run, the `brd-link.md` `claims:` entries it adds alongside. On the re-cut path
+  answer — the disposition spelled out, the count, and, at 50 rows or fewer, every `[BR#n]` with the
+  first line of its text (and, with several slices standing, the slice each goes to); above 50, a
+  count per slice with its rows as ranges, `[BR#3]–[BR#41]`, and a fourth option that lists every row
+  first and then asks again. A first line, its leading and trailing whitespace stripped, longer
+  than 110 characters is cut at the last word that fits, with an ellipsis, by the bundled script, the full text staying in the inventory and the
+  ledger. On an ordinary run it also states the `brd-link.md` `claims:` entries it adds alongside. On the re-cut path
   it states a different second write and touches no `claims:` list at all: the donor's ledger row,
   taking `covered-by: <B-KEY>` after the parent's — the `claims:` entries are the reconcile's there,
   withdrawn from the donor and added to the receiver a step later. It is **refusable per row**: the second
-  option takes a list of `[BR#n]` ids to hold back and walks exactly those one at a time, so three
+  option takes a list of `[BR#n]` ids or ranges to hold back — each resolved against the rows the
+  offer named, never read as a row it did not — prints what it will hold back, and walks exactly those
+  one at a time, so three
   exceptions out of forty cost one offer, one naming prompt and three row prompts — **5**, not 40.
   And the **third option is the ordinary walk** — with several slices standing, each row's picker
   still recommending the slice the instruction placed it on, where it did — which is where *every* answer the run cannot use

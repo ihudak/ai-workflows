@@ -224,6 +224,13 @@ jobs:
         # customer's requirement text. Fixtures are built at run time.
         run: python3 plugins/product-workflows/scripts/ledger-evidence.py --selftest
 
+      - name: Self-test the slice row writer
+        # /product-workflows:brd-split reads and writes a BRD's and its slices' table rows and claims
+        # lists with it. Its failure modes are silent: a row split on " | " writes a disposition into
+        # another column, a claims entry written unquoted reads as no claim, and a reconcile that writes
+        # in the wrong order leaves a withdrawn claim's row unallocated. Fixtures are built at run time.
+        run: python3 plugins/product-workflows/scripts/split-rows.py --selftest
+
       - name: Self-test the evidence citation check
         # /product-workflows:prd-ground runs it before Phase 8 writes, to leave out every evidence entry
         # whose file its commit or its frame set does not hold, or whose lines its file does not have.

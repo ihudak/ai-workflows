@@ -109,9 +109,11 @@ them is.
    removed. What is reported is the token, where it landed — a part of the prompt, the
    delivery note, or a bundle document and its line — and the artifact it came from. **Two exceptions, neither of which stops
    the run outright.** **The customer's own words and naming** — verbatim customer content and
-   customer-derived locators, both as `bundle-packaging.md` §6.3 defines them, and, for a model id
-   alone, the customer's naming a grounding block records, which that section defines too — where the
-   customer's own token is reported and put to the operator, who ships it as the customer's own or
+   customer-derived locators, both as `bundle-packaging.md` §6.3 defines them, for a model id alone
+   the customer's naming a grounding block records, and, wherever it sits, a token the scanner reads
+   as uncertain in the two shapes that naming takes, a route and a path through a `references/`
+   directory, save one its line uses as the family's own, which that section defines too — where the customer's own token is reported and put to
+   the operator, who ships it as the customer's own or
    holds the package, which stops the run with `BRD_PACKAGE_CUSTOMER_CONTENT_HELD`; or, where that
    section says so, it is not a hit at all (*The plugin-free scan*, below). **And a model id inside
    a prerequisite's package copied in**, which is never rewritten, so its text reaches the customer
@@ -1702,9 +1704,24 @@ scan. Every group is read by its `span`:
 in the Final report and left as packaged (rule 7), whatever its span; every other class is read by
 its span exactly as anywhere else, so that package's own customer content is put to the ruling as
 this one's is. A group whose `certain` is `false` is a token whose shape cannot tell the family's
-vocabulary from ordinary text: a leading-slash name that may be a route the customer's own code
-names — `/version` in a grounding finding's note — or an agent's bare name that may be ordinary
-words. It is a hit of its class only where it names a command or an agent. A `§` the scanner leaves
+vocabulary from the customer's naming or from ordinary text, and is read by its class. **A
+`slash-command` or `reference-citation` group whose `certain` is `false`** — a leading-slash name that
+may be a route the customer's own code serves, `/ready` in a grounding finding's note, which the
+scanner reads as uncertain because `/ready` is also one of the family's one-word commands, any other
+leading-slash name being no hit at all; or a `references/` that may be a directory of the customer's
+code, in the readings `bundle-packaging.md` §6.3 says the scanner gives as uncertain,
+`src/main/resources/references/Billing.java`, or `references/api-spec.md` in an evidence entry's
+`path` —
+is a hit of its class only where its line uses it as the family's own — a command named as one in a
+sentence of the package's, `run /specify next` or `fixed by /specify`, or a pointer into the plugin's
+files — and then stops by its span as a certain reading does. **Every other such group is reported and
+put to the operator's ruling below, whatever its span: never a stop on its own, and never passed over
+unasked** (`bundle-packaging.md` §6.3). A route in a sentence about the customer's code, or a path
+from their repository, is their naming to confirm, and a stop on one could be repaired only by
+rewriting a route or a path their repository holds; where the line does not settle whose it is, the
+ruling does. **An `agent-or-skill` group whose `certain` is `false`** — an
+agent's bare name that may be ordinary words — is a hit of its class only where it names an agent.
+Every group whose `certain` is `true` is read by its span as above. A `§` the scanner leaves
 out, counted in `omitted_locator_sections`, sits in §6.3 rule 1's fixed position and is no hit at
 all.
 
@@ -1741,7 +1758,10 @@ the customer's own product uses. A hit inside any of these is not a leak this pa
 is the customer having written the token
 themselves, in a document, a screenshot, a heading, a folder name or their own code — because they were told what
 tooling the delivery team uses, or because their own numbering happens to look like ours, a `§ 4.2`
-in a specification or a `D3` in a diagram. Report it, grouped as §6.3 fixes, and **put it to the
+in a specification or a `D3` in a diagram. **A token the scanner reads as uncertain in a route's or a
+path's shape is put the same way, in any span, save one its line uses as the family's own (above)** —
+a route or a `references/` directory of the customer's code it cannot tell from the plugin's own
+(`bundle-packaging.md` §6.3), the operator holding one that is the plugin's after all. Report it, grouped as §6.3 fixes, and **put it to the
 operator on the one question §6.3's *The operator's ruling* fixes** — ship it as the customer's own,
 recommended, or hold the package, which stops with `BRD_PACKAGE_CUSTOMER_CONTENT_HELD` — asked once
 per pass and never again for a hit an earlier ruling in this run covered; where §6.3 counts it no
@@ -1749,8 +1769,8 @@ hit at all, there is nothing to report or ask. Stopping outright would make that
 unpackageable, since the only repair left would falsify the record — an edit to an immutable file,
 an anchor that no longer names where the requirement is stated, a transcription saying something the
 image does not, or a quotation saying something the customer did not — and every other span's hit
-stays a hard stop exactly as above, save one. **These two sets, with the model-id span beside them,
-are the plugin-free scan's only exemptions bar that one, and each covers a class of content rather
+stays a hard stop exactly as above, save one. **These two sets, with the model-id span and the
+uncertain readings beside them, are the plugin-free scan's only exemptions bar that one, and each covers a class of content rather
 than one file** — the citation-resolution check (Phase 8 rule 8, `bundle-packaging.md` §6) carries
 the same two over the same spans, a model id being nothing it tests, one of a different shape for
 `[SR#n]` (§6.3), and, for the reason this scan exempts a model id below, none of its stops on what a
@@ -2130,7 +2150,9 @@ or a copy that failed, among its causes.
 7. **Run the plugin-free scan over every document in the finished bundle** — the working directory, with
    the scanner's arguments as *The plugin-free scan* says — and stop on any hit
    outside verbatim customer content and customer-derived locators — and, for a model id, outside
-   the customer's naming a grounding block records — whose hits are the operator's
+   the customer's naming a grounding block records, and outside a token the scanner reads as
+   uncertain in a route's or a path's shape, wherever it sits, that its line does not use as the
+   family's own — whose hits are the operator's
    to rule on exactly as `bundle-packaging.md` §6.3 disposes of them (*The plugin-free scan*,
    Phase 6) — **save a model id in a document rule 5 copied in from a prerequisite's package**,
    which is no stop: that package is never rewritten (`bundle-packaging.md` §5), so its text

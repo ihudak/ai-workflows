@@ -477,13 +477,26 @@ mark on it.
   content (their captured files, and the parts of the transcription, the inventory, the coverage
   ledger and the register that quote them) or a locator naming their own files, headings and links,
   in the positions where the bundle-packaging rules recognise one — and a model id in their naming a
-  grounding finding quotes — does not stop the run by itself;
+  grounding finding quotes, and, wherever it sits, a route that bears one of this family's one-word
+  command names, such as a `/ready` route their code serves, or a `references/` path the scanner
+  cannot tell from this family's own: one after a folder of yours, such as
+  `src/main/resources/references/Billing.java`; one heading a file that is neither markdown nor,
+  exactly, one of this family's reference files, such as `references/api.json`; or, in a finding's
+  evidence path, one naming none of this family's reference files or directories exactly, such as
+  `references/api-spec.md` — does not stop the run by itself;
   those rules define these sets once. In that content a section-sign reference or a decision id is the customer's own and the only fix would falsify it, so the
   hit is reported, grouped by file and token with a count, and put to the operator on one question per pass —
   ship it as the customer's own (recommended), or hold the package, which stops with
   `BRD_PACKAGE_CUSTOMER_CONTENT_HELD` and hands nothing off — a model id the report shows there that
-  records what your own tooling ran on is yours: hold the package over it, and remove it by hand from
-  the file it came from before the re-run; a hit an earlier ruling in the run
+  records what your own tooling ran on is yours, and so is such a name or path that a sentence of the
+  package wrote: hold the package over it, and remove it by hand from the file it came from before the
+  re-run. A command of this family's written as one — namespaced, hyphenated like `/brd-split`, or a
+  one-word one a sentence of the package uses as a command, *run /specify next* — a `references/`
+  path naming one of this family's reference files or directories exactly with nothing before it, or
+  after one of this family's plugin folders or a version folder under one, as an installed copy lays
+  them out; a bare `references/<name>.md`, an extension-less
+  `references/<name>` or `references/` alone outside a finding's evidence path; and a path into one of this family's plugins still stop the run;
+  any other leading-slash name, such as a `/health` route, is no hit at all; a hit an earlier ruling in the run
   covered is not asked about again, and the report opens its list of them with a
   `Customer content:` line — or, where the bundle-packaging rules say so, it is no hit at all. The identifiers
   the package's own registers, logs and grounding files mint are **not** in the scan's classes and

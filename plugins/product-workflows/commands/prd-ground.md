@@ -2463,9 +2463,10 @@ folder is unavailable, the phase writes as before.
 writing it** (`workflows-core:grounding-format` §2.3). On `route: brd` every grounding file this
 phase writes — `grounding/code-grounding.md`, `grounding/design-grounding.md`,
 `grounding/baselines.md` — goes to the customer in the review bundle as written, and
-`/product-workflows:brd-package` stops the package on a plugin token or a model id it finds in them — a
-model id in the customer's naming a block records aside, which it puts to the operator to rule on — days after
-this run, where the only repair is a hand edit. So, on both routes — the idea route bundles nothing,
+`/product-workflows:brd-package` stops the package on a plugin token or a model id it finds in them — save
+a model id in the customer's naming a block records, and a route or a path through a `references/`
+directory that its scanner cannot tell from the plugin's own, which it puts to the operator to rule
+on (`bundle-packaging.md` §6.3) — days after this run, where the only repair is a hand edit. So, on both routes — the idea route bundles nothing,
 but the same agents write both:
 
 1. **What this run writes names no command, agent, skill, phase or rule, none of an agent's
@@ -2531,11 +2532,11 @@ but the same agents write both:
    id their requirement or configuration names. The
    sentence around such naming is still reworded where it carries a token of the plugin's own; the
    naming itself would break the record if reworded, so leave it as written and name it in the Final
-   report — on `route: brd` as one `/product-workflows:brd-package` will stop on, that command's
-   exemptions (`bundle-packaging.md` §6.3) covering no code or frame naming and no finding's
-   `claim` for any other class, or, a model id, as one it will put to the operator to rule on, §6.3
-   there covering a model id in a block's `claim` and in what a block quotes beside where it comes
-   from — so it is found here rather than days later; on `route: idea`, as left standing, that
+   report — on `route: brd` as one `/product-workflows:brd-package` will stop on or put to the
+   operator to rule on, as `bundle-packaging.md` §6.3 decides: a model id in a block's `claim` or in
+   what a block quotes beside where it comes from, and a route or a path through a `references/`
+   directory that the package's scanner cannot tell from the plugin's own, go to that ruling, and any
+   other class in that naming stops the package — so it is found here rather than days later; on `route: idea`, as left standing, that
    route bundling nothing. A model id the customer's material names that stands loose in a sentence
    of this run's own is rewritten to quote it beside the requirement id or the path it comes from,
    as point 1 says, never removed; one that records what a run of the operator's ran on is reworded

@@ -388,10 +388,11 @@ of the customer's own document is written `source/<basename> › § <n>` — its
 section — never a bare `§ <n>`, which reads as one of the plugin's (`product-workflows:bundle-packaging`
 §6.3 rule 1). What stays may still match a class there — a `references/` directory of the customer's,
 a `§` inside the requirement a `claim` quotes, a model id their configuration sets — and it stays all
-the same, since rewording it would break the record. The package's scan has no exemption for it,
-save a model id quoted where the record shows whose it is, which it puts to the operator to rule on
-as the customer's own (`product-workflows:bundle-packaging` §6.3); so the run that writes such a
-token reports it rather than leaving it to be found at packaging.
+the same, since rewording it would break the record. The package's scan stops on such a token, save
+two it puts to the operator to rule on as the customer's own (`product-workflows:bundle-packaging`
+§6.3): a model id quoted where the record shows whose it is, and a route or a path through a
+`references/` directory that its scanner cannot tell from the plugin's own; so the run that writes
+such a token reports it rather than leaving it to be found at packaging.
 
 **Who holds a writer to it.** `product-workflows:code-grounder`, `product-workflows:design-grounder`
 and `product-workflows:grounding-verifier` each carry the rule for the fields they return.
