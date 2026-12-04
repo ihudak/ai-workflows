@@ -324,9 +324,11 @@ what that withdrawal wrote, automatically, and says so in the final report:
 
 It reads no answer to do this, writes nothing in the register, and records what it puts back on a
 `Reopen` line before its writes. Anything someone has changed since — a defect resolved, a row moved
-— is left as it is. **It puts nothing back, and names the requirement for you instead**, where
-another answer still withdraws it — this run's own, an earlier one, one left open for its reason, or
-another slice's — where the row's earlier value cannot be restored or the slice no longer claims the
+— is left as it is. **It puts nothing back where another answer still withdraws the requirement** —
+this run's own, or an earlier one; where another answer it rested on has gone, the reconciliation record names the one it is kept on.
+**It puts nothing back and names the requirement for you instead** where the only answer still
+withdrawing it was left open for its reason, where another slice's withdrawal of it stands, where
+the row's earlier value cannot be restored or the slice no longer claims the
 requirement, where the row cannot be read or written, where the row still cites a defect it cannot
 restore, or where the withdrawal was made by hand or by a release before 3.97.0, which recorded no
 such line. A defect it puts back that no answer settles, on a question whose own answer was
