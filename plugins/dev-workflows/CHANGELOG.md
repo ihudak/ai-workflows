@@ -7,13 +7,14 @@ A section headed `— Unreleased` has not been published yet; where more than on
 
 ## [4.72.7] — 2026-12-04
 
-B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** A fetch an expired or revoked token in origin's URL fails no longer prints that token: `/implement`'s Phase 1.4 fetches, `/conformance`'s three fetches and `code-handoff`'s base fetch, which `/vuln` and `/upgrade` run, read git's output only through `run-state.py redact-text`, the exit status printed apart, so the `origin read as last fetched — …` line, the run-state `branch_answer.lines`, the Phase 5 report and `/conformance`'s `### Scope` carry git's error with no credential in it. A resumed `/design` that stops before any new decision no longer leaves `_design-session.md` modified behind it.
+B59c, this plugin's part of the last B59b (ORIGIN-CREDENTIAL) fixes. **What changes for you.** A fetch an expired or revoked token in origin's URL fails no longer prints that token: `/implement`'s Phase 1.4 fetches, `/conformance`'s three fetches and `code-handoff`'s base fetch, which `/vuln` and `/upgrade` run, read git's output only through `run-state.py redact-text`, the exit status printed apart, so the `origin read as last fetched — …` line, the run-state `branch_answer.lines`, the Phase 5 report and `/conformance`'s `### Scope` carry git's error with no credential in it. A resumed `/design` that stops before any new decision no longer leaves `_design-session.md` modified behind it, nor, where it redacted two — the unit *Open the run folder* resumed and the one Phase 0 step 4 settled — either of them; one that goes on commits both with its deliverable.
 
 ### Fixed
 
 - **`commands/implement.md` Phase 1.4**, **`commands/conformance.md`** Phase 0 step 5.1 and Phase 1 (a) and (c), and **`references/code-handoff.md` §2.8.1**: each fetch holds git's output in a shell variable and prints it only through `run-state.py redact-text`, then its exit status; a failure quotes the redacted output's error line, or `git exited <n>` where it was not shown, and `couldn't find remote ref` is read from the redacted output.
 - **`references/upgrade/ecosystems.md`**: the `ls-remote` that finds a GitHub Action tag's commit discards its standard error, since an `insteadOf` setting can rewrite the public URL into one with a credential.
 - **`commands/design.md`** *Ending early* and Phase 8: the session file is put back after Phase 8's opening comparison, never before it, whose own redaction call wrote the file over again.
+- **`commands/design.md`** *Open the run folder*, Phase 0 step 5, *Ending early*, Phase 7 and Phase 8: the run notes each `_design-session.md` its redaction call wrote over; a stop puts each back, and Phase 7's `deliverable_paths` declares each outside the folder it hands off that no earlier handoff declared — the unit *Open the run folder* redacted, where step 4 then settled another — so it is committed with the design rather than left modified, as `workflows-core` 1.109.1's `session-hygiene` §6 says.
 
 ## [4.72.6] — 2026-12-02
 
