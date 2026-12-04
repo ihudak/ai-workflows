@@ -176,8 +176,9 @@ mechanical stands behind this allow-list, which is why it is written out rather 
 
 `commands/brd-package.md`'s plugin-free scan stops on a token of any of these classes, over the
 finished prompt, the finished delivery note and every document in the finished bundle — the only
-exemptions being the customer's own words and naming, which §6.3 defines, and a model id inside a
-prerequisite's package copied in, below:
+exemptions being the customer's own words and naming, and the two readings of a token the scan cannot
+tell from that naming, which §6.3 defines, and a model id inside a prerequisite's package copied in,
+below:
 
 | Class | Examples |
 |---|---|
@@ -832,8 +833,9 @@ stopping outright would make that BRD permanently unpackageable, since the only 
 falsify the record — an edit to an immutable file, a transcription saying something the image does
 not, or a quotation saying something the customer did not. So a relation 1 or relation 3 hit inside
 one is reported, grouped as rule 4 below fixes, and put to the operator on the one question *The
-operator's ruling* below fixes. Outside these spans, the customer-derived locators below and, for a
-model id alone, the naming a grounding block records (after them), every hit stays a hard stop, in
+operator's ruling* below fixes. Outside these spans, the customer-derived locators below, for a model id
+alone the naming a grounding block records (after them), and the uncertain readings after that, every
+hit stays a hard stop, in
 the figures file, the inventory, the ledger and the register as anywhere else: the rest of each is
 the plugin's own writing.
 
@@ -884,7 +886,7 @@ relation 3's (§6.2). Four rules follow, for the plugin-free scan and this check
    *Flow* is three lines, not four reports.
 
 **A model id in the customer's naming a grounding block records reports too — for that class
-alone.** In `grounding/code-grounding.md` and `grounding/design-grounding.md`, a block's `claim`,
+alone, of the readings the scan gives as certain.** In `grounding/code-grounding.md` and `grounding/design-grounding.md`, a block's `claim`,
 which quotes the requirement as the inventory gives it, and a value a field of the block quotes from
 the customer's code, configuration, frames or documents — beside the requirement id, or the path, it
 comes from, or as what a command run against the repository searches for — are the
@@ -896,8 +898,8 @@ renders it from there. **The span is recognised by where the model id sits, neve
 which reads the same in the customer's configuration and in a record of the model a run ran on — so
 the operator's ruling is the guard: a model id there that is not the customer's after all — the
 model a run of the operator's ran on, written into a quoted line — is one the operator holds, and
-removes by hand from the file it came from before the re-run. Every other class's hit in that naming
-stays a hard stop, as `commands/prd-ground.md` reports it, and so does a model id anywhere else in a
+removes by hand from the file it came from before the re-run. Every other certain reading's hit in that
+naming stays a hard stop, as `commands/prd-ground.md` reports it, and so does a model id anywhere else in a
 grounding file — its opening lines, a run's heading, a sentence's own words in a field — which is
 where the plugin's own record of a model sits, and where a writer that quoted the customer's loose
 left it; the stop says how each is repaired (`commands/brd-package.md`, *The plugin-free scan*). A
@@ -906,6 +908,28 @@ prerequisite's package is that phase's rule 7's, whatever span it sits in, this 
 spans above included: named in the run's Final report as left as packaged (§1.2), and never put to
 the ruling below, since that package is never rewritten (§5) and no answer could change it. The
 citation-resolution check never meets one: a model id is no identifier and no filename.
+
+**A token the scan reads as uncertain is put to the operator too, wherever it sits — for two
+shapes.** `scripts/bundle-scan.py tokens` reads a leading-slash name as uncertain unless a family
+plugin namespaces it or it names a hyphenated family command, and a `references/` as uncertain where
+it sits inside a path whose segment before it is no family plugin's name and whose rest names no
+family reference file, or where it heads a path to a file that is not markdown. Those are the shapes
+the customer's own code takes: a route it serves — `/ready`, which is also one of the family's
+one-word commands by name — and a directory of it called `references` —
+`src/main/resources/references/Billing.java` in an evidence entry's `path`, which
+`workflows-core:grounding-format` §2.3 keeps as written. The token cannot tell either from the plugin's
+own vocabulary, and a stop on one could be repaired only by rewriting a route or a path a finding quotes from the customer's
+repository, which would falsify the record. So such a hit is reported, grouped as rule 4 fixes, and
+put to the operator on the question below, in any span and any file — save one whose line uses it as
+the family's own, a command named as one in a sentence the package wrote (`run /specify next`) or a
+pointer into the plugin's files, which stops as a certain reading does (`commands/brd-package.md`,
+*The plugin-free scan*). Where the line does not settle whose it is, the guard is the operator's
+ruling, as for a model id: one that is the plugin's own after all is one the operator holds, and
+removes by hand from the file it came from before the re-run. **Every reading the scan gives as certain stays a stop**: a family command namespaced or
+hyphenated, a bare `references/<name>.md` or `references/` alone, a path through a family plugin's
+`references/` or naming a family reference file, the plugin root, `docs/superpowers/` and a `Skill(`
+call. An agent's bare name, which the scan also reads as uncertain, is not this paragraph's: it is a
+hit only where it names an agent (`commands/brd-package.md`, *The plugin-free scan*).
 
 **The operator's ruling — one question per pass, never one per hit.** A pass that reports a hit this
 section covers — the plugin-free scan over the prompt, over the delivery note or over the finished
@@ -920,11 +944,11 @@ choices: ["Ship it — these are the customer's own words and naming, left exact
 ```
 
 The recommendation stands because every hit reported here is, by the definitions above, a token the
-customer wrote, and its only repair would falsify the record — save the guard case above, a model id
-in a grounding block's naming that records what the operator's tooling ran on, which the operator
-holds and removes by hand. *Ship it* continues the run. *Hold the package* stops it:
+customer wrote, and its only repair would falsify the record — save the two guard cases above, a model
+id in a grounding block's naming that records what the operator's tooling ran on, and an uncertain
+reading that is the plugin's own after all, each of which the operator holds and removes by hand. *Ship it* continues the run. *Hold the package* stops it:
 
-`BRD_PACKAGE_CUSTOMER_CONTENT_HELD: you held <BRD-KEY>'s package over <n> hit(s) inside the customer's own words or naming — nothing was handed off. What the report names is the customer's, save a model id that records what your own tooling ran on, and is never edited here: take it up with the customer, then re-run. Such a model id is yours: remove it by hand from the file it came from, commit the edit to the specs repository's default branch, and re-run.`
+`BRD_PACKAGE_CUSTOMER_CONTENT_HELD: you held <BRD-KEY>'s package over <n> hit(s) inside the customer's own words or naming — nothing was handed off. What the report names is the customer's, save a model id that records what your own tooling ran on, or a leading-slash name or a references/ path that a sentence of the package wrote, and is never edited here: take it up with the customer, then re-run. Such a model id or name is yours: remove it by hand from the file it came from, commit the edit to the specs repository's default branch, and re-run.`
 
 A free-text answer is read onto one of the two, or the question is asked again; it never becomes a
 third outcome. **A hit an earlier ruling in this run already covered is listed under that ruling and

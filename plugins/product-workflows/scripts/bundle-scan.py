@@ -105,20 +105,27 @@ omitted_locator_sections and reported nowhere else.
 
 The family's names are read from the plugins installed beside this one -- every sibling directory
 holding .claude-plugin/plugin.json, in the source tree (plugins/<name>/) and in the install cache
-(<marketplace>/<name>/<version>/) alike: each plugin's name, its commands and its agents. A slash
-command is certain where it is namespaced by a family plugin, or by any *workflows* name a later
+(<marketplace>/<name>/<version>/) alike: each plugin's name, its commands, its agents and its
+reference files, each by its path under references/. A slash command is certain where it is namespaced by a family plugin, or by any *workflows* name a later
 split adds, or names a hyphenated family command; any other leading-slash name, a one-word family
 command such as /ready among them, is uncertain, since its shape cannot tell a command from a route
 the customer's own code names. An agent's filename and a
 namespaced name are certain; an agent's bare name is uncertain, since some read as ordinary words.
+A reference citation's references/ is certain where it opens a path to a markdown file or stands
+alone -- references/<name>.md, the bare word --, where the path segment before it is a family
+plugin's name, or where what follows it names a family reference file; anywhere else it is
+uncertain -- inside a path whose segment before it is no family plugin's, src/main/resources/
+references/Billing.java, or heading a path to a file that is not markdown, references/Billing.java --
+since its shape cannot tell the plugin's references from a directory of the customer's own code.
 A path rooted at the install directory is the variable's name, any ".claude/plugins/" path, or the
 absolute path of the directory the family's plugins sit in. A namespace or a Skill( call that ends
 its line is a hit by itself, so a token wrapped onto the next line is still found. Every other class
 is certain.
 
 Prints one line of JSON: {"files": N, "omitted_locator_sections": N, "groups": [...]}. Each group is
-one file, token, span, prerequisite and image_row, with its class, whether it is certain, its count
-and its lines, in the order of its first hit -- the grouping bundle-packaging section 6.3 rule 4
+one file, token, span, prerequisite, image_row and certainty, with its class, its count and its
+lines, in the order of its first hit -- a certain and an uncertain reading of one token are two groups,
+so neither is read under the other's certainty -- the grouping bundle-packaging section 6.3 rule 4
 asks of every report. file is the path relative to the directory it was found under, or the file's
 own name where a file was given.
 
@@ -171,8 +178,20 @@ def _stems(d, dirs=False):
     return [n[:-3] for n in names if n.endswith(".md")]
 
 
+def _references(d):
+    """Each markdown file under a plugin's references/, by its path there, its extension dropped."""
+    base = os.path.join(d, "references")
+    out = set()
+    for r, dirs, names in os.walk(base):
+        dirs.sort()
+        for n in names:
+            if n.endswith(".md"):
+                out.add(os.path.relpath(os.path.join(r, n), base)[:-3].replace(os.sep, "/"))
+    return out
+
+
 def family(root=PLUGIN_ROOT):
-    """The plugins beside this one: {names, commands, agents, homes}."""
+    """The plugins beside this one: {names, commands, agents, references, homes}."""
     found = {}
     parent = os.path.dirname(root)
     candidates = []
@@ -185,7 +204,7 @@ def family(root=PLUGIN_ROOT):
         pj = os.path.join(d, ".claude-plugin", "plugin.json")
         if os.path.isfile(pj):
             found.setdefault(os.path.realpath(d), d)
-    fam = {"names": set(), "commands": set(), "agents": set(), "homes": set()}
+    fam = {"names": set(), "commands": set(), "agents": set(), "references": set(), "homes": set()}
     for d in found.values():
         try:
             with open(os.path.join(d, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
@@ -196,6 +215,7 @@ def family(root=PLUGIN_ROOT):
             fam["names"].add(name)
         fam["commands"].update(_stems(os.path.join(d, "commands")))
         fam["agents"].update(_stems(os.path.join(d, "agents")))
+        fam["references"].update(_references(d))
         for home in (os.path.dirname(d), os.path.realpath(os.path.dirname(d))):
             if len(home) > 1:
                 fam["homes"].add(home)
@@ -206,8 +226,38 @@ def _alt(words):
     return "|".join(re.escape(w) for w in sorted(words, key=lambda w: (-len(w), w)))
 
 
+PATH_CHARS = r"[\w.@+~%-]"
+
+
+def _reference_certain(fam):
+    """Whether a references/ match is certain: a test over the line, resolved against the family.
+
+    Certain where it opens a path to a markdown file or stands alone (references/<name>.md, the bare
+    word), where the path segment before it is a family plugin's name (<plugin>/references/), or
+    where what follows names a family reference file; uncertain otherwise -- a references/ directory
+    inside a path whose segment before it is no family plugin's, or heading a path to a file that is
+    not markdown -- since its shape cannot tell the plugin's references from a directory of the
+    customer's own code."""
+    names, refs = fam["names"], fam.get("references", set())
+
+    def certain(line, m):
+        rest = re.match(r"[\w.@+~%/-]*", line[m.end():]).group(0).rstrip(".")
+        seg = None
+        if m.start() > 0 and line[m.start() - 1] == "/":
+            found = re.search(PATH_CHARS + "+$", line[:m.start() - 1])
+            seg = found.group(0) if found else None
+        low = rest.lower()
+        stem = rest[:-3] if low.endswith(".md") else rest[:-9] if low.endswith(".markdown") else None
+        if stem is not None and stem in refs:
+            return True
+        if seg is None:
+            return stem is not None or rest == ""
+        return seg in names
+    return certain
+
+
 def _patterns(fam):
-    """Each class's patterns, as (class, regex, certain)."""
+    """Each class's patterns, as (class, regex, certain); certain is a bool or a test over (line, match)."""
     ns = r"[a-z0-9-]*workflows[a-z0-9-]*"
     if fam["names"]:
         ns = "(?:" + _alt(fam["names"]) + "|" + ns + ")"
@@ -215,7 +265,7 @@ def _patterns(fam):
     pats = [
         ("plugin-root-path", re.compile(r"CLAUDE_PLUGIN_ROOT"), True),
         ("plugin-root-path", re.compile(r"\.claude/plugins/"), True),
-        ("reference-citation", re.compile(r"(?<![\w-])references/"), True),
+        ("reference-citation", re.compile(r"(?<![\w-])references/"), _reference_certain(fam)),
         ("reference-citation", re.compile(r"docs/superpowers/"), True),
         ("reference-citation", re.compile(r"Skill\(\s*(?:skill\s*:|$)"), True),
         ("section-sign", re.compile(SECTION), True),
@@ -341,7 +391,7 @@ def scan_text(name, text, pats, prereq_keys, captured, paths):
                     omitted += 1
                     continue
                 seen.add((m.start(), m.end()))
-                found.append((m.start(), m.end(), cls, certain))
+                found.append((m.start(), m.end(), cls, certain(line, m) if callable(certain) else certain))
         # a certain reading of a token shadows an uncertain reading inside it
         sure = [(a, b) for a, b, c, k in found if k]
         found = [f for f in found if f[3] or not any(a <= f[0] < b for a, b in sure)]
@@ -398,7 +448,7 @@ def scan(paths, prereq_keys=(), captured=(), captured_paths=(), fam=None):
         omitted += o
     groups, index = [], {}
     for h in hits:
-        k = (h["file"], h["token"], h["span"], h["prerequisite"], h["image_row"])
+        k = (h["file"], h["token"], h["span"], h["prerequisite"], h["image_row"], h["certain"])
         if k not in index:
             index[k] = {"file": h["file"], "token": h["token"], "class": h["class"], "span": h["span"],
                         "prerequisite": h["prerequisite"], "image_row": h["image_row"],
@@ -2389,7 +2439,7 @@ def selftest():
 
     fam = {"names": {"product-workflows", "workflows-core", "prose-style"},
            "commands": {"brd-package", "brd-intake", "design"}, "agents": {"brd-reader", "impl-maintenance"},
-           "homes": {"/opt/mkt/plugins"}}
+           "references": {"brd-format", "bundle-packaging", "handoff/test-writer"}, "homes": {"/opt/mkt/plugins"}}
 
     def run(text, name="K-1-doc.md", **kw):
         kw.setdefault("fam", fam)
@@ -2424,6 +2474,24 @@ def selftest():
           got(r, "token", "certain") == [("/ratings", False), ("/config", False)])
     r = run("Then run /brd-intake.\n")
     check("a command at a sentence's end is certain", got(r, "token", "certain") == [("/brd-intake", True)])
+    r = run("- id: [CG#1]\n  evidence:\n    - path: src/main/resources/references/Billing.java\n      lines: [12]\n"
+            "      note: the `GET /design` route reads src/references/Rates.java:4 and references/Billing.java\n",
+            name="K-1-code-grounding.md")
+    check("a path through the customer's references/ directory and a route named like a one-word command are uncertain",
+          got(r, "token", "certain", "lines") == [("references/", False, [3, 5, 5]), ("/design", False, [5])])
+    r = run("See src/references/Rates.java, then references/brd-format.md.\n")
+    check("a certain and an uncertain reading of one token in one file are two groups, never one",
+          got(r, "token", "certain") == [("references/", False), ("references/", True)])
+    r = run("See references/brd-format.md, references/old-name.md, the references/ folder, "
+            "references/handoff/test-writer.md, product-workflows/references/x.md, src/references/bundle-packaging.md, "
+            "${CLAUDE_PLUGIN_ROOT}/references/y.md, docs/superpowers/z.md, Skill(skill: \"x\"), /brd-package and "
+            "/product-workflows:brd-split.\n")
+    check("plugin leakage stays certain: a bare references/<name>.md or references/, a family plugin's or "
+          "reference's path, the plugin root, docs/superpowers/, Skill( and a family command written as one",
+          [(t, c) for t, c in got(r, "token", "certain")] == [
+              ("references/", True), ("CLAUDE_PLUGIN_ROOT", True), ("docs/superpowers/", True),
+              ("Skill(skill:", True), ("/brd-package", True), ("/product-workflows:brd-split", True)]
+          and [g["count"] for g in r["groups"]][0] == 7)
     r = run("Load it with workflows-core:\nreference, or Skill(\n  skill: x).\n")
     check("a namespace or a Skill( call ending its line is a hit",
           got(r, "token") == [("workflows-core:",), ("Skill(",)])
