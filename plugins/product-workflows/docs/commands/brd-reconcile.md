@@ -229,7 +229,7 @@ terminal phase for session lessons-learned — replaced by `defect-reporter` und
   touches the log. A resolution
   is never left recorded for a later run: no later run would write it, and the questions it closes
   would stay held.
-- **`python3`, to put a withdrawal back.** A run that [puts back a withdrawal no answer still stands on](#it-puts-back-a-withdrawal-no-answer-still-stands-on) restores its ledger row through the plugin's own `scripts/split-rows.py`; where `python3` is missing or the script refuses, nothing more is written for that requirement and it is named for you.
+- **`python3`, to put a withdrawal back and to check the ledger.** A run that [puts back a withdrawal no answer still stands on](#it-puts-back-a-withdrawal-no-answer-still-stands-on) restores its ledger row through the plugin's own `scripts/split-rows.py`; where `python3` is missing or the script refuses, nothing more is written for that requirement and it is named for you. Every run also reads the ledger through that script, once its own moves have landed, to [name a superseded row whose answer no longer stands](#it-names-a-superseded-row-whose-answer-no-longer-stands); where it cannot, the run says those checks were not made.
 - **`$SPECS_PATH`** (required) — if unset, the run stops naming `SPECS_PATH`.
 - **No repository, and no `$REPOS_PATH`.** Every finding this run reads was pinned and independently
   re-derived by `/prd-ground`.
@@ -322,17 +322,21 @@ what that withdrawal wrote, automatically, and says so in the final report:
    held for the customer again where a defect it carries stays open, so the next package puts it
    and its round is open again — never a question an answer of its own closed.
 
-It reads no answer to do this, writes nothing in the register, and records what it puts back on a
-`Reopen` line before its writes. Anything someone has changed since — a defect resolved, a row moved
+It reads an answer only to read again one the withdrawal rested on that a propagation sweep
+reverted, or one a release before 3.97.0 froze over it (below), writes nothing in the register, and records what
+it puts back on a `Reopen` line before its writes. Anything someone has changed since — a defect resolved, a row moved
 — is left as it is. **It puts nothing back where another answer still withdraws the requirement** —
 this run's own, or an earlier one; where another answer it rested on has gone, the reconciliation record names the one it is kept on.
 **It puts nothing back and names the requirement for you instead** where the only answer still
 withdrawing it was left open for its reason, where another slice's withdrawal of it stands, where
 the row's earlier value cannot be restored or the slice no longer claims the
 requirement, where the row cannot be read or written, where the row still cites a defect it cannot
-restore, where any of its defects was withdrawn by hand or by a release before 3.97.0 — by no line
-of this slice's or a sibling's — or where an answer frozen by a release before 3.97.0 replaced one the
-withdrawal rested on, since that release recorded no withdrawal its own answer may still make. A
+restore, or where any of its defects was withdrawn by hand or by a release before 3.97.0 — by no line
+of this slice's or a sibling's. Where a release before 3.97.0 replaced an answer the withdrawal
+rested on, or re-decided or completed it, that release recorded no withdrawal its own answer may
+still make, so the run reads the answer it froze again: where it still drops the requirement, the
+run records it on a line of its own and the requirement stays withdrawn on it, named no more; where
+it does not, the run puts nothing back and names the requirement for you. A
 withdrawal made by hand or by an older release is named too where this run's answer replaces the
 one that made it, whether or not anything was recorded beside it. A row rejected by your delivery
 side, by hand or by an older release is no withdrawal: it is left as it reads, with any defect it
@@ -344,6 +348,36 @@ takes no new answer. A requirement left withdrawn because of a stop is named aga
 until you change the row or the defect. Where this run's answers, or its propagation sweep, move an
 answer another slice's recorded withdrawal rests on, and no other answer of that slice still holds
 it, it names that slice's run for you, once this run's handoff is merged, and writes nothing there.
+
+### It names a superseded row whose answer no longer stands
+
+When an answer replaces a requirement with another — a `conflict` or `duplicate` settled by keeping
+one row and dropping the other, or a requirement replaced outright — the ledger row takes
+`superseded-by` the row kept, and the run records that on a `Supersession` line in the
+reconciliation record, before the write, naming every answer of the run that gives the row that
+value, one left open for its reason included, and the row's value before and after. A correction
+that gives the row the value it already reads writes the line too, with that value on both sides.
+
+**It never puts a superseded row back.** Correcting the answer that settled a pair can leave neither
+row built: a `duplicate` corrected to keep the other row leaves each superseded by the other, and a
+`conflict` corrected the same way rejects the row first kept while the other still reads superseded
+by it. So, once its own ledger moves have landed, **every run, in either mode**, checks each recorded
+supersession and names for you, without writing anything:
+
+- **a superseded row whose answer no longer stands** — the row still reads the value the latest
+  line on it wrote, and every answer that line names has since been superseded, re-decided, reverted
+  or withdrawn — with the line, what moved each answer and what the row kept now reads, on every
+  run until you set the row by hand to another value or the customer gives an answer that replaces
+  the requirement with that same row again — setting it by hand to the value it already reads
+  leaves nothing the run can see. Where an answer the line names was replaced, re-decided
+  or completed by a release before 3.98.0, which records no such line, the run reads the newer
+  answer again, and where it still replaces the requirement with the same row, records it on a line
+  of its own, so nothing is named;
+- **a supersession no line records** — written by hand, by another command or by a release before
+  3.98.0 — once, in the run whose answer replaces the one that made it;
+- **a `superseded-by` cycle** among the slice's own rows — each superseded by the other, or a longer
+  ring — on every run while it stands. A ring through another slice's ledger is not seen, since the
+  run reads no other ledger for it.
 
 ## The three id shapes section 7 can carry
 
