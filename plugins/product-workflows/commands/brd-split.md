@@ -19,7 +19,9 @@ in its own ledger to a recorded fate through the same four-way choice — with `
 in `covered-by`'s place: built here, deferred, rejected, or superseded. This is
 the only place either BRD's fate is decided **by allocation** — `/product-workflows:brd-reconcile`
 re-dispositions a row to `deferred-to`, `rejected` or `superseded-by` when a `decided` `[CD#n]` settles
-the requirement differently, and `rejected: <SLICE-KEY>/[CD#n]` is a spelling only it ever writes, so
+the requirement differently, and puts a row it rejected on a withdrawal it recorded back to the value
+it held before — `covered-here` among them, a fate this command's walk decided — once no answer that
+withdrawal rested on still stands, and `rejected: <SLICE-KEY>/[CD#n]` is a spelling only it ever writes, so
 *the only place a fate is ever decided* (which this sentence used to claim) is false of a slice
 (`${CLAUDE_PLUGIN_ROOT}/references/coverage-ledger-format.md`
 §1) — without this command's gate, a long BRD split across several children could have every child

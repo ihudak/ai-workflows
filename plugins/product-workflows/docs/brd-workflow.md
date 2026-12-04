@@ -139,7 +139,9 @@ recorded reason it does not. The route's re-entries from `/brd-reconcile` are di
 they are not capped, because a review can legitimately reopen a decision, leave a question the
 customer did not answer, or challenge a code claim, and each state is settled by running the
 command that owns it again. There are four: another `/brd-interview` round for a reopened
-decision, the next `/brd-package` for a question still held for the customer, a
+decision, or for a question a round still holds open for the delivery team — `--round <N>` naming
+the round where more than one is open — the next `/brd-package` for a question still held for the
+customer, one held again among them, a
 `/prd-ground --rebaseline` pass for a challenged code claim, and `/brd-reconcile` itself, again on
 the same review, where its run could only record a dependent's sweep. The diagram draws the first
 three as dashed edges; the fourth is the command offering itself, so it is not drawn.
@@ -147,7 +149,7 @@ three as dashed edges; the fourth is the command offering itself, so it is not d
 Where the round another `/brd-interview` run would resume holds a question that needs grounding,
 `/brd-reconcile` also names a plain `/prd-ground` run before it, drawn on the same edge as the
 `--rebaseline` pass. `/brd-interview` likewise offers another round, or a `/prd-ground` run — for a question no finding
-bears on yet, or a `--rebaseline` pass — and `/brd-reconcile` offers `/brd-interview` on a dependent slice its sweep reached.
+bears on yet, or a `--rebaseline` pass — and `/brd-reconcile` offers `/brd-interview` on a dependent slice its sweep reached, and names `/brd-reconcile` on a sibling or dependent slice whose withdrawal its answers or its sweep moved.
 `/prd-ground` offers `/brd-interview` on a prerequisite slice whose frozen decisions this slice
 waits on, and `/brd-reconcile` names `/prd-proposal` wherever its run froze a customer decision —
 as pricing the slice once its `prd.md` is on the default branch, after `/create-prd` where the

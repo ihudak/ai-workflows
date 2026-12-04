@@ -96,8 +96,13 @@ since no command writes a row back to it on a slice's ledger, and the one that m
 intake rewriting that ledger whole, never comes here; covered-by naming the ledger's own key, or
 deferred-to naming another, where its frontmatter carries key:; an id the ledger has no row for, an id
 named twice, a key that is not a [BR#n]; and a row whose disposition is not --expect (default
-unallocated). Prints {"written", "rows", "set", "before", "after"}: before and after tally the
-ledger's rows by disposition kind.
+unallocated). --expect is one whole value for every row the map names, so a map whose rows read
+different values is refused: /brd-reconcile, putting back a row its own recorded withdrawal rejected,
+makes one call per row, --expect the rejected value that withdrawal wrote and the map the value the
+row held before it. It writes covered-by naming any key but the ledger's own -- a sibling's on a
+slice's ledger -- and a rejected row's put-back must never write one, so that caller refuses
+covered-by itself before it calls. Prints {"written", "rows", "set", "before", "after"}: before and
+after tally the ledger's rows by disposition kind.
 
 check: verifies a BRD's ledger against its children -- every immediate subdirectory holding a
 brd-link.md whose parent: is --key -- and writes nothing: each covered-by key names exactly one such
@@ -1162,6 +1167,33 @@ def case_disposition_keeps_every_other_byte_and_an_empty_cell_its_column(tmp):
     disposition(path, {"[BR#5]": "covered-by: K-1-01"})
     assert _get(path) == text.replace("| The page shows the count. | unallocated | | |",
                                       "| The page shows the count. | covered-by: K-1-01 | | |")
+
+
+def case_disposition_puts_back_a_withdrawn_row_by_its_recorded_value(tmp):
+    p = _parent(tmp, ROWS, dispositions={"[BR#1]": "rejected: [DEF#1]", "[BR#3]": "rejected: K-1/[CD#4]"})
+    path = os.path.join(p, "coverage-ledger.md")
+    before = _get(path)
+    _refused(disposition, path, {"[BR#1]": "covered-here", "[BR#3]": "covered-here"}, expect="rejected: [DEF#1]",
+             want="[BR#3] reads \"rejected: K-1/[CD#4]\"", exc=InputRefused)
+    _refused(disposition, path, {"[BR#2]": "covered-here"}, expect="rejected: [DEF#1]",
+             want="[BR#2] reads \"unallocated\"", exc=InputRefused)
+    assert _get(path) == before
+    got = disposition(path, {"[BR#1]": "covered-here"}, expect="rejected: [DEF#1]")
+    assert got["written"] and got["after"] == {"covered-here": 1, "rejected": 1, "unallocated": 3}, got
+    got = disposition(path, {"[BR#3]": "superseded-by: [BR#4]"}, expect="rejected: K-1/[CD#4]")
+    assert got["after"] == {"covered-here": 1, "superseded-by": 1, "unallocated": 3}, got
+    code, out, err = _main_with(["disposition", "--ledger", path, "--expect", "rejected: [DEF#1]"],
+                                '{"[BR#1]": "covered-here"}')
+    assert code == 3 and "[BR#1] reads" in err and not out, (code, out, err)
+
+
+def case_disposition_writes_covered_by_a_sibling_over_a_rejected_row(tmp):
+    p = _parent(tmp, ROWS, dispositions={"[BR#1]": "rejected: [DEF#1]"})
+    path = os.path.join(p, "coverage-ledger.md")
+    _put(path, _get(path).replace("key: K-1\n", "key: K-1-01\n", 1))
+    got = disposition(path, {"[BR#1]": "covered-by: K-1-02"}, expect="rejected: [DEF#1]")
+    assert got["written"] and got["after"] == {"covered-by": 1, "unallocated": 4}, got
+    assert "| covered-by: K-1-02 |" in _get(path)
 
 
 def case_reconcile_adds_and_withdraws_and_writes_the_orphan_disposition(tmp):
