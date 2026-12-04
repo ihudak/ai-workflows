@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow semver at the plugin level.
 A section headed `— Unreleased` has not been published yet; where more than one of them stands, they all ship together in the next release.
 
+## [1.109.4] — 2026-12-04
+
+B62, REOPEN-WITHDRAWN's share in this plugin. **What changes for you.** Nothing a run does: `phase-handoff` §3.4's `/brd-reconcile` defect-log row now says what `product-workflows` 3.97.0's `/brd-reconcile` takes on a re-run that adopts a stopped run's pass.
+
+### Fixed
+
+- **`references/phase-handoff.md` §3.4**, with its generated `require-on-main` file: the `/brd-reconcile` defect-log row's own-write exception also takes a cell `withdrawn` in HEAD's copy where the adopted pass's `- **Resolved:**` line records the entry put back to `open`, at that `open` or the resolution a later line records, where it said every such cell reads `open` in HEAD's copy.
+
+Released with `product-workflows` 3.97.0; see `.claude/rules/plugin-updates-coupling.md`.
+
 ## [1.109.3] — 2026-12-04
 
 B61, REVIEW-OWN-WRITES's share in this plugin. **What changes for you.** Nothing a run does: `phase-handoff` §3.4's `/brd-reconcile` rows now say what `product-workflows` 3.96.0's `/brd-reconcile` does on a re-run that adopts a stopped run's pass.
