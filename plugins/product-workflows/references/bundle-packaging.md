@@ -929,9 +929,9 @@ pointer into the plugin's files, which stops as a certain reading does (`command
 *The plugin-free scan*). Where the line does not settle whose it is, the guard is the operator's
 ruling, as for a model id: one that is the plugin's own after all is one the operator holds, and
 removes by hand from the file it came from before the re-run. **Every reading the scan gives as certain stays a stop**: a family command namespaced or
-hyphenated; a `references/` whose rest the family resolves — `references/brd-format`,
-`references/model-routing/`, `references/cost-prices.yaml`, its extension, an anchor or a link's
-title aside, a `./` or `../` before it — or that follows a family plugin's directory; a bare
+hyphenated; a `references/` whose rest the family resolves — `references/brd-format`, a
+family reference directory with its trailing `/`, a family reference file that is not markdown, its
+extension, an anchor or a link's title aside, a `./` or `../` before it — or that follows a family plugin's directory; a bare
 `references/<name>.md` or `references/` alone anywhere but in an evidence path; the plugin root,
 `docs/superpowers/` and a `Skill(` call. An agent's bare name, which the scan also reads as uncertain, is not this paragraph's: it is a
 hit only where it names an agent (`commands/brd-package.md`, *The plugin-free scan*).
