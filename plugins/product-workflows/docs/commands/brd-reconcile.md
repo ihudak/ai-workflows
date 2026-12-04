@@ -229,7 +229,7 @@ terminal phase for session lessons-learned — replaced by `defect-reporter` und
   touches the log. A resolution
   is never left recorded for a later run: no later run would write it, and the questions it closes
   would stay held.
-- **`python3`, to put a withdrawal back.** A run that [puts back a withdrawal no answer still stands on](#it-puts-back-a-withdrawal-no-answer-still-stands-on) restores its ledger row through the plugin's own `scripts/split-rows.py`; where `python3` is missing or the script refuses, nothing more is written for that requirement and it is named for you.
+- **`python3`, to put a withdrawal back and to check the ledger.** A run that [puts back a withdrawal no answer still stands on](#it-puts-back-a-withdrawal-no-answer-still-stands-on) restores its ledger row through the plugin's own `scripts/split-rows.py`; where `python3` is missing or the script refuses, nothing more is written for that requirement and it is named for you. Every run also reads the ledger through that script, once its own moves have landed, to [name a superseded row whose answer no longer stands](#it-names-a-superseded-row-whose-answer-no-longer-stands); where it cannot, the run says those checks were not made.
 - **`$SPECS_PATH`** (required) — if unset, the run stops naming `SPECS_PATH`.
 - **No repository, and no `$REPOS_PATH`.** Every finding this run reads was pinned and independently
   re-derived by `/prd-ground`.
@@ -322,17 +322,22 @@ what that withdrawal wrote, automatically, and says so in the final report:
    held for the customer again where a defect it carries stays open, so the next package puts it
    and its round is open again — never a question an answer of its own closed.
 
-It reads no answer to do this, writes nothing in the register, and records what it puts back on a
-`Reopen` line before its writes. Anything someone has changed since — a defect resolved, a row moved
+It reads an answer only to read again one the withdrawal rested on that a propagation sweep
+reverted, or one a release before 3.97.0 froze over it (below), writes nothing in the register, and records what
+it puts back on a `Reopen` line before its writes. Anything someone has changed since — a defect resolved, a row moved
 — is left as it is. **It puts nothing back where another answer still withdraws the requirement** —
 this run's own, or an earlier one; where another answer it rested on has gone, the reconciliation record names the one it is kept on.
 **It puts nothing back and names the requirement for you instead** where the only answer still
 withdrawing it was left open for its reason, where another slice's withdrawal of it stands, where
 the row's earlier value cannot be restored or the slice no longer claims the
 requirement, where the row cannot be read or written, where the row still cites a defect it cannot
-restore, where any of its defects was withdrawn by hand or by a release before 3.97.0 — by no line
-of this slice's or a sibling's — or where an answer frozen by a release before 3.97.0 replaced one the
-withdrawal rested on, since that release recorded no withdrawal its own answer may still make. A
+restore, or where any of its defects was withdrawn by hand or by a release before 3.97.0 — by no line
+of this slice's or a sibling's. Where a release before 3.97.0 replaced an answer the withdrawal
+rested on, or re-decided or completed it — or finished a later release's run that did, before that
+run recorded any withdrawal or put-back — no line records whether the newer answer still withdraws the requirement, so the run reads that answer
+again: where it still drops the requirement, the run records it on a line of its own and the
+requirement stays withdrawn on it, named no more while that answer stands; where it does not, the run puts nothing back and
+names the requirement for you. A
 withdrawal made by hand or by an older release is named too where this run's answer replaces the
 one that made it, whether or not anything was recorded beside it. A row rejected by your delivery
 side, by hand or by an older release is no withdrawal: it is left as it reads, with any defect it
@@ -343,7 +348,44 @@ answer settles, on a question whose own answer was withdrawn, is named for you t
 takes no new answer. A requirement left withdrawn because of a stop is named again on every run
 until you change the row or the defect. Where this run's answers, or its propagation sweep, move an
 answer another slice's recorded withdrawal rests on, and no other answer of that slice still holds
-it, it names that slice's run for you, once this run's handoff is merged, and writes nothing there.
+it — an answer only that slice's own run can read again, one an earlier release froze or a sweep
+reverted, counting as not holding it — it names that slice's run for you, once this run's handoff is merged, and writes nothing there.
+
+### It names a superseded row whose answer no longer stands
+
+When an answer replaces a requirement with another — a `conflict` or `duplicate` settled by keeping
+one row and dropping the other, or a requirement replaced outright — the ledger row takes
+`superseded-by` the row kept, and the run records that on a `Supersession` line in the
+reconciliation record, before the write, naming every answer of the run that gives the row that
+value, one left open for its reason included, and the row's value before and after. A correction
+that gives the row the value it already reads writes the line too, with that value on both sides.
+
+**It never puts a superseded row back.** Correcting the answer that settled a pair can leave neither
+row built: a `duplicate` corrected to keep the other row leaves each superseded by the other, and a
+`conflict` corrected the same way rejects the row first kept while the other still reads superseded
+by it. So, once its own ledger moves have landed, **every run, in either mode**, checks each recorded
+supersession and names for you, without writing anything:
+
+- **a superseded row whose answer no longer stands** — the row still reads the value the lines on
+  it last wrote, and every answer any of those lines names has since been superseded, re-decided,
+  reverted or withdrawn: one answer still standing, from any question, keeps the row from being
+  named — with the lines, what moved each answer and what the row kept now reads, on every
+  run until you set the row by hand to another value or the customer gives an answer that replaces
+  the requirement with that same row again — setting it by hand to the value it already reads
+  leaves nothing the run can see. Where an answer the lines name was replaced, re-decided
+  or completed by a release before 3.98.0, which records no such line — or by a later release's run
+  that a release before 3.98.0 finished — the run reads the newer answer again, and where it
+  still replaces the requirement with the same row, records it on a line of its own, so nothing is
+  named;
+- **a supersession no line records** — written by hand, by another command or by a release before
+  3.98.0 — once, in the run whose answer replaces the one that made it;
+- **a `superseded-by` cycle** among the slice's own rows — each superseded by the other, or a longer
+  ring — on every run while it stands. A ring through another slice's ledger is not seen, since the
+  run reads no other ledger for it.
+
+Where its propagation sweep reverts or withdraws the only answer still standing under a dependent
+slice's recorded supersession, it names that slice's run for you, once this run's handoff is merged,
+since only that run checks the row, and writes nothing there.
 
 ## The three id shapes section 7 can carry
 
@@ -884,7 +926,7 @@ Phase 14 presents one of two lists, decided by what this run left behind, and ru
 - **Nothing left to re-enter for** → where no claimed ledger row is still `unallocated`, at least one is `covered-here`, and the slice's `prd.md`, if one is written, is on the default branch, wherever the specs tree is a git repository, [`/create-prd <SLICE-KEY>`](create-prd.md), [`/create-ard <SLICE-KEY>`](create-ard.md) and [`/specify <SLICE-KEY>`](specify.md) — each after the merge, `/create-prd` only where the slice holds no `prd.md`: beside one already on the default branch, or in the folder of a specs tree that is no git repository, the run names [`/update-prd <SLICE-KEY>`](update-prd.md) in prose in its place, since `/create-prd` would open on its existing-PRD question, recommending that refresh. Where a `prd.md` is written and not on the default branch of a specs tree that is a git repository, none of the three is offered: the run prints that file's landing, says why each was dropped, and puts no question. Where either ledger test fails, none of the three is offered either: the run says which test failed, and, where `claims:` names rows, none of them `covered-here` and none `unallocated`, what each resolved to and that no command applies, and puts no question — and, where the slice claims no row, names [`/brd-split <PARENT-KEY>`](brd-split.md), the run that keeps or removes it, saying which form applies by the parent's ledger, which it leaves to you to check. Where the slice's `coverage-ledger.md` is absent or unreadable while its `brd-link.md` claims rows, none of the three is offered either, and the run reports the ledger's path and names [`/prd-ground <SLICE-KEY>`](prd-ground.md) in prose — never as an option, since it stops on that slice by design — as the run that tells a carve interrupted before the ledger was written from a file lost or damaged after it, and names the repair. Reconciling another BRD or slice is named in the prose list.
 - **A decision reopened, a question held for the customer, a code claim challenged, a dependent only recorded, a round left open on a question [`/brd-package`](brd-package.md) would refuse — a delivery-team question whose wait on the customer is over among them — or, in contract mode, an answer recorded from a contract document while [`/brd-package`](brd-package.md) has something to send** → only the re-entries those triggers fire, the last of them a package, so the customer sees the answers recorded from their documents before the PRD is written: another [`/brd-interview`](brd-interview.md) round, for a reopened decision or for the question a round still holds open — with a plain [`/prd-ground <BRD-KEY>`](prd-ground.md) named before it where the round it resumes holds a question that needs grounding, and with `--round <N>` where more than one round is open, since a question this run held again can reopen a round below the one to work, and a bare run works the lowest; [`/brd-package`](brd-package.md) again, after the merge; `/prd-ground <BRD-KEY> --rebaseline`, after the merge; or this command again on the same review, after the merge and once each dependent's register is on the default branch.
 - **Beside the list, wherever more than one round is open** → `/brd-interview <BRD-KEY> --round <N>` for each open round holding a question [`/brd-package`](brd-package.md) would refuse — deferred, needing grounding or untagged, save a delivery-team question deferred only on questions held for the customer — ahead of the package, and each round open only by questions held for the customer named as travelling in the next package. The final report repeats those lines.
-- **Beside either list, once this run's handoff is merged** → this command on a sibling slice, or on a dependent slice, whose withdrawal this run's answers or its sweep moved and no other answer of that slice still holds, in the form that slice's own last reconciliation takes — `@<its review>` or `--contract @<its contract-answer record>` — since only that slice's own run puts it back.
+- **Beside either list, once this run's handoff is merged** → this command on a sibling slice, or on a dependent slice, whose withdrawal this run's answers or its sweep moved and no other answer of that slice still holds, one only that slice's own run can read again counting as not holding it — or on a dependent slice whose recorded supersession the sweep left with no other standing answer — in the form that slice's own last reconciliation takes — `@<its review>` or `--contract @<its contract-answer record>` — since only that slice's own run puts the withdrawal back or names the row.
 - **Beside either list** → `/brd-interview <DEPENDENT-KEY>` for each dependent BRD whose decision the propagation sweep reopened — a sibling slice whose decision followed one of this slice's among them; and, where this run froze a `[CD#n]`, [`/prd-proposal <SLICE-KEY>`](prd-proposal.md), which prices the slice once its `prd.md` is on the default branch — save on a slice holding no `prd.md` that fails its ledger tests or whose ledger cannot be read, where no proposal is named, since `/create-prd` would stop there.
 
 The detail follows.

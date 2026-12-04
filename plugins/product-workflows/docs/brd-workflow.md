@@ -149,7 +149,7 @@ three as dashed edges; the fourth is the command offering itself, so it is not d
 Where the round another `/brd-interview` run would resume holds a question that needs grounding,
 `/brd-reconcile` also names a plain `/prd-ground` run before it, drawn on the same edge as the
 `--rebaseline` pass. `/brd-interview` likewise offers another round, or a `/prd-ground` run — for a question no finding
-bears on yet, or a `--rebaseline` pass — and `/brd-reconcile` offers `/brd-interview` on a dependent slice its sweep reached, and names `/brd-reconcile` on a sibling or dependent slice whose withdrawal its answers or its sweep moved.
+bears on yet, or a `--rebaseline` pass — and `/brd-reconcile` offers `/brd-interview` on a dependent slice its sweep reached, and names `/brd-reconcile` on a sibling slice whose withdrawal, or a dependent slice whose withdrawal or recorded supersession, its answers or its sweep moved.
 `/prd-ground` offers `/brd-interview` on a prerequisite slice whose frozen decisions this slice
 waits on, and `/brd-reconcile` names `/prd-proposal` wherever its run froze a customer decision —
 as pricing the slice once its `prd.md` is on the default branch, after `/create-prd` where the

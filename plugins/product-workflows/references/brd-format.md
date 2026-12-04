@@ -999,7 +999,8 @@ of these resolutions:
 **A resolution, once recorded, is never written back to `open`, save `withdrawn` through
 `/brd-reconcile`'s put-back** — `commands/brd-reconcile.md`, *Put back a withdrawal no answer still
 stands on*: a defect it resolved `withdrawn` on a withdrawal it recorded, where no answer that
-withdrawal rested on still stands and the cell still reads `withdrawn`, reading no answer to do it.
+withdrawal rested on still stands and the cell still reads `withdrawn`, reading an answer only to
+read a reverted or unread ground again.
 The ordinary rules then apply to the open defect, so it may be resolved again, `resolved-by` among
 them. Beyond that one transition no resolution replaces another, and a later reading of an answer
 never un-records one: every reader of the log — the coverage ledger's `rejected: [DEF#n]` citation,
