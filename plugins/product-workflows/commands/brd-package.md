@@ -1709,8 +1709,9 @@ vocabulary from the customer's naming or from ordinary text, and is read by its 
 may be a route the customer's own code serves, `/ready` in a grounding finding's note, which the
 scanner reads as uncertain because `/ready` is also one of the family's one-word commands, any other
 leading-slash name being no hit at all; or a `references/` that may be a directory of the customer's
-code, naming no family reference file or directory exactly after it (`bundle-packaging.md` §6.3), `src/main/resources/references/Billing.java`, or
-`references/api-spec.md` in an evidence entry's `path` —
+code, in the readings `bundle-packaging.md` §6.3 says the scanner gives as uncertain,
+`src/main/resources/references/Billing.java`, or `references/api-spec.md` in an evidence entry's
+`path` —
 is a hit of its class only where its line uses it as the family's own — a command named as one in a
 sentence of the package's, `run /specify next` or `fixed by /specify`, or a pointer into the plugin's
 files — and then stops by its span as a certain reading does. **Every other such group is reported and

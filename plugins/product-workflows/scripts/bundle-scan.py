@@ -112,21 +112,23 @@ later split adds, or names a hyphenated family command; a leading-slash name tha
 family's one-word commands, /ready among them, is uncertain, since its shape cannot tell the command
 from a route the customer's own code serves; any other leading-slash name is no hit. An agent's filename and a
 namespaced name are certain; an agent's bare name is uncertain, since some read as ordinary words.
-A reference citation's references/ is certain where what follows it, an anchor or a link's title
-never part of it, names a family reference exactly -- a file's path, extension included
-(references/cost-prices.yaml); a file's path with its extension dropped, where what follows carries
-no extension or a markdown one (references/brd-format, references/model-routing/classification); or
-a directory's path, with or without its trailing slash (references/model-routing/) -- a leading
-directory alone, or a name with another extension, naming nothing; or where the path segment before
-it is a family plugin's name. Where no segment stands before it, a
-. or .. segment counting as none, it is certain too where it opens a path to a markdown file or stands
-alone -- references/<name>.md, ./references/<name>.md, the bare word -- save in a grounding file's
-evidence path: a path: value, or an entry written as a bare file:line, under a finding's evidence:,
-which names a file of the customer's repository. Anywhere else it is uncertain -- inside a path whose
-segment before it is no family plugin's, src/main/resources/references/Billing.java; heading a path
-to a file that is not markdown, references/Billing.java; or a markdown path the family does not
-resolve in an evidence path -- since its shape cannot tell the plugin's references from a directory
-of the customer's own code.
+A reference citation's references/ is read first by the path segment before it: after a family
+plugin's name it is certain, and after any other name it is uncertain, whatever follows --
+src/main/resources/references/Billing.java, docs/references/terminology.md -- since a plugin citation
+never carries another segment there. Where no segment stands before it, a . or .. segment counting
+as none, it is certain where what follows, an anchor or a link's title never part of it, names a
+family reference exactly -- a file's path, extension included (references/cost-prices.yaml); a
+file's path with its extension dropped, where what follows carries no extension or a markdown one
+(references/brd-format); or a directory's path, with or without its trailing slash
+(references/model-routing/) -- a leading directory alone naming nothing. Outside a grounding file's
+evidence path it is certain too where what follows carries no extension or a markdown one, or
+nothing -- references/<name>.md, references/<name>, references/ alone -- the comparison with the
+family made without regard to case. An evidence path is a path: value, or an entry written as a bare
+file:line, under a finding's evidence:, the compact list's "- " entries at the key's own indent
+among them; it names a file of the customer's repository. Everything else is uncertain -- a path
+heading a file of another extension the family does not hold, references/accessibility.json, or, in
+an evidence path, one the family does not name exactly -- since its shape cannot tell the plugin's
+references from a directory of the customer's own code.
 A path rooted at the install directory is the variable's name, any ".claude/plugins/" path, or the
 absolute path of the directory the family's plugins sit in. A namespace or a Skill( call that ends
 its line is a hit by itself, so a token wrapped onto the next line is still found. Every other class
@@ -251,32 +253,41 @@ def _alt(words):
 PATH_CHARS = r"[\w.@+~%-]"
 
 
-def _resolves(rest, files, stems, folders):
+def _ext(rest):
+    """The extension of a path's last segment, lowercased, or "" where it carries none."""
+    last = rest.rpartition("/")[2].lstrip(".")
+    return last.rpartition(".")[2].lower() if "." in last else ""
+
+
+def _resolves(rest, files, stems, folders, fold=False):
     """Whether the path after references/ names a family reference exactly: a file's path, extension
     included; a file's path with its extension dropped, where the path carries no extension or a
-    markdown one; or a directory's path, with or without its trailing slash. A leading directory alone
-    names nothing."""
+    markdown one, compared without regard to case where fold is set; or a directory's path, with or
+    without its trailing slash. A leading directory alone names nothing."""
     if not rest.strip("/"):
         return False
     if rest.rstrip("/") in folders or rest in files:
         return True
-    last = rest.rpartition("/")[2]
-    ext = last.lstrip(".").rpartition(".")[2].lower() if "." in last.lstrip(".") else ""
-    return ext in ("", "md", "markdown") and _drop_ext(rest) in stems
+    if _ext(rest) not in ("", "md", "markdown"):
+        return False
+    stem = _drop_ext(rest)
+    return stem.lower() in {x.lower() for x in stems} if fold else stem in stems
 
 
 def _reference_certain(fam):
     """Whether a references/ match is certain: a test over (line, match, in an evidence path), resolved
     against the family.
 
-    Certain where what follows names a family reference exactly (_resolves), an anchor or a link's title
-    never part of it, or where the path segment before it is a family plugin's name
-    (<plugin>/references/). Otherwise, where no segment stands before it -- a . or .. segment reads
-    as none -- it is certain where it opens a path to a markdown file or stands alone, save in a
-    grounding file's evidence path, which names a file of the customer's repository; and uncertain
-    everywhere else -- a references/ directory inside a path whose segment before it is no family
-    plugin's, or heading a path to a file that is not markdown -- since its shape cannot tell the
-    plugin's references from a directory of the customer's own code."""
+    A path segment before it decides first: a family plugin's name (<plugin>/references/) makes it
+    certain, and any other makes it uncertain, whatever follows, since a plugin citation never carries
+    another segment there. Where none stands before it -- a . or .. segment reads as none -- it is
+    certain where what follows names a family reference exactly (_resolves), an anchor or a link's
+    title never part of it; and, outside a grounding file's evidence path, which names a file of the
+    customer's repository, also where what follows carries no extension or a markdown one, or nothing,
+    the comparison against the family set made without regard to case. Everything else is uncertain --
+    a path heading a file of another extension the family does not hold, or, in an evidence path, one
+    it does not name exactly -- since its shape cannot tell the plugin's references from a directory
+    of the customer's own code."""
     names = fam["names"]
     files, folders = fam.get("reference_files", set()), fam.get("reference_dirs", set())
     stems = {_drop_ext(f) for f in files}
@@ -287,38 +298,46 @@ def _reference_certain(fam):
         if m.start() > 0 and line[m.start() - 1] == "/":
             found = re.search(PATH_CHARS + "+$", line[:m.start() - 1])
             seg = found.group(0) if found and found.group(0) not in (".", "..") else None
-        if _resolves(rest, files, stems, folders):
-            return True
         if seg is not None:
             return seg in names
+        if _resolves(rest, files, stems, folders, fold=not in_evidence_path):
+            return True
         if in_evidence_path:
             return False
-        return rest.lower().endswith((".md", ".markdown")) or rest == ""
+        return _ext(rest) in ("", "md", "markdown")
     return certain
 
 
 GROUNDING_FILES = ("code-grounding.md", "design-grounding.md")
 
 
+EVIDENCE_KEY_RE = re.compile(r"^(\s*(?:-\s+)?)evidence\s*:\s*$")
+PATH_VALUE_RE = re.compile(r"^\s*(?:-\s*)?path\s*:\s*(\S(?:.*\S)?)\s*$")
+BARE_ENTRY_RE = re.compile(r"^\s*-\s+(?![\w-]+\s*:(?:\s|$))(\S+)")
+
+
 def _evidence_path_spans(lines):
     """{line index: [(start, end)]} for each path a grounding finding's evidence list records: a
-    path: value, and an entry written as a bare file:line (workflows-core grounding-format section 2)."""
-    spans, indent = {}, None
+    path: value, and an entry written as a bare file:line (workflows-core grounding-format section 2).
+
+    The list is every line after an evidence: key indented deeper than the key, and every "- " entry
+    at the key's own indent, as a compact list writes one; it ends at the first other line indented no
+    deeper than the key. Indentation is read against the key's own, never as a fixed count."""
+    spans, key = {}, None
     for i, line in enumerate(lines):
-        m = re.match(r"^(\s*)(?:-\s*)?evidence\s*:\s*$", line)
+        m = EVIDENCE_KEY_RE.match(line)
         if m:
-            indent = len(m.group(1))
+            key = len(m.group(1))
             continue
-        if indent is None or not line.strip():
+        if key is None or not line.strip():
             continue
-        if len(line) - len(line.lstrip()) <= indent:
-            indent = None
+        lead = len(line) - len(line.lstrip())
+        entry = PATH_VALUE_RE.match(line) or BARE_ENTRY_RE.match(line)
+        if lead < key or (lead == key and not (line.lstrip().startswith("- ") and entry)):
+            key = None
             continue
-        f = re.match(r"^\s*(?:-\s*)?path\s*:\s*(\S(?:.*\S)?)\s*$", line)
-        if not f:
-            f = re.match(r"^\s*-\s+(?![\w-]+\s*:(?:\s|$))(\S+)", line)
-        if f:
-            spans.setdefault(i, []).append((f.start(1), f.end(1)))
+        if entry:
+            spans.setdefault(i, []).append((entry.start(1), entry.end(1)))
     return spans
 
 
@@ -2591,7 +2610,7 @@ def selftest():
     check("a certain and an uncertain reading of one token in one file are two groups, never one",
           got(r, "token", "certain") == [("references/", False), ("references/", True)])
     r = run("See references/brd-format.md, references/old-name.md, the references/ folder, "
-            "references/handoff/test-writer.md, product-workflows/references/x.md, src/references/bundle-packaging.md, "
+            "references/handoff/test-writer.md, product-workflows/references/x.md, "
             "${CLAUDE_PLUGIN_ROOT}/references/y.md, docs/superpowers/z.md, Skill(skill: \"x\"), /brd-package and "
             "/product-workflows:brd-split.\n")
     check("plugin leakage stays certain: a bare references/<name>.md or references/, a family plugin's or "
@@ -2599,7 +2618,30 @@ def selftest():
           [(t, c) for t, c in got(r, "token", "certain")] == [
               ("references/", True), ("CLAUDE_PLUGIN_ROOT", True), ("docs/superpowers/", True),
               ("Skill(skill:", True), ("/brd-package", True), ("/product-workflows:brd-split", True)]
-          and [g["count"] for g in r["groups"]][0] == 7)
+          and [g["count"] for g in r["groups"]][0] == 6)
+    r = run("- id: [CG#1]\n  evidence:\n    - path: docs/references/terminology.md\n    - src/references/dependencies.md:3\n"
+            "    - path: web/references/handoff/\n    - app/references/upgrade:12\n  notes: src/references/brd-format.md\n",
+            name="K-1-code-grounding.md")
+    check("a segment that is no family plugin's before references/ is uncertain wherever it sits, though the rest "
+          "names a family reference",
+          got(r, "token", "certain", "lines") == [("references/", False, [3, 4, 5, 6, 7])])
+    r = run("Renamed: references/old-name, references/handoff/old-name, references/Brd-Format and "
+            "references/api-guidelines/rest-api-guidelines/API Versioning.md.\n")
+    check("outside an evidence path a bare references/ heading an extension-less path is certain, its case aside",
+          got(r, "token", "certain", "count") == [("references/", True, 4)])
+    r = run("Kept: references/cost-prices.yml, references/brd-format.txt, references/brd-format.md~ and "
+            "references/accessibility.json.\n")
+    check("a family name under another extension stays uncertain, as a customer's root file is",
+          got(r, "token", "certain", "count") == [("references/", False, 4)])
+    r = run("- id: [CG#1]\n  evidence:\n    - path: references/old-name\n    - path: references/Brd-Format\n",
+            name="K-1-code-grounding.md")
+    check("in an evidence path an extension-less name the family does not hold exactly, its case included, is "
+          "uncertain", got(r, "token", "certain", "lines") == [("references/", False, [3, 4])])
+    r = run("- id: [CG#1]\n  evidence:\n  - references/api-spec.md:7\n  - path: references/notes.md\n"
+            "  commit: abc\n  notes: see references/notes.md\n- id: [CG#2]\n  claim: x\n", name="K-1-code-grounding.md")
+    check("a compact evidence list -- entries at the key's own indent -- is read as the evidence path, and ends at "
+          "the next key", got(r, "token", "certain", "lines") == [("references/", False, [3, 4]),
+                                                                ("references/", True, [6])])
     r = run("Load it with workflows-core:\nreference, or Skill(\n  skill: x).\n")
     check("a namespace or a Skill( call ending its line is a hit",
           got(r, "token") == [("workflows-core:",), ("Skill(",)])

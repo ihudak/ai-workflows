@@ -103,8 +103,10 @@ check: verifies a BRD's ledger against its children -- every immediate subdirect
 brd-link.md whose parent: is --key -- and writes nothing: each covered-by key names exactly one such
 child; each id the ledger reads covered-by: <K> for is in K's claims and in no other child's; each
 child's claims, inventory ids and the ledger's covered-by rows for it agree; each child's ledger holds
-a row for every claim, and no row for an id it does not claim still reads unallocated; a child's
-missing or unreadable inventory or ledger is reported as unreconcilable. Prints {"in_step",
+a row for every claim, and no row for an id it does not claim still reads unallocated; a child is
+reported as unreconcilable -- the plugin's coverage-ledger-format reference, section 3.2, defines the
+extent -- where its inventory or ledger is missing, unreadable or refused, or its claims list is one
+this script does not read whole. Prints {"in_step",
 "children", "mismatches"}; a child is named by its key, and a brd-link.md that cannot be read by its
 position among the BRD folder's subdirectories in byte-wise order.
 
@@ -887,7 +889,8 @@ def check(brd_dir, key):
         try:
             _s, _e, claims = _claims_block(lines)
         except Refused as e:
-            mismatches.append({"child": ckey, "what": str(e)})
+            entry["unreconcilable"] = str(e)
+            mismatches.append({"child": ckey, "what": "unreconcilable: %s" % e})
             entry["in_step"] = False
             continue
         entry["claims"] = len(claims)
@@ -1246,6 +1249,11 @@ def case_check_reports_every_mismatch_and_writes_nothing(tmp):
     _put(os.path.join(p, "PRD-K-1-05-z", "brd-link.md"), "---\nkind: brd\nkey: K-1-05\n")
     got = check(p, "K-1")
     assert any(m.get("position") == 3 for m in got["mismatches"]), got["mismatches"]
+    _put(os.path.join(p, "PRD-K-1-07-x", "brd-link.md"),
+         '---\nkind: brd\nkey: K-1-07\nparent: K-1\nclaims: ["[BR#1]",\n  "[BR#2]"]\n---\n')
+    got = check(p, "K-1")
+    seven = [c for c in got["children"] if c["key"] == "K-1-07"]
+    assert seven and seven[0]["unreconcilable"] and "does not read whole" in seven[0]["unreconcilable"], seven
     _put(os.path.join(p, "PRD-K-1-06-y", "brd-link.md"), "---\nkind: brd\nparent: K-1\nclaims: []\n---\n")
     got = check(p, "K-1")
     assert any(m.get("position") == 4 and "no key" in m["what"] for m in got["mismatches"]), got["mismatches"]
@@ -1472,6 +1480,22 @@ def case_a_frontmatter_after_a_byte_order_mark_still_guards_the_ledgers_own_key(
     assert _get(path) == before
     disposition(path, {"[BR#1]": "covered-by: K-1-01"})
     assert _get(path).startswith("﻿---\n")
+
+
+def case_claim_with_an_empty_list_reads_the_list_whole_and_writes_nothing(tmp):
+    # /brd-split Phase 0 step 9 holds each child's claims: list to the reader this way, before anything is written
+    p = _parent(tmp, ROWS)
+    c = _child(tmp, p, ["[BR#1]", "[BR#2]"])
+    link = os.path.join(c, "brd-link.md")
+    before, stat = _get(link), os.stat(link)
+    argv = ["claim", "--child", c, "--key", "K-1-01", "--parent-key", "K-1"]
+    code, out, err = _main_with(argv, "[]")
+    assert code == 0 and json.loads(out) == {"written": False, "added": [], "claims": 2}, (code, out, err)
+    assert _get(link) == before and os.stat(link).st_mtime_ns == stat.st_mtime_ns
+    _put(link, before.replace('claims:\n  - "[BR#1]"\n  - "[BR#2]"\n', 'claims: ["[BR#1]",\n  "[BR#2]"]\n'))
+    before = _get(link)
+    code, out, err = _main_with(argv, "[]")
+    assert code == 2 and "does not read whole" in err and _get(link) == before, (code, err)
 
 
 def case_the_split_is_ledger_evidences_own(tmp):

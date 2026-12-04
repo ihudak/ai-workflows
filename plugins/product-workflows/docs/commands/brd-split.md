@@ -231,8 +231,9 @@ allocated ledger satisfies the front of two of them and only one is the run the 
   it pushes then. A child is **in step** where its `brd-link.md` `claims:`, the rows of
   its `brd/brd-inventory.md`, and the parent's rows reading `covered-by: <that child>` name the same
   `[BR#n]` ids — the same test [`/prd-ground`](prd-ground.md) applies before grounding a slice. A
-  child missing its inventory or ledger, or holding one whose rows the bundled row script refuses, is
-  not out of step: it is reported, never reconciled, since re-seeding a lost ledger would overwrite
+  child missing its inventory or ledger, or holding a ledger, an inventory or a `claims:` list the
+  bundled row script refuses — the extent the coverage-ledger-format reference defines as
+  unreconcilable — is not out of step: it is reported, never reconciled, since re-seeding a lost ledger would overwrite
   what that child's own walk settled — and never offered a row either, by any walk or re-cut of the
   run, which names it beside each list it is left out of, with the file it is missing or cannot read,
   or what the script said of it; [`/prd-ground`](prd-ground.md) on that child names the repair. A
@@ -391,7 +392,8 @@ reads was already independently verified by `/prd-ground`'s own agents.
   child. It splits each row by the one rule `scripts/ledger-evidence.py` splits a ledger by, so an
   empty cell keeps its column, and writes each file whole through a temporary file, so a failed write
   leaves the file as it was. `scripts/bounded.py` caps the specs-repo fetch *Ground now* makes. The
-  run holds each existing child's files to the first while it enumerates the children, marking a
+  run holds each existing child's ledger, inventory and `claims:` list to the first while it
+  enumerates the children, marking a
   child whose files it refuses unreconcilable, and proves the script can run before any proposal or
   walk, on every path but the no-op, stopping with `BRD_SPLIT_ROWS_SCRIPT` where it cannot — or where the script refuses a file, or refuses its
   input a second time — every write already taken staying written and nothing handed off.
