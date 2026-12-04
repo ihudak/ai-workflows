@@ -17,15 +17,14 @@ customer to [`/brd-package`](brd-package.md), and a challenged code claim to
 same review itself in three cases: to finish a run cancelled or stopped partway, where the re-run
 skips what the earlier pass already froze and offers the rest — a run that stopped after freezing
 leaves its pass open in `reconciliation-<date>.md`, listing what it froze and what that freeze was
-to supersede or reopen, and recording each correction and each sweep item as it is disposed; the
+to supersede or reopen, and recording each correction and each sweep item as it is disposed, and each banner as it is written; the
 re-run adopts that pass, finishing its corrections, banners, defect resolutions, ledger moves and
 sweep without freezing, applying or sweeping anything twice — the records the freeze superseded or
 reopened counting as the re-run's own, and any of those writes a freeze cut off part-way did not
-make written by the re-run. Its handoff carries that pass's `reconciliation-<date>.md`, whatever its date, and what the stopped run wrote in the files it hands off anyway — the register, the round records and question set, the ledger and the parent's defect log — as its own; a file the stopped run bannered only where that banner, byte for byte the one the re-run would write, is all that changed it; and never what the stopped run wrote into another slice's register or into an artifact a correction changed, each of which the re-run names for you to land, since staged whole it would carry whatever else is uncommitted there. It takes the corrections the stopped run disposed without asking again
+make written by the re-run. Its handoff carries that pass's `reconciliation-<date>.md`, whatever its date, and what the stopped run wrote in the files it hands off anyway — the register, the round records and question set, the ledger and the parent's defect log — as its own; a file the stopped run bannered only where that banner is all that changed it and is the one that run's pass records — or, where the pass records none, byte for byte the one the re-run would write; and never what the stopped run wrote into another slice's register or into an artifact a correction changed — not even where the re-run's own correction lands in that artifact too — each of which the re-run names for you to land, since staged whole it would carry whatever else is uncommitted there. It takes the corrections the stopped run disposed without asking again
 where the review was read in schema mode; read in free-text mode, it shows you that run's
 dispositions beside each correction to match. Where a pass records none of this, the re-run asks you to check what its
-interrupted freeze wrote (a re-run over a *different* review stops with
-`BRD_RECONCILE_INTERRUPTED_PASS` until the unfinished one is finished); to sweep a dependent it could
+interrupted freeze wrote. The re-run looks for an unfinished pass before any gate, so name the review when you re-run — `@` with its copy in the slice's folder, or the file the customer sent, byte for byte the same: a re-run naming no review, or a *different* one, stops there with `BRD_RECONCILE_INTERRUPTED_PASS`, naming the re-run that finishes the pass. The stopped run's own writes then do not stop the re-run's gates where they are all that changed a file and the branch you stand on holds the default branch's copy of it, whatever became of the review's handoff: the banner its pass records on the package's prompt, and the `resolved-by` resolutions its answers settle in the parent's defect log. Anything else there stops the gate, which names the first change it could not tie to the stopped run — an edit by hand, a requirement that run withdrew or an amendment it recorded among them: read those and land them yourself, then re-run; to sweep a dependent it could
 only record, once that dependent has its own register on the default branch, against the changed ids
 the earlier pass recorded; and, on a slice whose reconciliation left questions held that were
 raised only about the defects of a requirement the customer withdrew, to close them.
@@ -215,14 +214,14 @@ terminal phase for session lessons-learned — replaced by `defect-reporter` und
   your own, merging it, or, where the default branch is protected, a new `brd/` branch and a pull
   request). The second must **not** send the operator back to `/brd-package`:
   that command will not rewrite a dated bundle, so it stops today and builds a *different* package on
-  any other date.
+  any other date. A re-run that adopts a stopped run's pass, as this page's opening describes, does not gate a prompt whose only change from the default branch's copy is the banner that run's pass records writing, where the branch you stand on holds the default branch's copy.
 - **The parent's defect log, settled.** On a slice the run writes its defect resolutions into the
   parent's `brd/brd-defect-log.md`, so `require-on-main` runs against that log before any answer is
   confirmed. Where it stops — the log edited in the checkout and not handed off, not on the default
   branch at all, changed on the default branch after the run's own branch was cut (merge the default
   branch into that branch), or a repository the gate cannot check — the run names what it found and
   waits for you to settle it and check again, or cancels with `BRD_RECONCILE_PARENT_LOG_UNSETTLED`.
-  A `--contract @<record>` run that adopts a stopped run's pass does not gate a log whose only change from the default branch's copy is that run's own `resolved-by` resolutions, each naming an answer it froze that settles the defect — never a `withdrawn`, which no file on record can check — and it tests the log so again each time you check again, as [An answer already given in a contract document](#an-answer-already-given-in-a-contract-document) says.
+  A run that adopts a stopped run's pass — a re-run naming the same review, as this page's opening describes, or a `--contract @<record>` run, as [An answer already given in a contract document](#an-answer-already-given-in-a-contract-document) says — does not gate a log whose only change from the default branch's copy is that run's own `resolved-by` resolutions, each naming an answer it froze that settles the defect — never a `withdrawn` or a `customer-amended`, each a reading of the answer that no file on record can check — and it tests the log so again each time you check again.
   It tests once: after the review's handoff the run stands on its own branch, where the gate passes
   unless the handoff reused an older branch of the run's own, cut before the log last changed on the
   default branch — the write then lands on what that branch holds, and the newer entries meet it
