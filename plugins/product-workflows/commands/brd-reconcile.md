@@ -3089,16 +3089,19 @@ defect no question has asked.
 **A sibling this run frees is named, and nothing is written there.** Where a record of this run
 supersedes or re-decides in place a ground of this slice's open span on a requirement and leaves no
 ground of that span standing, and a sibling slice holds an open span on the requirement that owes an
-item and in which no ground stands — read as the sibling guard reads one, save a ground this run's
-own sweep moves (*The propagation sweep*) — that slice's guard, which this slice's standing ground
-held, no longer holds its put-back, which its own next run of this command makes. Where a ground of
-its own still stands, its run would put nothing back, and none is named. Name that run, under *what still needs a human*, in the
-Final report and beside *Next steps*' list, to run once this run's handoff is merged:
-`/product-workflows:brd-reconcile <SIBLING-KEY> @<its canonical review>`, the review its latest
-reconciliation record's last pass heading names, or `/product-workflows:brd-reconcile <SIBLING-KEY>
---contract @<the contract-answer record>` where that heading names a contract-answer record — each
-read off that slice's own files, never guessed; where neither is found, name the slice and the
-requirement for a person instead.
+item and in which no ground stands — read as the sibling guard reads one, save that a ground unread
+there, or moved there only by a `Reverted` paragraph, a ground this run's own sweep moves (*The
+propagation sweep*) among them, counts as gone here, since only that slice's own run reads it again
+and naming that run is the safe side; the guard itself, which holds this slice's own put-back, still
+reads such a ground as standing — that slice's guard, which this slice's standing ground held, no
+longer holds its put-back, which its own next run of this command makes. Where a ground of its own
+still stands, its run would put nothing back, and none is named. Name that run, under *what still
+needs a human*, in the Final report and beside *Next steps*' list, to run once this run's handoff is
+merged: `/product-workflows:brd-reconcile <SIBLING-KEY> @<its canonical review>`, the review its
+latest reconciliation record's last pass heading names, or
+`/product-workflows:brd-reconcile <SIBLING-KEY> --contract @<the contract-answer record>` where that
+heading names a contract-answer record — each read off that slice's own files, never guessed; where
+neither is found, name the slice and the requirement for a person instead.
 
 ---
 
