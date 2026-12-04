@@ -197,7 +197,10 @@ terminal phase for session lessons-learned — replaced by `defect-reporter` und
 - **Every interview question settled, or held for the customer.** Any question still *deferred*,
   *needs grounding* or *untagged* stops with `BRD_PACKAGE_ROUND_UNSETTLED` — save a delivery-team
   `[V]` deferred only on questions held for the customer, which is admitted, never sent to the
-  customer, and named in the run's final report as waiting on their answers — see
+  customer, and named in the run's final report as waiting on their answers. The stop names
+  `/brd-interview <BRD-KEY> --round <N>` for each round holding such a question, since a bare
+  `/brd-interview` works the lowest open round, which may hold only questions held for the customer
+  and so move nothing — see
   [Gates](#gates) for why *held for the customer* is the one holding state this command admits,
   with a `[V]` whose deferral waits on such questions alone.
 - **Something for the customer to decide.** No `[C]` question, no open `[AS#n]` and no `[VD#n]` at
@@ -606,7 +609,8 @@ A run that stops — at any gate or check above, on a refusal under *What it nee
 - **It changes no ledger disposition.** The final report's ledger line reports where allocation
   stands; allocation itself is `/brd-split`'s walk. Two other runs may move a row afterwards, and
   neither is this one: [`/brd-reconcile`](brd-reconcile.md) freezes a customer decision that settles
-  it differently, and a [`/brd-split`](brd-split.md) **re-cut** on the parent re-points a row this
+  it differently, or puts back a row a withdrawal it recorded rejected, once no answer that
+  withdrawal rested on still stands, and a [`/brd-split`](brd-split.md) **re-cut** on the parent re-points a row this
   BRD's own walk sent to `deferred-to: <itself>` onto a sibling that will build it — writing
   `covered-by` on this BRD's row for it. Being interviewed disqualifies a re-cut's *receiver* and
   never its *donor*, so a BRD that has reached this command is an ordinary donor.
