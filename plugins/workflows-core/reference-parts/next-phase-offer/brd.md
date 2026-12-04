@@ -181,7 +181,7 @@ array carries every option.
   (`/product-workflows:brd-interview`'s next-step phase owns that list).
 - `/product-workflows:brd-package <BRD-KEY>` → *(the customer reviews it off-platform, and the round
   holding each customer question stays open until the answer comes back, or the question stops
-  applying, or `/product-workflows:brd-reconcile <BRD-KEY> --contract` records an answer the customer already gave in a contract document)* →
+  applying, or `/product-workflows:brd-reconcile <BRD-KEY> --contract` records an answer the customer already gave in a contract document; a question that stopped applying because its requirement defects were withdrawn applies again, held for the customer and its round open again, where `/product-workflows:brd-reconcile` puts one of those defects back)* →
   `/product-workflows:brd-reconcile <BRD-KEY> [@<review-file>]` (PM) — `@<review-file>` on the
   archive route, and on the repository route only where the customer sent a file back instead of
   committing the review beside the bundle, which `/product-workflows:brd-reconcile` finds without a
@@ -190,8 +190,11 @@ array carries every option.
   pipeline for a slice the customer reviewed (a slice needing no review hands over from
   `/product-workflows:brd-interview`, above), and its own re-entry. **Re-entry:** another `/product-workflows:brd-interview <BRD-KEY>`
   round where this run reopened a decision and no round stays open holding only questions held for the
-  customer — a round open on a *deferred*, *untagged* or *needs grounding* question is one that run
-  resumes — `/product-workflows:brd-package <BRD-KEY>` where questions
+  customer, or where a round stays open on a question `/product-workflows:brd-package`'s rounds gate
+  refuses — a *deferred*, *untagged* or *needs grounding* question, a `[V]` whose wait on the customer
+  this run ended among them, save a `[V]` deferred only on questions held for the customer — which that
+  run resumes, with `--round <N>` naming that round where more than one round is open —
+  `/product-workflows:brd-package <BRD-KEY>` where questions
   remain for the customer, or where a contract-mode run froze an answer and that command has something to send, `/product-workflows:prd-ground <BRD-KEY> --rebaseline` where the review
   challenged a code claim, or `/product-workflows:brd-reconcile <BRD-KEY> @<review-file>` on the same review where this run could only record a dependent's sweep — `--contract @<the contract-answer record>` after a contract-mode pass. **Advance is offered off the slice key this run reconciled** —
   `/product-workflows:brd-reconcile` itself never resolves a root, so there is no level of its own
