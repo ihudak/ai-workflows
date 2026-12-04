@@ -333,10 +333,10 @@ the row's earlier value cannot be restored or the slice no longer claims the
 requirement, where the row cannot be read or written, where the row still cites a defect it cannot
 restore, or where any of its defects was withdrawn by hand or by a release before 3.97.0 — by no line
 of this slice's or a sibling's. Where a release before 3.97.0 replaced an answer the withdrawal
-rested on, or re-decided or completed it — or finished a later release's run that did — no line
-records whether the newer answer still withdraws the requirement, so the run reads that answer
+rested on, or re-decided or completed it — or finished a later release's run that did, before that
+run recorded any withdrawal or put-back — no line records whether the newer answer still withdraws the requirement, so the run reads that answer
 again: where it still drops the requirement, the run records it on a line of its own and the
-requirement stays withdrawn on it, named no more; where it does not, the run puts nothing back and
+requirement stays withdrawn on it, named no more while that answer stands; where it does not, the run puts nothing back and
 names the requirement for you. A
 withdrawal made by hand or by an older release is named too where this run's answer replaces the
 one that made it, whether or not anything was recorded beside it. A row rejected by your delivery
