@@ -1919,7 +1919,7 @@ run left is adopted*), first `- **Adopts:**`, naming each adopted pass by its fi
 for each, every listed entry that was not written — written here, before any id is assigned, so an
 id this run reuses is never read as the adopted pass's. Then `- **Status:** freezing`;
 `- **Mode:** schema` or `- **Mode:** free-text`, the mode *Ingest the review* read the review in, which
-*Apply the required corrections* needs to match a row by its position — or `- **Mode:** contract`, in contract mode, which reads no review; on a `--sent` run, `- **Sent:** customer-sent-<YYYYMMDD>/`, the folder *Canonicalise the returned review* step 4 copied the sent material into or found it in, so that every later run over this review reads that folder (*The passes a re-run adopts*); `- **Withdrawals:** recorded`, on every pass, saying this run records each withdrawal it makes on a `- **Withdrawal:**` line of the pass, so a pass carrying none was opened by a release before 3.97.0, which records none (*Resolve the defects the review settled*, *Put back a withdrawal no answer still stands on*); `- **Supersessions:** recorded`, on every pass, saying this run records each supersession its records make on a `- **Supersession:**` line of the pass, so a pass carrying none was opened by a release before 3.98.0, which records none, and the check that reads those lines reads its records again rather than take the line's absence as an answer (*Update the coverage ledger*, *A superseded row whose answer no longer stands is named*); and `- **Frozen:**`, listing
+*Apply the required corrections* needs to match a row by its position — or `- **Mode:** contract`, in contract mode, which reads no review; on a `--sent` run, `- **Sent:** customer-sent-<YYYYMMDD>/`, the folder *Canonicalise the returned review* step 4 copied the sent material into or found it in, so that every later run over this review reads that folder (*The passes a re-run adopts*); `- **Withdrawals:** recorded`, on every pass, saying this run records each withdrawal it makes on a `- **Withdrawal:**` line of the pass, so a pass carrying none was opened by a release before 3.97.0, which records none, and one carrying it that such a release adopted and finished reads as carrying none (*Resolve the defects the review settled*, *Put back a withdrawal no answer still stands on*); `- **Supersessions:** recorded`, on every pass, saying this run records each supersession its records make on a `- **Supersession:**` line of the pass, so a pass carrying none was opened by a release before 3.98.0, which records none, and one carrying it that such a release adopted and finished reads as unread — the check that reads those lines reads such a pass's records again rather than take a line's absence as an answer (*Update the coverage ledger*, *A superseded row whose answer no longer stands is named*); and `- **Frozen:**`, listing
 every record this phase is about to
 freeze, complete from `open` or re-decide in place, each with what it answers — a `[C]` by round and
 position, an `[AS#n]`, or an `[SR#n]` with the self-review file named — and, for one frozen taken
@@ -2942,10 +2942,12 @@ save where the second, read again, stands on this run's own line:
   pass whose `- **Frozen:**` line lists its superseder — the `[CD#m]` its closing
   `Superseded <YYYYMMDD>: by [CD#m]` paragraph names — carries no such line, or where no pass lists
   that record; and one moved by a later pass's `- **Frozen:**` line, completed or re-decided in
-  place, is unread where that pass carries none. A release before 3.97.0 moved it and recorded no
-  withdrawal its new answer may still make, so it is read again, as a reverted ground is (*The
+  place, is unread where that pass carries none. A release before 3.97.0 moved it, or finished the
+  pass that did, and recorded no withdrawal its new answer may still make, so it is read again, as a reverted ground is (*The
   ground test*, above): the record read is its superseder, for a ground that is `superseded`, and
-  the ground itself, for one completed or re-decided in place. Where that record reads `decided`,
+  the ground itself, for one completed or re-decided in place — **save where a later line of the
+  open span already names that record**: it is not read again, and the ground stands or is gone as
+  that record does, by the test above. Where that record reads `decided`,
   `reopened` or `open` and its answer, read as *Which of the three a settled defect takes* reads any
   answer, still drops the requirement, it goes on this run's own Withdrawal line for the requirement
   — one written for it where this run has none, its `defects` and `row` reading `none` — and stands,
@@ -2953,7 +2955,11 @@ save where the second, read again, stands on this run's own line:
   counted as gone: a requirement whose every other ground is gone and one of whose unread grounds no
   longer withdraws it, read again, is named, never put back. A pass carrying
   no such line that a pass carrying one names on its `- **Adopts:**` line reads as recorded: the
-  adopting run counted its records as its own, and wrote their withdrawals on its own lines.
+  adopting run counted its records as its own, and wrote their withdrawals on its own lines. **A pass
+  carrying one that a pass carrying none names on its `- **Adopts:**` line reads as carrying none**:
+  the release before 3.97.0 that finished it counted its records as its own and recorded none of
+  their withdrawals, so a withdrawal they still make is read again here rather than trusted to a line
+  that was never written.
 
 **A row no line rejected is no withdrawal, and stops only itself.** Where the requirement's row reads
 a `rejected` value no `- **Withdrawal:**` line of this slice wrote after ` → ` — the delivery side's
@@ -3215,8 +3221,9 @@ Its slots are separated by ` — ` and read by position, never as prose:
   check below writes for a record it reads again, that record alone;
 - `row`, the row's value now, ` → `, and the value this phase is to write for it. **Where the row
   already reads the value every such record gives it, the line is written anyway, with that value on
-  both sides** — a correction that drops the same row again, or a record left `open` re-giving the
-  value the row reads — so the latest line on the row names a record that still stands. It is
+  both sides** — a correction that drops the same row again, a record left `open` re-giving the
+  value the row reads, or another question's answer giving the same value — so the line joins the
+  lines that set that value, and the check below pools its records with theirs as grounds. It is
   `none` where a withdrawal of this run wins the row (above), where the row reads `rejected`, where
   this slice's ledger holds no row for the requirement (*Resolve the defects the review settled*,
   *That ledger write lands only where the dropped row is a row of this BRD's own ledger*), or where
@@ -3239,77 +3246,88 @@ say so, with the exit and the script's stderr line, on every run while it fails.
 
 **A superseded row whose answer no longer stands is named, never restored.** Take each requirement
 a `- **Supersession:**` line of this slice's reconciliation records names — every
-`reconciliation-<YYYYMMDD>.md` in this folder, this run's pass included, read in the order *Put back
-a withdrawal no answer still stands on* reads its lines (its *Where the lines are read*) — and
-settle four things:
+`reconciliation-<YYYYMMDD>.md` in this folder, this run's pass included — and settle four things:
 
 1. **The lines' last word on the row.** Walk the requirement's Supersession, Withdrawal and Reopen
-   lines in that order — every one, a line a complete Reopen line has emptied from that section's
-   open span included — holding the **tracked value** and what set it, none at first. A
-   Supersession or Withdrawal line whose `row` slot is not `none` sets the tracked value to its
-   value after ` → `, set by that line. **Where such a line's value before ` → ` is not the tracked
-   value, something no line records changed the row between the two lines** — a person — and that
-   value before ` → ` counts as the person's. A Reopen line whose `row` slot is not `none` sets the
-   tracked value to the value it restored, set by whatever had set that value when the latest
-   Withdrawal line before it with a `row` slot other than `none` was written: the line that had set
-   the tracked value, the person where it counted as theirs, or nothing where no line before it had
-   set one.
+   lines in the order *Put back a withdrawal no answer still stands on* reads its lines (its *Where
+   the lines are read*) — by record date, then position, every kind interleaved, never grouped by
+   kind — every one, a line a complete Reopen line has emptied from that section's open span
+   included, holding the **tracked value** and **what set it** — a set of lines, the person, or
+   nothing — nothing at first. Take each Supersession or Withdrawal line whose `row` slot is not
+   `none` in two steps. First, **where its value before ` → ` is not the tracked value, something no
+   line records changed the row between the two lines** — a person — so that value becomes the
+   tracked value, set by the person. Then the line sets the tracked value to its value after ` → `,
+   set by that line alone — save that where this is the value already held and lines set it, as a
+   Supersession line in the unchanged-target form gives it, the line joins those lines, so the set
+   holds every Supersession line that set the value since the row last held another — a withdrawal a
+   Reopen line undid not counting as one. A Reopen line
+   whose `row` slot is not `none` sets the tracked value and what set it back to both as they stood
+   once the latest Withdrawal line before it whose `row` slot is not `none` had taken its first step:
+   the value it restored, set by the lines, the person or nothing that had set it then.
 2. **The row still reads it.** The row, in the read above, reads exactly the tracked value, and that
    value is a `superseded-by` value. Any other reading — no row, or any other value — ends the check:
    a person changed the row, and acted.
-3. **The line in force** is the line that set the tracked value, and it is a Supersession line.
+3. **The lines in force** are the lines that set the tracked value, and they are Supersession lines.
    Where the person set it, or nothing did, there is nothing to check here: a value restored to the
    person's is theirs, and one no line wrote is named only as *An unrecorded supersession* (below)
    says.
-4. **Every ground of that line is gone.** Its grounds are its `by` records. A ground **stands** where
-   it reads `decided`, `reopened` or `open` and has not moved since that line: it has moved where a
-   later pass's `- **Frozen:**` line lists it — completed from `open` or re-decided in place — and no
-   Supersession line of that pass names it for the requirement, or where its `argumentation` carries
-   a `Reverted <YYYYMMDD>:` paragraph dated on or after the date of the record holding the line, as
-   *The ground test* dates one. Otherwise it is **gone** — `superseded`, `withdrawn` or moved — once
-   read again where it must be (below).
+4. **Every ground of those lines is gone.** The grounds are the `by` records of every line in force,
+   pooled, as *Put back a withdrawal no answer still stands on* pools the grounds of an open span. A
+   ground **stands** where it reads `decided`, `reopened` or `open` and has not moved since the
+   latest line in force naming it: it has moved where a later pass's `- **Frozen:**` line lists it —
+   completed from `open` or re-decided in place — and no Supersession line of that pass names it for
+   the requirement, or where its `argumentation` carries a `Reverted <YYYYMMDD>:` paragraph dated on
+   or after the date of the record holding that line, as *The ground test* dates one. Otherwise it is
+   **gone** — `superseded`, `withdrawn` or moved — once read again where it must be (below). One
+   ground that stands keeps the row from being named, whichever line names it.
 
 Where all four hold, name the requirement at the top of *what still needs a human*, beside what *Put
-back a withdrawal no answer still stands on* names there, and in the Final report, on every run while
-they hold: the row and the value it reads; the line in force, by the reconciliation record and the
-pass holding it; each ground and what moved it — its superseder, its withdrawal, the pass that
-completed or re-decided it, or its `Reverted` paragraph's date; and what the row that value names now reads, by the same read, or that
-it is a row of another ledger. Say how the name clears: a person sets the row by hand to another
-value, which ends the check at step 2, or a later answer of the customer's that replaces the
-requirement with that same row is frozen, whose Supersession line, written in the unchanged-target
-form, stands — a row a person wants kept as it reads clears only the second way, since setting it by
-hand to the value it already reads leaves no trace a line can show. **Nothing is written**: no
-command but `/brd-split`'s walk allocates (*`covered-here` and `covered-by` are not*, above), and
-which row is built is the customer's word and a person's call.
+back a withdrawal no answer still stands on* names there, and in the Final report, on every run
+while they hold: the row and the value it reads; each line in force, by the reconciliation record
+and the pass holding it; each ground and what moved it — its superseder, its withdrawal, the pass
+that completed or re-decided it, or its `Reverted` paragraph's date; and what the row that value
+names now reads, by the same read, or that it is a row of another ledger. Say how the name clears: a
+person sets the row by hand to another value, which ends the check at step 2, or a later answer of
+the customer's that replaces the requirement with that same row is frozen, whose Supersession line,
+written in the unchanged-target form, stands — a row a person wants kept as it reads clears only the
+second way, since setting it by hand to the value it already reads leaves no trace a line can show.
+**Nothing is written**: no command but `/brd-split`'s walk allocates (*`covered-here` and
+`covered-by` are not*, above), and which row is built is the customer's word and a person's call.
 
-**Read again.** A ground of the line in force is read again where a `Reverted` paragraph moved it,
+**Read again.** A ground of the lines in force is read again where a `Reverted` paragraph moved it,
 or where it is **unread**: one that is `superseded` where the pass whose `- **Frozen:**` line lists
 its superseder — the `[CD#m]` its closing `Superseded <YYYYMMDD>: by [CD#m]` paragraph names —
-carries no `- **Supersessions:** recorded` line, or where no pass lists that record; or one moved by
-a later pass's `- **Frozen:**` line, completed or re-decided in place, where that pass carries none.
-A pass carrying no such line that a pass carrying one names on its `- **Adopts:**` line reads as
-recorded, as *Put back a withdrawal no answer still stands on* reads its own marker. The record read
-is the superseder, for a ground that is `superseded`, and the ground itself, for one reverted,
-completed or re-decided in place. Where that record reads `decided`, `reopened` or `open` and its
-answer, read as the table above reads any answer, still replaces the requirement with the row the
-tracked value names, it goes on a Supersession line of this run's own for the requirement, appended
-now in the unchanged-target form — `by` that record, `row` the tracked value on both sides — and
-stands, then and on every later run until it moves; where it does not, the ground is gone. **A pass
-from 3.98.0 records every supersession its records make**, so a superseder it froze that no
-Supersession line of it names for the requirement does not replace the requirement, and its ground
-is gone without a reading: reading it again could silence, on a reading other than its own run's,
-the very name this check exists to give.
+reads as unread, or where no pass lists that record; or one moved by a later pass's `- **Frozen:**`
+line, completed or re-decided in place, where that pass reads as unread. **A pass reads as unread**
+where it carries no `- **Supersessions:** recorded` line, save one a pass carrying that line names on
+its `- **Adopts:**` line, which reads as recorded, since the adopting run counted its records as its
+own and recorded their supersessions on its own lines; and a pass carrying that line reads as unread
+where a pass carrying none names it on its `- **Adopts:**` line, since the release before 3.98.0
+that finished it recorded none of its records' supersessions. Every other pass reads as recorded.
+The record read is the superseder, for a ground that is `superseded`, and the ground itself, for one
+reverted, completed or re-decided in place — **save where a later line in force already names that
+record**: it is not read again, and the ground stands or is gone as that record does, by step 4
+above. Where that record reads `decided`, `reopened` or `open` and its answer, read as the table above
+reads any answer, still replaces the requirement with the row the tracked value names, it goes on a
+Supersession line of this run's own for the requirement, appended now in the unchanged-target form —
+`by` that record, `row` the tracked value on both sides — which joins the lines in force, so that
+record is a ground that stands, then and on every later run until it moves; where it does not, the
+ground is gone. **A pass that reads as recorded records every supersession its records make**, so a
+superseder it froze that no Supersession line of it names for the requirement does not replace the
+requirement, and its ground is gone without a reading: reading it again could silence, on a reading
+other than its own run's, the very name this check exists to give.
 
 **An unrecorded supersession is named once.** Where a record this run supersedes or re-decides in
 place had an answer that moved a row of this ledger to `superseded-by` — a settlement's dropped row,
 or a requirement it replaced with another, read as *Resolve the defects the review settled* and this
-phase read them — and no Supersession line of this slice set the value that row reads, by the walk
-above run over the requirement's lines, name the row once, in this run, under *what still needs a
-human* and in the Final report, with both records: a release before 3.98.0, a hand edit or another command wrote that value,
-so whether it still stands is a person's call. This mirrors the unrecorded withdrawal *Put back a
-withdrawal no answer still stands on* names. **A supersession no line records that the put-back
-restores as a row's value before a withdrawal is checked by nothing else**: no line records it, as
-before 3.98.0, and it is named only where a correction meets it, by this rule.
+phase read them — and that row reads a `superseded-by` value that no Supersession line of this slice
+set, by the walk above run over the requirement's lines, name the row once, in this run, under *what
+still needs a human* and in the Final report, with both records: a release before 3.98.0, a hand
+edit or another command wrote that value, so whether it still stands is a person's call. This
+mirrors the unrecorded withdrawal *Put back a withdrawal no answer still stands on* names. **A
+supersession no line records that the put-back restores as a row's value before a withdrawal is
+checked by nothing else**: no line records it, as before 3.98.0, and it is named only where a
+correction meets it, by this rule.
 
 **A `superseded-by` cycle is named on every run while it stands.** Through the same read, follow
 each row reading `superseded-by: [BR#n]` whose `[BR#n]` is a row of this ledger to that row, and on
@@ -3635,14 +3653,18 @@ append to the pass *Freeze the customer decisions* opened `- **Swept:** <DEPENDE
 qualified prose form this phase fixes — `<changed id>`, for an item of the applied-from pass, being
 the decision its `applied_from` names. Each line is written once and never edited.
 
-**A swept record that grounds a dependent's withdrawal names the run that tests it again.** Where
-this phase writes a dependent's record `reverted` or `withdrawn` and that record is on the `by` slot
-of a line of an open span in that dependent — its own `- **Withdrawal:**` lines, read as *Resolve the
-defects the review settled* reads this slice's (*Put back a withdrawal no answer still stands on*) —
-and no other ground of that span stands, read as that section's sibling guard reads a sibling's,
-only the dependent's own next run of this command tests that withdrawal again, and nothing on its
-side names that run. Where another ground of it still stands, that run would put nothing back, and
-none is named. Name it, under *what still needs a human*, in the Final report and beside *Next
+**A swept record that grounds a dependent's withdrawal or supersession names the run that tests it
+again.** Where this phase writes a dependent's record `reverted` or `withdrawn` and that record is on
+the `by` slot of a line of an open span in that dependent — its own `- **Withdrawal:**` lines, read
+as *Resolve the defects the review settled* reads this slice's (*Put back a withdrawal no answer
+still stands on*) — and no other ground of that span stands, read as that section's sibling guard
+reads a sibling's; or where that record is a ground of the Supersession lines in force on a
+requirement of that dependent — its own `- **Supersession:**`, `- **Withdrawal:**` and
+`- **Reopen:**` lines walked as *Update the coverage ledger* walks this slice's (its *A superseded row
+whose answer no longer stands is named, never restored*, step 1) — and no other ground of those pooled
+lines stands, read the same way, only the dependent's own next run of this command tests that
+withdrawal or that supersession again, and nothing on its side names that run. Where another ground
+still stands, that run would put nothing back and name nothing, and none is named. Name it, under *what still needs a human*, in the Final report and beside *Next
 steps*' list, to run once this run's handoff is merged: `/product-workflows:brd-reconcile
 <DEPENDENT-KEY> @<its canonical review>`, the review its latest reconciliation record's last pass
 heading names, or `/product-workflows:brd-reconcile <DEPENDENT-KEY> --contract @<the contract-answer
@@ -4023,8 +4045,8 @@ changed, why, which ids, and what still needs a human:
 - **What still needs a human** — first, every case *Resolve the defects the review settled* names
   for a person under *Put back a withdrawal no answer still stands on* (its *What stays named for a
   person*), each with what it names there, and every run that section, or *The propagation sweep*,
-  names for a sibling or a dependent whose withdrawal this run moved (*A sibling this run frees is
-  named*, *A swept record that grounds a dependent's withdrawal*); then every superseded row whose
+  names for a sibling whose withdrawal, or a dependent whose withdrawal or supersession, this run moved (*A sibling this run frees is
+  named*, *A swept record that grounds a dependent's withdrawal or supersession*); then every superseded row whose
   answer no longer stands, unrecorded supersession and `superseded-by` cycle *Update the coverage
   ledger*'s last three checks name, each with what it names there, or that those checks could not
   be made, with why; then every `[SR#n]` answer carried `unmatched` because the package the
@@ -4527,10 +4549,11 @@ waits on the *dependent's* register reaching the default branch, while the place
 `Phase handoff:` outcome line — a different merge, which is why the condition is written in the
 option's own text like every other one in the list.
 
-**Beside either list, name each run a sibling or a dependent owes for a withdrawal this run
-moved** — the `/product-workflows:brd-reconcile <KEY> @<review>` or `--contract @<record>` run
-*Resolve the defects the review settled* names for a sibling this run frees, and *The propagation
-sweep* for a dependent whose withdrawal rested on a record it swept — each to run once this run's
+**Beside either list, name each run a sibling or a dependent owes for a withdrawal or a
+supersession this run moved** — the `/product-workflows:brd-reconcile <KEY> @<review>` or
+`--contract @<record>` run *Resolve the defects the review settled* names for a sibling this run
+frees, and *The propagation sweep* for a dependent whose withdrawal or supersession rested on a
+record it swept — each to run once this run's
 handoff is merged. It is prose, never an array option, since it names work on a different key.
 
 **Beside either list, name `/product-workflows:brd-interview <DEPENDENT-KEY>` for every record
@@ -4660,8 +4683,8 @@ stated in full; every dated artifact bannered, and every overturned bundle docum
 bannered; the defect resolutions with the log's path; **every requirement put back** — its row restored, the
 defects it wrote `open` and how each was then resolved or left, the questions it held again — with
 what landed and what did not, and every withdrawal not put back, with why (*Put back a withdrawal no
-answer still stands on*), and every run named for a sibling or a dependent whose withdrawal this run
-moved (*A sibling this run frees is named*, *A swept record that grounds a dependent's withdrawal*);
+answer still stands on*), and every run named for a sibling whose withdrawal, or a dependent whose
+withdrawal or supersession, this run moved (*A sibling this run frees is named*, *A swept record that grounds a dependent's withdrawal or supersession*);
 the ledger rows moved, and every superseded row whose answer no longer stands, unrecorded
 supersession and `superseded-by` cycle *Update the coverage ledger*'s last three checks name, or
 that those checks could not be made, with why; **the propagation
