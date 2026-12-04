@@ -571,7 +571,8 @@ never hard-block. Under `run_flags.enforced_model` (`workflows-core:model-routin
 
 **Every table row and `claims:` entry this run writes goes through `${CLAUDE_PLUGIN_ROOT}/scripts/split-rows.py`, never through an edit of the run's own, and so, from Phase 1.5 on, does every row whose cells it shows the operator or reads to place a row** — Phase 0's reads of dispositions, claims and ids are its own. A row split by hand on ` | ` merges an empty cell with its neighbour, so one mis-split cell corrupts a ledger row, and a `claims:` entry written without its quotes reads as no claim at all (`${CLAUDE_PLUGIN_ROOT}/references/brd-format.md` §2.1). The script splits every row by the one rule the plugin's `scripts/ledger-evidence.py` splits a ledger by (`brd-format.md` §2.3), copies a cell as it stands and decodes one it shows, writes each file whole through a temporary file beside it, so a write that fails leaves the file as it was, and names no path in what it prints. Each step below names the verb it runs and its arguments; the script's docstring is the whole contract:
 
-- `rows` — a folder's ledger rows, chosen by disposition and by id, each with its inventory cells decoded: Phase 1's last step, Phase 1.5 Step A, Phase 4 Steps 2 and 2R, Phase 4.5;
+- `rows` — a folder's ledger rows, chosen by disposition and by id, each with its inventory cells decoded and its first line cut by Phase 4 Step 1's rule: Phase 1's last step, Phase 1.5 Step A, Phase 4 Steps 1, 2 and 2R, Phase 4.5;
+- `ranges` — a set of `[BR#n]` lists as counts and ranges: Phase 4 Step 1;
 - `seed` — a new slice's `brd-link.md`, inventory and ledger: Phase 3 steps 3–5;
 - `claim` — ids added to a slice's `claims:` list, the list written whole: Phase 4 Steps 1 and 2;
 - `disposition` — `disposition` cells written by id, a row not reading the disposition the run expects refused: Phase 4 Steps 1, 2 and 2R, Phase 4.5;
@@ -938,15 +939,30 @@ instruction placed each on, rather than absorbing them.
 **What the offer states before anything is written**, in the prose beside the list:
 
 1. the disposition it will write, spelled out — `covered-by: <CHILD-KEY>` with the key filled in
-   (on the several-slice row, once per row, each with its own key), `covered-here`, or, on the re-cut path, `covered-by: <B-KEY>` with the receiver filled in;
-2. the count, and every `[BR#n]` in the set with the first line of its `text`, decoded
-   (`brd-format.md` §2.3), and on the several-slice row the key it goes to, so a row that does not
-   belong is visible without opening the ledger;
+   (on the several-slice row, each row's own key — beside the row at or below 50 rows, and once per key, with that key's rows, above 50, as item 2 gives them), `covered-here`, or, on the re-cut path, `covered-by: <B-KEY>` with the receiver filled in;
+2. the count, and the rows of the set, so a row that does not belong is visible without opening the
+   ledger — **one line per row at or below 50 rows, and counts and ranges above 50**:
+   - **At or below 50 rows**, every `[BR#n]` in the set with the first line of its `text`, decoded
+     (`brd-format.md` §2.3), and on the several-slice row the key it goes to.
+   - **Above 50 rows**, the count for each target — each `<CHILD-KEY>` on the several-slice row, and
+     the one key, `covered-here` or the one `<B-KEY>` on the other three — with that target's rows as
+     `[BR#n]` ranges: a run of two or more consecutive numbers written as its first and last joined
+     by an en dash, `[BR#3]–[BR#41]`, runs and single ids separated by `, `. Take them from the row
+     script's `ranges`, every target's rows on its standard input as one JSON object of the target to
+     its list (*The row script*). The one-line-per-row form stays one answer away: the list above 50
+     rows carries a fourth option that prints it (*The list*, below).
+   - **Every first line shown is cut by one rule.** A first line of 110 characters or fewer is shown
+     whole. A longer one is cut to the longest part of it that ends before a space and is 110
+     characters or fewer, its trailing spaces dropped, then `…`; where its first 111 characters hold
+     no space, it is cut after its 110th character, then `…`. The full text stays in the inventory
+     and the ledger, which the offer changes nothing of. The row script's `rows --brd "<BRD-dir>"`,
+     with one `--id` per row, prints each row's `first_line` cut by exactly this rule: show that
+     field, never one cut by hand;
 3. in `full` mode with `recut_mode` false, that it also adds each of those `[BR#n]` to its `<CHILD-KEY>`'s `brd-link.md`
    `claims:` list — the same second write Step 2's **Assign to a named slice** bullet performs, not
    an extra one. **On the re-cut path the writes after the parent's are different ones and are stated as such**: the *donor's* ledger row takes `covered-by: <B-KEY>` second, and any *other* standing child's row naming the donor for the same `[BR#n]` takes it third, in that order (Step 2R) — and no `claims:` list is touched here at all — the donor's entry is withdrawn and the receiver's added by Step 3's reconcile, on this path exactly as on any other;
 4. every row it will **not** write, and why — each row Phase 1.5 placed elsewhere, named with its
-   placement; **on the re-cut path that is instead every candidate the placement left unplaced**, named with the donor it stays with and the fact that nothing will walk it;
+   placement; **on the re-cut path that is instead every candidate the placement left unplaced**, named with the donor it stays with and the fact that nothing will walk it. Above 50 such rows, give them as item 2 gives a set that size: a count for each placement, or for each donor on the re-cut path, with that group's rows as ranges;
 5. that Step 3's reconcile, Phase 4.5 and Phase 6 all run exactly as they would after a
    one-at-a-time walk, over the same files;
 6. that it settles nothing beyond those N rows: a bulk write is the per-row write of the walk this
@@ -955,17 +971,21 @@ instruction placed each on, rather than absorbing them.
    (`${CLAUDE_PLUGIN_ROOT}/references/coverage-ledger-format.md` §3, and §3.2 for the re-point's
    writes) and the same gate (§4), with no
    row reaching a terminal disposition by a route that file does not already own;
-7. **on the re-cut path only, for each row in the set: its donor's key, and every decision in that donor's `decisions.md` whose `evidence` touches the row** — the same report Step 2R makes per row, made once here instead, because a bulk answer is the operator's one chance to see it. **Resolving "touches" is two hops and neither is a guess**: a decision's `evidence` list holds `[CG#n]`/`[DG#n]` ids (`${CLAUDE_PLUGIN_ROOT}/references/decision-register-format.md` §1), and a finding's `claim` is the `[BR#n]` premise it was derived against (`workflows-core:grounding-format` §2), so a decision touches this row where any finding in its `evidence` list carries this `[BR#n]` as its claim — resolved against the donor's own grounding files. Report each by `id` and `statement`. **It is advisory, and nothing here edits a decision**: those decisions record the donor's refusal to build the row, which the move leaves standing (`${CLAUDE_PLUGIN_ROOT}/references/coverage-ledger-format.md` §3.2). A donor with no such decision is named as having none, rather than omitted — an operator who cannot tell "nothing was decided about this row" from "the report skipped it" is not being shown anything.
+7. **on the re-cut path only, for each row in the set: its donor's key, and every decision in that donor's `decisions.md` whose `evidence` touches the row** — the same report Step 2R makes per row, made once here instead, because a bulk answer is the operator's one chance to see it. **Resolving "touches" is two hops and neither is a guess**: a decision's `evidence` list holds `[CG#n]`/`[DG#n]` ids (`${CLAUDE_PLUGIN_ROOT}/references/decision-register-format.md` §1), and a finding's `claim` is the `[BR#n]` premise it was derived against (`workflows-core:grounding-format` §2), so a decision touches this row where any finding in its `evidence` list carries this `[BR#n]` as its claim — resolved against the donor's own grounding files. Report each by `id` and `statement`. Above 50 rows in the set, give it once per donor rather than once per row: the donor's key, its rows as item 2's ranges, and each decision touching any of them, by `id` and `statement` and with the `[BR#n]` it touches. **It is advisory, and nothing here edits a decision**: those decisions record the donor's refusal to build the row, which the move leaves standing (`${CLAUDE_PLUGIN_ROOT}/references/coverage-ledger-format.md` §3.2). A donor with no such decision is named as having none, rather than omitted — an operator who cannot tell "nothing was decided about this row" from "the report skipped it" is not being shown anything.
 
 **The list.** `<N>`, `<CHILD-KEY>`, `<B-KEY>` and the disposition are substituted exactly as `<BRD-KEY>` and
 `<recommended>` are substituted elsewhere in this phase; the array is otherwise presented verbatim
-(`workflows-core:escalation-rules`, *Choice lists are presented verbatim*), and each of the four below is three options, inside §0's
-two-to-four cap, with the free-text answer the harness supplies handled below.
+(`workflows-core:escalation-rules`, *Choice lists are presented verbatim*), and each of the four below has two forms, inside §0's
+two-to-four cap, with the free-text answer the harness supplies handled below: **three options where the set holds 50 rows or fewer**, which item 2 lists one line per row, and **four where it holds more than 50**, the three and, after them, a fourth that prints that one-line-per-row listing. Put the form the set's size selects; each is presented verbatim.
 
 **`split_mode: full`, `recut_mode` false, one slice:**
 
 ```
 choices: ["Write covered-by: <CHILD-KEY> on all <N> rows now", "Write it on all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every remaining row one at a time — decide each row"]
+```
+
+```
+choices: ["Write covered-by: <CHILD-KEY> on all <N> rows now", "Write it on all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every remaining row one at a time — decide each row", "List every row of the set first, each with its first line — then this question again"]
 ```
 
 **`split_mode: full`, `recut_mode` false, several slices:**
@@ -974,10 +994,18 @@ choices: ["Write covered-by: <CHILD-KEY> on all <N> rows now", "Write it on all 
 choices: ["Write covered-by on all <N> rows now — each to the slice its placement names", "Write it on all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every remaining row one at a time — decide each row"]
 ```
 
+```
+choices: ["Write covered-by on all <N> rows now — each to the slice its placement names", "Write it on all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every remaining row one at a time — decide each row", "List every row of the set first, each with its first line and its slice — then this question again"]
+```
+
 **`split_mode: allocate-only`:**
 
 ```
 choices: ["Write covered-here on all <N> rows now (Recommended — every row this walk stands on is a row the parent allocated here, which is the marker the per-row picker carries on each of them, made once)", "Write it on all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every remaining row one at a time — decide each row"]
+```
+
+```
+choices: ["Write covered-here on all <N> rows now (Recommended — every row this walk stands on is a row the parent allocated here, which is the marker the per-row picker carries on each of them, made once)", "Write it on all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every remaining row one at a time — decide each row", "List every row of the set first, each with its first line — then this question again"]
 ```
 
 **`split_mode: full`, `recut_mode: true`:**
@@ -986,7 +1014,11 @@ choices: ["Write covered-here on all <N> rows now (Recommended — every row thi
 choices: ["Re-point all <N> rows to <B-KEY> now — each was deferred by the slice that holds it", "Re-point all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every candidate one at a time — decide each row"]
 ```
 
-In each of the four, the first two options carry a `description` naming every row of the set by its `[BR#n]` — on the several-slice list, each with the key it goes to — in the order the prose lists them, so the rows are named in the dialog whether or not the list was printed (`workflows-core:epic-picker` *The cap*); a row typed for the second is resolved against those, never parsed out of the answer.
+```
+choices: ["Re-point all <N> rows to <B-KEY> now — each was deferred by the slice that holds it", "Re-point all but some rows — those are walked one at a time (you'll be prompted for them)", "Walk every candidate one at a time — decide each row", "List every candidate first, each with its first line and its donor — then this question again"]
+```
+
+In each of the four, in either form, the first two options carry a `description` naming every row of the set — by its `[BR#n]` at or below 50 rows, on the several-slice list each with the key it goes to, and by item 2's ranges above 50, per target — in the order the prose lists them, so the rows are named in the dialog whether or not the list was printed (`workflows-core:epic-picker` *The cap*); a row typed for the second is resolved against those, never parsed out of the answer.
 
 **Why one list carries a marker and the other three do not** — the same rule every time, applied to what
 each picker already says. The `allocate-only` picker recommends `covered-here` on every row it
@@ -1026,6 +1058,10 @@ placed it where the instruction did, and the key question after it still offers 
   and three row prompts, not forty.
 - **Option 3** — write nothing here. Step 2 runs over every row exactly as it does on a run where
   this step never fired.
+- **Option 4**, on a list above 50 rows only — write nothing and walk nothing: print every row of the
+  set in item 2's form for 50 rows or fewer, one line per row with its first line cut by item 2's
+  rule (with its key on the several-slice list, with its donor on the re-cut path), and each row item
+  4 names in the same form, then put the same four-option question again, verbatim.
 - **A free-text answer** naming `[BR#n]` ids is read as option 2's answer and validated the same
   way; anything else falls through to option 3. **The fall-through direction is the walk, uniformly
   and at both prompts** — this one and option 2's naming prompt — which is what stops an answer this
@@ -1046,9 +1082,11 @@ interrupted run leaves every row either `unallocated` or terminal and none half-
 reconcile, or the next run's (Phase 0 step 10's reconcile path), brings back. Ids are the parent's
 throughout, and nothing else about a row changes. Then report the rows written, under the one
 disposition — on the several-slice offer, grouped by the key each went to — and the rows held back
-with why each was held back — named by the operator, or placed elsewhere by the instruction.
+with why each was held back — named by the operator, or placed elsewhere by the instruction. Above 50
+rows written or held back, report each as item 2 gives a set that size: a count and ranges per key,
+or per reason a row was held back.
 
-**On the re-cut path, write exactly what Step 2R writes, in Step 2R's order, one row at a time.** That is the parent's ledger row first, the donor's second, and the sweep of every *other* standing child's row naming the donor for that `[BR#n]` third, per `${CLAUDE_PLUGIN_ROOT}/references/coverage-ledger-format.md` §3.2 — and the order carries the same reasons under a bulk answer that it carries under the walk, so it is not the offer's to simplify: an interruption between the first two must leave the parent pointing one hop at the receiver, never a second hop through the donor, and the sweep is last because until the donor's row has moved there is nothing for another child's row to point at that is not a claim about the receiver made before it was true. **Take all three writes for one row before starting the next** — each one `disposition` run of the row script on its ledger, with the `--expect` Step 2R gives it — so that an interrupted bulk answer leaves each row either wholly re-pointed or wholly untouched, as an interrupted ordinary bulk write leaves each row either `unallocated` or terminal. Report the rows re-pointed, the receiver they went to, each row's donor, every other child's row the sweep re-pointed with it — or that the sweep found none — and every candidate not written, held back by the operator or left unplaced by the placement and therefore never in the set.
+**On the re-cut path, write exactly what Step 2R writes, in Step 2R's order, one row at a time.** That is the parent's ledger row first, the donor's second, and the sweep of every *other* standing child's row naming the donor for that `[BR#n]` third, per `${CLAUDE_PLUGIN_ROOT}/references/coverage-ledger-format.md` §3.2 — and the order carries the same reasons under a bulk answer that it carries under the walk, so it is not the offer's to simplify: an interruption between the first two must leave the parent pointing one hop at the receiver, never a second hop through the donor, and the sweep is last because until the donor's row has moved there is nothing for another child's row to point at that is not a claim about the receiver made before it was true. **Take all three writes for one row before starting the next** — each one `disposition` run of the row script on its ledger, with the `--expect` Step 2R gives it — so that an interrupted bulk answer leaves each row either wholly re-pointed or wholly untouched, as an interrupted ordinary bulk write leaves each row either `unallocated` or terminal. Report the rows re-pointed, the receiver they went to, each row's donor, every other child's row the sweep re-pointed with it — or that the sweep found none — and every candidate not written, held back by the operator or left unplaced by the placement and therefore never in the set; above 50 rows re-pointed or not written, as item 2 gives a set that size, a count and ranges per donor.
 
 **A row held back is walked, not dropped.** It is still `unallocated`, and §4's gate still blocks
 this command until Step 2 gives it a terminal disposition. A `Cancel` during that walk stops the run

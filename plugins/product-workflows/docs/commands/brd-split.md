@@ -384,8 +384,8 @@ reads was already independently verified by `/prd-ground`'s own agents.
 - **`python3`** — for two bundled scripts, standard library only. `scripts/split-rows.py` makes
   every read of a ledger or inventory row the run shows you or works from, and every table row and
   `claims:` entry it writes: a new slice's three files, each ledger `disposition` it sets — refusing a
-  row that does not read what the run expected, and `unallocated` always — and a child's reconcile, and a
-  closing check of this BRD's ledger against every
+  row that does not read what the run expected, and `unallocated` always — a child's reconcile, the
+  bulk offer's cut first lines and ranges, and a closing check of this BRD's ledger against every
   child. It splits each row by the one rule `scripts/ledger-evidence.py` splits a ledger by, so an
   empty cell keeps its column, and writes each file whole through a temporary file, so a failed write
   leaves the file as it was. `scripts/bounded.py` caps the specs-repo fetch *Ground now* makes. The
@@ -533,8 +533,12 @@ with a "nothing to commit" report on the no-op path, and on a reconcile-path run
   opposite of the ordinary case.
 
   Three things keep it an offer rather than a mode. It **states what it will write** before you
-  answer — the disposition spelled out, the count, every `[BR#n]` with the first line of its text
-  (and, with several slices standing, the slice each goes to), and, on an ordinary run, the `brd-link.md` `claims:` entries it adds alongside. On the re-cut path
+  answer — the disposition spelled out, the count, and, at 50 rows or fewer, every `[BR#n]` with the
+  first line of its text (and, with several slices standing, the slice each goes to); above 50, a
+  count per slice with its rows as ranges, `[BR#3]–[BR#41]`, and a fourth option that lists every row
+  first and then asks again. A first line longer than 110 characters is cut at the last word that
+  fits, with an ellipsis, by the bundled script, the full text staying in the inventory and the
+  ledger. On an ordinary run it also states the `brd-link.md` `claims:` entries it adds alongside. On the re-cut path
   it states a different second write and touches no `claims:` list at all: the donor's ledger row,
   taking `covered-by: <B-KEY>` after the parent's — the `claims:` entries are the reconcile's there,
   withdrawn from the donor and added to the receiver a step later. It is **refusable per row**: the second
