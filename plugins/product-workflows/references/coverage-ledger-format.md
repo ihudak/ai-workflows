@@ -934,7 +934,12 @@ A supersession the named BRD recorded is **not** "delegated and then not built".
 supersede a `[BR#n]` its own inventory holds, and every id in that inventory is the source-owning
 BRD's, copied row for row (`commands/brd-split.md` Phase 3 step 4) — so the replacing requirement
 is a row of the **source-owning BRD's** ledger, carrying its own fate and its own contribution to
-that BRD's line. Supersession moves an obligation; it does not drop one.
+that BRD's line. Supersession moves an obligation; it does not drop one. Where a correction of the
+answer that superseded a row leaves it superseded into a row nobody builds, and where rows of one
+ledger are superseded by each other in a cycle, that does not hold, and no such row is counted back
+here: `commands/brd-reconcile.md`'s *Update the coverage ledger* names each such row for a person
+(its *A superseded row whose answer no longer stands is named, never restored* and *A
+`superseded-by` cycle is named on every run while it stands*), and writes nothing.
 
 **On a parent's line the replacing row is a row of *this* ledger too**, so the move is visible in
 the same line the drop happened in. **On a slice's line an orphan row (§2) breaks that**, in either
