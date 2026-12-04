@@ -381,6 +381,17 @@ reads was already independently verified by `/prd-ground`'s own agents.
   that turns a re-run into the idea-route refusal above. Where that folder holds its PRD under its
   file name from before the artifact filenames lost their keys, the stop prints the rename of that file to `prd.md` — the commands, and the frontmatter fields it then takes, with the ARD's own rename where that file is under its old name too — in place of `/create-prd`, which reads `prd.md` alone and would write a second PRD.
 - **`$SPECS_PATH`** (required) — if unset, the run stops naming `SPECS_PATH`.
+- **`python3`** — for two bundled scripts, standard library only. `scripts/split-rows.py` makes
+  every read of a ledger or inventory row the run shows you or works from, and every table row and
+  `claims:` entry it writes: a new slice's three files, each ledger `disposition` it sets — refusing a
+  row that does not read what the run expected, and `unallocated` always — and a child's reconcile, and a
+  closing check of this BRD's ledger against every
+  child. It splits each row by the one rule `scripts/ledger-evidence.py` splits a ledger by, so an
+  empty cell keeps its column, and writes each file whole through a temporary file, so a failed write
+  leaves the file as it was. `scripts/bounded.py` caps the specs-repo fetch *Ground now* makes. The
+  run proves the first can run before it asks you anything, on every path but the no-op, and stops
+  with `BRD_SPLIT_ROWS_SCRIPT` where it cannot — or where the script refuses a file, or refuses its
+  input a second time — every write already taken staying written and nothing handed off.
 - **`$REPOS_PATH`** (*Ground now* only) — resolved as [`/prd-ground`](prd-ground.md) resolves it,
   to list the clones once for every child; where no entry resolves, the run asks for it, passes the path you type to each child run as `--repos-path` — each entry's real path; a path containing whitespace is refused and asked for again, since it cannot pass to a child run — so no child asks again, and *Cancel* there
   drops the continuation, not the split.

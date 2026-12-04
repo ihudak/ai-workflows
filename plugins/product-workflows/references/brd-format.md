@@ -932,7 +932,9 @@ or ledger `text` cell as written, as it leaves the customer's own files
 `, `, and an empty list is an empty cell.
 
 **A file written before this layout was fixed is read as it stands**: each reader takes the fields
-it needs as that file gives them. §1.1 says what a reader of a pre-layout link log does where the
+it needs as that file gives them. A reader that is one of the plugin's scripts —
+`scripts/ledger-evidence.py`, `scripts/split-rows.py` — reads it so only where its rows still split by
+rule 1 above, and refuses it, writing nothing, where they do not. §1.1 says what a reader of a pre-layout link log does where the
 document's name is not plain, and §4 how a pre-layout defect-log entry's rows are read. **Only a run
 that writes the whole file rewrites it in its owner's layout** — `/brd-intake` writing the link log,
 as it does on every run, or the inventory's, the defect log's or the ledger's rows
