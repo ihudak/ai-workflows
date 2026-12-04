@@ -106,16 +106,19 @@ omitted_locator_sections and reported nowhere else.
 The family's names are read from the plugins installed beside this one -- every sibling directory
 holding .claude-plugin/plugin.json, in the source tree (plugins/<name>/) and in the install cache
 (<marketplace>/<name>/<version>/) alike: each plugin's name, its commands, its agents, and every
-file and directory under its references/, each by its path there, a file's extension dropped. A
+file and directory under its references/, each by its path there. A
 slash command is certain where it is namespaced by a family plugin, or by any *workflows* name a
 later split adds, or names a hyphenated family command; a leading-slash name that is one of the
 family's one-word commands, /ready among them, is uncertain, since its shape cannot tell the command
 from a route the customer's own code serves; any other leading-slash name is no hit. An agent's filename and a
 namespaced name are certain; an agent's bare name is uncertain, since some read as ordinary words.
-A reference citation's references/ is certain where what follows it names a family reference file
-or directory -- the whole path, its extension dropped, or any leading directory of it, an anchor or a
-link's title aside: references/brd-format, references/model-routing/, references/cost-prices.yaml --
-or where the path segment before it is a family plugin's name. Where no segment stands before it, a
+A reference citation's references/ is certain where what follows it, an anchor or a link's title
+never part of it, names a family reference exactly -- a file's path, extension included
+(references/cost-prices.yaml); a file's path with its extension dropped, where what follows carries
+no extension or a markdown one (references/brd-format, references/model-routing/classification); or
+a directory's path, with or without its trailing slash (references/model-routing/) -- a leading
+directory alone, or a name with another extension, naming nothing; or where the path segment before
+it is a family plugin's name. Where no segment stands before it, a
 . or .. segment counting as none, it is certain too where it opens a path to a markdown file or stands
 alone -- references/<name>.md, ./references/<name>.md, the bare word -- save in a grounding file's
 evidence path: a path: value, or an entry written as a bare file:line, under a finding's evidence:,
@@ -194,20 +197,20 @@ def _drop_ext(path):
 
 
 def _references(d):
-    """Every file and directory under a plugin's references/, by its path there, a file's extension dropped."""
+    """(files, directories) under a plugin's references/, each by its path there, a file's extension kept."""
     base = os.path.join(d, "references")
-    out = set()
+    files, folders = set(), set()
     for r, dirs, names in os.walk(base):
         dirs.sort()
         for n in dirs:
-            out.add(os.path.relpath(os.path.join(r, n), base).replace(os.sep, "/"))
+            folders.add(os.path.relpath(os.path.join(r, n), base).replace(os.sep, "/"))
         for n in names:
-            out.add(_drop_ext(os.path.relpath(os.path.join(r, n), base).replace(os.sep, "/")))
-    return out
+            files.add(os.path.relpath(os.path.join(r, n), base).replace(os.sep, "/"))
+    return files, folders
 
 
 def family(root=PLUGIN_ROOT):
-    """The plugins beside this one: {names, commands, agents, references, homes}."""
+    """The plugins beside this one: {names, commands, agents, reference_files, reference_dirs, homes}."""
     found = {}
     parent = os.path.dirname(root)
     candidates = []
@@ -220,7 +223,8 @@ def family(root=PLUGIN_ROOT):
         pj = os.path.join(d, ".claude-plugin", "plugin.json")
         if os.path.isfile(pj):
             found.setdefault(os.path.realpath(d), d)
-    fam = {"names": set(), "commands": set(), "agents": set(), "references": set(), "homes": set()}
+    fam = {"names": set(), "commands": set(), "agents": set(), "reference_files": set(), "reference_dirs": set(),
+           "homes": set()}
     for d in found.values():
         try:
             with open(os.path.join(d, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
@@ -231,7 +235,9 @@ def family(root=PLUGIN_ROOT):
             fam["names"].add(name)
         fam["commands"].update(_stems(os.path.join(d, "commands")))
         fam["agents"].update(_stems(os.path.join(d, "agents")))
-        fam["references"].update(_references(d))
+        files, folders = _references(d)
+        fam["reference_files"].update(files)
+        fam["reference_dirs"].update(folders)
         for home in (os.path.dirname(d), os.path.realpath(os.path.dirname(d))):
             if len(home) > 1:
                 fam["homes"].add(home)
@@ -245,30 +251,35 @@ def _alt(words):
 PATH_CHARS = r"[\w.@+~%-]"
 
 
-def _resolves(rest, refs):
-    """Whether the path after references/ names a family reference file or directory: the whole path,
-    its last extension dropped, or any leading directory of it."""
-    rest = rest.strip("/")
-    if not rest:
+def _resolves(rest, files, stems, folders):
+    """Whether the path after references/ names a family reference exactly: a file's path, extension
+    included; a file's path with its extension dropped, where the path carries no extension or a
+    markdown one; or a directory's path, with or without its trailing slash. A leading directory alone
+    names nothing."""
+    if not rest.strip("/"):
         return False
-    parts = rest.split("/")
-    candidates = {rest, _drop_ext(rest)} | {"/".join(parts[:k]) for k in range(1, len(parts))}
-    return bool(candidates & refs)
+    if rest.rstrip("/") in folders or rest in files:
+        return True
+    last = rest.rpartition("/")[2]
+    ext = last.lstrip(".").rpartition(".")[2].lower() if "." in last.lstrip(".") else ""
+    return ext in ("", "md", "markdown") and _drop_ext(rest) in stems
 
 
 def _reference_certain(fam):
     """Whether a references/ match is certain: a test over (line, match, in an evidence path), resolved
     against the family.
 
-    Certain where what follows names a family reference file or directory, its extension, an anchor
-    or a link's title aside (_resolves), or where the path segment before it is a family plugin's name
+    Certain where what follows names a family reference exactly (_resolves), an anchor or a link's title
+    never part of it, or where the path segment before it is a family plugin's name
     (<plugin>/references/). Otherwise, where no segment stands before it -- a . or .. segment reads
     as none -- it is certain where it opens a path to a markdown file or stands alone, save in a
     grounding file's evidence path, which names a file of the customer's repository; and uncertain
     everywhere else -- a references/ directory inside a path whose segment before it is no family
     plugin's, or heading a path to a file that is not markdown -- since its shape cannot tell the
     plugin's references from a directory of the customer's own code."""
-    names, refs = fam["names"], fam.get("references", set())
+    names = fam["names"]
+    files, folders = fam.get("reference_files", set()), fam.get("reference_dirs", set())
+    stems = {_drop_ext(f) for f in files}
 
     def certain(line, m, in_evidence_path=False):
         rest = re.match(r"[\w.@+~%/-]*", line[m.end():]).group(0).rstrip(".")
@@ -276,7 +287,7 @@ def _reference_certain(fam):
         if m.start() > 0 and line[m.start() - 1] == "/":
             found = re.search(PATH_CHARS + "+$", line[:m.start() - 1])
             seg = found.group(0) if found and found.group(0) not in (".", "..") else None
-        if _resolves(rest, refs):
+        if _resolves(rest, files, stems, folders):
             return True
         if seg is not None:
             return seg in names
@@ -2499,8 +2510,10 @@ def selftest():
 
     fam = {"names": {"product-workflows", "workflows-core", "prose-style"},
            "commands": {"brd-package", "brd-intake", "design"}, "agents": {"brd-reader", "impl-maintenance"},
-           "references": {"brd-format", "bundle-packaging", "handoff", "handoff/test-writer", "model-routing",
-                          "model-routing/classification", "question-budget", "cost-prices"},
+           "reference_files": {"brd-format.md", "bundle-packaging.md", "handoff/test-writer.md",
+                               "model-routing/classification.md", "question-budget.md", "cost-prices.yaml",
+                               "components.md", "guidelines.md", "accessibility.md"},
+           "reference_dirs": {"handoff", "model-routing"},
            "homes": {"/opt/mkt/plugins"}}
 
     def run(text, name="K-1-doc.md", **kw):
@@ -2557,6 +2570,21 @@ def selftest():
     check("in a grounding file's evidence path a references/ is certain only where the family resolves it or a "
           "family plugin's segment stands before it; outside one the bare markdown form stays certain",
           got(r, "token", "certain", "lines") == [("references/", False, [3, 7]), ("references/", True, [5, 6, 8])])
+    r = run("Code in src/main/resources/references/components/Foo.java, app/references/handoff/x.java, "
+            "references/guidelines.json and references/accessibility.json.\n")
+    check("a customer path a family name only collides with is uncertain: a leading directory alone, or a "
+          "family name under another extension, names no family reference",
+          got(r, "token", "certain", "count") == [("references/", False, 4)])
+    r = run("See references/model-routing/classification, references/model-routing/, references/model-routing, "
+            "references/cost-prices.yaml, references/brd-format, references/question-budget#12, "
+            "references/components.md and references/handoff/old-name.md.\n")
+    check("a family file exactly, with its extension or with a markdown one dropped, a family directory, and a "
+          "stale family path in markdown outside an evidence path are certain",
+          got(r, "token", "certain", "count") == [("references/", True, 8)])
+    r = run("- id: [CG#1]\n  evidence:\n    - path: references/handoff/old-name.md\n"
+            "    - path: references/handoff/test-writer.md\n", name="K-1-code-grounding.md")
+    check("in an evidence path a stale family path goes to the ruling, a family file exactly stops",
+          got(r, "token", "certain", "lines") == [("references/", False, [3]), ("references/", True, [4])])
     r = run("    - path: references/api-spec.md\n", name="K-1-notes.md")
     check("an evidence-shaped line outside a grounding file is read as prose", got(r, "certain") == [(True,)])
     r = run("See src/references/Rates.java, then references/brd-format.md.\n")

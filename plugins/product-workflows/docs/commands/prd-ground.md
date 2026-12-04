@@ -459,7 +459,7 @@ is quoted as given, beside the requirement or the path it comes from; only a mod
 ran on — this run's, a pass's or a tool's — and the record of a tier are kept out. Where a plugin token — a section sign or a command name, say — sits inside such naming,
 the final report names it, because on the BRD route `/brd-package` will still stop on it — save a
 route that bears one of this family's one-word command names, `/ready`, and a path through a
-`references/` directory of yours that names none of this family's reference files, which it puts to
+`references/` directory of yours that names none of this family's reference files or directories exactly, which it puts to
 you to rule on as your own; it names a model id there too, as one `/brd-package` will put to you to
 rule on as the customer's own. This covers what the run writes: the notes, opening lines and run headings an earlier run left on file stay as they are, and you can reword their free text by hand — an earlier run's tier line or local path among them.
 
